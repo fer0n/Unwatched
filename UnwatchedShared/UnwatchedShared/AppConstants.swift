@@ -521,6 +521,7 @@ public struct Const {
     public static let onboardingStarted = "onboardingStarted"
     public static let welcomeBackHandled = "welcomeBackHandled"
     public static let cleanupPendingSinceRestore = "cleanupPendingSinceRestore"
+    public static let backupOnlyWithContent = "backupOnlyWithContent"
     public static let settingsSplashShown = "settingsSplashShown"
     public static let lightAppIcon = "lightAppIcon"
     public static let tealAppIconMigrated = "tealAppIconMigrated"
