@@ -36,9 +36,15 @@ extension AVPlayerViewModel {
     /// Replaces the item: hints on a playing HLS item don't make AVPlayer renegotiate its variant.
     @MainActor
     func reloadHLSItem(height: Int) {
-        guard let hlsURL = currentPlayerInfo?.hlsURL else { return }
+        let item: AVPlayerItem
+        if isPodcastVideo(avPlayer.currentItem), let hlsUrl = player.video?.hlsUrl {
+            item = AVPlayerItem(url: hlsUrl)
+        } else if let hlsURL = currentPlayerInfo?.hlsURL {
+            item = AVPlayerItem(asset: HLSAsset.make(master: hlsURL, headers: currentHLSHeaders))
+        } else {
+            return
+        }
         let savedTime = resumePosition
-        let item = AVPlayerItem(asset: HLSAsset.make(master: hlsURL, headers: currentHLSHeaders))
         appliedQualityHeight = height
         applyQuality(height: height, to: item)
         if savedTime > 1 { pendingSeekToTime = savedTime }
@@ -50,6 +56,7 @@ extension AVPlayerViewModel {
     /// An AirPlay receiver can't load a rewritten master, so starting AirPlay swaps in the plain one.
     @MainActor
     func handleExternalPlaybackChange() {
+        updateVideoHidden()
         guard avPlayer.isExternalPlaybackActive,
               HLSMasterLoader.isRewritten(avPlayer.currentItem?.asset),
               !isUsingComposition else { return }
@@ -61,8 +68,12 @@ extension AVPlayerViewModel {
     @MainActor
     func applyQuality(height: Int, to item: AVPlayerItem) {
         StreamQualityHelper.apply(height: height, to: item)
-        if isVideoHidden, HLSMasterLoader.isRewritten(item.asset) {
+        guard isVideoHidden else { return }
+        if HLSMasterLoader.isRewritten(item.asset) {
             item.preferredPeakBitRate = Double(hlsAudioOnlyBandwidth + 5_000)
+        } else if isPodcastVideo(item) {
+            // below every variant, so AVPlayer takes the smallest
+            item.preferredPeakBitRate = 1
         }
     }
 

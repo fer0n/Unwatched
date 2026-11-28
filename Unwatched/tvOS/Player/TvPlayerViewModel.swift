@@ -33,8 +33,7 @@ final class TvPlayerViewModel {
     private var timeObserver: Any?
     private var endObserver: NSObjectProtocol?
     private var statusObservation: NSKeyValueObservation?
-    /// Whether the current item is the HD stream, which falls back to 360p if it never starts.
-    private var playingHD = false
+    private var canFallBack = false
     private var stopped = false
 
     init(video: Video, modelContext: ModelContext) {
@@ -44,12 +43,13 @@ final class TvPlayerViewModel {
 
     func start() async {
         if let mediaUrl = video.mediaUrl {
-            play(AVPlayerItem(url: mediaUrl))
+            canFallBack = video.hlsUrl != nil
+            play(AVPlayerItem(url: video.hlsUrl ?? mediaUrl))
             return
         }
         if let item = await TvStreamResolver.hdItem(for: video.youtubeId) {
             guard !Task.isCancelled, !stopped else { return }
-            playingHD = true
+            canFallBack = true
             play(item)
             return
         }
@@ -57,7 +57,12 @@ final class TvPlayerViewModel {
     }
 
     private func playFallback() async {
-        playingHD = false
+        canFallBack = false
+        if let mediaUrl = video.mediaUrl {
+            saveProgress()
+            play(AVPlayerItem(url: mediaUrl))
+            return
+        }
         do {
             let url = try await TvStreamResolver.streamURL(for: video.youtubeId)
             guard !Task.isCancelled, !stopped else { return }
@@ -146,7 +151,7 @@ final class TvPlayerViewModel {
             if state == .loading {
                 state = .playing
             }
-        case .failed where playingHD && state == .loading:
+        case .failed where canFallBack && (state == .loading || video.isPodcast):
             Log.player.error("HD stream failed for \(video.youtubeId), falling back: \(message ?? "unknown reason")")
             Task { await playFallback() }
         case .failed:

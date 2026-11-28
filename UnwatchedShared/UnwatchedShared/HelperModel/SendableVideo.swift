@@ -41,6 +41,7 @@ public struct SendableVideo: VideoData, Sendable, Codable, Hashable, Equatable {
     public var chaptersUrl: URL?
     /// A podcast episode's `itunes:episode`.
     public var episodeNumber: Int?
+    public var hlsUrl: URL?
     public var createdDate: Date?
     public var isNew: Bool
     /// From search and recommendations; not encoded, so never backed up
@@ -98,6 +99,7 @@ public struct SendableVideo: VideoData, Sendable, Codable, Hashable, Equatable {
             isAudioOnly: self.isAudioOnly,
             chaptersUrl: self.chaptersUrl,
             episodeNumber: self.episodeNumber,
+            hlsUrl: self.hlsUrl,
             createdDate: self.createdDate,
             isNew: self.isNew,
             )
@@ -127,6 +129,7 @@ public struct SendableVideo: VideoData, Sendable, Codable, Hashable, Equatable {
         isAudioOnly: Bool? = nil,
         chaptersUrl: URL? = nil,
         episodeNumber: Int? = nil,
+        hlsUrl: URL? = nil,
         createdDate: Date? = .now,
         hasInboxEntry: Bool? = nil,
         queueEntry: SendableQueueEntry? = nil,
@@ -157,6 +160,7 @@ public struct SendableVideo: VideoData, Sendable, Codable, Hashable, Equatable {
         self.isAudioOnly = isAudioOnly
         self.chaptersUrl = chaptersUrl
         self.episodeNumber = episodeNumber
+        self.hlsUrl = hlsUrl
         self.createdDate = createdDate
         self.hasInboxEntry = hasInboxEntry
         self.queueEntry = queueEntry
@@ -192,6 +196,7 @@ public struct SendableVideo: VideoData, Sendable, Codable, Hashable, Equatable {
         isAudioOnly = try container.decodeIfPresent(Bool.self, forKey: .isAudioOnly)
         chaptersUrl = try container.decodeIfPresent(URL.self, forKey: .chaptersUrl)
         episodeNumber = try container.decodeIfPresent(Int.self, forKey: .episodeNumber)
+        hlsUrl = try container.decodeIfPresent(URL.self, forKey: .hlsUrl)
         createdDate = try container.decodeIfPresent(Date.self, forKey: .createdDate)
         isNew = try container.decodeIfPresent(Bool.self, forKey: .isNew) ?? false
     }
@@ -220,6 +225,7 @@ public struct SendableVideo: VideoData, Sendable, Codable, Hashable, Equatable {
         try container.encodeIfPresent(isAudioOnly, forKey: .isAudioOnly)
         try container.encodeIfPresent(chaptersUrl, forKey: .chaptersUrl)
         try container.encodeIfPresent(episodeNumber, forKey: .episodeNumber)
+        try container.encodeIfPresent(hlsUrl, forKey: .hlsUrl)
         try container.encodeIfPresent(createdDate, forKey: .createdDate)
         try container.encode(isNew, forKey: .isNew)
     }
@@ -248,6 +254,7 @@ enum SendableVideoCodingKeys: String, CodingKey {
          isAudioOnly,
          chaptersUrl,
          episodeNumber,
+         hlsUrl,
          createdDate,
          isNew
 }

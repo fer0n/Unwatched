@@ -246,10 +246,16 @@ import UnwatchedShared
     }
 
     /// An episode with no picture: the cover art stands in for the video, so anything that sizes itself to the video
-    /// is sizing to a placeholder.
+    /// is sizing to a placeholder, unless its HLS video plays.
     @MainActor
     var isAudioOnly: Bool {
-        video?.isAudioOnly == true
+        video.map(PodcastVideoStream.shared.isAudioOnly) ?? false
+    }
+
+    @MainActor
+    func setPlaysPodcastVideo(_ playsVideo: Bool, youtubeId: String) {
+        PodcastVideoStream.shared.setPlaysVideo(playsVideo, youtubeId: youtubeId)
+        orientationLockCheck()
     }
 
     /// The player doesn't size itself to a video: the sheet goes to the mini player rather than resting under it, and

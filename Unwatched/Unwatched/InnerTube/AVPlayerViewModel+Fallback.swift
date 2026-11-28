@@ -255,7 +255,7 @@ extension AVPlayerViewModel {
             refusedStreamCheckTask = nil
             return
         }
-        guard refusedStreamCheckTask == nil, isStream, let item = avPlayer.currentItem else { return }
+        guard refusedStreamCheckTask == nil, let item = avPlayer.currentItem, isStream || isPodcastVideo(item) else { return }
         // refusals AVPlayer already recovered from by switching variants don't count
         let seenEvents = item.errorLog()?.events.count ?? 0
         refusedStreamCheckTask = Task { @MainActor [weak self] in
@@ -278,8 +278,10 @@ extension AVPlayerViewModel {
         guard canRefetchStreams, let videoId = loadedVideoId,
               let status = item.errorLog()?.events.dropFirst(seenEvents)
                 .last(where: { [403, 410].contains($0.errorStatusCode) })?.errorStatusCode else { return false }
-        Log.player.info("[AVPlayerView] stream refused (\(status)) while waiting, re-fetching: \(videoId)")
-        refetchStreams(videoId: videoId)
+        Log.player.info("[AVPlayerView] stream refused (\(status)) while waiting: \(videoId)")
+        if !tryFallingBackToPodcastAudio(videoId: videoId) {
+            refetchStreams(videoId: videoId)
+        }
         return true
     }
 }

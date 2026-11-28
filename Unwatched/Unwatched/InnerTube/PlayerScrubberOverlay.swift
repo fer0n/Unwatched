@@ -144,7 +144,7 @@ struct PlayerScrubberOverlay: View {
     var body: some View {
         if (!bigScreenLayout || Self.replacesInlineScrubber(hideControls: hideControlsFullscreen))
             && landscapeControlBand?.edge != .bottom
-            && player.video?.isAudioOnly != true {
+            && !player.isAudioOnly {
             pillStack
                 .padding(.bottom, 30)
                 .opacity(vm.showScrubber ? 1 : 0)

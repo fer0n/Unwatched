@@ -199,6 +199,9 @@ extension VideoActor {
             if video.episodeNumber != updatedVideo.episodeNumber {
                 video.episodeNumber = updatedVideo.episodeNumber
             }
+            if video.hlsUrl != updatedVideo.hlsUrl {
+                video.hlsUrl = updatedVideo.hlsUrl
+            }
         }
 
         if video.videoDescription != updatedVideo.videoDescription {
