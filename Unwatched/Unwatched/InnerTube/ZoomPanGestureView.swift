@@ -72,7 +72,7 @@ struct ZoomPanModifier: ViewModifier {
 
     private var snapIndicator: String? {
         guard isGesturing, let fillLayout else { return nil }
-        if fillLayout.isFilled { return "arrow.left.and.right" }
+        if fillLayout.isFilled { return "arrow.left.and.line.vertical.and.arrow.right" }
         if fillLayout.isAtFit { return "arrow.right.and.line.vertical.and.arrow.left" }
         return nil
     }
