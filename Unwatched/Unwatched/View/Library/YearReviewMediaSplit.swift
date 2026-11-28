@@ -29,11 +29,13 @@ struct YearReviewMediaSplit: View {
                 unrevealedRemainder
             }
             .frame(width: 220, height: 220)
+            .animation(YearReviewSkip.animation, value: skipped)
             .overlay {
                 VStack(spacing: 2) {
-                    CountUpText(target: winnerTime / review.totalTime, isOn: revealed) {
+                    CountUpText(target: winnerTime / review.totalTime, isOn: revealed, skipped: skipped) {
                         $0.formatted(.percent.precision(.fractionLength(0)))
                     }
+                    .countUp(revealed, skipped: skipped, duration: 1.8, delay: 0)
                     .font(.system(size: 40, weight: .black))
                     Text(podcastsWin ? LocalizedStringKey("yearReviewAudioPodcasts") : "yearReviewVideosLabel")
                         .font(.caption)
@@ -73,7 +75,9 @@ struct YearReviewMediaSplit: View {
     }
 
     private var unrevealedRemainder: some ChartContent {
-        SectorMark(angle: .value("time", revealed ? 0 : review.totalTime), innerRadius: .ratio(0.62))
+        // a skip retargets the running reveal
+        let remainder = revealed ? (skipped ? review.totalTime * 1e-6 : 0) : review.totalTime
+        return SectorMark(angle: .value("time", remainder), innerRadius: .ratio(0.62))
             .foregroundStyle(.clear)
     }
 

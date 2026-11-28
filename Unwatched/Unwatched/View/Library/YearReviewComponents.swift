@@ -102,22 +102,33 @@ struct CountUpText: View, Animatable {
     var value: Double
     let target: Double
     let format: (Double) -> AttributedString
-    let widest: AttributedString?
+    let sizing: AttributedString
 
+    /// - Parameter skipped: nudges the value past `target` (never shown) so a running count-up restarts quickly.
     init(
         target: Double,
         isOn: Bool,
+        skipped: Bool = false,
         widest: AttributedString? = nil,
         attributed format: @escaping (Double) -> AttributedString
     ) {
-        self.value = isOn ? target : 0
+        let nudge = skipped ? max(abs(target), 1) * 1e-6 : 0
+        self.value = isOn ? target + nudge : 0
         self.target = target
-        self.widest = widest
         self.format = format
+        self.sizing = widest ?? format(target)
     }
 
-    init(target: Double, isOn: Bool, format: @escaping (Double) -> String) {
-        self.init(target: target, isOn: isOn) { AttributedString(format($0)) }
+    init(target: Double, isOn: Bool, skipped: Bool = false, format: @escaping (Double) -> String) {
+        self.init(target: target, isOn: isOn, skipped: skipped) { AttributedString(format($0)) }
+    }
+
+    /// Shows `value` as it animates, sized for `final`.
+    init(value: Double, final: Double, format: @escaping (Double) -> String) {
+        self.value = value
+        self.target = final
+        self.format = { AttributedString(format($0)) }
+        self.sizing = AttributedString(format(final))
     }
 
     var animatableData: Double {
@@ -126,10 +137,10 @@ struct CountUpText: View, Animatable {
     }
 
     var body: some View {
-        Text(widest ?? format(target))
+        Text(sizing)
             .hidden()
             .overlay {
-                Text(format(value))
+                Text(format(min(value, target)))
             }
             .monospacedDigit()
     }
@@ -141,7 +152,7 @@ private struct ReviewPhase: Hashable {
 }
 
 extension View {
-    /// Animates while the slide is active, jumps to the end state once skipped, resets after it fades out.
+    /// Animates while the slide is active, fast-forwards to the end state once skipped, resets after it fades out.
     func reviewAnimation(
         isActive: Bool,
         skipped: Bool,
@@ -156,9 +167,7 @@ extension View {
                 return
             }
             guard !skipped else {
-                var transaction = Transaction()
-                transaction.disablesAnimations = true
-                withTransaction(transaction, finish)
+                withAnimation(YearReviewSkip.animation, finish)
                 return
             }
             await animate()
@@ -174,6 +183,36 @@ enum CountUpTiming {
     static func total(duration: Double = duration) -> Double {
         delay + duration
     }
+}
+
+enum ReviewSchedule {
+    /// ~1 s for a few days, up to 3.5 s for a year.
+    static func fillDuration(days count: Int) -> Double {
+        min(3.5, 0.3 + 0.45 * log2(Double(max(count, 1)) + 1))
+    }
+
+    /// Calls `update` with 1 through `count` on a fixed schedule from the start, skipping ahead when late.
+    @MainActor
+    static func run(count: Int, delay: Double, step: Double, update: (Int) -> Void) async {
+        guard count > 0, step > 0 else {
+            if count > 0 { update(count) }
+            return
+        }
+        let clock = ContinuousClock()
+        let start = clock.now + .seconds(delay)
+        var reached = 0
+        while reached < count {
+            try? await clock.sleep(until: start + .seconds(Double(reached) * step))
+            guard !Task.isCancelled else { return }
+            let elapsed = start.duration(to: clock.now) / .seconds(1)
+            reached = min(count, max(reached + 1, Int(elapsed / step) + 1))
+            update(reached)
+        }
+    }
+}
+
+enum YearReviewSkip {
+    static let animation = Animation.easeOut(duration: 0.4)
 }
 
 enum YearReviewReset {
@@ -210,15 +249,92 @@ extension View {
 
     func countUp(
         _ isActive: Bool,
+        skipped: Bool = false,
         duration: Double = CountUpTiming.duration,
         delay: Double = CountUpTiming.delay
     ) -> some View {
-        animation(
-            isActive
-                ? .easeOut(duration: duration).delay(delay)
-                : .linear(duration: 0).delay(YearReviewReset.fadeDuration),
-            value: isActive
-        )
+        let animation: Animation = if !isActive {
+            .linear(duration: 0).delay(YearReviewReset.fadeDuration)
+        } else if skipped {
+            YearReviewSkip.animation
+        } else {
+            .easeOut(duration: duration).delay(delay)
+        }
+        return self.animation(animation, value: [isActive, skipped])
+    }
+}
+
+/// A soft warm highlight sweeping across the content, with a short glow, each time `isOn` turns true.
+private struct ReviewShine: ViewModifier {
+    let isOn: Bool
+
+    @State private var sweep = -0.6
+    @State private var glow = 0.0
+    @State private var isShining = false
+
+    func body(content: Content) -> some View {
+        content
+            .overlay {
+                if isShining {
+                    shine(masking: content)
+                }
+            }
+            .shadow(color: .white.opacity(0.7 * glow), radius: isShining ? 18 * glow : 0)
+            .task(id: isOn) {
+                var reset = Transaction()
+                reset.disablesAnimations = true
+                withTransaction(reset) {
+                    sweep = -0.6
+                    glow = 0
+                    isShining = false
+                }
+                guard isOn else { return }
+                isShining = true
+                try? await Task.sleep(for: .seconds(0.15))
+                guard !Task.isCancelled else { return }
+                withAnimation(.easeInOut(duration: 1)) { sweep = 1.6 }
+                withAnimation(.easeOut(duration: 0.3)) { glow = 1 }
+                try? await Task.sleep(for: .seconds(0.3))
+                guard !Task.isCancelled else { return }
+                withAnimation(.easeIn(duration: 0.9)) { glow = 0 }
+                try? await Task.sleep(for: .seconds(0.9))
+                guard !Task.isCancelled else { return }
+                isShining = false
+            }
+    }
+
+    private func shine(masking content: Content) -> some View {
+        GeometryReader { geometry in
+            LinearGradient(
+                stops: [
+                    .init(color: .clear, location: 0),
+                    .init(color: Color(red: 1, green: 0.92, blue: 0.75).opacity(0.7), location: 0.4),
+                    .init(color: Color(red: 1, green: 0.97, blue: 0.9), location: 0.5),
+                    .init(color: Color(red: 1, green: 0.92, blue: 0.75).opacity(0.7), location: 0.6),
+                    .init(color: .clear, location: 1)
+                ],
+                startPoint: .leading,
+                endPoint: .trailing
+            )
+            .frame(width: geometry.size.width * 0.45, height: geometry.size.height * 2)
+            .rotationEffect(.degrees(20))
+            .position(x: geometry.size.width * sweep, y: geometry.size.height / 2)
+        }
+        .mask(content)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
+extension View {
+    func reviewShine(_ isOn: Bool) -> some View {
+        modifier(ReviewShine(isOn: isOn))
+    }
+
+    func reviewNumber(size: CGFloat) -> some View {
+        font(.system(size: size, weight: .black))
+            .minimumScaleFactor(0.5)
+            .lineLimit(1)
     }
 }
 

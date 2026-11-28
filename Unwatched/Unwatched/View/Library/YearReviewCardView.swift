@@ -14,12 +14,11 @@ struct YearReviewCardView: View {
     let media: YearReviewMedia
     let isActive: Bool
     let skipped: Bool
-    let skipCount: Int
+    var outroBottomInset: CGFloat = 0
 
     var body: some View {
         if let review {
             content(review)
-                .id(skipCount)
         } else if isLoading {
             ProgressView()
         }
@@ -53,7 +52,9 @@ struct YearReviewCardView: View {
                 isActive: isActive,
                 skipped: skipped
             )
-        case .outro: YearReviewOutro(review: review, images: images).landingHaptic(isActive && !skipped, after: 0.3)
+        case .outro:
+            YearReviewOutro(review: review, images: images, bottomInset: outroBottomInset)
+                .landingHaptic(isActive && !skipped, after: 0.3)
         }
     }
 
@@ -87,14 +88,17 @@ struct YearReviewCardView: View {
         }
     }
 
-    @ViewBuilder
     private func intro(_ review: YearReview) -> some View {
-        let year = String(review.year)
-        if review.totalTime > 0 {
-            headline(Text("yearReviewIntro \(year)"), subtitle: Text("yearReviewIntroSubtitle"))
-        } else {
-            headline(Text(verbatim: year), subtitle: Text("yearReviewEmpty"))
+        VStack(spacing: 12) {
+            ReviewCaption(text: Text("yearReview"))
+            YearReviewYear(year: review.year)
+            if review.totalTime == 0 {
+                Text("yearReviewEmpty")
+                    .font(.title3)
+                    .opacity(0.8)
+            }
         }
+        .multilineTextAlignment(.center)
     }
 
     private func totalTime(_ review: YearReview) -> some View {
@@ -102,17 +106,12 @@ struct YearReviewCardView: View {
         let minutes = ((review.totalTime - hours * 3600) / 60).rounded(.down)
         return VStack(spacing: 12) {
             ReviewCaption(text: Text("yearReviewTotalCaption"))
-            CountUpText(
-                target: review.totalTime,
-                isOn: isActive,
-                widest: totalTimeText(hours * 3600 + 59 * 60, hours: hours, minutes: max(minutes, 10))
-            ) { value in
-                totalTimeText(value, hours: hours, minutes: minutes)
+            CountUpText(target: review.totalTime, isOn: isActive, skipped: skipped) { value in
+                let progress = review.totalTime > 0 ? value / review.totalTime : 1
+                return totalTimeText(progress: progress, hours: hours, minutes: minutes)
             }
-            .font(.system(size: 64, weight: .black))
-            .minimumScaleFactor(0.5)
-            .lineLimit(1)
-            .countUp(isActive, duration: CountUpTiming.totalTimeDuration)
+            .reviewNumber(size: 64)
+            .countUp(isActive, skipped: skipped, duration: CountUpTiming.totalTimeDuration)
             VStack(spacing: 4) {
                 Text("yearReviewTotalDays \(fullDays(review.totalTime))")
                 Text("yearReviewPerDay \(YearReviewFormat.hours(review.totalTime / Double(max(review.daysInYear, 1))))")
@@ -136,35 +135,24 @@ struct YearReviewCardView: View {
     }
 
     private func count(_ value: Int) -> some View {
-        CountUpText(target: Double(value), isOn: isActive) { Int($0.rounded()).formatted() }
-            .countUp(isActive)
-    }
-
-    private func headline(_ title: Text, subtitle: Text) -> some View {
-        VStack(spacing: 16) {
-            title
-                .font(.system(size: 44, weight: .black))
-            subtitle
-                .font(.title3)
-                .opacity(0.8)
-        }
-        .multilineTextAlignment(.center)
+        CountUpText(target: Double(value), isOn: isActive, skipped: skipped) { Int($0.rounded()).formatted() }
+            .countUp(isActive, skipped: skipped)
     }
 
     private func stat(caption: Text, value: some View) -> some View {
         VStack(spacing: 12) {
             ReviewCaption(text: caption)
             value
-                .font(.system(size: 64, weight: .black))
-                .minimumScaleFactor(0.5)
-                .lineLimit(1)
+                .reviewNumber(size: 64)
         }
         .multilineTextAlignment(.center)
     }
 
-    private func totalTimeText(_ value: TimeInterval, hours: Double, minutes: Double) -> AttributedString {
+    /// Hours and minutes each count up to their final value, so the width never changes.
+    private func totalTimeText(progress: Double, hours: Double, minutes: Double) -> AttributedString {
         let unitFont = Font.system(size: 32, weight: .heavy)
-        let shownHours = (value / 3600).rounded(.down)
+        let progress = min(max(progress, 0), 1)
+        let shownHours = (hours * progress).rounded(.down)
         var text = AttributedString()
         if hours > 0 {
             text += YearReviewFormat.paddedNumber(
@@ -173,7 +161,7 @@ struct YearReviewCardView: View {
         }
         if minutes > 0 || hours == 0 {
             if hours > 0 { text += AttributedString(" ") }
-            let shownMinutes = value - shownHours * 3600
+            let shownMinutes = (minutes * progress).rounded(.down) * 60
             let digits = YearReviewFormat.digits(minutes)
             text += YearReviewFormat.paddedNumber(shownMinutes, unit: .minutes, digits: digits, unitFont: unitFont)
         }
@@ -198,7 +186,7 @@ extension YearReviewCard {
         case .busiestMonth: YearReviewBusiestMonth.duration(busiest: review.busiestMonthIndex)
         case .topDays: YearReviewTopDays.duration(count: review.topDays.count)
         case .streak: YearReviewStreak.duration(count: review.streakDays.count)
-        case .daysWatched: YearReviewActiveDays.duration
+        case .daysWatched: YearReviewActiveDays.duration(for: review)
         }
     }
 }

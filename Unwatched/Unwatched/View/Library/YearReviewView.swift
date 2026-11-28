@@ -8,22 +8,26 @@ import UnwatchedShared
 
 struct YearReviewView: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(ImageCacheManager.self) private var imageCacheManager
     @AppStorage(Const.themeColor) private var theme = ThemeColor()
 
     @State private var viewModel = YearReviewVM()
     @State private var index = 0
     @State private var isReplaying = false
-    @State private var slideStart = Date.now
-    @State private var slideDone = false
-    @State private var skipped = false
-    @State private var skipCount = 0
+    @State private var slideState = SlideProgress(slide: nil)
+    @State private var replayCount = 0
     @State private var media = YearReviewMedia.all
+    @State private var channelColors: [String: Color] = [:]
+    @State private var raceWinner: RaceWinner?
+    @State private var showShare = false
     @FocusState private var isFocused: Bool
 
     var body: some View {
         let cards = viewModel.review?.cards ?? [.intro]
         let card = cards[min(index, cards.count - 1)]
         let duration = viewModel.review.map { card.duration(for: $0) } ?? 0
+        let slide = slideID
+        let current = slideProgress(for: slide)
 
         ZStack {
             Color.clear.overlay {
@@ -36,8 +40,8 @@ struct YearReviewView: View {
                         images: viewModel.images,
                         media: media,
                         isActive: isActive,
-                        skipped: isActive && skipped,
-                        skipCount: skipCount
+                        skipped: isActive && current.skipped,
+                        outroBottomInset: Self.shareButtonHeight
                     )
                     .opacity(isActive ? 1 : 0)
                     .scaleEffect(isActive ? 1 : 0.92)
@@ -57,21 +61,37 @@ struct YearReviewView: View {
         }
         .background {
             ZStack {
-                background(position: Double(min(index, cards.count - 1)), card: card)
+                background(
+                    position: Double(min(index, cards.count - 1)),
+                    card: card,
+                    showsWinner: raceWinner?.slide == slide
+                )
                 YearReviewConfetti(isActive: card == .outro && !isReplaying, color: theme.color)
             }
             .ignoresSafeArea()
         }
         .overlay(alignment: .top) {
-            topBar(cards: cards, duration: duration)
+            topBar(cards: cards, duration: duration, current: current)
         }
         .overlay(alignment: .bottom) {
             if card == .topChannels, viewModel.review?.hasBothMedia == true {
                 YearReviewMediaPicker(media: $media, color: theme.color)
+            } else if card == .outro, viewModel.review?.totalTime ?? 0 > 0 {
+                shareButton
+            }
+        }
+        .sheet(isPresented: $showShare) {
+            if let review = viewModel.review {
+                YearReviewShareSheet(review: review, images: viewModel.images, tints: shareTints(review))
+                    .presentationDetents([.large])
+                    .presentationBackground(Color(white: 0.09))
+                    #if os(macOS)
+                    .frame(width: 420, height: 640)
+                #endif
             }
         }
         .sensoryFeedback(.selection, trigger: index)
-        .sensoryFeedback(.impact(weight: .medium), trigger: skipped) { $1 }
+        .sensoryFeedback(.impact(weight: .medium), trigger: current.skipped) { $1 }
         .foregroundStyle(.white)
         .tint(.white)
         .environment(\.colorScheme, .dark)
@@ -81,17 +101,21 @@ struct YearReviewView: View {
         .task {
             await viewModel.load()
         }
+        .task(id: viewModel.review?.year) {
+            await resolveChannelColors()
+        }
         .onChange(of: viewModel.year) {
             index = 0
             media = .all
         }
-        .onChange(of: index) { restartSlide() }
-        .onChange(of: media) { restartSlide() }
-        .onChange(of: viewModel.isLoading) { restartSlide() }
-        .task(id: slideStart) {
+        .task(id: slide) {
+            slideState = SlideProgress(slide: slide)
             try? await Task.sleep(for: .seconds(duration))
             guard !Task.isCancelled else { return }
-            slideDone = true
+            slideState = slideProgress(for: slide).finished()
+        }
+        .task(id: WinnerTrigger(slide: slide, skipped: current.skipped)) {
+            await showRaceWinner(card: card, slide: slide, skipped: current.skipped)
         }
         .focusable()
         .focused($isFocused)
@@ -107,20 +131,29 @@ struct YearReviewView: View {
         .onAppear { isFocused = true }
     }
 
+    /// Everything that restarts the slide's animation.
+    private var slideID: SlideID {
+        SlideID(
+            index: index,
+            media: media,
+            year: viewModel.year,
+            isLoading: viewModel.isLoading,
+            replayCount: replayCount
+        )
+    }
+
+    /// Fresh unless the stored state belongs to `slide`.
+    private func slideProgress(for slide: SlideID) -> SlideProgress {
+        slideState.slide == slide ? slideState : SlideProgress(slide: slide)
+    }
+
     private func skipOrAdvance(count: Int) {
-        guard slideDone || viewModel.isLoading else {
-            skipped = true
-            skipCount += 1
-            slideDone = true
+        let current = slideProgress(for: slideID)
+        guard current.done || viewModel.isLoading else {
+            slideState = current.finished(skipped: true)
             return
         }
         step(1, count: count)
-    }
-
-    private func restartSlide() {
-        slideStart = .now
-        slideDone = false
-        skipped = false
     }
 
     private func step(_ offset: Int, count: Int) {
@@ -136,13 +169,18 @@ struct YearReviewView: View {
     }
 
     /// Fades the slide out until its values have reset, then back in so its animations start over.
+    /// On the last slide, starts the recap over instead.
     private func replay() {
         guard !isReplaying else { return }
+        if let cards = viewModel.review?.cards, index >= cards.count - 1, index > 0 {
+            withAnimation(.snappy(duration: 0.22)) { index = 0 }
+            return
+        }
         withAnimation(.snappy(duration: 0.22)) { isReplaying = true }
         Task {
             try? await Task.sleep(for: .seconds(YearReviewReset.fadeDuration + 0.1))
             withAnimation(.snappy(duration: 0.22)) { isReplaying = false }
-            restartSlide()
+            replayCount += 1
         }
     }
 
@@ -156,11 +194,11 @@ struct YearReviewView: View {
             .accessibilityAction { action() }
     }
 
-    private func topBar(cards: [YearReviewCard], duration: Double) -> some View {
+    private func topBar(cards: [YearReviewCard], duration: Double, current: SlideProgress) -> some View {
         VStack(spacing: 12) {
-            TimelineView(.animation(paused: slideDone || isReplaying)) { timeline in
-                let elapsed = timeline.date.timeIntervalSince(slideStart)
-                let progress = slideDone || duration <= 0 ? 1 : min(1, elapsed / duration)
+            TimelineView(.animation(paused: current.done || isReplaying)) { timeline in
+                let elapsed = timeline.date.timeIntervalSince(current.start)
+                let progress = current.done || duration <= 0 ? 1 : min(1, elapsed / duration)
                 HStack(spacing: 4) {
                     ForEach(cards.indices, id: \.self) { cardIndex in
                         Capsule()
@@ -217,6 +255,22 @@ struct YearReviewView: View {
         return cardIndex == index ? progress : 0
     }
 
+    private func background(position: Double, card: YearReviewCard, showsWinner: Bool) -> some View {
+        YearReviewBackground.gradient(theme.color, position: position)
+            .overlay {
+                let color = raceWinner.flatMap { channelColors[$0.channelId] } ?? theme.color
+                YearReviewBackground.gradient(color, position: position)
+                    .opacity(showsWinner ? 1 : 0)
+                    .animation(.easeInOut(duration: 0.6), value: showsWinner)
+            }
+            .animation(.easeInOut(duration: 0.3), value: card)
+    }
+
+}
+
+// MARK: - Buttons & channel colors
+
+extension YearReviewView {
     private func barButton(
         systemName: String,
         label: LocalizedStringKey,
@@ -224,7 +278,8 @@ struct YearReviewView: View {
     ) -> some View {
         Button(action: action) {
             Image(systemName: systemName)
-                .font(.headline)
+                .font(.subheadline.weight(.semibold))
+                .opacity(0.6)
                 .padding(8)
                 .contentShape(.rect)
         }
@@ -232,20 +287,108 @@ struct YearReviewView: View {
         .buttonStyle(.plain)
     }
 
-    private func background(position: Double, card: YearReviewCard) -> some View {
-        let base = theme.color
-        let darkness = 0.35 + 0.08 * position.truncatingRemainder(dividingBy: 4)
-        return LinearGradient(
-            colors: [
-                base.mix(with: .black, by: darkness - 0.25),
-                base.mix(with: .black, by: darkness + 0.3)
-            ],
-            startPoint: position.truncatingRemainder(dividingBy: 2) == 0 ? .topLeading : .topTrailing,
-            endPoint: .bottom
-        )
-        .animation(.easeInOut(duration: 0.3), value: card)
+    private static let shareButtonHeight: CGFloat = 64
+
+    private var shareButton: some View {
+        Button {
+            showShare = true
+        } label: {
+            Label("yearReviewShare", systemImage: "square.and.arrow.up")
+                .font(.headline)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 4)
+        }
+        .buttonStyle(.bordered)
+        .buttonBorderShape(.capsule)
+        .padding(.bottom, 12)
     }
 
+    /// Tints the background once the channel race settles, right away when skipped.
+    private func showRaceWinner(card: YearReviewCard, slide: SlideID, skipped: Bool) async {
+        guard card == .topChannels, let review = viewModel.review,
+              let winner = review.channelRace[media]?.winner else { return }
+        if !skipped {
+            try? await Task.sleep(for: .seconds(RaceTiming.settled(stepCount: review.raceStepMonths.count)))
+            guard !Task.isCancelled else { return }
+        }
+        raceWinner = RaceWinner(slide: slide, channelId: winner.id)
+    }
+
+    /// The theme color, then each top channel's (and race winner's) color once.
+    private func shareTints(_ review: YearReview) -> [YearReviewShareTint] {
+        var tints = [YearReviewShareTint(id: "theme", color: theme.color, channelId: nil)]
+        var seen: Set<String> = [Self.hex(theme.color)]
+        for channelId in colorChannelIds(review) {
+            guard let color = channelColors[channelId], seen.insert(Self.hex(color)).inserted else { continue }
+            tints.append(YearReviewShareTint(id: channelId, color: color, channelId: channelId))
+        }
+        return tints
+    }
+
+    private static func hex(_ color: Color) -> String {
+        PageColorChoice(color: color).rawValue ?? ""
+    }
+
+    private func colorChannelIds(_ review: YearReview) -> [String] {
+        var ids = review.topChannels.map(\.channelId)
+        for media in YearReviewMedia.allCases {
+            if let id = review.channelRace[media]?.winner?.id, !ids.contains(id) { ids.append(id) }
+        }
+        return ids
+    }
+
+    /// The channels' page colors, as their own pages show them in dark mode.
+    private func resolveChannelColors() async {
+        guard let review = viewModel.review else { return }
+        let resolver = PageColorResolver(imageCacheManager: imageCacheManager, colorScheme: .dark)
+        var colors = channelColors
+        for channelId in colorChannelIds(review) where colors[channelId] == nil {
+            guard let image = viewModel.images[channelId] else { continue }
+            if let chosen = resolver.color(for: image.tint) {
+                colors[channelId] = chosen
+            } else if let url = image.thumbnailUrl {
+                if let cached = resolver.cachedColor(imageUrl: url) {
+                    colors[channelId] = cached
+                } else {
+                    colors[channelId] = await resolver.resolve(imageUrl: url)
+                    guard !Task.isCancelled else { return }
+                }
+            }
+        }
+        channelColors = colors
+    }
+}
+
+private struct RaceWinner {
+    let slide: SlideID
+    let channelId: String
+}
+
+private struct WinnerTrigger: Hashable {
+    let slide: SlideID
+    let skipped: Bool
+}
+
+private struct SlideID: Hashable {
+    let index: Int
+    let media: YearReviewMedia
+    let year: Int
+    let isLoading: Bool
+    let replayCount: Int
+}
+
+private struct SlideProgress {
+    let slide: SlideID?
+    var start = Date.now
+    var done = false
+    var skipped = false
+
+    func finished(skipped: Bool = false) -> SlideProgress {
+        var copy = self
+        copy.done = true
+        copy.skipped = copy.skipped || skipped
+        return copy
+    }
 }
 
 #Preview {

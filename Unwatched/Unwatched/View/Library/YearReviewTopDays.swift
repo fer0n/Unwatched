@@ -30,11 +30,12 @@ struct YearReviewTopDays: View {
                     CountUpText(
                         target: day.time,
                         isOn: isVisible,
+                        skipped: skipped,
                         format: YearReviewFormat.countingHours(target: day.time)
                     )
                     .font(rank == 0 ? .title3 : .body)
                     .opacity(0.8)
-                    .countUp(isVisible, duration: 1.2, delay: 0)
+                    .countUp(isVisible, skipped: skipped, duration: 1.2, delay: 0)
                 }
                 .opacity(isVisible ? (rank == 0 ? 1 : 0.8) : 0)
                 .scaleEffect(isVisible ? 1 : 0.6)

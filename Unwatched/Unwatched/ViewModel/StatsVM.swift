@@ -231,6 +231,7 @@ enum StatsScope: String, CaseIterable, Identifiable {
 struct StatsChannelImage: Sendable {
     let thumbnailUrl: URL?
     let isPodcast: Bool
+    var tint: PageColorChoice = .automatic
 }
 
 extension [String: StatsChannelImage] {

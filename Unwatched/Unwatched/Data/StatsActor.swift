@@ -66,7 +66,11 @@ actor StatsActor: SharedContextActor {
         var images: [String: StatsChannelImage] = [:]
         for sub in subscriptions where sub.youtubePlaylistId == nil {
             guard let key = sub.isPodcast ? sub.subscriptionKey : sub.youtubeChannelId else { continue }
-            images[key] = StatsChannelImage(thumbnailUrl: sub.thumbnailUrl, isPodcast: sub.isPodcast)
+            images[key] = StatsChannelImage(
+                thumbnailUrl: sub.thumbnailUrl,
+                isPodcast: sub.isPodcast,
+                tint: sub.tint
+            )
         }
         return images
     }

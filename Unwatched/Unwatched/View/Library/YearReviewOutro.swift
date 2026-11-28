@@ -9,15 +9,15 @@ import UnwatchedShared
 struct YearReviewOutro: View {
     let review: YearReview
     let images: [String: StatsChannelImage]
+    var bottomInset: CGFloat = 0
 
     var body: some View {
         VStack(spacing: 0) {
-            VStack(spacing: 10) {
-                Text("yearReviewOutro \(String(review.year))")
-                    .font(.system(size: 36, weight: .black))
-                Text("yearReviewOutroSubtitle")
-                    .font(.headline)
-                    .opacity(0.8)
+            // spare space only
+            Spacer(minLength: 0).frame(maxHeight: 56)
+            VStack(spacing: 0) {
+                ReviewCaption(text: Text("yearReview"))
+                YearReviewYear(year: review.year, size: 88)
             }
             .multilineTextAlignment(.center)
             gap
@@ -47,6 +47,7 @@ struct YearReviewOutro: View {
                 gap
                 topChannels
             }
+            Color.clear.frame(height: bottomInset)
         }
     }
 
@@ -113,5 +114,15 @@ struct YearReviewOutro: View {
                 .lineLimit(2)
         }
         .frame(maxWidth: .infinity)
+    }
+}
+
+struct YearReviewYear: View {
+    let year: Int
+    var size: CGFloat = 120
+
+    var body: some View {
+        Text(verbatim: String(year))
+            .reviewNumber(size: size)
     }
 }

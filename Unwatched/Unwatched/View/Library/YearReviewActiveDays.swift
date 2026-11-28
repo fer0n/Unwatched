@@ -11,30 +11,29 @@ struct YearReviewActiveDays: View {
     let isActive: Bool
     var skipped = false
 
-    static let duration = CountUpTiming.total()
+    static func duration(for review: YearReview) -> Double {
+        CountUpTiming.total(duration: fillDuration(review))
+    }
+
+    private static func fillDuration(_ review: YearReview) -> Double {
+        ReviewSchedule.fillDuration(days: review.watchedDays.count)
+    }
 
     @State private var lit = 0
 
     var body: some View {
         VStack(spacing: 16) {
             ReviewCaption(text: Text("yearReviewActiveDays"))
-            CountUpText(target: Double(review.activeDays), isOn: isActive) { Int($0.rounded()).formatted() }
-                .countUp(isActive)
-                .font(.system(size: 64, weight: .black))
-                .minimumScaleFactor(0.5)
-                .lineLimit(1)
-            DurationBar(fraction: isActive ? review.activeDaysShare : 0)
-                .frame(maxWidth: 260)
-                .countUp(isActive)
-            CountUpText(target: review.activeDaysShare, isOn: isActive) {
-                let share = $0.formatted(.percent.precision(.fractionLength(0)))
-                return review.isCurrentYear
-                    ? String(localized: "yearReviewActiveDaysShareSoFar \(share)")
-                    : String(localized: "yearReviewActiveDaysShare \(share)")
+            CountUpText(value: Double(review.activeDays) * progress, final: Double(review.activeDays)) {
+                Int($0.rounded()).formatted()
             }
-            .countUp(isActive)
-            .font(.title3)
-            .opacity(0.8)
+            .reviewNumber(size: 64)
+            .reviewShine(lit > 0 && lit == review.watchedDays.count)
+            DurationBar(fraction: review.activeDaysShare * progress)
+                .frame(maxWidth: 260)
+            CountUpText(value: review.activeDaysShare * progress, final: review.activeDaysShare, format: shareText)
+                .font(.title3)
+                .opacity(0.8)
             YearReviewCalendar(days: review.reviewedDays, heightBudget: 300) { day in
                 guard let index = review.watchedDayOrder[day] else { return 0.08 }
                 return index < lit ? 1 : 0.15
@@ -51,15 +50,24 @@ struct YearReviewActiveDays: View {
         }
     }
 
+    private var progress: Double {
+        Double(lit) / Double(max(review.watchedDays.count, 1))
+    }
+
+    private func shareText(_ share: Double) -> String {
+        let share = share.formatted(.percent.precision(.fractionLength(0)))
+        return review.isCurrentYear
+            ? String(localized: "yearReviewActiveDaysShareSoFar \(share)")
+            : String(localized: "yearReviewActiveDaysShare \(share)")
+    }
+
     private func run() async {
         let count = review.watchedDays.count
         guard count > 0 else { return }
         let steps = min(count, 60)
-        try? await Task.sleep(for: .seconds(0.3))
-        for step in 1...steps {
-            guard !Task.isCancelled else { return }
-            withAnimation(.easeOut(duration: 0.15)) { lit = count * step / steps }
-            try? await Task.sleep(for: .seconds(2.2 / Double(steps)))
+        let step = Self.fillDuration(review) / Double(steps)
+        await ReviewSchedule.run(count: steps, delay: CountUpTiming.delay, step: step) { index in
+            withAnimation(.easeOut(duration: 0.15)) { lit = count * index / steps }
         }
     }
 }

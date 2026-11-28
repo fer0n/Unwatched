@@ -90,23 +90,32 @@ struct YearReviewRace<Leading: View>: View {
         let count = entries.first?.cumulative.count ?? 0
         guard count > 0 else { return }
         let duration = RaceTiming.stepDuration(count)
-        try? await Task.sleep(for: .seconds(0.5))
-        for next in 0..<count {
-            guard !Task.isCancelled else { return }
-            withAnimation(.linear(duration: duration)) { step = next }
-            try? await Task.sleep(for: .seconds(duration))
+        await ReviewSchedule.run(count: count, delay: RaceTiming.startDelay, step: duration) { reached in
+            withAnimation(.linear(duration: duration)) { step = reached - 1 }
         }
-        try? await Task.sleep(for: .seconds(RaceTiming.settleDelay))
+        try? await Task.sleep(for: .seconds(duration + RaceTiming.settleDelay))
         guard !Task.isCancelled else { return }
         withAnimation(.spring(duration: 0.8, bounce: 0.3)) { finished = true }
     }
 }
 
+extension [RaceEntry] {
+    /// Who leads at the last step, ranked like the race's rows.
+    var winner: RaceEntry? {
+        self.min { ($0.total, $1.id) > ($1.total, $0.id) }
+    }
+}
+
 enum RaceTiming {
+    static let startDelay = 0.5
     static let settleDelay = 0.9
 
+    static func settled(stepCount: Int) -> Double {
+        startDelay + Double(stepCount) * stepDuration(stepCount) + settleDelay
+    }
+
     static func duration(stepCount: Int) -> Double {
-        0.5 + Double(stepCount) * stepDuration(stepCount) + settleDelay + 0.8
+        settled(stepCount: stepCount) + 0.8
     }
 
     static func stepDuration(_ count: Int) -> Double {

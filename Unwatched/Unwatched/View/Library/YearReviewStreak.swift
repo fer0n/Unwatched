@@ -18,16 +18,11 @@ struct YearReviewStreak: View {
     var body: some View {
         VStack(spacing: 12) {
             ReviewCaption(text: Text("yearReviewStreak"))
-            Text(YearReviewFormat.days(streakDays.count))
-                .hidden()
-                .overlay {
-                    Text(YearReviewFormat.days(filled))
-                        .transaction { $0.animation = nil }
-                }
-                .font(.system(size: 56, weight: .black))
-                .monospacedDigit()
-                .minimumScaleFactor(0.5)
-                .lineLimit(1)
+            CountUpText(value: Double(filled), final: Double(streakDays.count)) {
+                YearReviewFormat.days(Int($0.rounded()))
+            }
+            .reviewNumber(size: 56)
+            .reviewShine(filled > 0 && filled == streakDays.count)
             if let first = streakDays.first, let last = streakDays.last {
                 Text(dateRange(first, last))
                     .font(.subheadline)
@@ -63,11 +58,16 @@ struct YearReviewStreak: View {
         return lower <= upper ? lower...upper : nil
     }
 
+    /// Month ends among the filled days, which are consecutive.
     private var filledMonthEnds: Int {
         let calendar = YearReviewCalendar.calendar
-        return streakDays.prefix(filled).filter { day in
-            calendar.date(byAdding: .day, value: 1, to: day).map { calendar.component(.day, from: $0) == 1 } ?? false
-        }.count
+        guard let first = streakDays.first,
+              let afterFilled = calendar.date(byAdding: .day, value: filled, to: first) else { return 0 }
+        return calendar.dateComponents([.month], from: monthStart(first), to: monthStart(afterFilled)).month ?? 0
+    }
+
+    private func monthStart(_ date: Date) -> Date {
+        YearReviewCalendar.calendar.dateInterval(of: .month, for: date)?.start ?? date
     }
 
     private func opacity(for day: Date) -> Double {
@@ -85,22 +85,16 @@ struct YearReviewStreak: View {
     }
 
     static func duration(count: Int) -> Double {
-        0.5 + Double(count) * dayStep(count) + 0.2
-    }
-
-    private static func dayStep(_ count: Int) -> Double {
-        min(0.15, 2.8 / Double(max(count, 1)))
+        0.5 + ReviewSchedule.fillDuration(days: count) + 0.2
     }
 
     private func run() async {
         let count = streakDays.count
         guard count > 0 else { return }
-        let step = Self.dayStep(count)
-        try? await Task.sleep(for: .seconds(0.5))
-        for day in 1...count {
-            guard !Task.isCancelled else { return }
-            withAnimation(.easeOut(duration: 0.2)) { filled = day }
-            try? await Task.sleep(for: .seconds(step))
+        let steps = min(count, 60)
+        let step = ReviewSchedule.fillDuration(days: count) / Double(steps)
+        await ReviewSchedule.run(count: steps, delay: 0.5, step: step) { index in
+            withAnimation(.easeOut(duration: 0.2)) { filled = count * index / steps }
         }
     }
 }
