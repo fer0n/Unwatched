@@ -22,7 +22,7 @@ struct YearReviewStreak: View {
                 YearReviewFormat.days(Int($0.rounded()))
             }
             .reviewNumber(size: 56)
-            .reviewShine(filled > 0 && filled == streakDays.count)
+            .reviewShine(filled > 0 && filled == streakDays.count, haptic: !skipped)
             if let first = streakDays.first, let last = streakDays.last {
                 Text(dateRange(first, last))
                     .font(.subheadline)
@@ -93,7 +93,7 @@ struct YearReviewStreak: View {
         guard count > 0 else { return }
         let steps = min(count, 60)
         let step = ReviewSchedule.fillDuration(days: count) / Double(steps)
-        await ReviewSchedule.run(count: steps, delay: 0.5, step: step) { index in
+        await ReviewSchedule.run(count: steps, delay: 0.5, step: step, tick: .dayTick) { index in
             withAnimation(.easeOut(duration: 0.2)) { filled = count * index / steps }
         }
     }

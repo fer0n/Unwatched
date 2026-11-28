@@ -34558,31 +34558,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deine Top-Kanäle"
+            "value" : "Top-Kanäle"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your top channels"
+            "value" : "Top channels"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tus canales favoritos"
+            "value" : "Canales favoritos"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vos chaînes préférées"
+            "value" : "Chaînes préférées"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twoje ulubione kanały"
+            "value" : "Ulubione kanały"
           }
         }
       }

@@ -146,7 +146,7 @@ struct CountUpText: View, Animatable {
     }
 }
 
-private struct ReviewPhase: Hashable {
+struct ReviewPhase: Hashable {
     let isActive: Bool
     let skipped: Bool
 }
@@ -192,12 +192,25 @@ enum ReviewSchedule {
     }
 
     /// Calls `update` with 1 through `count` on a fixed schedule from the start, skipping ahead when late.
+    /// With `tick`, a haptic tap marks each step but the last, played as one pattern on the same schedule.
     @MainActor
-    static func run(count: Int, delay: Double, step: Double, update: (Int) -> Void) async {
+    static func run(
+        count: Int,
+        delay: Double,
+        step: Double,
+        tick: ReviewHaptics.Tap? = nil,
+        update: (Int) -> Void
+    ) async {
         guard count > 0, step > 0 else {
             if count > 0 { update(count) }
             return
         }
+        let taps = tick.map { tick in
+            (0..<(count - 1)).map { index in
+                ReviewHaptics.Tap(time: Double(index) * step, intensity: tick.intensity, sharpness: tick.sharpness)
+            }
+        } ?? []
+        async let haptics: Void = ReviewHaptics.play(taps, after: delay)
         let clock = ContinuousClock()
         let start = clock.now + .seconds(delay)
         var reached = 0
@@ -208,6 +221,7 @@ enum ReviewSchedule {
             reached = min(count, max(reached + 1, Int(elapsed / step) + 1))
             update(reached)
         }
+        await haptics
     }
 }
 
@@ -223,30 +237,7 @@ enum YearReviewReset {
     }
 }
 
-struct LandingHaptic: ViewModifier {
-    let isActive: Bool
-    let delay: Double
-
-    @State private var landed = false
-
-    func body(content: Content) -> some View {
-        content
-            .sensoryFeedback(.impact(weight: .heavy), trigger: landed) { $1 }
-            .task(id: isActive) {
-                landed = false
-                guard isActive else { return }
-                try? await Task.sleep(for: .seconds(delay))
-                guard !Task.isCancelled else { return }
-                landed = true
-            }
-    }
-}
-
 extension View {
-    func landingHaptic(_ isActive: Bool, after delay: Double) -> some View {
-        modifier(LandingHaptic(isActive: isActive, delay: delay))
-    }
-
     func countUp(
         _ isActive: Bool,
         skipped: Bool = false,
@@ -267,6 +258,7 @@ extension View {
 /// A soft warm highlight sweeping across the content, with a short glow, each time `isOn` turns true.
 private struct ReviewShine: ViewModifier {
     let isOn: Bool
+    let haptic: Bool
 
     @State private var sweep = -0.6
     @State private var glow = 0.0
@@ -290,6 +282,10 @@ private struct ReviewShine: ViewModifier {
                 }
                 guard isOn else { return }
                 isShining = true
+                // swells with the glow and fades with it
+                async let swell: Void = haptic
+                    ? ReviewHaptics.swell(duration: 1.1, peakTime: 0.3, peak: 0.55, after: 0.15)
+                    : ()
                 try? await Task.sleep(for: .seconds(0.15))
                 guard !Task.isCancelled else { return }
                 withAnimation(.easeInOut(duration: 1)) { sweep = 1.6 }
@@ -300,6 +296,7 @@ private struct ReviewShine: ViewModifier {
                 try? await Task.sleep(for: .seconds(0.9))
                 guard !Task.isCancelled else { return }
                 isShining = false
+                await swell
             }
     }
 
@@ -327,8 +324,9 @@ private struct ReviewShine: ViewModifier {
 }
 
 extension View {
-    func reviewShine(_ isOn: Bool) -> some View {
-        modifier(ReviewShine(isOn: isOn))
+    /// - Parameter haptic: plays a soft swell with the glow
+    func reviewShine(_ isOn: Bool, haptic: Bool = false) -> some View {
+        modifier(ReviewShine(isOn: isOn, haptic: haptic))
     }
 
     func reviewNumber(size: CGFloat) -> some View {

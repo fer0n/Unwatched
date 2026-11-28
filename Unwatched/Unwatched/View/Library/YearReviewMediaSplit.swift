@@ -36,6 +36,7 @@ struct YearReviewMediaSplit: View {
                         $0.formatted(.percent.precision(.fractionLength(0)))
                     }
                     .countUp(revealed, skipped: skipped, duration: 1.8, delay: 0)
+                    .countUpHaptics(revealed, skipped: skipped, duration: 1.8, delay: 0, ticks: 16)
                     .font(.system(size: 40, weight: .black))
                     Text(podcastsWin ? LocalizedStringKey("yearReviewAudioPodcasts") : "yearReviewVideosLabel")
                         .font(.caption)

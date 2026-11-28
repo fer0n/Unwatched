@@ -62,7 +62,7 @@ struct YearReviewShareSheet: View {
     let tints: [YearReviewShareTint]
 
     @State private var selection: String?
-    @State private var rendered: Image?
+    @State private var rendered: (tintId: String, image: Image)?
 
     private static let previewScale = 0.6
 
@@ -84,18 +84,24 @@ struct YearReviewShareSheet: View {
                 if tints.count > 1 {
                     swatches(selected: tint?.id)
                 }
-                if let rendered {
-                    ShareLink(
-                        item: rendered,
-                        preview: SharePreview(Text("yearReview"), image: rendered)
-                    )
-                    .buttonStyle(.bordered)
-                    .buttonBorderShape(.capsule)
-                    .controlSize(.large)
-                } else {
-                    ProgressView()
-                        .controlSize(.large)
+                Group {
+                    if let rendered, rendered.tintId == tint?.id {
+                        ShareLink(
+                            item: rendered.image,
+                            preview: SharePreview(Text("yearReview"), image: rendered.image)
+                        ) {
+                            YearReviewShareLabel()
+                        }
+                    } else {
+                        // not disabled: dimming reads as a pop-in
+                        Button {
+                            if let tint { render(tint) }
+                        } label: {
+                            YearReviewShareLabel()
+                        }
+                    }
                 }
+                .yearReviewShareButtonStyle()
             }
             .padding()
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -107,10 +113,11 @@ struct YearReviewShareSheet: View {
         }
         .task(id: tint?.id) {
             guard let tint else { return }
-            // waits out the presentation, debounces quick picks
-            try? await Task.sleep(for: .seconds(0.35))
+            // The render is synchronous on main (~story size at 3x): the first one waits until
+            // the sheet has settled so it can't drop frames of the slide-up; later ones debounce picks.
+            try? await Task.sleep(for: .seconds(rendered == nil ? 0.6 : 0.25))
             guard !Task.isCancelled else { return }
-            render(tint.color)
+            render(tint)
         }
         .preferredColorScheme(.dark)
     }
@@ -121,10 +128,10 @@ struct YearReviewShareSheet: View {
             .environment(\.displayScale, displayScale)
     }
 
-    private func render(_ color: Color) {
-        let renderer = ImageRenderer(content: card(color))
+    private func render(_ tint: YearReviewShareTint) {
+        let renderer = ImageRenderer(content: card(tint.color))
         renderer.scale = 3
-        rendered = renderer.cgImage.map { Image(decorative: $0, scale: 1) }
+        rendered = renderer.cgImage.map { (tint.id, Image(decorative: $0, scale: 1)) }
     }
 
     private func swatches(selected: String?) -> some View {
@@ -164,5 +171,48 @@ struct YearReviewShareSheet: View {
                 Circle()
                     .strokeBorder(.white, lineWidth: isSelected ? 2 : 0)
             }
+    }
+}
+
+/// Holds its own sheet state, so presenting the sheet doesn't re-render every slide.
+struct YearReviewShareButton: View {
+    let review: YearReview
+    let images: [String: StatsChannelImage]
+    let tints: [YearReviewShareTint]
+
+    @State private var showShare = false
+
+    var body: some View {
+        Button {
+            showShare = true
+        } label: {
+            YearReviewShareLabel()
+        }
+        .yearReviewShareButtonStyle()
+        .padding(.bottom, 12)
+        .sheet(isPresented: $showShare) {
+            YearReviewShareSheet(review: review, images: images, tints: tints)
+                .presentationDetents([.large])
+                .presentationBackground(Color(white: 0.09))
+                #if os(macOS)
+                .frame(width: 420, height: 640)
+            #endif
+        }
+    }
+}
+
+private struct YearReviewShareLabel: View {
+    var body: some View {
+        Text("yearReviewShare")
+            .font(.headline)
+            .padding(.horizontal, 8)
+    }
+}
+
+private extension View {
+    func yearReviewShareButtonStyle() -> some View {
+        buttonStyle(.bordered)
+            .buttonBorderShape(.capsule)
+            .controlSize(.large)
     }
 }

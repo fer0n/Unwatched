@@ -789,6 +789,7 @@
 		3358897E290BBD2202F28FF2 /* YearReviewConfetti.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3DB01E206B87AD34F20B3D9A /* YearReviewConfetti.swift */; };
 		42B6F47CE41BFE91A4625805 /* YearReviewOutro.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27B95C888EFAA5A70642A20F /* YearReviewOutro.swift */; };
 		9E2F64986744CC376B49E517 /* YearReviewShare.swift in Sources */ = {isa = PBXBuildFile; fileRef = 66F9CC9217CDD08A44B30538 /* YearReviewShare.swift */; };
+		9E2F64986744CC376B49E518 /* YearReviewHaptics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 66F9CC9217CDD08A44B30539 /* YearReviewHaptics.swift */; };
 		A39CB76924386CB25FBAA3A9 /* YearReviewStreak.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4999C7184CA7D9EC2410E26A /* YearReviewStreak.swift */; };
 		E37C85FE2EB4D63445614AC3 /* YearReviewMediaPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4FD43E350A2F9D38D99AEA04 /* YearReviewMediaPicker.swift */; };
 		42797C08CA729C6DD3EA21D7 /* YearReviewActiveDays.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64E8200DD4E403C1F2D2BFD7 /* YearReviewActiveDays.swift */; };
@@ -804,6 +805,7 @@
 		F9521194CBA90F2A82F98997 /* YearReviewConfetti.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3DB01E206B87AD34F20B3D9A /* YearReviewConfetti.swift */; };
 		18856D9772E4712C429E228B /* YearReviewOutro.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27B95C888EFAA5A70642A20F /* YearReviewOutro.swift */; };
 		C7A6628694C305696F1406F7 /* YearReviewShare.swift in Sources */ = {isa = PBXBuildFile; fileRef = 66F9CC9217CDD08A44B30538 /* YearReviewShare.swift */; };
+		C7A6628694C305696F1406F8 /* YearReviewHaptics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 66F9CC9217CDD08A44B30539 /* YearReviewHaptics.swift */; };
 		E9F30F1A24445364EAB444BD /* YearReviewStreak.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4999C7184CA7D9EC2410E26A /* YearReviewStreak.swift */; };
 		806D216E474BDC666835BD1E /* YearReviewMediaPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4FD43E350A2F9D38D99AEA04 /* YearReviewMediaPicker.swift */; };
 		FBBA5C176E4F995009F60B90 /* YearReviewActiveDays.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64E8200DD4E403C1F2D2BFD7 /* YearReviewActiveDays.swift */; };
@@ -1763,6 +1765,7 @@
 		3DB01E206B87AD34F20B3D9A /* YearReviewConfetti.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YearReviewConfetti.swift; sourceTree = "<group>"; };
 		27B95C888EFAA5A70642A20F /* YearReviewOutro.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YearReviewOutro.swift; sourceTree = "<group>"; };
 		66F9CC9217CDD08A44B30538 /* YearReviewShare.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YearReviewShare.swift; sourceTree = "<group>"; };
+		66F9CC9217CDD08A44B30539 /* YearReviewHaptics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YearReviewHaptics.swift; sourceTree = "<group>"; };
 		4999C7184CA7D9EC2410E26A /* YearReviewStreak.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YearReviewStreak.swift; sourceTree = "<group>"; };
 		4FD43E350A2F9D38D99AEA04 /* YearReviewMediaPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YearReviewMediaPicker.swift; sourceTree = "<group>"; };
 		64E8200DD4E403C1F2D2BFD7 /* YearReviewActiveDays.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YearReviewActiveDays.swift; sourceTree = "<group>"; };
@@ -2398,6 +2401,7 @@
 				3DB01E206B87AD34F20B3D9A /* YearReviewConfetti.swift */,
 				27B95C888EFAA5A70642A20F /* YearReviewOutro.swift */,
 				66F9CC9217CDD08A44B30538 /* YearReviewShare.swift */,
+				66F9CC9217CDD08A44B30539 /* YearReviewHaptics.swift */,
 				4999C7184CA7D9EC2410E26A /* YearReviewStreak.swift */,
 				4FD43E350A2F9D38D99AEA04 /* YearReviewMediaPicker.swift */,
 				64E8200DD4E403C1F2D2BFD7 /* YearReviewActiveDays.swift */,
@@ -3950,6 +3954,7 @@
 				F9521194CBA90F2A82F98997 /* YearReviewConfetti.swift in Sources */,
 				18856D9772E4712C429E228B /* YearReviewOutro.swift in Sources */,
 				C7A6628694C305696F1406F7 /* YearReviewShare.swift in Sources */,
+				C7A6628694C305696F1406F8 /* YearReviewHaptics.swift in Sources */,
 				E9F30F1A24445364EAB444BD /* YearReviewStreak.swift in Sources */,
 				806D216E474BDC666835BD1E /* YearReviewMediaPicker.swift in Sources */,
 				FBBA5C176E4F995009F60B90 /* YearReviewActiveDays.swift in Sources */,
@@ -4701,6 +4706,7 @@
 				3358897E290BBD2202F28FF2 /* YearReviewConfetti.swift in Sources */,
 				42B6F47CE41BFE91A4625805 /* YearReviewOutro.swift in Sources */,
 				9E2F64986744CC376B49E517 /* YearReviewShare.swift in Sources */,
+				9E2F64986744CC376B49E518 /* YearReviewHaptics.swift in Sources */,
 				A39CB76924386CB25FBAA3A9 /* YearReviewStreak.swift in Sources */,
 				E37C85FE2EB4D63445614AC3 /* YearReviewMediaPicker.swift in Sources */,
 				42797C08CA729C6DD3EA21D7 /* YearReviewActiveDays.swift in Sources */,
@@ -5182,7 +5188,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 363;
+				CURRENT_PROJECT_VERSION = 364;
 				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -5252,7 +5258,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 363;
+				CURRENT_PROJECT_VERSION = 364;
 				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;

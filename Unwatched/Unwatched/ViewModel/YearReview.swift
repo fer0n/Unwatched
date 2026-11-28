@@ -39,6 +39,11 @@ struct YearReviewSource {
     var tags: [TagChannels] = []
 }
 
+struct RaceStep {
+    let month: Int
+    let monthsElapsed: Double
+}
+
 struct RaceEntry: Identifiable {
     let id: String
     let name: String
@@ -61,8 +66,7 @@ struct YearReview {
     let topVideoChannels: [ChannelStat]
     let channelRace: [YearReviewMedia: [RaceEntry]]
     let tagRace: [RaceEntry]
-    /// Month index of the last day of each race step (a week).
-    let raceStepMonths: [Int]
+    let raceSteps: [RaceStep]
     let months: [WatchTimePoint]
     let topDays: [WatchTimePoint]
     let activeDays: Int
@@ -137,7 +141,7 @@ struct YearReview {
                 .podcasts: channelRace(podcasts, weekly: weekly)
             ],
             tagRace: tagRace(source.tags, weekly: weekly, weekCount: weekCount, images: source.images),
-            raceStepMonths: raceStepMonths(year: year, weekCount: weekCount, dayCount: dayCount, calendar: calendar),
+            raceSteps: raceSteps(year: year, weekCount: weekCount, dayCount: dayCount, calendar: calendar),
             months: months(year: year, entries: yearEntries, calendar: calendar),
             topDays: byDay.sorted { $0.value > $1.value }
                 .prefix(3)
@@ -188,12 +192,16 @@ struct YearReview {
         return weekly.mapValues(cumulative)
     }
 
-    private static func raceStepMonths(year: Int, weekCount: Int, dayCount: Int, calendar: Calendar) -> [Int] {
+    /// One step per week, ending on its last day.
+    private static func raceSteps(year: Int, weekCount: Int, dayCount: Int, calendar: Calendar) -> [RaceStep] {
         guard let start = calendar.date(from: DateComponents(year: year)) else { return [] }
         return (0..<weekCount).map { week in
             let lastDay = min(week * 7 + 6, dayCount - 1)
             let date = calendar.date(byAdding: .day, value: lastDay, to: start) ?? start
-            return calendar.component(.month, from: date) - 1
+            let month = calendar.component(.month, from: date) - 1
+            let day = calendar.component(.day, from: date)
+            let monthLength = calendar.range(of: .day, in: .month, for: date)?.count ?? 30
+            return RaceStep(month: month, monthsElapsed: Double(month) + Double(day) / Double(monthLength))
         }
     }
 

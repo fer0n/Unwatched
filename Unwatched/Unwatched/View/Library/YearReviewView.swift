@@ -19,7 +19,6 @@ struct YearReviewView: View {
     @State private var media = YearReviewMedia.all
     @State private var channelColors: [String: Color] = [:]
     @State private var raceWinner: RaceWinner?
-    @State private var showShare = false
     @FocusState private var isFocused: Bool
 
     var body: some View {
@@ -76,18 +75,8 @@ struct YearReviewView: View {
         .overlay(alignment: .bottom) {
             if card == .topChannels, viewModel.review?.hasBothMedia == true {
                 YearReviewMediaPicker(media: $media, color: theme.color)
-            } else if card == .outro, viewModel.review?.totalTime ?? 0 > 0 {
-                shareButton
-            }
-        }
-        .sheet(isPresented: $showShare) {
-            if let review = viewModel.review {
-                YearReviewShareSheet(review: review, images: viewModel.images, tints: shareTints(review))
-                    .presentationDetents([.large])
-                    .presentationBackground(Color(white: 0.09))
-                    #if os(macOS)
-                    .frame(width: 420, height: 640)
-                #endif
+            } else if card == .outro, let review = viewModel.review, review.totalTime > 0 {
+                YearReviewShareButton(review: review, images: viewModel.images, tints: shareTints(review))
             }
         }
         .sensoryFeedback(.selection, trigger: index)
@@ -289,26 +278,12 @@ extension YearReviewView {
 
     private static let shareButtonHeight: CGFloat = 64
 
-    private var shareButton: some View {
-        Button {
-            showShare = true
-        } label: {
-            Label("yearReviewShare", systemImage: "square.and.arrow.up")
-                .font(.headline)
-                .padding(.horizontal, 8)
-                .padding(.vertical, 4)
-        }
-        .buttonStyle(.bordered)
-        .buttonBorderShape(.capsule)
-        .padding(.bottom, 12)
-    }
-
     /// Tints the background once the channel race settles, right away when skipped.
     private func showRaceWinner(card: YearReviewCard, slide: SlideID, skipped: Bool) async {
         guard card == .topChannels, let review = viewModel.review,
               let winner = review.channelRace[media]?.winner else { return }
         if !skipped {
-            try? await Task.sleep(for: .seconds(RaceTiming.settled(stepCount: review.raceStepMonths.count)))
+            try? await Task.sleep(for: .seconds(RaceTiming.settled(stepCount: review.raceSteps.count)))
             guard !Task.isCancelled else { return }
         }
         raceWinner = RaceWinner(slide: slide, channelId: winner.id)

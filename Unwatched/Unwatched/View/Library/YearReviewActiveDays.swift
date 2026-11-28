@@ -28,7 +28,7 @@ struct YearReviewActiveDays: View {
                 Int($0.rounded()).formatted()
             }
             .reviewNumber(size: 64)
-            .reviewShine(lit > 0 && lit == review.watchedDays.count)
+            .reviewShine(lit > 0 && lit == review.watchedDays.count, haptic: !skipped)
             DurationBar(fraction: review.activeDaysShare * progress)
                 .frame(maxWidth: 260)
             CountUpText(value: review.activeDaysShare * progress, final: review.activeDaysShare, format: shareText)
@@ -66,7 +66,7 @@ struct YearReviewActiveDays: View {
         guard count > 0 else { return }
         let steps = min(count, 60)
         let step = Self.fillDuration(review) / Double(steps)
-        await ReviewSchedule.run(count: steps, delay: CountUpTiming.delay, step: step) { index in
+        await ReviewSchedule.run(count: steps, delay: CountUpTiming.delay, step: step, tick: .dayTick) { index in
             withAnimation(.easeOut(duration: 0.15)) { lit = count * index / steps }
         }
     }

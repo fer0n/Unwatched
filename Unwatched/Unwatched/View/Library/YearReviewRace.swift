@@ -9,7 +9,7 @@ import UnwatchedShared
 struct YearReviewRace<Leading: View>: View {
     let caption: Text
     let entries: [RaceEntry]
-    let stepMonths: [Int]
+    let steps: [RaceStep]
     let isActive: Bool
     var skipped = false
     @ViewBuilder let leading: (RaceEntry, CGFloat) -> Leading
@@ -24,13 +24,17 @@ struct YearReviewRace<Leading: View>: View {
         let longest = max(ranked.first.map(value) ?? 0, 1)
         let hourDigits = YearReviewFormat.digits((entries.map(\.total).max() ?? 0) / 3600)
 
+        let current = steps.indices.contains(step) ? steps[step] : nil
+
         VStack(alignment: .leading, spacing: 18) {
             VStack(spacing: 4) {
                 ReviewCaption(text: caption)
-                Text(step >= 0 && step < stepMonths.count ? YearReviewFormat.monthName(stepMonths[step]) : " ")
+                Text(current.map { YearReviewFormat.monthName($0.month) } ?? " ")
                     .font(.headline)
                     .opacity(finished ? 0 : 0.75)
                     .contentTransition(.numericText())
+                YearProgressStrip(monthsElapsed: current?.monthsElapsed ?? 0)
+                    .padding(.top, 6)
             }
             .frame(maxWidth: .infinity)
 
@@ -96,6 +100,39 @@ struct YearReviewRace<Leading: View>: View {
         try? await Task.sleep(for: .seconds(duration + RaceTiming.settleDelay))
         guard !Task.isCancelled else { return }
         withAnimation(.spring(duration: 0.8, bounce: 0.3)) { finished = true }
+    }
+}
+
+private struct YearProgressStrip: View {
+    var monthsElapsed: Double
+
+    // tiles fill one after another instead of animating independently
+    var animatableData: Double {
+        get { monthsElapsed }
+        set { monthsElapsed = newValue }
+    }
+
+    var body: some View {
+        HStack(spacing: 3) {
+            ForEach(0..<12, id: \.self) { month in
+                let fill = min(max(monthsElapsed - Double(month), 0), 1)
+                VStack(spacing: 4) {
+                    Rectangle()
+                        .fill(.white.opacity(0.2))
+                        .overlay {
+                            Rectangle()
+                                .fill(.white)
+                                .scaleEffect(x: fill, anchor: .leading)
+                        }
+                        .frame(width: 14, height: 10)
+                        .clipShape(.rect(cornerRadius: 3))
+                    Text(verbatim: YearReviewFormat.shortMonthName(month))
+                        .font(.caption2.weight(.semibold))
+                        .opacity(fill > 0 ? 0.75 : 0.35)
+                }
+            }
+        }
+        .accessibilityHidden(true)
     }
 }
 

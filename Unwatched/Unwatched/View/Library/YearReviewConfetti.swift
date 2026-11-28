@@ -33,6 +33,10 @@ struct YearReviewConfetti: View {
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+        .task(id: start) {
+            guard let start else { return }
+            await ReviewHaptics.play(Self.pops, after: start.timeIntervalSinceNow)
+        }
         .task(id: isActive) {
             guard isActive else {
                 await YearReviewReset.afterFade()
@@ -45,6 +49,13 @@ struct YearReviewConfetti: View {
             try? await Task.sleep(for: .seconds(duration))
             if !Task.isCancelled { start = nil }
         }
+    }
+
+    /// Pops after the landing thud, thinning out while pieces keep launching (delays reach 1.6 s).
+    private static let pops: [ReviewHaptics.Tap] = [
+        0.07, 0.11, 0.16, 0.2, 0.25, 0.31, 0.38, 0.46, 0.55, 0.66, 0.8, 0.96, 1.16, 1.4
+    ].enumerated().map { index, time in
+        ReviewHaptics.Tap(time: time, intensity: 0.9 - 0.05 * Double(index), sharpness: 0.75)
     }
 
     private func draw(

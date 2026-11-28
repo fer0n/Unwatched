@@ -64,7 +64,7 @@ struct YearReviewCardView: View {
             YearReviewRace(
                 caption: Text("yearReviewTopChannels"),
                 entries: review.channelRace[media] ?? [],
-                stepMonths: review.raceStepMonths,
+                steps: review.raceSteps,
                 isActive: isActive,
                 skipped: skipped
             ) {
@@ -75,7 +75,7 @@ struct YearReviewCardView: View {
             YearReviewRace(
                 caption: Text("yearReviewTags"),
                 entries: review.tagRace,
-                stepMonths: review.raceStepMonths,
+                steps: review.raceSteps,
                 isActive: isActive,
                 skipped: skipped
             ) { entry, size in
@@ -112,6 +112,7 @@ struct YearReviewCardView: View {
             }
             .reviewNumber(size: 64)
             .countUp(isActive, skipped: skipped, duration: CountUpTiming.totalTimeDuration)
+            .countUpHaptics(isActive, skipped: skipped, duration: CountUpTiming.totalTimeDuration, ticks: 28)
             VStack(spacing: 4) {
                 Text("yearReviewTotalDays \(fullDays(review.totalTime))")
                 Text("yearReviewPerDay \(YearReviewFormat.hours(review.totalTime / Double(max(review.daysInYear, 1))))")
@@ -132,6 +133,7 @@ struct YearReviewCardView: View {
                 stat(caption: Text("yearReviewEpisodes"), value: count(review.episodesWatched))
             }
         }
+        .countUpHaptics(isActive, skipped: skipped)
     }
 
     private func count(_ value: Int) -> some View {
@@ -181,7 +183,7 @@ extension YearReviewCard {
         case .intro, .outro: 0
         case .totalTime: CountUpTiming.total(duration: CountUpTiming.totalTimeDuration)
         case .videos: CountUpTiming.total()
-        case .topChannels, .tags: RaceTiming.duration(stepCount: review.raceStepMonths.count)
+        case .topChannels, .tags: RaceTiming.duration(stepCount: review.raceSteps.count)
         case .mediaSplit: YearReviewMediaSplit.duration
         case .busiestMonth: YearReviewBusiestMonth.duration(busiest: review.busiestMonthIndex)
         case .topDays: YearReviewTopDays.duration(count: review.topDays.count)
