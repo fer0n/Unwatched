@@ -69,7 +69,7 @@ public struct VideoCrawler {
     public static func loadFeedFromRSS(
         url: URL,
         ignoreCache: Bool = false
-    ) async throws -> (videos: [SendableVideo], showImageUrl: URL?) {
+    ) async throws -> (videos: [SendableVideo], showImageUrl: URL?, subscriptionTitle: String?) {
         let episodeLimit = Const.podcastRefreshEpisodeLimit
         let knownPrivacy = PodcastFeedPrivacy.isPrivate(url)
         let data = try await fetchFeedData(
@@ -88,7 +88,7 @@ public struct VideoCrawler {
                 PodcastFeedPrivacy.remember(feed.isPrivateFeed, for: url)
             }
             PodcastEpisodeCache.store(feed.episodes, feedUrl: url)
-            return (feed.episodes, feed.subscription.thumbnailUrl)
+            return (feed.episodes, feed.subscription.thumbnailUrl, nil)
         }
         let rssParserDelegate = parseFeedData(data: data, limitVideos: nil)
         guard hasUsableResult(rssParserDelegate) else {
@@ -102,7 +102,8 @@ public struct VideoCrawler {
             }
             return video
         }
-        return (videos, nil)
+        let title = rssParserDelegate.subscriptionInfo?.title ?? ""
+        return (videos, nil, title.isEmpty ? nil : title)
     }
 
     /// Parses a podcast feed in full into the local episode cache, for the show's list to page through.

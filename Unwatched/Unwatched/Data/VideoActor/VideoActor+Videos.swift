@@ -13,6 +13,7 @@ struct FetchResult: Sendable {
     var isFallback = false
     /// The feed's own cover; search artwork is capped at 600px
     var showImageUrl: URL?
+    var subscriptionTitle: String?
 
     /// Watch Later depends on this device's YouTube login, so it stays off the synced row and the outage count
     var outcome: [FetchOutcome] {
@@ -263,6 +264,7 @@ actor VideoActor: SharedContextActor {
         _ sub: SendableSubscription,
         _ videos: [SendableVideo],
         showImageUrl: URL? = nil,
+        subscriptionTitle: String? = nil,
         defaultPlacement: DefaultVideoPlacement,
         catchUp: FeedFallbackState.CatchUp? = nil
     ) async -> (loadedVideos: [Video], addedVideos: [Video]) {
@@ -272,6 +274,9 @@ actor VideoActor: SharedContextActor {
         }
         // before the episodes: their old art may have become the show's cover
         subModel.replaceThumbnail(with: showImageUrl, replaced: &replacedCovers)
+        if let subscriptionTitle, subModel.title != subscriptionTitle {
+            subModel.title = subscriptionTitle
+        }
         // network below: hold values and ids, not models
         let subId = subModel.persistentModelID
         let channelId = subModel.youtubeChannelId
@@ -432,6 +437,7 @@ extension VideoActor {
             fetched.sub,
             fetched.videos,
             showImageUrl: fetched.showImageUrl,
+            subscriptionTitle: fetched.subscriptionTitle,
             defaultPlacement: placementInfo,
             catchUp: finishFallback(after: fetched)
         )

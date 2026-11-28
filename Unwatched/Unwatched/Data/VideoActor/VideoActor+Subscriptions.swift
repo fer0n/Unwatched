@@ -113,7 +113,13 @@ extension VideoActor {
         }
         do {
             let feed = try await VideoCrawler.loadFeedFromRSS(url: url, ignoreCache: ignoreCache)
-            return FetchResult(sub: sub, videos: feed.videos, errorMessage: nil, showImageUrl: feed.showImageUrl)
+            return FetchResult(
+                sub: sub,
+                videos: feed.videos,
+                errorMessage: nil,
+                showImageUrl: feed.showImageUrl,
+                subscriptionTitle: feed.subscriptionTitle
+            )
         } catch {
             if Task.isCancelled {
                 throw error
