@@ -15,6 +15,7 @@ struct PlayerEmbedded: View {
     @Environment(SheetPositionReader.self) var sheetPos
     @Environment(NavigationManager.self) var navManager
     @Environment(PlayerManager.self) var player
+    @Environment(FullscreenVideoLayout.self) private var videoLayout: FullscreenVideoLayout?
 
     @Binding var autoHideVM: AutoHideVM
     @Binding var overlayVM: OverlayFullscreenVM
@@ -79,6 +80,7 @@ struct PlayerEmbedded: View {
                 ScrubberThumbnailOverlay()
             }
         }
+        .clipShape(ZoomedVideoClip(unbounded: false))
         .scaleEffect(customControlsActive ? videoZoom : 1.0)
         .offset(customControlsActive ? panOffset : .zero)
         #elseif os(visionOS)
@@ -86,10 +88,7 @@ struct PlayerEmbedded: View {
         ScrubberThumbnailOverlay()
         }
         #endif
-        .clipShape(RoundedRectangle(
-                    cornerRadius: Const.videoPlayerCornerRadius,
-                    style: .continuous)
-        )
+        .clipShape(ZoomedVideoClip(unbounded: fillsScreen))
         #if os(iOS)
         .modifier(PlayerGestureOverlay(
             handleSwipe: handleSwipe,
@@ -103,7 +102,8 @@ struct PlayerEmbedded: View {
             zoom: $videoZoom,
             offset: $panOffset,
             isGesturing: $isTwoFingerGesturing,
-            enabled: customUI
+            enabled: customUI,
+            canFillScreen: true
         ))
         #elseif os(visionOS)
         .modifier(PlayerGestureOverlay())
@@ -169,6 +169,14 @@ struct PlayerEmbedded: View {
             || (!customUI && player.tallFullscreenActive)
             || (!sheetPos.isMinimumSheet && navManager.showMenu)
             || navManager.playerTab == .chapterDescription
+    }
+
+    private var fillsScreen: Bool {
+        #if os(iOS)
+        customControlsActive && videoLayout?.canFill == true
+        #else
+        false
+        #endif
     }
 
     #if os(iOS)

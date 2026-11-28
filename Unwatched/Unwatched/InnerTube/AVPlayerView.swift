@@ -13,6 +13,7 @@ struct AVPlayerView: View {
     @Environment(PlayerManager.self) var player
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.modelContext) private var modelContext
+    @Environment(FullscreenVideoLayout.self) private var videoLayout: FullscreenVideoLayout?
     @AppStorage(Const.pipAutoEnable) private var pipAutoEnable = true
 
     var handleVideoEnded: () -> Void
@@ -85,7 +86,11 @@ struct AVPlayerView: View {
         videoPlayerView
             .scaleEffect(videoZoom)
             .offset(x: panOffset.width, y: panOffset.height)
-            .clipShape(Self.surfaceShape)
+            .clipShape(ZoomedVideoClip(unbounded: fillsScreen))
+    }
+
+    private var fillsScreen: Bool {
+        hideMiniPlayer && !plainArtwork && !isAudioOnly && videoLayout?.canFill == true
     }
 
     private func zoomPan(enabled: Bool, resetsOnEnd: Bool = false) -> ZoomPanModifier {
@@ -93,7 +98,8 @@ struct AVPlayerView: View {
                         offset: $panOffset,
                         isGesturing: $isTwoFingerGesturing,
                         enabled: enabled,
-                        resetsOnEnd: resetsOnEnd)
+                        resetsOnEnd: resetsOnEnd,
+                        canFillScreen: !plainArtwork && !isAudioOnly)
     }
 
     private var isAudioOnly: Bool {

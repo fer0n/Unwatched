@@ -33,6 +33,7 @@ struct PlayerView: View {
     /// `playerType` is what the user picked; `activeType` is what's on screen while a switch to or
     /// from the native player warms up.
     @State var switchManager = PlayerSwitchManager.shared
+    @State var videoLayout = FullscreenVideoLayout()
 
     var landscapeFullscreen = true
     var enableHideControls: Bool
@@ -96,7 +97,7 @@ struct PlayerView: View {
                     .environment(\.layoutDirection, .leftToRight)
                 }
 
-                if layoutMode == .landscapeFullscreen && showSideControls {
+                if showSideControlsInLayout {
                     FullscreenPlayerControlsWrapper(
                         autoHideVM: $autoHideVM,
                         sleepTimerVM: sleepTimerVM,
@@ -112,6 +113,11 @@ struct PlayerView: View {
             .frame(maxWidth: !showSideControls
                     ? .infinity
                     : nil)
+            // the side column used to stretch this to full height, which centers the video vertically
+            .frame(maxHeight: showSideControlsFloating ? .infinity : nil)
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: {
+                videoLayout.frame = $0
+            }
             .overlay(alignment: .trailing) {
                 if showTallFullscreenOverlay {
                     FullscreenPlayerControls(
@@ -149,6 +155,29 @@ struct PlayerView: View {
             .onChange(of: landscapeFullscreen, initial: true) {
                 sheetPos.landscapeFullscreen = landscapeFullscreen
             }
+        }
+        // outside the video's layout: the column overlays the video when it leaves no room beside it
+        .overlay {
+            if showSideControlsFloating {
+                FullscreenPlayerControlsWrapper(
+                    autoHideVM: $autoHideVM,
+                    sleepTimerVM: sleepTimerVM,
+                    showLeft: showLeft,
+                    videoLayout: videoLayout)
+            }
+        }
+        .background {
+            GeometryReader { geometry in
+                Color.clear
+                    .onChange(of: geometry.frame(in: .global), initial: true) { _, screen in
+                        videoLayout.screen = screen
+                    }
+            }
+            .ignoresSafeArea()
+        }
+        .environment(videoLayout)
+        .onChange(of: layoutMode == .landscapeFullscreen, initial: true) { _, canFill in
+            videoLayout.canFill = canFill
         }
         .onChange(of: !player.unstarted || player.video == nil) { _, done in
             if done { player.endVideoTransition() }
@@ -218,6 +247,15 @@ struct PlayerView: View {
 
     var showSideControls: Bool {
         showFullscreenControls && landscapeControlBand == nil
+    }
+
+    var showSideControlsInLayout: Bool {
+        layoutMode == .landscapeFullscreen && showSideControls
+            && player.embeddingDisabled && switchManager.activeType != .native
+    }
+
+    var showSideControlsFloating: Bool {
+        layoutMode == .landscapeFullscreen && showSideControls && !showSideControlsInLayout
     }
 
     var showFullscreenControls: Bool {
