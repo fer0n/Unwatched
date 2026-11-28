@@ -121,16 +121,11 @@ extension RefreshManager {
 
     /// An empty backup would hide the real ones from `WelcomeBack`
     private func shouldAutoBackup() async -> Bool {
-        let defaults = UserDefaults.standard
-        if defaults.bool(forKey: Const.onboardingCompleted) && !defaults.bool(forKey: Const.backupOnlyWithContent) {
+        if UserDefaults.standard.bool(forKey: Const.onboardingCompleted) {
             return true
         }
         let totals = try? await SyncTotals.counted(in: DataProvider.shared.container)
-        let hasContent = (totals?.total ?? 1) > 0
-        if hasContent {
-            defaults.removeObject(forKey: Const.backupOnlyWithContent)
-        }
-        return hasContent
+        return (totals?.total ?? 1) > 0
     }
 
     func executeAutoRefresh() async {
