@@ -12,17 +12,14 @@ struct QueueTagMenu: View {
 
     var body: some View {
         Menu {
-            Picker(selection: $selection) {
-                Label("allVideos", systemImage: "list.bullet")
-                    .tag(Tag?.none)
-                ForEach(tags) { tag in
-                    Label(tag.name, systemImage: tag.displaySymbol)
-                        .tag(Optional(tag))
-                }
-            } label: {
-                EmptyView()
+            CheckmarkToggle("allVideos", systemImage: "list.bullet", isOn: selection == nil) {
+                selection = nil
             }
-            .pickerStyle(.inline)
+            ForEach(tags) { tag in
+                CheckmarkToggle(tag.name, systemImage: tag.displaySymbol, isOn: selection == tag) {
+                    selection = tag
+                }
+            }
         } label: {
             if let selection {
                 Label(selection.name, systemImage: selection.displaySymbol)

@@ -74,10 +74,9 @@ struct InboxCardChapters: View {
             Button("setPositionHere", systemImage: "arrow.forward.to.line") {
                 player.setPosition(to: chapter, of: video)
             }
-            Toggle("skipThisChapter", systemImage: "forward", isOn: Binding(
-                get: { !chapter.isActive },
-                set: { _ in player.toggleChapter(chapter, of: video) }
-            ))
+            CheckmarkToggle("skipThisChapter", systemImage: "forward", isOn: !chapter.isActive) {
+                player.toggleChapter(chapter, of: video)
+            }
         }
         .sensoryFeedback(Const.sensoryFeedback, trigger: toggleHaptic)
         .accessibilityLabel(chipLabel(for: chapter, separator: ", "))

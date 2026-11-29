@@ -25,7 +25,7 @@ struct QueueTagMenu<MenuLabel: View>: View {
             Group {
                 if hasQuickSwitch {
                     Menu {
-                        picker
+                        tagChoices
                     } label: {
                         label(symbol)
                     } primaryAction: {
@@ -33,7 +33,7 @@ struct QueueTagMenu<MenuLabel: View>: View {
                     }
                 } else {
                     Menu {
-                        picker
+                        tagChoices
                     } label: {
                         label(symbol)
                     }
@@ -45,18 +45,26 @@ struct QueueTagMenu<MenuLabel: View>: View {
         }
     }
 
-    private var picker: some View {
-        @Bindable var navManager = navManager
-
-        return Picker("filterByTag", selection: $navManager.queueTag.animation(.snappy)) {
-            Label("allVideos", systemImage: Const.allVideosViewSF)
-                .tag(QueueTagSelection.all)
-            ForEach(tags) { tag in
-                Label(tag.name, systemImage: tag.displaySymbol)
-                    .tag(QueueTagSelection.tag(tag.persistentModelID))
+    @ViewBuilder private var tagChoices: some View {
+        CheckmarkToggle(
+            "allVideos",
+            systemImage: Const.allVideosViewSF,
+            isOn: navManager.queueTag == .all
+        ) {
+            select(.all)
+        }
+        ForEach(tags) { tag in
+            let selection = QueueTagSelection.tag(tag.persistentModelID)
+            CheckmarkToggle(tag.name, systemImage: tag.displaySymbol, isOn: navManager.queueTag == selection) {
+                select(selection)
             }
         }
-        .pickerStyle(.inline)
+    }
+
+    private func select(_ selection: QueueTagSelection) {
+        withAnimation(.snappy) {
+            navManager.queueTag = selection
+        }
     }
 
     private var symbol: String {

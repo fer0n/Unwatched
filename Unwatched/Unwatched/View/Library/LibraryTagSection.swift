@@ -112,9 +112,7 @@ struct QuickSwitchToggle: View {
     @Binding var isOn: Bool
 
     var body: some View {
-        Toggle(isOn: $isOn) {
-            Label("quickSwitch", systemImage: Const.tagSF)
-        }
+        CheckmarkToggle("quickSwitch", systemImage: Const.tagSF, isOn: $isOn)
     }
 }
 

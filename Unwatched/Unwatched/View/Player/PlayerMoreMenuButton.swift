@@ -258,9 +258,7 @@ struct PlayerMoreMenuContent: View {
         }
 
         #if os(visionOS)
-        Toggle(isOn: $surroundingEffect) {
-            Label("surroundingEffect", systemImage: "circle.lefthalf.filled")
-        }
+        CheckmarkToggle("surroundingEffect", systemImage: "circle.lefthalf.filled", isOn: $surroundingEffect)
         #endif
     }
 
@@ -275,26 +273,19 @@ struct PlayerMoreMenuContent: View {
     }
 
     var airPlayHDToggle: some View {
-        Toggle(isOn: Binding(
+        CheckmarkToggle("airplayHD", systemImage: "airplay.video", isOn: Binding(
             get: { player.airplayHD && player.airplayHDApplies },
             set: { player.setAirplayHD($0) }
-        )) {
-            Label("airplayHD", systemImage: "airplay.video")
-        }
+        ))
         .disabled(!player.airplayHDApplies)
     }
     #endif
 
     var captionsToggle: some View {
-        Toggle(isOn: Binding(
-            get: { player.captionsOn },
-            set: { _ in
-                player.toggleCaptions()
-                hapticToggle.toggle()
-                Signal.interaction("Player.MoreMenu", "captions")
-            }
-        )) {
-            Label("captions", systemImage: "captions.bubble")
+        CheckmarkToggle("captions", systemImage: "captions.bubble", isOn: player.captionsOn) {
+            player.toggleCaptions()
+            hapticToggle.toggle()
+            Signal.interaction("Player.MoreMenu", "captions")
         }
     }
 
