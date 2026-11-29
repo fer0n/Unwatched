@@ -88,6 +88,7 @@ struct CopyUrlOptions: View {
                 }
             } label: {
                 Text("playlist")
+                iconPlaceholder
             }
         }
     }
@@ -111,8 +112,17 @@ struct CopyUrlOptions: View {
                 copyUrl(url, "timestamp")
             } label: {
                 Text("videoAtTimestamp")
+                iconPlaceholder
             }
         }
+    }
+
+    // Workaround: iOS 27 menus stopped indenting icon-less rows; remove once fixed
+    @ViewBuilder
+    var iconPlaceholder: some View {
+        #if os(iOS)
+        Image(size: CGSize(width: 1, height: 1)) { _ in }
+        #endif
     }
 
     func copyUrl(_ url: String, _ option: String) {
