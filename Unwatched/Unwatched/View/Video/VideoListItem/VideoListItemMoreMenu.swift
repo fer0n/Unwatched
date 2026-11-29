@@ -7,6 +7,8 @@ import SwiftUI
 import UnwatchedShared
 
 struct VideoListItemMoreMenuView: View {
+    @AppStorage(Const.themeColor) var theme = ThemeColor()
+    @Environment(\.pageForegroundColor) var pageForegroundColor
     @AppStorage(Const.browserDisplayMode) var browserDisplayMode: BrowserDisplayMode = .inApp
 
     var videoData: VideoData
@@ -160,7 +162,11 @@ struct VideoListItemMoreMenuView: View {
         }
         // swipe actions fill their symbols; the entries pick their own variant
         .environment(\.symbolVariants, .none)
+        #if os(macOS)
         .tint(Color.automaticBlack)
+        #else
+        .tint(pageForegroundColor ?? theme.color)
+        #endif
     }
 
     var shareUrl: URL? {

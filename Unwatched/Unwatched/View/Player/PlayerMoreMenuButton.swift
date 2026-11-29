@@ -8,6 +8,11 @@ import UnwatchedShared
 import SwiftData
 
 struct PlayerMoreMenuButton<Content>: View where Content: View {
+    @Environment(PlayerManager.self) var player
+    @Environment(ImageCacheManager.self) var imageCacheManager
+    @Environment(\.colorScheme) var colorScheme
+    @Environment(\.originalColorScheme) var originalColorScheme
+    @State var channelColor: Color?
     @State var hapticToggle = false
     @State var flashSymbol: String?
 
@@ -26,6 +31,7 @@ struct PlayerMoreMenuButton<Content>: View where Content: View {
                 hapticToggle: $hapticToggle,
                 flashSymbol: $flashSymbol,
                 sleepTimerVM: $sleepTimerVM,
+                channelColor: channelColor,
                 showClear: showClear,
                 showWatched: showWatched,
                 isCircleVariant: isCircleVariant
@@ -47,10 +53,28 @@ struct PlayerMoreMenuButton<Content>: View where Content: View {
         #endif
         .menuIndicator(.hidden)
         .environment(\.menuOrder, .fixed)
+        .task(id: "\(player.video?.youtubeId ?? "")-\(menuColorScheme)") {
+            channelColor = await resolveChannelColor()
+        }
         .sensoryFeedback(Const.sensoryFeedback, trigger: hapticToggle)
         .help("moreOptions")
         .accessibilityLabel(String(localized: "moreOptions"))
         .accessibilityValue(sleepTimerVM.remainingText.map { String(localized: "sleepTimer\($0)") } ?? "")
+    }
+
+    // the player forces dark, but menus follow the app's appearance
+    var menuColorScheme: ColorScheme {
+        originalColorScheme ?? colorScheme
+    }
+
+    func resolveChannelColor() async -> Color? {
+        guard let video = player.video else { return nil }
+        let resolver = PageColorResolver(imageCacheManager: imageCacheManager, colorScheme: menuColorScheme)
+        if let chosen = resolver.color(for: video.channelColorChoice) {
+            return resolver.iconColor(for: chosen)
+        }
+        guard let imageUrl = video.channelColorImageUrl else { return nil }
+        return resolver.iconColor(for: await resolver.resolve(imageUrl: imageUrl))
     }
 
     var transition: ContentTransition {
@@ -101,6 +125,7 @@ struct PlayerMoreMenuButton<Content>: View where Content: View {
 
 /// Entries of the player's more menu, kept apart from the button so they're only built on demand.
 struct PlayerMoreMenuContent: View {
+    @AppStorage(Const.themeColor) var theme = ThemeColor()
     @AppStorage(Const.surroundingEffect) var surroundingEffect = true
     @AppStorage(Const.playerType) var playerType: PlayerTypeSetting = .youtubeEmbedded
     @AppStorage(Const.browserDisplayMode) var browserDisplayMode: BrowserDisplayMode = .inApp
@@ -113,6 +138,7 @@ struct PlayerMoreMenuContent: View {
     @Binding var hapticToggle: Bool
     @Binding var flashSymbol: String?
     @Binding var sleepTimerVM: SleepTimerViewModel
+    var channelColor: Color?
 
     var showClear = false
     var showWatched = false
@@ -140,6 +166,9 @@ struct PlayerMoreMenuContent: View {
 
             linksSection
         }
+        #if !os(macOS)
+        .tint(channelColor ?? theme.color)
+        #endif
     }
 
     @ViewBuilder var playbackSection: some View {
@@ -420,4 +449,5 @@ struct PlayerMoreMenuContent: View {
     }
     .environment(PlayerManager.getDummy())
     .environment(NavigationManager())
+    .environment(ImageCacheManager())
 }
