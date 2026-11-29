@@ -46,7 +46,7 @@ struct CopyUrlOptions: View {
         let toggle = Button {
             copyAppUrl.toggle()
         } label: {
-            Text("appUrl")
+            Text("appUrlMenu")
             Text("appUrlSubtitle")
             Image(systemName: copyAppUrl ? "checkmark.square.fill" : "square")
         }

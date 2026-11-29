@@ -1791,6 +1791,40 @@
         }
       }
     },
+    "appUrlMenu" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App-Links"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App Links"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enlaces de la app"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liens de l’app"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Linki aplikacji"
+          }
+        }
+      }
+    },
     "appUrlSubtitle" : {
       "localizations" : {
         "de" : {
@@ -32483,31 +32517,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Video mit Zeitstempel"
+            "value" : "Mit Zeitstempel"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Timestamped Video"
+            "value" : "Timestamped"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Video con marca de tiempo"
+            "value" : "Con marca de tiempo"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vidéo horodatée"
+            "value" : "Horodaté"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wideo z oznaczonym czasem"
+            "value" : "Z oznaczeniem czasu"
           }
         }
       }
