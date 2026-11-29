@@ -84,8 +84,7 @@ struct VideoListItemSwipeActionsModifier: ViewModifier {
             )
             #if os(iOS)
             .menuOrder(.priority) // <- not working inside lists
-            #endif
-            .symbolVariant(.fill)
+        #endif
     }
 }
 

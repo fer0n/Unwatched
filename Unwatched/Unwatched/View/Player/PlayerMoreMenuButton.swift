@@ -321,24 +321,21 @@ struct PlayerMoreMenuContent: View {
             navManager.showDeferDateSelector = true
             Signal.interaction("Player.MoreMenu", "defer")
         } label: {
-            Text("deferVideo")
-            Image(systemName: "clock.fill")
-                .padding(5)
+            if let deferDate = player.video?.deferDate {
+                Text("deferredUntil \(deferDate.formatted(.dateTime.day().month(.abbreviated)))")
+                Image(systemName: "clock.fill")
+            } else {
+                Text("deferVideo")
+                Image(systemName: "clock")
+            }
         }
     }
 
     var bookmarkButton: some View {
         Button(action: toggleBookmark) {
             let isBookmarked = player.video?.bookmarkedDate != nil
-            if isBookmarked {
-                Text("removeBookmark")
-            } else {
-                Text("addBookmark")
-            }
-            Image(systemName: isBookmarked
-                    ? "bookmark.slash.fill"
-                    : "bookmark.fill")
-                .contentTransition(.symbolEffect(.replace))
+            Text(isBookmarked ? "bookmarked" : "addBookmark")
+            Image(systemName: isBookmarked ? "bookmark.fill" : "bookmark")
         }
     }
 
@@ -348,9 +345,8 @@ struct PlayerMoreMenuContent: View {
         return Button {
             toggleYoutubeLike(youtubeId, like: !isLiked)
         } label: {
-            Text(isLiked ? "removeLike" : "like")
+            Text(isLiked ? "liked" : "like")
             Image(systemName: isLiked ? "hand.thumbsup.fill" : "hand.thumbsup")
-                .contentTransition(.symbolEffect(.replace))
         }
         .disabled(likes.isPending(youtubeId))
     }

@@ -40,7 +40,7 @@ struct VideoListItemMoreMenuView: View {
     private var viewPlaylistButton: some View {
         if let playlistAction {
             Button(action: playlistAction) {
-                Label("viewPlaylist", systemImage: "rectangle.stack")
+                Label("viewPlaylist", systemImage: "rectangle.stack.fill")
             }
         }
     }
@@ -90,16 +90,16 @@ struct VideoListItemMoreMenuView: View {
 
             Button(action: toggleBookmark) {
                 if videoData.bookmarkedDate != nil {
-                    Label("removeBookmark", systemImage: "bookmark.slash.fill")
+                    Label("bookmarked", systemImage: "bookmark.fill")
                 } else {
-                    Label("addBookmark", systemImage: "bookmark.fill")
+                    Label("addBookmark", systemImage: "bookmark")
                 }
             }
             Button(action: toggleIsNew) {
                 if videoData.isNew == true {
-                    Label("removeIsNew", systemImage: Const.removeNewSF)
+                    Label("statusNew", systemImage: "circle.fill")
                 } else {
-                    Label("addIsNew", systemImage: "circle.fill")
+                    Label("addIsNew", systemImage: "circle")
                 }
             }
             if config.watched ?? (videoData.watchedDate != nil) {
@@ -110,16 +110,24 @@ struct VideoListItemMoreMenuView: View {
                 }
             }
 
-            VideoTagMenu(videoData: videoData)
-
             if let deferVideo {
-                Button("deferVideo", systemImage: "clock", action: deferVideo)
+                Button(action: deferVideo) {
+                    if let deferDate = videoData.deferDate {
+                        Label("deferredUntil \(deferDate.formatted(.dateTime.day().month(.abbreviated)))",
+                              systemImage: "clock.fill")
+                    } else {
+                        Label("deferVideo", systemImage: "clock")
+                    }
+                }
             }
+
+            VideoTagMenu(videoData: videoData)
+                .symbolVariant(.fill)
 
             Divider()
 
             if videoData.hasInboxEntry != true {
-                Button("moveToInbox", systemImage: "tray.and.arrow.down", action: moveToInbox)
+                Button("moveToInbox", systemImage: "tray.and.arrow.down.fill", action: moveToInbox)
             }
 
             if browserDisplayMode != .disabled, let url = videoData.url {
@@ -131,6 +139,7 @@ struct VideoListItemMoreMenuView: View {
 
             if let shareUrl {
                 ShareLink(item: shareUrl)
+                    .symbolVariant(.fill)
             }
 
             if let clearList {
@@ -144,12 +153,13 @@ struct VideoListItemMoreMenuView: View {
                 ConfirmableMenuButton(helperText: "reallyDeleteVideo") {
                     deleteVideo()
                 } label: {
-                    Label("delete", systemImage: "trash")
+                    Label("delete", systemImage: "trash.fill")
                         .foregroundStyle(.red, .red, .red)
                 }
             }
         }
-        .symbolVariant(.fill)
+        // swipe actions fill their symbols; the entries pick their own variant
+        .environment(\.symbolVariants, .none)
         .tint(Color.automaticBlack)
     }
 
