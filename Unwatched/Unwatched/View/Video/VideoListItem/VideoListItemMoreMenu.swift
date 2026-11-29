@@ -112,14 +112,14 @@ struct VideoListItemMoreMenuView: View {
 
             VideoTagMenu(videoData: videoData)
 
+            if let deferVideo {
+                Button("deferVideo", systemImage: "clock", action: deferVideo)
+            }
+
             Divider()
 
             if videoData.hasInboxEntry != true {
                 Button("moveToInbox", systemImage: "tray.and.arrow.down", action: moveToInbox)
-            }
-
-            if let deferVideo {
-                Button("deferVideo", systemImage: "clock", action: deferVideo)
             }
 
             if browserDisplayMode != .disabled, let url = videoData.url {

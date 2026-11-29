@@ -161,6 +161,13 @@ import UnwatchedShared
     }
 
     @MainActor
+    func reloadIfShowing(youtubeId: String) {
+        guard let webView, let url = webView.url,
+              UrlService.getYoutubeIdFromUrl(url: url) == youtubeId else { return }
+        webView.reload()
+    }
+
+    @MainActor
     func stopPlayback() {
         guard let webView else {
             return

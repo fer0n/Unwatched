@@ -120,110 +120,119 @@ struct PlayerMoreMenuContent: View {
 
     var body: some View {
         Group {
-            #if !os(visionOS)
-            SleepTimer(viewModel: $sleepTimerVM)
-            #endif
+            playbackSection
+            Divider()
 
-            if playerType == .native && player.availableAudioLanguages.count > 1 {
-                Menu {
-                    ForEach(player.availableAudioLanguages, id: \.code) { lang in
-                        Button {
-                            player.setAudioLanguage(lang.code)
-                            Signal.interaction("Player.MoreMenu", "audioLanguage")
-                        } label: {
-                            if lang.code == player.selectedAudioLanguage {
-                                Label(lang.name, systemImage: "checkmark")
-                            } else {
-                                Text(lang.name)
-                            }
-                        }
-                    }
-                } label: {
-                    Label("audioLanguage", systemImage: "globe")
-                }
-            }
-
-            if playerType == .native && player.availableVideoQualities.count > 1 {
-                Menu {
-                    ForEach(player.availableVideoQualities, id: \.height) { quality in
-                        Button {
-                            player.setVideoQuality(quality.height)
-                            Signal.interaction("Player.MoreMenu", "videoQuality")
-                        } label: {
-                            if quality.height == player.selectedVideoQuality {
-                                Label(quality.label, systemImage: "checkmark")
-                            } else {
-                                Text(quality.label)
-                            }
-                        }
-                    }
-                } label: {
-                    Label("videoQuality", systemImage: "film.fill")
-                }
-            }
-
-            if let video = player.video {
-                CopyUrlOptions(
-                    video: video,
-                    getTimestamp: getTimestamp
-                ) {
-                    hapticToggle.toggle()
-                    flashSymbol = isCircleVariant ? "checkmark.circle.fill" : "checkmark"
-                }
+            if showClear || showWatched {
+                ExtendedPlayerActions(
+                    showClear: showClear,
+                    showWatched: showWatched
+                )
+                Divider()
             }
 
             bookmarkButton
+            if let video = player.video, !video.isPodcast {
+                youtubeLikeButton(video.youtubeId)
+            }
             deferDateButton
-            if player.showsCaptionControls {
-                if let captions = player.captions, captions.tracks.count > 1 {
-                    captionLanguageMenu(captions)
-                } else {
-                    captionsToggle
-                }
-            }
-
-            Divider()
-            ExtendedPlayerActions(
-                showClear: showClear,
-                showWatched: showWatched
-            )
-
-            Divider()
-            // a podcast episode plays natively whatever the setting says
-            if !preferPlayerType, player.video?.isPodcast != true {
-                Menu {
-                    PlayerTypeMenuContent()
-                } label: {
-                    Label("playerType", systemImage: playerType.systemImage)
-                }
-            }
-            #if os(iOS)
-            if preferPlayerType {
-                airPlayButton
-                airPlayHDToggle
-            }
-            #endif
-            ReloadPlayerButton()
             Divider()
 
-            if browserDisplayMode != .disabled, let url = player.video?.url {
-                Button {
-                    navManager.showMenu = true
-                    openUrl(url)
-                    Signal.interaction("Player.MoreMenu", "openInBrowser")
-                } label: {
-                    Text("openInAppBrowser")
-                    Image(systemName: Const.viewInBrowserSF)
-                        .padding(5)
-                }
-            }
-
-            #if os(visionOS)
-            Toggle(isOn: $surroundingEffect) {
-                Label("surroundingEffect", systemImage: "circle.lefthalf.filled")
-            }
-            #endif
+            linksSection
         }
+    }
+
+    @ViewBuilder var playbackSection: some View {
+        #if !os(visionOS)
+        SleepTimer(viewModel: $sleepTimerVM)
+        #endif
+        if player.showsCaptionControls {
+            if let captions = player.captions, captions.tracks.count > 1 {
+                captionLanguageMenu(captions)
+            } else {
+                captionsToggle
+            }
+        }
+        if playerType == .native && player.availableAudioLanguages.count > 1 {
+            Menu {
+                ForEach(player.availableAudioLanguages, id: \.code) { lang in
+                    Button {
+                        player.setAudioLanguage(lang.code)
+                        Signal.interaction("Player.MoreMenu", "audioLanguage")
+                    } label: {
+                        if lang.code == player.selectedAudioLanguage {
+                            Label(lang.name, systemImage: "checkmark")
+                        } else {
+                            Text(lang.name)
+                        }
+                    }
+                }
+            } label: {
+                Label("audioLanguage", systemImage: "globe")
+            }
+        }
+        if playerType == .native && player.availableVideoQualities.count > 1 {
+            Menu {
+                ForEach(player.availableVideoQualities, id: \.height) { quality in
+                    Button {
+                        player.setVideoQuality(quality.height)
+                        Signal.interaction("Player.MoreMenu", "videoQuality")
+                    } label: {
+                        if quality.height == player.selectedVideoQuality {
+                            Label(quality.label, systemImage: "checkmark")
+                        } else {
+                            Text(quality.label)
+                        }
+                    }
+                }
+            } label: {
+                Label("videoQuality", systemImage: "film.fill")
+            }
+        }
+        // a podcast episode plays natively whatever the setting says
+        if !preferPlayerType, player.video?.isPodcast != true {
+            Menu {
+                PlayerTypeMenuContent()
+            } label: {
+                Label("playerType", systemImage: playerType.systemImage)
+            }
+        }
+        #if os(iOS)
+        if preferPlayerType {
+            airPlayButton
+            airPlayHDToggle
+        }
+        #endif
+        ReloadPlayerButton()
+    }
+
+    @ViewBuilder var linksSection: some View {
+        if browserDisplayMode != .disabled, let url = player.video?.url {
+            Button {
+                navManager.showMenu = true
+                openUrl(url)
+                Signal.interaction("Player.MoreMenu", "openInBrowser")
+            } label: {
+                Text("openInAppBrowser")
+                Image(systemName: Const.viewInBrowserSF)
+                    .padding(5)
+            }
+        }
+        if let video = player.video {
+            CopyUrlOptions(
+                video: video,
+                getTimestamp: getTimestamp
+            ) {
+                hapticToggle.toggle()
+                flashSymbol = isCircleVariant ? "checkmark.circle.fill" : "checkmark"
+            }
+        }
+
+        #if os(visionOS)
+        Toggle(isOn: $surroundingEffect) {
+            Label("surroundingEffect", systemImage: "circle.lefthalf.filled")
+        }
+        #endif
     }
 
     #if os(iOS)
@@ -331,6 +340,53 @@ struct PlayerMoreMenuContent: View {
                     : "bookmark.fill")
                 .contentTransition(.symbolEffect(.replace))
         }
+    }
+
+    func youtubeLikeButton(_ youtubeId: String) -> some View {
+        let likes = YoutubeLikeManager.shared
+        let isLiked = likes.isLiked(youtubeId)
+        return Button {
+            toggleYoutubeLike(youtubeId, like: !isLiked)
+        } label: {
+            Text(isLiked ? "removeLike" : "like")
+            Image(systemName: isLiked ? "hand.thumbsup.fill" : "hand.thumbsup")
+                .contentTransition(.symbolEffect(.replace))
+        }
+        .disabled(likes.isPending(youtubeId))
+    }
+
+    func toggleYoutubeLike(_ youtubeId: String, like: Bool) {
+        Signal.interaction("Player.MoreMenu", like ? "youtubeLike" : "youtubeRemoveLike")
+        Task {
+            guard await BrowserManager.shared.isLoggedIntoYoutube() else {
+                openYoutubeLogin()
+                return
+            }
+            flashSymbol = switch (like, isCircleVariant) {
+            case (true, true): "hand.thumbsup.circle.fill"
+            case (true, false): "hand.thumbsup.fill"
+            case (false, true): "hand.thumbsup.circle"
+            case (false, false): "hand.thumbsup"
+            }
+            hapticToggle.toggle()
+            do {
+                try await YoutubeLikeManager.shared.setLiked(like, youtubeId: youtubeId)
+                BrowserManager.shared.reloadIfShowing(youtubeId: youtubeId)
+            } catch HomeFeedService.HomeFeedError.signedOut {
+                flashSymbol = nil
+                openYoutubeLogin()
+            } catch {
+                Log.error("youtube like failed: \(error)")
+                Signal.error("youtubeLikeFailed")
+                flashSymbol = isCircleVariant ? "exclamationmark.circle.fill" : "exclamationmark.triangle.fill"
+                hapticToggle.toggle()
+            }
+        }
+    }
+
+    func openYoutubeLogin() {
+        navManager.showMenu = true
+        navManager.openUrlInApp(.url(UrlService.youtubeLoginUrl.absoluteString))
     }
 
     func openUrl(_ url: URL) {
