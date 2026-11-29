@@ -92,6 +92,9 @@ struct YearReviewShareSheet: View {
                         ) {
                             YearReviewShareLabel()
                         }
+                        .simultaneousGesture(TapGesture().onEnded {
+                            Signal.log("YearReview.Shared", throttle: .daily)
+                        })
                     } else {
                         // not disabled: dimming reads as a pop-in
                         Button {
@@ -185,6 +188,7 @@ struct YearReviewShareButton: View {
     var body: some View {
         Button {
             showShare = true
+            Signal.log("YearReview.ShareSheet", throttle: .daily)
         } label: {
             YearReviewShareLabel()
         }

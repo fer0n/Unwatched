@@ -117,7 +117,13 @@ struct YearReviewView: View {
             skipOrAdvance(count: cards.count)
             return .handled
         }
-        .onAppear { isFocused = true }
+        .onAppear {
+            isFocused = true
+            Signal.log("YearReview.Opened", throttle: .daily)
+        }
+        .onChange(of: card == .outro) { _, isOutro in
+            if isOutro { Signal.log("YearReview.Finished", throttle: .daily) }
+        }
     }
 
     /// Everything that restarts the slide's animation.

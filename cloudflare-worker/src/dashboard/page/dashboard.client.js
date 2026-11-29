@@ -531,6 +531,13 @@ const FUNNELS = [
     ['Premium.LearnMore', 'Tapped learn more'],
     ['Premium.Subscribe', 'Subscribed'],
   ]},
+  // "Shared" counts touch taps on the ShareLink: it can't tell a share from a cancel.
+  { title: 'Year recap', steps: [
+    ['YearReview.Opened', 'Opened the recap'],
+    ['YearReview.Finished', 'Reached the last slide'],
+    ['YearReview.ShareSheet', 'Opened sharing'],
+    ['YearReview.Shared', 'Tapped share'],
+  ]},
 ];
 
 // Not a funnel: most users skip the first step.
