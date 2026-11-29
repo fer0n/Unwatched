@@ -9,14 +9,21 @@ import OSLog
 public struct VideoService {
     public static func setVideoWatched(_ video: Video, watched: Bool = true, modelContext: ModelContext) {
         if watched {
+            // unmarking takes the count off `watchedDate`'s day, so it moves only with a count
+            if video.watchedDate.map({ Date.now.timeIntervalSince($0) >= Const.rewatchCountInterval }) ?? true {
+                WatchTimeEntry.recordFinished(video, on: .now, in: modelContext)
+                video.watchedDate = .now
+            }
             clearEntries(
                 from: video,
                 modelContext: modelContext
             )
-            video.watchedDate = .now
             // even with no entry to clear
             video.clearedDate = .now
         } else {
+            if let watchedDate = video.watchedDate {
+                WatchTimeEntry.recordFinished(video, on: watchedDate, adding: -1, in: modelContext)
+            }
             video.watchedDate = nil
         }
         try? modelContext.save()

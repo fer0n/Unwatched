@@ -19,10 +19,12 @@ public struct SendableChannelStatistics: Codable, Sendable {
     public struct Entry: Codable, Sendable {
         public let date: Date
         public let time: TimeInterval
+        public let finished: Int?
 
-        public init(date: Date, time: TimeInterval) {
+        public init(date: Date, time: TimeInterval, finished: Int? = nil) {
             self.date = date
             self.time = time
+            self.finished = finished
         }
     }
 }

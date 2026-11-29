@@ -48,7 +48,13 @@ struct UserDataService {
                 SendableChannelStatistics(
                     channelId: key,
                     channelName: value.lazy.map(\.channelName).first { !$0.isEmpty },
-                    entries: value.map { SendableChannelStatistics.Entry(date: $0.date, time: $0.watchTime) }
+                    entries: value.map {
+                        SendableChannelStatistics.Entry(
+                            date: $0.date,
+                            time: $0.watchTime,
+                            finished: $0.finishedCount > 0 ? $0.finishedCount : nil
+                        )
+                    }
                 )
             }
         }
@@ -141,7 +147,8 @@ struct UserDataService {
                     date: entry.date,
                     channelId: channelStat.channelId,
                     watchTime: entry.time,
-                    channelName: channelStat.channelName
+                    channelName: channelStat.channelName,
+                    finishedCount: entry.finished ?? 0
                 ))
             }
         }

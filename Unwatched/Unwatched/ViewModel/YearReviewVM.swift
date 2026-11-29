@@ -8,7 +8,7 @@ import UnwatchedShared
 import OSLog
 
 enum YearReviewCard: Hashable {
-    case intro, totalTime, topChannels, tags, mediaSplit, busiestMonth, topDays, daysWatched, streak, outro
+    case intro, totalTime, topChannels, tags, mediaSplit, finished, busiestMonth, topDays, daysWatched, streak, outro
 
     var isRace: Bool { self == .topChannels || self == .tags }
 }
@@ -60,7 +60,7 @@ final class YearReviewVM {
             Log.error("YearReviewVM: failed to load: \(error)")
         }
         let calendar = Self.calendar
-        availableYears = Set(source.entries.map { calendar.component(.year, from: $0.date) }).sorted(by: >)
+        availableYears = Set(source.entries.filter(\.hasWatchTime).map { calendar.component(.year, from: $0.date) }).sorted(by: >)
         if !availableYears.contains(year), let latest = availableYears.first {
             year = latest
         } else {

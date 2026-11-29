@@ -183,6 +183,8 @@ public struct Const {
     /// How long a podcast episode's `Video` row survives after the user's last state on it went
     /// away, see `deleteStatelessPodcastEpisodes`.
     public static let podcastStatelessRowGraceDays = 30
+    /// Marking an already watched video again counts as another play only after this long.
+    public static let rewatchCountInterval: TimeInterval = 12 * 60 * 60
 
     /// Hours of queue that can be kept downloaded; 0 is off, -1 unlimited
     public static let podcastDownloadHourOptions = [0, 1, 2, 3, 5, 10, 50, 100, -1]

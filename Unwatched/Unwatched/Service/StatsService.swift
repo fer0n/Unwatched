@@ -93,9 +93,6 @@ final class StatsService {
     }
 
     func getNormalizedDate(_ date: Date) -> Date? {
-        let components = Calendar.current.dateComponents([.year, .month, .day], from: date)
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = .gmt
-        return calendar.date(from: components)
+        WatchTimeEntry.day(for: date)
     }
 }
