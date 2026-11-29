@@ -8,7 +8,7 @@ import UnwatchedShared
 import OSLog
 
 enum YearReviewCard: Hashable {
-    case intro, totalTime, videos, topChannels, tags, mediaSplit, busiestMonth, topDays, daysWatched, streak, outro
+    case intro, totalTime, topChannels, tags, mediaSplit, busiestMonth, topDays, daysWatched, streak, outro
 }
 
 @Observable @MainActor
@@ -31,7 +31,7 @@ final class YearReviewVM {
     }()
 
     /// Last year during January, so the review isn't a few days long.
-    private static var defaultYear: Int {
+    static var defaultYear: Int {
         let now = Calendar.current.dateComponents([.year, .month], from: .now)
         let year = now.year ?? 2026
         return now.month == 1 ? year - 1 : year
@@ -48,13 +48,12 @@ final class YearReviewVM {
             return (
                 try await actor.getStats(),
                 try await actor.getChannelImages(),
-                try await actor.getWatchedItems(),
                 try await actor.getTagChannels()
             )
         }
         do {
-            let (entries, images, watchedItems, tags) = try await task.value
-            source = YearReviewSource(entries: entries, images: images, watchedItems: watchedItems, tags: tags)
+            let (entries, images, tags) = try await task.value
+            source = YearReviewSource(entries: entries, images: images, tags: tags)
         } catch {
             Log.error("YearReviewVM: failed to load: \(error)")
         }

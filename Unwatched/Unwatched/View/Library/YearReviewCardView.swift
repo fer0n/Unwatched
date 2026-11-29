@@ -29,7 +29,6 @@ struct YearReviewCardView: View {
         switch card {
         case .intro: intro(review)
         case .totalTime: totalTime(review).landingHaptic(isActive && !skipped, after: card.duration(for: review))
-        case .videos: videos(review).landingHaptic(isActive && !skipped, after: card.duration(for: review))
         case .topChannels, .tags: race(review)
         case .mediaSplit:
             YearReviewMediaSplit(review: review, images: images, isActive: isActive, skipped: skipped)
@@ -114,38 +113,17 @@ struct YearReviewCardView: View {
             .countUp(isActive, skipped: skipped, duration: CountUpTiming.totalTimeDuration)
             .countUpHaptics(isActive, skipped: skipped, duration: CountUpTiming.totalTimeDuration, ticks: 28)
             VStack(spacing: 4) {
-                Text("yearReviewTotalDays \(fullDays(review.totalTime))")
-                Text("yearReviewPerDay \(YearReviewFormat.hours(review.totalTime / Double(max(review.daysInYear, 1))))")
+                CountUpText(target: review.totalTime, isOn: isActive, skipped: skipped) {
+                    String(localized: "yearReviewTotalDays \(fullDays($0))")
+                }
+                CountUpText(target: review.totalTime / Double(max(review.daysInYear, 1)), isOn: isActive, skipped: skipped) {
+                    String(localized: "yearReviewPerDay \(YearReviewFormat.hours($0))")
+                }
             }
+            .countUp(isActive, skipped: skipped, duration: CountUpTiming.totalTimeDuration)
             .font(.title3)
             .opacity(0.8)
             .padding(.top, 8)
-        }
-        .multilineTextAlignment(.center)
-    }
-
-    private func videos(_ review: YearReview) -> some View {
-        VStack(spacing: 50) {
-            if review.videosWatched > 0 {
-                stat(caption: Text("yearReviewVideos"), value: count(review.videosWatched))
-            }
-            if review.episodesWatched > 0 {
-                stat(caption: Text("yearReviewEpisodes"), value: count(review.episodesWatched))
-            }
-        }
-        .countUpHaptics(isActive, skipped: skipped)
-    }
-
-    private func count(_ value: Int) -> some View {
-        CountUpText(target: Double(value), isOn: isActive, skipped: skipped) { Int($0.rounded()).formatted() }
-            .countUp(isActive, skipped: skipped)
-    }
-
-    private func stat(caption: Text, value: some View) -> some View {
-        VStack(spacing: 12) {
-            ReviewCaption(text: caption)
-            value
-                .reviewNumber(size: 64)
         }
         .multilineTextAlignment(.center)
     }
@@ -182,7 +160,6 @@ extension YearReviewCard {
         switch self {
         case .intro, .outro: 0
         case .totalTime: CountUpTiming.total(duration: CountUpTiming.totalTimeDuration)
-        case .videos: CountUpTiming.total()
         case .topChannels, .tags: RaceTiming.duration(stepCount: review.raceSteps.count)
         case .mediaSplit: YearReviewMediaSplit.duration
         case .busiestMonth: YearReviewBusiestMonth.duration(busiest: review.busiestMonthIndex)

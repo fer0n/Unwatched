@@ -14,14 +14,16 @@ struct WarningsButton: View {
     @Environment(\.modelContext) var modelContext
 
     @State private var showPopover = false
+    @State private var showYearReview = false
     @State private var actionOnDismiss: (() -> Void)?
 
     private static var browserManager: BrowserManager { .shared }
     private static var chapterIssue: ChapterAutomationIssue? { ChapterAutomationStatus.shared.issue }
     private static var podcastTagHint: PodcastTagHint { .shared }
+    private static var yearReviewPromo: YearReviewPromo { .shared }
 
     static var hasWarnings: Bool {
-        hasActualWarnings || podcastTagHint.isShown
+        hasActualWarnings || podcastTagHint.isShown || yearReviewPromo.showsHint
     }
 
     private static var hasActualWarnings: Bool {
@@ -32,9 +34,9 @@ struct WarningsButton: View {
         Button {
             showPopover = true
         } label: {
-            Image(systemName: Self.hasActualWarnings ? Const.refreshWarningSF : Const.infoSF)
+            Image(systemName: iconName)
         }
-        .accessibilityLabel(Self.hasActualWarnings ? "refreshWarning" : "podcastTagHint")
+        .accessibilityLabel(accessibilityLabel)
         .font(.footnote)
         .fontWeight(.bold)
         .myTint(neutral: true)
@@ -55,6 +57,12 @@ struct WarningsButton: View {
                     }
                     podcastTagHintContent
                 }
+                if Self.yearReviewPromo.showsHint {
+                    if Self.hasActualWarnings || Self.podcastTagHint.isShown {
+                        Divider()
+                    }
+                    yearReviewHintContent
+                }
             }
             .presentationCompactAdaptation(.popover)
             .environment(\.colorScheme, colorScheme)
@@ -64,6 +72,7 @@ struct WarningsButton: View {
                 actionOnDismiss = nil
             }
         }
+        .yearReviewCover(isPresented: $showYearReview)
         .onChange(of: Self.hasWarnings) {
             if !Self.hasWarnings {
                 showPopover = false
@@ -121,6 +130,37 @@ struct WarningsButton: View {
             .buttonStyle(.bordered)
             Button("createTag") {
                 Self.podcastTagHint.createTag(in: modelContext)
+            }
+            .buttonStyle(.borderedProminent)
+        }
+    }
+
+    private var iconName: String {
+        if Self.hasActualWarnings { return Const.refreshWarningSF }
+        if Self.yearReviewPromo.showsHint { return YearReviewPromo.symbol }
+        return Const.infoSF
+    }
+
+    private var accessibilityLabel: LocalizedStringKey {
+        if Self.hasActualWarnings { return "refreshWarning" }
+        if Self.yearReviewPromo.showsHint { return "yearReview" }
+        return "podcastTagHint"
+    }
+
+    private var yearReviewHintContent: some View {
+        WarningPopoverContent(
+            systemImage: YearReviewPromo.symbol,
+            title: "yearReview",
+            message: Text("yearReviewHintMessage")
+        ) {
+            Button("dismissHint") {
+                Self.yearReviewPromo.dismissHint()
+            }
+            .buttonStyle(.bordered)
+            Button("yearReviewOpen") {
+                closeThen {
+                    showYearReview = true
+                }
             }
             .buttonStyle(.borderedProminent)
         }

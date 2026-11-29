@@ -43,6 +43,8 @@ public struct Const {
     public static let queueVideoAddedCategory = "queueVideoAddedCategory"
 
     public static let themeColor = "themeColor"
+    public static let yearReviewHintDismissedYear = "yearReviewHintDismissedYear"
+    public static let yearReviewRowDismissedYear = "yearReviewRowDismissedYear"
 
     // MARK: - SF Symbols
     public static let watchedSF = "checkmark.circle.fill"

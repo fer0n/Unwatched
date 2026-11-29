@@ -94,14 +94,6 @@ actor StatsActor: SharedContextActor {
         Set(subscriptions.compactMap { $0.isPodcast ? $0.subscriptionKey : $0.youtubeChannelId })
     }
 
-    func getWatchedItems() throws -> [WatchedItem] {
-        var descriptor = FetchDescriptor<Video>(predicate: #Predicate { $0.watchedDate != nil })
-        descriptor.propertiesToFetch = [\.watchedDate, \.mediaUrl]
-        return try modelContext.fetch(descriptor).compactMap { video in
-            video.watchedDate.map { WatchedItem(date: $0, isPodcast: video.mediaUrl != nil) }
-        }
-    }
-
     func addWatchTime(_ pending: [PendingWatchTime: TimeInterval]) throws {
         guard !pending.isEmpty else { return }
 

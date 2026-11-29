@@ -264,19 +264,10 @@ struct YearReviewButton: View {
         Button {
             showReview = true
         } label: {
-            Image(systemName: "gift.fill")
+            Image(systemName: YearReviewPromo.symbol)
         }
         .accessibilityLabel("yearReview")
-        #if os(macOS)
-        .sheet(isPresented: $showReview) {
-            YearReviewView()
-                .frame(width: 420, height: 720)
-        }
-        #else
-        .fullScreenCover(isPresented: $showReview) {
-        YearReviewView()
-        }
-        #endif
+        .yearReviewCover(isPresented: $showReview)
     }
 }
 

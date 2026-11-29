@@ -6,11 +6,6 @@
 import Foundation
 import UnwatchedShared
 
-struct WatchedItem: Sendable {
-    let date: Date
-    let isPodcast: Bool
-}
-
 struct TagChannels: Sendable {
     let id: String
     let name: String
@@ -35,7 +30,6 @@ enum YearReviewMedia: CaseIterable {
 struct YearReviewSource {
     var entries: [SendableWatchTimeEntry] = []
     var images: [String: StatsChannelImage] = [:]
-    var watchedItems: [WatchedItem] = []
     var tags: [TagChannels] = []
 }
 
@@ -58,8 +52,6 @@ struct YearReview {
     let totalTime: TimeInterval
     let podcastTime: TimeInterval
     let videoTime: TimeInterval
-    let videosWatched: Int
-    let episodesWatched: Int
     let topChannels: [ChannelStat]
     let channelCount: Int
     let topPodcasts: [ChannelStat]
@@ -86,7 +78,6 @@ struct YearReview {
     var cards: [YearReviewCard] {
         guard totalTime > 0 else { return [.intro] }
         var cards: [YearReviewCard] = [.intro, .totalTime]
-        if videosWatched + episodesWatched > 0 { cards.append(.videos) }
         if channelRace[.all]?.isEmpty == false { cards.append(.topChannels) }
         if !tagRace.isEmpty { cards.append(.tags) }
         if hasBothMedia { cards.append(.mediaSplit) }
@@ -120,7 +111,6 @@ struct YearReview {
             .mapValues { $0.reduce(0) { $0 + $1.watchTime } }
         let days = byDay.keys.sorted()
 
-        let watched = source.watchedItems.filter { Calendar.current.component(.year, from: $0.date) == year }
         let podcasts = topChannels.filter { source.images.isPodcast($0.channelId) }
         let videoChannels = topChannels.filter { !source.images.isPodcast($0.channelId) }
 
@@ -129,8 +119,6 @@ struct YearReview {
             totalTime: yearEntries.reduce(0) { $0 + $1.watchTime },
             podcastTime: podcasts.reduce(0) { $0 + $1.watchTime },
             videoTime: videoChannels.reduce(0) { $0 + $1.watchTime },
-            videosWatched: watched.filter { !$0.isPodcast }.count,
-            episodesWatched: watched.filter(\.isPodcast).count,
             topChannels: Array(topChannels.prefix(5)),
             channelCount: topChannels.count,
             topPodcasts: Array(podcasts.prefix(3)),

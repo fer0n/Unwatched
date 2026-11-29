@@ -25,6 +25,9 @@ struct LibraryView: View {
 
                 List {
                     Group {
+                        if YearReviewPromo.shared.showsLibraryRow {
+                            YearReviewLibraryRow()
+                        }
                         LibraryVideoSection()
                             .id(topListItemId)
                         LibraryTagSection()

@@ -55,15 +55,8 @@ struct YearReviewOutro: View {
         Spacer(minLength: 28).frame(maxHeight: 64)
     }
 
-    @ViewBuilder
     private var countSummary: some View {
-        if review.videosWatched > 0 {
-            summary(review.videosWatched.formatted(), "yearReviewVideosLabel", "checkmark.circle.fill")
-        } else if review.episodesWatched > 0 {
-            summary(review.episodesWatched.formatted(), "yearReviewAudioPodcasts", "headphones")
-        } else {
-            summary(review.channelCount.formatted(), "yearReviewChannels", "person.2.fill")
-        }
+        summary(review.channelCount.formatted(), "yearReviewChannels", "person.2.fill")
     }
 
     private var topChannels: some View {

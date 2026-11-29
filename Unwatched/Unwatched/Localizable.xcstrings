@@ -34280,36 +34280,36 @@
         }
       }
     },
-    "yearReviewEpisodes" : {
+    "yearReviewHintMessage" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fertig gehörte Audio-Podcast-Folgen"
+            "value" : "Sieh dir an, was du geschaut hast: deine Top-Kanäle, Serien und mehr."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Audio podcast episodes finished"
+            "value" : "See what you watched: your top channels, streaks and more."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Episodios de pódcast de audio terminados"
+            "value" : "Mira lo que has visto: tus canales favoritos, rachas y más."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Épisodes de podcast audio terminés"
+            "value" : "Découvre ce que tu as regardé : tes chaînes préférées, tes séries et plus encore."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ukończone odcinki podcastów audio"
+            "value" : "Zobacz, co oglądałeś: ulubione kanały, serie i nie tylko."
           }
         }
       }
@@ -34413,6 +34413,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Około %@ dziennie."
+          }
+        }
+      }
+    },
+    "yearReviewOpen" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ansehen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz"
           }
         }
       }
@@ -34685,40 +34719,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "To %@ pełnych dni."
-          }
-        }
-      }
-    },
-    "yearReviewVideos" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fertig geschaute Videos"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Videos finished"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vídeos terminados"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vidéos terminées"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Obejrzane filmy"
           }
         }
       }
