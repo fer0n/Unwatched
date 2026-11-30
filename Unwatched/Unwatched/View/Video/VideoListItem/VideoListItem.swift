@@ -47,6 +47,9 @@ struct VideoListItem: View, Equatable {
                 size: layout.thumbnailSize,
                 largeThumbnail: !layout.isCompact
             )
+            #if os(macOS)
+            .videoListItemMouseArea(.play)
+            #endif
             .padding(layout.thumbnailInsets, 5)
             .overlay(alignment: .topLeading) {
                 VideoListItemStatus(
@@ -60,16 +63,15 @@ struct VideoListItem: View, Equatable {
                 )
                 .limitDynamicType()
             }
+            #if !os(macOS)
             .handleVideoListItemTap(videoData, .play)
+            #endif
 
             VideoListItemDetails(
                 video: videoData,
                 episodeNumber: config.episodeNumber ?? videoData.episodeNumber
             )
             .padding(.horizontal, layout.detailsInset)
-            #if os(macOS)
-            .handleVideoListItemTap(videoData, .openDetail)
-            #endif
         }
         .accessibilityElement(children: .combine)
         .modifier(VideoListItemSwipeActionsModifier(
@@ -77,13 +79,11 @@ struct VideoListItem: View, Equatable {
             config: config,
             onChange: onChange
         ))
+        .rasterized(layout.isCompact)
         #if os(macOS)
-        .rasterized(layout.isCompact)
         .foregroundStyle(Color.neutralAccentColor)
-        #else
-        .rasterized(layout.isCompact)
-        .handleVideoListItemTap(videoData, .openDetail)
         #endif
+        .handleVideoListItemTap(videoData, .openDetail)
     }
 }
 

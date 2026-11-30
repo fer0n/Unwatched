@@ -16,11 +16,6 @@ struct VideoListItemDetails: View {
     @ScaledMetric private var subSize = 14
     @ScaledMetric private var timeSize = 12
 
-    /// The row names the playlist the video came through rather than its channel
-    private var showsPlaylist: Bool {
-        !showsUploader && video.playlistTitle != nil
-    }
-
     private var sourceTitle: String? {
         (showsUploader ? video.uploaderTitle : video.playlistTitle) ?? video.channelDisplayTitle
     }
@@ -58,10 +53,12 @@ struct VideoListItemDetails: View {
                         .font(.system(size: subSize))
                         .lineLimit(1)
                         .textCase(.uppercase)
-                        #if !os(visionOS)
+                        #if os(iOS)
                         .onTapGesture {
-                            VideoListItemDetails.handleSourceTap(video, opensPlaylist: showsPlaylist)
+                            VideoListItemDetails.handleSourceTap(video, showsUploader: showsUploader)
                         }
+                    #elseif os(macOS)
+                    .videoListItemMouseArea(.source)
                     #endif
                 }
             }
@@ -86,8 +83,9 @@ struct VideoListItemDetails: View {
         return parts
     }
 
-    private static func handleSourceTap(_ video: VideoData, opensPlaylist: Bool) {
+    static func handleSourceTap(_ video: VideoData, showsUploader: Bool) {
         let navManager = NavigationManager.shared
+        let opensPlaylist = !showsUploader && video.playlistTitle != nil
         if !opensPlaylist,
            let video = VideoService.existingVideoModel(from: video, modelContext: DataProvider.mainContext) {
             navManager.pushChannel(of: video)
