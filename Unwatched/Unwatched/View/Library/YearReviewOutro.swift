@@ -9,12 +9,9 @@ import UnwatchedShared
 struct YearReviewOutro: View {
     let review: YearReview
     let images: [String: StatsChannelImage]
-    var bottomInset: CGFloat = 0
 
     var body: some View {
         VStack(spacing: 0) {
-            // spare space only
-            Spacer(minLength: 0).frame(maxHeight: 56)
             VStack(spacing: 0) {
                 ReviewCaption(text: Text("yearReview"))
                 YearReviewYear(year: review.year, size: 88)
@@ -23,7 +20,7 @@ struct YearReviewOutro: View {
             gap
             Grid(horizontalSpacing: 12, verticalSpacing: 18) {
                 GridRow {
-                    summary(YearReviewFormat.hours(review.totalTime), "yearReviewTotalCaption", "clock.fill")
+                    summary(YearReviewFormat.roundedHours(review.totalTime), "yearReviewTotalCaption", "clock.fill")
                     countSummary
                     summary(YearReviewFormat.days(review.longestStreak), "yearReviewStreak", "flame.fill")
                 }
@@ -47,12 +44,11 @@ struct YearReviewOutro: View {
                 gap
                 topChannels
             }
-            Color.clear.frame(height: bottomInset)
         }
     }
 
     private var gap: some View {
-        Spacer(minLength: 28).frame(maxHeight: 64)
+        Spacer(minLength: 8).frame(maxHeight: 64)
     }
 
     private var countSummary: some View {

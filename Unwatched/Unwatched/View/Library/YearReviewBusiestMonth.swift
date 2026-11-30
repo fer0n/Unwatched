@@ -29,7 +29,8 @@ struct YearReviewBusiestMonth: View {
                     .font(.system(size: Self.nameSize * sharedNameScale, weight: .black))
                     .lineLimit(1)
                     .fixedSize()
-                    .frame(maxWidth: .infinity)
+                    // minWidth 0: a name rounding wider would feed back into the scale
+                    .frame(minWidth: 0, maxWidth: .infinity)
                     .frame(height: 80)
                     .background { widestMonthName }
                     .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { availableWidth = $0 }
@@ -101,28 +102,47 @@ struct YearReviewBusiestMonth: View {
     }
 
     static func duration(busiest: Int) -> Double {
-        let path = slotPath(busiest)
-        return 0.8 + path.indices.reduce(0) { $0 + slotDelay(remaining: path.count - $1) } + 0.7
+        (slotTimes(slotPath(busiest)).last ?? growDelay) + landDuration
     }
+
+    private static let growDelay = 0.8
+    private static let landDuration = 0.7
+    private static let fastDelay = 0.11
+    private static let slowestDelay = 0.6
+    private static let slowdownSteps = 6
 
     private static func slotPath(_ busiest: Int) -> [Int] {
         Array(0..<12) + Array(0...busiest)
     }
 
+    /// When each slot lights up, from the start; the last entry is when the winner lands.
+    private static func slotTimes(_ path: [Int]) -> [Double] {
+        var time = growDelay
+        var times = [time]
+        for step in path.indices {
+            time += slotDelay(remaining: path.count - step)
+            times.append(time)
+        }
+        return times
+    }
+
+    /// Full speed, then an ease-in slowdown over the last few slots.
     private static func slotDelay(remaining: Int) -> Double {
-        remaining < 5 ? 0.2 + 0.1 * Double(5 - remaining) : 0.11
+        guard remaining <= slowdownSteps else { return fastDelay }
+        let progress = Double(slowdownSteps + 1 - remaining) / Double(slowdownSteps)
+        return fastDelay + (slowestDelay - fastDelay) * progress * progress
     }
 
     private func run() async {
         withAnimation(.easeOut(duration: 1.0)) { grown = true }
-        try? await Task.sleep(for: .seconds(0.8))
         let path = Self.slotPath(busiest)
-        for (step, month) in path.enumerated() {
-            guard !Task.isCancelled else { return }
-            withAnimation(.easeOut(duration: 0.12)) { highlighted = month }
-            try? await Task.sleep(for: .seconds(Self.slotDelay(remaining: path.count - step)))
+        await ReviewSchedule.run(at: Self.slotTimes(path)) { step in
+            if step == path.count {
+                highlighted = busiest
+                withAnimation(.spring(duration: Self.landDuration, bounce: 0.4)) { landed = true }
+            } else {
+                withAnimation(.easeOut(duration: 0.12)) { highlighted = path[step] }
+            }
         }
-        guard !Task.isCancelled else { return }
-        withAnimation(.spring(duration: 0.7, bounce: 0.4)) { landed = true }
     }
 }

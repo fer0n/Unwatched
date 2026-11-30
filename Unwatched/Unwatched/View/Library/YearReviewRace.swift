@@ -24,7 +24,7 @@ struct YearReviewRace<Leading: View>: View {
 
         let current = steps.indices.contains(step) ? steps[step] : nil
 
-        VStack(alignment: .leading, spacing: 18) {
+        VStack(alignment: .leading, spacing: 0) {
             VStack(spacing: 4) {
                 ReviewCaption(text: caption)
                 Text(current.map { YearReviewFormat.monthName($0.month) } ?? " ")
@@ -37,14 +37,17 @@ struct YearReviewRace<Leading: View>: View {
             .frame(maxWidth: .infinity)
 
             ForEach(Array(ranked.enumerated()), id: \.element.id) { rank, entry in
-                row(
-                    entry,
-                    rank: rank,
-                    fraction: entry.value(at: step) / longest,
-                    hourDigits: hourDigits,
-                    isWinner: finished && rank == 0
-                )
-                .opacity(rank < RaceRows.ranked ? 1 : 0.35)
+                VStack(spacing: 0) {
+                    gap
+                    row(
+                        entry,
+                        rank: rank,
+                        fraction: entry.value(at: step) / longest,
+                        hourDigits: hourDigits,
+                        isWinner: finished && rank == 0
+                    )
+                    .opacity(rank < RaceRows.ranked ? 1 : 0.35)
+                }
                 .transition(.opacity)
             }
         }
@@ -61,6 +64,10 @@ struct YearReviewRace<Leading: View>: View {
         } animate: {
             await run()
         }
+    }
+
+    private var gap: some View {
+        Spacer(minLength: 4).frame(maxHeight: 18)
     }
 
     private func row(

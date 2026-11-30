@@ -29,6 +29,13 @@ struct YearReviewView: View {
         let current = slideProgress(for: slide)
 
         ZStack {
+            HStack(spacing: 0) {
+                tapZone(label: "previous") { step(-1, count: cards.count) }
+                    .containerRelativeFrame(.horizontal) { width, _ in width / 3 }
+                tapZone(label: "next") { skipOrAdvance(count: cards.count) }
+            }
+            .simultaneousGesture(swipe(count: cards.count))
+
             Color.clear.overlay {
                 ForEach(cards, id: \.self) { item in
                     let isActive = item == card && !isReplaying
@@ -39,9 +46,11 @@ struct YearReviewView: View {
                         images: viewModel.images,
                         media: media,
                         isActive: isActive,
-                        skipped: isActive && current.skipped,
-                        outroBottomInset: Self.shareButtonHeight
+                        skipped: isActive && current.skipped
                     )
+                    .safeAreaInset(edge: .bottom, spacing: 0) {
+                        bottomControl(for: item).hidden()
+                    }
                     .opacity(isActive ? 1 : 0)
                     .scaleEffect(isActive ? 1 : 0.92)
                     .accessibilityHidden(item != card)
@@ -50,13 +59,13 @@ struct YearReviewView: View {
             .padding(30)
             .frame(maxWidth: 500, maxHeight: .infinity)
             .allowsHitTesting(false)
-
-            HStack(spacing: 0) {
-                tapZone(label: "previous") { step(-1, count: cards.count) }
-                    .containerRelativeFrame(.horizontal) { width, _ in width / 3 }
-                tapZone(label: "next") { skipOrAdvance(count: cards.count) }
+            .frame(maxWidth: .infinity)
+            .safeAreaInset(edge: .top, spacing: 0) {
+                topBar(cards: cards, duration: duration, current: current)
             }
-            .simultaneousGesture(swipe(count: cards.count))
+            .overlay(alignment: .bottom) {
+                bottomControl(for: card)
+            }
         }
         .background {
             ZStack {
@@ -68,16 +77,6 @@ struct YearReviewView: View {
                 YearReviewConfetti(isActive: card == .outro && !isReplaying, color: theme.color)
             }
             .ignoresSafeArea()
-        }
-        .overlay(alignment: .top) {
-            topBar(cards: cards, duration: duration, current: current)
-        }
-        .overlay(alignment: .bottom) {
-            if card == .topChannels, viewModel.review?.hasBothMedia == true {
-                YearReviewMediaPicker(media: $media, color: theme.color)
-            } else if card == .outro, let review = viewModel.review, review.totalTime > 0 {
-                YearReviewShareButton(review: review, images: viewModel.images, tints: shareTints(review))
-            }
         }
         .sensoryFeedback(.selection, trigger: index)
         .sensoryFeedback(.impact(weight: .medium), trigger: current.skipped) { $1 }
@@ -282,7 +281,15 @@ extension YearReviewView {
         .buttonStyle(.plain)
     }
 
-    private static let shareButtonHeight: CGFloat = 64
+    /// Each card reserves its own space for it, so cards don't shift when it comes and goes.
+    @ViewBuilder
+    private func bottomControl(for card: YearReviewCard) -> some View {
+        if card == .topChannels, viewModel.review?.hasBothMedia == true {
+            YearReviewMediaPicker(media: $media, color: theme.color)
+        } else if card == .outro, let review = viewModel.review, review.totalTime > 0 {
+            YearReviewShareButton(review: review, images: viewModel.images, tints: shareTints(review))
+        }
+    }
 
     /// Tints the background once the channel race settles, right away when skipped.
     private func showRaceWinner(card: YearReviewCard, slide: SlideID, skipped: Bool) async {

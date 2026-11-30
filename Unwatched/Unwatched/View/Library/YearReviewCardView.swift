@@ -14,7 +14,6 @@ struct YearReviewCardView: View {
     let media: YearReviewMedia
     let isActive: Bool
     let skipped: Bool
-    var outroBottomInset: CGFloat = 0
 
     var body: some View {
         if let review {
@@ -52,7 +51,7 @@ struct YearReviewCardView: View {
                 skipped: skipped
             )
         case .outro:
-            YearReviewOutro(review: review, images: images, bottomInset: outroBottomInset)
+            YearReviewOutro(review: review, images: images)
                 .landingHaptic(isActive && !skipped, after: 0.3)
         }
     }

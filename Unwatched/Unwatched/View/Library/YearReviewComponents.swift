@@ -11,6 +11,13 @@ enum YearReviewFormat {
         Duration.seconds(time).formatted(.units(allowed: [.hours, .minutes], width: .abbreviated))
     }
 
+    /// Whole hours from 10 h up.
+    static func roundedHours(_ time: TimeInterval) -> String {
+        guard time >= 10 * 3600 else { return hours(time) }
+        return Duration.seconds(time)
+            .formatted(.units(allowed: [.hours], width: .abbreviated, fractionalPart: .hide(rounded: .down)))
+    }
+
     static func timestamp(_ time: TimeInterval, hourDigits: Int) -> String {
         Duration.seconds(max(time, 0))
             .formatted(.time(pattern: .hourMinute(padHourToLength: hourDigits, roundSeconds: .down)))
@@ -211,18 +218,29 @@ enum ReviewSchedule {
             }
         } ?? []
         async let haptics: Void = ReviewHaptics.play(taps, after: delay)
-        let clock = ContinuousClock()
-        let start = clock.now + .seconds(delay)
-        var reached = 0
-        while reached < count {
-            try? await clock.sleep(until: start + .seconds(Double(reached) * step))
-            guard !Task.isCancelled else { return }
-            let elapsed = start.duration(to: clock.now) / .seconds(1)
-            reached = min(count, max(reached + 1, Int(elapsed / step) + 1))
-            update(reached)
-        }
+        let times = (0..<count).map { delay + Double($0) * step }
+        await run(at: times) { update($0 + 1) }
         await haptics
     }
+
+    /// Calls `update(i)` at `times[i]` seconds from now; skips ahead when late.
+    @MainActor
+    static func run(at times: [Double], update: (Int) -> Void) async {
+        let clock = ContinuousClock()
+        let start = clock.now
+        var next = 0
+        while next < times.count {
+            try? await clock.sleep(until: start + .seconds(times[next]), tolerance: tolerance)
+            guard !Task.isCancelled else { return }
+            let elapsed = start.duration(to: clock.now) / .seconds(1)
+            while next + 1 < times.count, times[next + 1] <= elapsed { next += 1 }
+            update(next)
+            next += 1
+        }
+    }
+
+    /// Half a frame at 120 Hz.
+    private static let tolerance: Duration = .milliseconds(4)
 }
 
 enum YearReviewSkip {
