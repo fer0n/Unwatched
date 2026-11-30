@@ -38,18 +38,6 @@ struct VideoListItemDetails: View {
                 .foregroundStyle(.primary)
 
             VStack(alignment: .leading, spacing: 3) {
-                if let subTitle = sourceTitle {
-                    Text(subTitle)
-                        .font(.system(size: subSize))
-                        .lineLimit(1)
-                        .textCase(.uppercase)
-                        #if !os(visionOS)
-                        .onTapGesture {
-                            VideoListItemDetails.handleSourceTap(video, opensPlaylist: showsPlaylist)
-                        }
-                    #endif
-                }
-
                 let infoParts = infoParts
                 if !infoParts.isEmpty {
                     HStack(spacing: 0) {
@@ -63,6 +51,18 @@ struct VideoListItemDetails: View {
                     }
                     .lineLimit(1)
                     .font(.system(size: timeSize))
+                }
+
+                if let subTitle = sourceTitle {
+                    Text(subTitle)
+                        .font(.system(size: subSize))
+                        .lineLimit(1)
+                        .textCase(.uppercase)
+                        #if !os(visionOS)
+                        .onTapGesture {
+                            VideoListItemDetails.handleSourceTap(video, opensPlaylist: showsPlaylist)
+                        }
+                    #endif
                 }
             }
             .foregroundStyle(.secondary)

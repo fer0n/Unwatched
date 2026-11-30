@@ -31,9 +31,6 @@ struct LeadingSwipeActionsView: View {
 }
 
 struct TrailingSwipeActionsView: View {
-    @Environment(NavigationManager.self) private var navManager
-    @Environment(\.modelContext) var modelContext
-
     var videoData: VideoData
     var color: Color
     var config: VideoListItemConfig
@@ -79,21 +76,6 @@ struct TrailingSwipeActionsView: View {
                 deferVideo: deferVideo
             )
             #endif
-            Button {
-                guard let video = VideoService.getVideoModel(
-                    from: videoData,
-                    modelContext: modelContext
-                ) else {
-                    Log.error("No video to show details for")
-                    return
-                }
-                navManager.pushVideoDetail(video)
-                video.isNew = false
-            } label: {
-                Label("videoDescription", image: Const.videoDescriptionSF)
-            }
-            .labelStyle(.iconOnly)
-            .tint(color.swipeShade(.light))
         }
     }
 }

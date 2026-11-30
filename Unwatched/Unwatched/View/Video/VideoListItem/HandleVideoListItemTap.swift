@@ -15,30 +15,49 @@ struct HandleVideoListItemTap: ViewModifier {
     @Environment(\.videoListContext) private var listContext
 
     let videoData: VideoData
+    let action: VideoListItemTapAction
 
     func body(content: Content) -> some View {
-        content
-            #if os(iOS) || os(visionOS)
+        #if os(iOS) || os(visionOS)
+        let tappable = content
             .contentShape(Rectangle())
-            .onTapGesture {
-                handleTap()
-            }
-            .accessibilityAction {
-                handleTap()
-            }
+            .onTapGesture(perform: handleTap)
+        if action == .openDetail {
+            tappable
+                .accessibilityAction(.default, openDetail)
+                .accessibilityAction(named: Text("play"), play)
+        } else {
+            tappable
+        }
         #else
-        .overlay(TapHandler(onTap: handleTap))
+        content
+            .overlay(TapHandler(onTap: handleTap))
         #endif
     }
 
-    func handleTap() {
-        guard let video = VideoService.getVideoModel(
-            from: videoData,
-            modelContext: modelContext
-        ) else {
-            Log.error("no video to tap")
-            return
+    private func handleTap() {
+        switch action {
+        case .play: play()
+        case .openDetail: openDetail()
         }
+    }
+
+    private var video: Video? {
+        let video = VideoService.getVideoModel(from: videoData, modelContext: modelContext)
+        if video == nil {
+            Log.error("no video to tap")
+        }
+        return video
+    }
+
+    private func openDetail() {
+        guard let video else { return }
+        navManager.pushVideoDetail(video)
+        video.isNew = false
+    }
+
+    private func play() {
+        guard let video else { return }
         Signal.videoAction("play", listContext)
         Signal.playbackStarted(listContext.rawValue)
         if listContext == .queue {
@@ -50,6 +69,10 @@ struct HandleVideoListItemTap: ViewModifier {
         player.playVideo(video)
         navManager.handlePlay()
     }
+}
+
+enum VideoListItemTapAction {
+    case play, openDetail
 }
 
 #if os(macOS)
@@ -112,7 +135,7 @@ struct TapHandler: NSViewRepresentable {
 #endif
 
 extension View {
-    func handleVideoListItemTap(_ videoData: VideoData) -> some View {
-        self.modifier(HandleVideoListItemTap(videoData: videoData))
+    func handleVideoListItemTap(_ videoData: VideoData, _ action: VideoListItemTapAction) -> some View {
+        self.modifier(HandleVideoListItemTap(videoData: videoData, action: action))
     }
 }

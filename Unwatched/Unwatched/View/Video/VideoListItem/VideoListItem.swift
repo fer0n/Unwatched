@@ -60,12 +60,16 @@ struct VideoListItem: View, Equatable {
                 )
                 .limitDynamicType()
             }
+            .handleVideoListItemTap(videoData, .play)
 
             VideoListItemDetails(
                 video: videoData,
                 episodeNumber: config.episodeNumber ?? videoData.episodeNumber
             )
             .padding(.horizontal, layout.detailsInset)
+            #if os(macOS)
+            .handleVideoListItemTap(videoData, .openDetail)
+            #endif
         }
         .accessibilityElement(children: .combine)
         .modifier(VideoListItemSwipeActionsModifier(
@@ -76,10 +80,9 @@ struct VideoListItem: View, Equatable {
         #if os(macOS)
         .rasterized(layout.isCompact)
         .foregroundStyle(Color.neutralAccentColor)
-        .handleVideoListItemTap(videoData)
         #else
         .rasterized(layout.isCompact)
-        .handleVideoListItemTap(videoData)
+        .handleVideoListItemTap(videoData, .openDetail)
         #endif
     }
 }
