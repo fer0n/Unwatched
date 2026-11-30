@@ -46,11 +46,13 @@ struct YearReviewView: View {
                         images: viewModel.images,
                         media: media,
                         isActive: isActive,
-                        skipped: isActive && current.skipped
+                        skipped: isActive && current.skipped,
+                        onRaceFinished: showRaceWinner
                     )
                     .safeAreaInset(edge: .bottom, spacing: 0) {
                         bottomControl(for: item).hidden()
                     }
+                    .allowsHitTesting(isActive)
                     .opacity(isActive ? 1 : 0)
                     .scaleEffect(isActive ? 1 : 0.92)
                     .accessibilityHidden(item != card)
@@ -58,7 +60,6 @@ struct YearReviewView: View {
             }
             .padding(30)
             .frame(maxWidth: 500, maxHeight: .infinity)
-            .allowsHitTesting(false)
             .frame(maxWidth: .infinity)
             .safeAreaInset(edge: .top, spacing: 0) {
                 topBar(cards: cards, duration: duration, current: current)
@@ -101,9 +102,6 @@ struct YearReviewView: View {
             try? await Task.sleep(for: .seconds(duration))
             guard !Task.isCancelled else { return }
             slideState = slideProgress(for: slide).finished()
-        }
-        .task(id: WinnerTrigger(slide: slide, skipped: current.skipped)) {
-            await showRaceWinner(card: card, slide: slide, skipped: current.skipped)
         }
         .focusable()
         .focused($isFocused)
@@ -291,15 +289,10 @@ extension YearReviewView {
         }
     }
 
-    /// Tints the background once the channel race settles, right away when skipped.
-    private func showRaceWinner(card: YearReviewCard, slide: SlideID, skipped: Bool) async {
-        guard card == .topChannels, let review = viewModel.review,
-              let winner = review.channelRace[media]?.winner else { return }
-        if !skipped {
-            try? await Task.sleep(for: .seconds(RaceTiming.settled(stepCount: review.raceSteps.count)))
-            guard !Task.isCancelled else { return }
-        }
-        raceWinner = RaceWinner(slide: slide, channelId: winner.id)
+    /// Tints the background while the channel race's winner has landed.
+    private func showRaceWinner(_ landed: Bool) {
+        let winner = viewModel.review?.channelRace[media]?.winner
+        raceWinner = landed ? winner.map { RaceWinner(slide: slideID, channelId: $0.id) } : nil
     }
 
     /// The theme color, then each top channel's (and race winner's) color once.
@@ -350,11 +343,6 @@ extension YearReviewView {
 private struct RaceWinner {
     let slide: SlideID
     let channelId: String
-}
-
-private struct WinnerTrigger: Hashable {
-    let slide: SlideID
-    let skipped: Bool
 }
 
 private struct SlideID: Hashable {

@@ -9,6 +9,8 @@ import OSLog
 
 enum YearReviewCard: Hashable {
     case intro, totalTime, topChannels, tags, mediaSplit, busiestMonth, topDays, daysWatched, streak, outro
+
+    var isRace: Bool { self == .topChannels || self == .tags }
 }
 
 @Observable @MainActor

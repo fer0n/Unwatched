@@ -12,10 +12,14 @@ struct YearReviewRace<Leading: View>: View {
     let steps: [RaceStep]
     let isActive: Bool
     var skipped = false
+    var onFinished: (Bool) -> Void = { _ in }
     @ViewBuilder let leading: (RaceEntry, CGFloat) -> Leading
 
     @State private var step = -1
     @State private var finished = false
+    @GestureState private var scrubbing = false
+    @State private var scrubbed = false
+    @State private var stripWidth: CGFloat = 0
 
     var body: some View {
         let ranked = Array(entries.ranked(at: step).prefix(RaceRows.shown))
@@ -26,12 +30,18 @@ struct YearReviewRace<Leading: View>: View {
 
         VStack(alignment: .leading, spacing: 0) {
             VStack(spacing: 4) {
-                ReviewCaption(text: caption)
-                Text(current.map { YearReviewFormat.monthName($0.month) } ?? " ")
-                    .font(.headline)
-                    .opacity(finished ? 0 : 0.75)
-                    .contentTransition(.numericText())
+                Group {
+                    ReviewCaption(text: caption)
+                    Text(current.map { YearReviewFormat.monthName($0.month) } ?? " ")
+                        .font(.headline)
+                        .opacity(finished ? 0 : 0.75)
+                        .contentTransition(.numericText())
+                }
+                .allowsHitTesting(false)
                 YearProgressStrip(monthsElapsed: current?.monthsElapsed ?? 0)
+                    .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { stripWidth = $0 }
+                    .contentShape(.rect.inset(by: -16))
+                    .gesture(scrub)
                     .padding(.top, 6)
             }
             .frame(maxWidth: .infinity)
@@ -48,22 +58,51 @@ struct YearReviewRace<Leading: View>: View {
                     )
                     .opacity(rank < RaceRows.ranked ? 1 : 0.35)
                 }
+                .allowsHitTesting(false)
                 .transition(.opacity)
             }
         }
         .sensoryFeedback(.selection, trigger: ranked.prefix(RaceRows.ranked).map(\.id)) { _, _ in
-            isActive && !finished && !skipped
+            isActive && !finished && !skipped && !scrubbing
         }
-        .sensoryFeedback(.impact(weight: .heavy), trigger: finished) { $1 && !skipped }
+        .sensoryFeedback(.selection, trigger: current?.month) { _, _ in scrubbing }
+        .sensoryFeedback(.impact(weight: .heavy), trigger: finished) { $1 && (!skipped || scrubbed) }
+        .onChange(of: finished) { _, landed in onFinished(landed) }
         .reviewAnimation(isActive: isActive, skipped: skipped) {
             step = -1
             finished = false
+            scrubbed = false
         } finish: {
             step = steps.count - 1
             finished = true
         } animate: {
             await run()
         }
+    }
+
+    /// Dragging along the months takes over from the playback; letting go at the end lands the winner.
+    private var scrub: some Gesture {
+        DragGesture(minimumDistance: 0)
+            .updating($scrubbing) { _, state, _ in state = true }
+            .onChanged { value in
+                guard !steps.isEmpty else { return }
+                scrubbed = true
+                let monthsElapsed = 12 * value.location.x / max(stripWidth, 1)
+                let target = steps.lastIndex { $0.monthsElapsed <= monthsElapsed } ?? -1
+                guard target != step else { return }
+                withAnimation(.snappy(duration: 0.25)) {
+                    step = target
+                    finished = false
+                }
+            }
+            .onEnded { _ in
+                guard !steps.isEmpty, step == steps.count - 1, !finished else { return }
+                land()
+            }
+    }
+
+    private func land() {
+        withAnimation(.spring(duration: 0.8, bounce: 0.3)) { finished = true }
     }
 
     private var gap: some View {
@@ -100,11 +139,12 @@ struct YearReviewRace<Leading: View>: View {
         guard count > 0 else { return }
         let duration = RaceTiming.stepDuration(count)
         await ReviewSchedule.run(count: count, delay: RaceTiming.startDelay, step: duration) { reached in
+            guard !scrubbed else { return }
             withAnimation(.linear(duration: duration)) { step = reached - 1 }
         }
         try? await Task.sleep(for: .seconds(duration + RaceTiming.settleDelay))
-        guard !Task.isCancelled else { return }
-        withAnimation(.spring(duration: 0.8, bounce: 0.3)) { finished = true }
+        guard !Task.isCancelled, !scrubbed else { return }
+        land()
     }
 }
 

@@ -14,13 +14,17 @@ struct YearReviewCardView: View {
     let media: YearReviewMedia
     let isActive: Bool
     let skipped: Bool
+    var onRaceFinished: (Bool) -> Void = { _ in }
 
     var body: some View {
-        if let review {
-            content(review)
-        } else if isLoading {
-            ProgressView()
+        Group {
+            if let review {
+                content(review)
+            } else if isLoading {
+                ProgressView()
+            }
         }
+        .allowsHitTesting(card.isRace)
     }
 
     @ViewBuilder
@@ -64,7 +68,8 @@ struct YearReviewCardView: View {
                 entries: review.channelRace[media] ?? [],
                 steps: review.raceSteps,
                 isActive: isActive,
-                skipped: skipped
+                skipped: skipped,
+                onFinished: onRaceFinished
             ) {
                 YearReviewChannelImage(channelId: $0.id, images: images, size: $1)
             }
