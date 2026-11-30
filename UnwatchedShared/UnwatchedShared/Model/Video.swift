@@ -136,6 +136,11 @@ public final class Video: VideoData, CustomStringConvertible, Exportable {
             : subscription?.author ?? subscription?.displayTitle
     }
 
+    /// A podcast's author is often its hosts, not the show
+    public var sourceName: String? {
+        isPodcast ? channelDisplayTitle : channelName
+    }
+
     private var isFromPlaylist: Bool {
         subscription?.youtubePlaylistId != nil
     }

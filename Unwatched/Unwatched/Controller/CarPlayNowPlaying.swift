@@ -5,6 +5,7 @@
 
 #if os(iOS)
 import CarPlay
+import SwiftData
 import UnwatchedShared
 
 @MainActor
@@ -18,6 +19,7 @@ final class CarPlayNowPlaying {
         let hasPrevious: Bool
         let hasNext: Bool
         let speed: Double
+        let hasVideo: Bool
     }
 
     init(interfaceController: CPInterfaceController) {
@@ -45,7 +47,8 @@ final class CarPlayNowPlaying {
             return Buttons(
                 hasPrevious: player.currentChapter != nil,
                 hasNext: player.nextChapter != nil,
-                speed: player.playbackSpeed
+                speed: player.playbackSpeed,
+                hasVideo: player.video != nil
             )
         } onChange: { [weak self] in
             Task { @MainActor in self?.updateButtons() }
@@ -74,12 +77,63 @@ final class CarPlayNowPlaying {
             Log.info("carPlay: next video")
             PlayerManager.shared.markVideoWatched(showMenu: false, source: .userInteraction)
         }
-        CPNowPlayingTemplate.shared.updateNowPlayingButtons([previousChapter, nextChapter, speed, nextVideo])
+        let more = Self.button("ellipsis") { [weak self] in
+            self?.showMore()
+        }
+        more.isEnabled = buttons.hasVideo
+        CPNowPlayingTemplate.shared.updateNowPlayingButtons([previousChapter, nextChapter, speed, nextVideo, more])
     }
 
     private static func button(_ symbol: String, action: @escaping @MainActor () -> Void) -> CPNowPlayingImageButton {
         CPNowPlayingImageButton(image: UIImage(systemName: symbol) ?? UIImage()) { _ in
             MainActor.assumeIsolated(action)
+        }
+    }
+
+    // MARK: More
+
+    private func showMore() {
+        guard let video = PlayerManager.shared.video else {
+            return
+        }
+        let id = video.persistentModelID
+        let isBookmarked = video.bookmarkedDate != nil
+        let markWatched = moreItem("markWatched", symbol: "checkmark", for: id) { [weak self] in
+            Log.info("carPlay: mark watched")
+            PlayerManager.shared.markVideoWatched(showMenu: false, source: .nextUp)
+            self?.interfaceController?.popToRootTemplate(animated: true, completion: nil)
+        }
+        let clear = moreItem("clearVideo", symbol: Const.clearNoFillSF, for: id) { [weak self] in
+            Log.info("carPlay: clear video")
+            PlayerManager.shared.clearVideo(DataProvider.mainContext)
+            self?.interfaceController?.popTemplate(animated: true, completion: nil)
+        }
+        let bookmarkKey: String.LocalizationValue = isBookmarked ? "bookmarked" : "addBookmark"
+        let bookmarkSymbol = isBookmarked ? "bookmark.fill" : "bookmark"
+        let bookmark = moreItem(bookmarkKey, symbol: bookmarkSymbol, for: id) { [weak self] in
+            Log.info("carPlay: bookmark \(!isBookmarked)")
+            _ = VideoService.toggleBookmarkFetch(id, DataProvider.mainContext)
+            self?.interfaceController?.popTemplate(animated: true, completion: nil)
+        }
+        let template = CPListTemplate(
+            title: String(localized: "moreOptions"),
+            sections: [CPListSection(items: [markWatched, clear, bookmark])]
+        )
+        interfaceController?.pushTemplate(template, animated: true, completion: nil)
+    }
+
+    private func moreItem(
+        _ text: String.LocalizationValue,
+        symbol: String,
+        for id: PersistentIdentifier,
+        action: @escaping @MainActor () -> Void
+    ) -> CPListItem {
+        CPListItem.option(String(localized: text), symbol: symbol, checked: false) { [weak self] in
+            guard PlayerManager.shared.video?.persistentModelID == id else {
+                self?.interfaceController?.popToRootTemplate(animated: true, completion: nil)
+                return
+            }
+            action()
         }
     }
 

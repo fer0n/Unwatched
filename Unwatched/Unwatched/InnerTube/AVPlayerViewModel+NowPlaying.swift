@@ -183,9 +183,9 @@ extension AVPlayerViewModel {
         }
         if let chapter = Self.chapterSubtitle(player) {
             info[MPMediaItemPropertyArtist] = chapter
-            info[MPMediaItemPropertyAlbumTitle] = video.channelName
+            info[MPMediaItemPropertyAlbumTitle] = video.sourceName
         } else {
-            info[MPMediaItemPropertyArtist] = video.channelName
+            info[MPMediaItemPropertyArtist] = video.sourceName
         }
         if let artwork = artworkImage {
             info[MPMediaItemPropertyArtwork] = MPMediaItemArtwork(boundsSize: artwork.size) { _ in artwork }

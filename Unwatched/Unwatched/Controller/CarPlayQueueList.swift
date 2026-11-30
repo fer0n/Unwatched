@@ -136,7 +136,7 @@ extension CarPlayQueueList {
         let artwork = scene.artwork
         let item = CPListItem(
             text: video.title,
-            detailText: video.channelName,
+            detailText: video.sourceName,
             image: url.flatMap(artwork.cached),
             accessoryImage: nil,
             accessoryType: .none
@@ -144,8 +144,7 @@ extension CarPlayQueueList {
         item.isPlaying = isCurrent && PlayerManager.shared.isPlaying
         if #available(iOS 26.4, *) {
             item.playbackConfiguration = playbackConfiguration(for: video, isCurrent: isCurrent)
-        }
-        if let progress = Self.progress(of: video) {
+        } else if let progress = Self.progress(of: video) {
             item.playbackProgress = progress
         }
         item.isEnabled = BackgroundPlaybackManager.shared.canStart(video)
@@ -174,12 +173,12 @@ extension CarPlayQueueList {
         }
         // a car that can't show video never delivers the tap
         let canShowVideo = scene.supportsVideoPlayback
+        let duration = video.duration ?? 0
         return CPPlaybackConfiguration(
             preferredPresentation: video.isPodcast || !canShowVideo ? .audio : .video,
             playbackAction: action,
-            // with an elapsed time, the remaining time wraps next to its progress bar
-            elapsedTime: .zero,
-            duration: CMTime(seconds: video.duration ?? 0, preferredTimescale: 600)
+            elapsedTime: CMTime(seconds: (Self.progress(of: video) ?? 0) * duration, preferredTimescale: 600),
+            duration: CMTime(seconds: duration, preferredTimescale: 600)
         )
     }
 
