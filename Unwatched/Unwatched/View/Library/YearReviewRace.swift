@@ -18,10 +18,8 @@ struct YearReviewRace<Leading: View>: View {
     @State private var finished = false
 
     var body: some View {
-        let ranked = entries.sorted {
-            (value($0), $0.total, $1.id) > (value($1), $1.total, $0.id)
-        }
-        let longest = max(ranked.first.map(value) ?? 0, 1)
+        let ranked = Array(entries.ranked(at: step).prefix(RaceRows.shown))
+        let longest = max(ranked.first?.value(at: step) ?? 0, 1)
         let hourDigits = YearReviewFormat.digits((entries.map(\.total).max() ?? 0) / 3600)
 
         let current = steps.indices.contains(step) ? steps[step] : nil
@@ -42,27 +40,27 @@ struct YearReviewRace<Leading: View>: View {
                 row(
                     entry,
                     rank: rank,
-                    fraction: value(entry) / longest,
+                    fraction: entry.value(at: step) / longest,
                     hourDigits: hourDigits,
                     isWinner: finished && rank == 0
                 )
+                .opacity(rank < RaceRows.ranked ? 1 : 0.35)
+                .transition(.opacity)
             }
         }
-        .sensoryFeedback(.selection, trigger: ranked.map(\.id)) { _, _ in isActive && !finished && !skipped }
+        .sensoryFeedback(.selection, trigger: ranked.prefix(RaceRows.ranked).map(\.id)) { _, _ in
+            isActive && !finished && !skipped
+        }
         .sensoryFeedback(.impact(weight: .heavy), trigger: finished) { $1 && !skipped }
         .reviewAnimation(isActive: isActive, skipped: skipped) {
             step = -1
             finished = false
         } finish: {
-            step = (entries.first?.cumulative.count ?? 0) - 1
+            step = steps.count - 1
             finished = true
         } animate: {
             await run()
         }
-    }
-
-    private func value(_ entry: RaceEntry) -> TimeInterval {
-        step >= 0 && step < entry.cumulative.count ? entry.cumulative[step] : 0
     }
 
     private func row(
@@ -80,7 +78,7 @@ struct YearReviewRace<Leading: View>: View {
                     .font(isWinner ? .title2.bold() : .headline)
                     .lineLimit(1)
                 DurationBar(fraction: fraction)
-                Text(YearReviewFormat.timestamp(value(entry), hourDigits: hourDigits))
+                Text(YearReviewFormat.timestamp(entry.value(at: step), hourDigits: hourDigits))
                     .font(.subheadline)
                     .monospacedDigit()
                     .contentTransition(.numericText())
@@ -91,7 +89,7 @@ struct YearReviewRace<Leading: View>: View {
     }
 
     private func run() async {
-        let count = entries.first?.cumulative.count ?? 0
+        let count = steps.count
         guard count > 0 else { return }
         let duration = RaceTiming.stepDuration(count)
         await ReviewSchedule.run(count: count, delay: RaceTiming.startDelay, step: duration) { reached in
@@ -133,13 +131,6 @@ private struct YearProgressStrip: View {
             }
         }
         .accessibilityHidden(true)
-    }
-}
-
-extension [RaceEntry] {
-    /// Who leads at the last step, ranked like the race's rows.
-    var winner: RaceEntry? {
-        self.min { ($0.total, $1.id) > ($1.total, $0.id) }
     }
 }
 

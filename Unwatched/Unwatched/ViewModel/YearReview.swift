@@ -33,20 +33,6 @@ struct YearReviewSource {
     var tags: [TagChannels] = []
 }
 
-struct RaceStep {
-    let month: Int
-    let monthsElapsed: Double
-}
-
-struct RaceEntry: Identifiable {
-    let id: String
-    let name: String
-    let symbol: String?
-    let cumulative: [TimeInterval]
-
-    var total: TimeInterval { cumulative.last ?? 0 }
-}
-
 struct YearReview {
     let year: Int
     let totalTime: TimeInterval
@@ -124,9 +110,9 @@ struct YearReview {
             topPodcasts: Array(podcasts.prefix(3)),
             topVideoChannels: Array(videoChannels.prefix(3)),
             channelRace: [
-                .all: channelRace(topChannels, weekly: weekly),
-                .videos: channelRace(videoChannels, weekly: weekly),
-                .podcasts: channelRace(podcasts, weekly: weekly)
+                .all: channelRace(topChannels, weekly: weekly, weekCount: weekCount),
+                .videos: channelRace(videoChannels, weekly: weekly, weekCount: weekCount),
+                .podcasts: channelRace(podcasts, weekly: weekly, weekCount: weekCount)
             ],
             tagRace: tagRace(source.tags, weekly: weekly, weekCount: weekCount, images: source.images),
             raceSteps: raceSteps(year: year, weekCount: weekCount, dayCount: dayCount, calendar: calendar),
@@ -164,58 +150,6 @@ struct YearReview {
                 .reduce(0) { $0 + $1.watchTime }
             return WatchTimePoint(date: start, time: time)
         }
-    }
-
-    private static func weeklyTime(
-        _ entries: [SendableWatchTimeEntry],
-        weekCount: Int,
-        calendar: Calendar
-    ) -> [String: [TimeInterval]] {
-        var weekly: [String: [TimeInterval]] = [:]
-        for entry in entries {
-            let week = ((calendar.ordinality(of: .day, in: .year, for: entry.date) ?? 1) - 1) / 7
-            guard week < weekCount else { continue }
-            weekly[entry.channelId, default: Array(repeating: 0, count: weekCount)][week] += entry.watchTime
-        }
-        return weekly.mapValues(cumulative)
-    }
-
-    /// One step per week, ending on its last day.
-    private static func raceSteps(year: Int, weekCount: Int, dayCount: Int, calendar: Calendar) -> [RaceStep] {
-        guard let start = calendar.date(from: DateComponents(year: year)) else { return [] }
-        return (0..<weekCount).map { week in
-            let lastDay = min(week * 7 + 6, dayCount - 1)
-            let date = calendar.date(byAdding: .day, value: lastDay, to: start) ?? start
-            let month = calendar.component(.month, from: date) - 1
-            let day = calendar.component(.day, from: date)
-            let monthLength = calendar.range(of: .day, in: .month, for: date)?.count ?? 30
-            return RaceStep(month: month, monthsElapsed: Double(month) + Double(day) / Double(monthLength))
-        }
-    }
-
-    private static func cumulative(_ values: [TimeInterval]) -> [TimeInterval] {
-        var total: TimeInterval = 0
-        return values.map { total += $0; return total }
-    }
-
-    private static func channelRace(_ channels: [ChannelStat], weekly: [String: [TimeInterval]]) -> [RaceEntry] {
-        channels.prefix(5).map {
-            RaceEntry(id: $0.channelId, name: $0.channelName, symbol: nil, cumulative: weekly[$0.channelId] ?? [])
-        }
-    }
-
-    private static func tagRace(
-        _ tags: [TagChannels],
-        weekly: [String: [TimeInterval]],
-        weekCount: Int,
-        images: [String: StatsChannelImage]
-    ) -> [RaceEntry] {
-        let entries = tags.map { tag in
-            let series = weekly.filter { tag.contains($0.key, isPodcast: images.isPodcast($0.key)) }.values
-            let sum = (0..<weekCount).map { week in series.reduce(0) { $0 + $1[week] } }
-            return RaceEntry(id: tag.id, name: tag.name, symbol: tag.symbol, cumulative: sum)
-        }
-        return Array(entries.filter { $0.total > 0 }.sorted { $0.total > $1.total }.prefix(5))
     }
 
     private static func daysInYear(_ year: Int, today: Date?, calendar: Calendar) -> Int {
