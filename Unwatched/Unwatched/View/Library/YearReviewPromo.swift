@@ -16,9 +16,15 @@ final class YearReviewPromo {
         #if DEBUG
         if UserDefaults.standard.bool(forKey: "forceYearReviewSeason") { return true }
         #endif
-        let month = Calendar.current.component(.month, from: .now)
-        return month == 12 || month == 1
+        let today = Calendar.current.dateComponents([.month, .day], from: .now)
+        switch today.month {
+        case 12: return (today.day ?? 1) >= seasonStartDay
+        case 1: return true
+        default: return false
+        }
     }
+
+    private static let seasonStartDay = 5
 
     private var hintDismissedYear = UserDefaults.standard.integer(forKey: Const.yearReviewHintDismissedYear) {
         didSet { UserDefaults.standard.set(hintDismissedYear, forKey: Const.yearReviewHintDismissedYear) }
