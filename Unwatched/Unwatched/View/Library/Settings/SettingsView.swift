@@ -28,10 +28,12 @@ struct SettingsView: View {
 
                     NavigationLink(value: LibraryDestination.settingsInbox) {
                         Label("inbox", systemImage: "tray.fill")
+                            .fontWeight(.listRow)
                     }
 
                     NavigationLink(value: LibraryDestination.settingsQueue) {
                         Label("queue", systemImage: "rectangle.stack.fill")
+                            .fontWeight(.listRow)
                     }
 
                     NavigationLink(value: LibraryDestination.settingsSearch) {
