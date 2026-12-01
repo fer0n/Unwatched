@@ -91,6 +91,11 @@ struct VideoListItemSwipeActionsModifier: ViewModifier {
 enum ClearDirection {
     case above
     case below
+
+    var clearsNewerInbox: Bool {
+        let oldestFirst = UserDefaults.standard.bool(forKey: Const.inboxOldestFirst)
+        return (self == .above) != oldestFirst
+    }
 }
 
 #Preview {

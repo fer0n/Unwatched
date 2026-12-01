@@ -53,18 +53,15 @@ class TinyUndoManager {
         _ direction: ClearDirection
     ) {
         guard let date else {
-            Log.warning("handleClearDirection: Video \(youtubeId) has no published date")
+            Log.warning("handleClearDirection: Video \(youtubeId) has no inbox date")
             return
         }
         let past = Date.distantPast
-        var ids = [PersistentIdentifier]()
-        if direction == .above {
-            ids = inboxEntries.compactMap { $0.date ?? past > date ? $0.video?.persistentModelID : nil }
-        } else if direction == .below {
-            ids = inboxEntries.compactMap { $0.date ?? past < date ? $0.video?.persistentModelID : nil }
-        } else {
-            Log.warning("Invalid clear direction: \(direction)")
-            return
+        let clearsNewer = direction.clearsNewerInbox
+        let ids = inboxEntries.compactMap { entry -> PersistentIdentifier? in
+            let entryDate = entry.date ?? past
+            let cleared = clearsNewer ? entryDate > date : entryDate < date
+            return cleared ? entry.video?.persistentModelID : nil
         }
         registerAction(.moveToInbox(ids))
     }

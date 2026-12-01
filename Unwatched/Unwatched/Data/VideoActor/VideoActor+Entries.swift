@@ -506,7 +506,7 @@ extension VideoActor {
         let past = Date.distantPast
         let dateL = date ?? past
         var filter: Predicate<InboxEntry>
-        if direction == .above {
+        if direction.clearsNewerInbox {
             filter = #Predicate<InboxEntry> { $0.date ?? past > dateL }
         } else {
             filter = #Predicate<InboxEntry> { $0.date ?? past < dateL }

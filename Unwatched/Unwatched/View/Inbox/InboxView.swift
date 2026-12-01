@@ -129,7 +129,7 @@ private struct InboxContent: View {
                     if let video = entry.video {
                         let videoId = video.persistentModelID
                         let youtubeId = video.youtubeId
-                        let date = video.publishedDate
+                        let date = entry.date
 
                         VideoListItem(
                             video,
