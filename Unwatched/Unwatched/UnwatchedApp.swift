@@ -31,6 +31,7 @@ struct UnwatchedApp: App {
                     UserDataService.migrateBackupContentSettingsIfNeeded()
                     UserDataService.migrateKeepMediaSettingsIfNeeded()
                     UserDataService.migratePodcastCellularSettingIfNeeded()
+                    UserDataService.migrateTealAppIconIfNeeded()
                     UserDataService.resetTrimSilenceStatsIfNeeded()
                     UserDataService.resetHiddenLiveStreamIdsIfNeeded()
                     try? Tips.configure([

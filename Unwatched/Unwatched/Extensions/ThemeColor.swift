@@ -53,12 +53,12 @@ extension ThemeColor {
         case .mint:
             return "IconMint" + suffix
         case .teal:
+            return "IconTeal" + suffix
+        case .blue:
             if lightAppIcon {
-                return "IconTealLight"
+                return "IconBlueLight"
             }
             return nil
-        case .blue:
-            return "IconBlue" + suffix
         case .purple:
             return "IconPurple" + suffix
         case .blackWhite:
@@ -68,12 +68,14 @@ extension ThemeColor {
         }
     }
 
-    func setAppIcon() {
+    func setAppIcon(onSuccess: (@Sendable () -> Void)? = nil) {
         #if os(iOS)
         Task { @MainActor in
             UIApplication.shared.setAlternateIconName(self.appIconName) { error in
                 if let error {
                     Log.error("Error setting alternate icon: \(error)")
+                } else {
+                    onSuccess?()
                 }
             }
         }

@@ -83,7 +83,7 @@ public enum ThemeColor: Int, CaseIterable, Sendable {
         self = .defaultTheme
     }
     
-    public static let defaultTheme = ThemeColor.teal
+    public static let defaultTheme = ThemeColor.blue
 }
 
 public extension Color {

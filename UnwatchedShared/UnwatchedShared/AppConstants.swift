@@ -499,6 +499,7 @@ public struct Const {
     public static let onboardingStarted = "onboardingStarted"
     public static let settingsSplashShown = "settingsSplashShown"
     public static let lightAppIcon = "lightAppIcon"
+    public static let tealAppIconMigrated = "tealAppIconMigrated"
 
     public static let reloadVideoId = "reloadVideoId"
     public static let playbackId = "playbackId"

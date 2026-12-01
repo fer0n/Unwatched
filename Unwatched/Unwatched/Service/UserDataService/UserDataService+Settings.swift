@@ -89,6 +89,24 @@ extension UserDataService {
         defaults.removeObject(forKey: Const.legacyPodcastDownloadOnCellular)
     }
 
+    /// The primary icon was teal until blue became the default theme. Users who picked teal
+    /// themselves keep it, which now needs the teal alternate icon.
+    static func migrateTealAppIconIfNeeded(defaults: UserDefaults = .standard) {
+        guard !defaults.bool(forKey: Const.tealAppIconMigrated) else {
+            return
+        }
+        #if os(iOS)
+        if defaults.object(forKey: Const.themeColor) as? Int == ThemeColor.teal.rawValue,
+           !defaults.bool(forKey: Const.lightAppIcon) {
+            ThemeColor.teal.setAppIcon {
+                defaults.set(true, forKey: Const.tealAppIconMigrated)
+            }
+            return
+        }
+        #endif
+        defaults.set(true, forKey: Const.tealAppIconMigrated)
+    }
+
     static func enableRecommendationsForBrowserTabUsersIfNeeded(defaults: UserDefaults = .standard) -> Bool {
         guard defaults.object(forKey: Const.showSearchRecommendations) == nil else {
             return false
