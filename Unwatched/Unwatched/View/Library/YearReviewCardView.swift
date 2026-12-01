@@ -36,9 +36,10 @@ struct YearReviewCardView: View {
         case .mediaSplit:
             YearReviewMediaSplit(review: review, images: images, isActive: isActive, skipped: skipped)
         case .busiestMonth:
-            YearReviewBusiestMonth(
-                months: review.months,
-                busiest: review.busiestMonthIndex,
+            YearReviewBusiestPeriod(
+                periods: review.periods,
+                unit: review.periodUnit,
+                busiest: review.busiestPeriodIndex,
                 isActive: isActive,
                 skipped: skipped
             )
@@ -67,11 +68,12 @@ struct YearReviewCardView: View {
                 caption: Text("yearReviewTopChannels"),
                 entries: review.channelRace[media] ?? [],
                 steps: review.raceSteps,
+                months: review.raceMonths,
                 isActive: isActive,
                 skipped: skipped,
                 onFinished: onRaceFinished
             ) {
-                YearReviewChannelImage(channelId: $0.id, images: images, size: $1)
+                YearReviewChannelImage(channelId: $0.id, images: images, size: RaceRows.iconSize)
             }
             .id(media)
         } else {
@@ -79,14 +81,14 @@ struct YearReviewCardView: View {
                 caption: Text("yearReviewTags"),
                 entries: review.tagRace,
                 steps: review.raceSteps,
+                months: review.raceMonths,
                 isActive: isActive,
                 skipped: skipped
-            ) { entry, size in
+            ) { entry in
                 Image(systemName: entry.symbol ?? "tag.fill")
                     .resizable()
                     .scaledToFit()
-                    .frame(width: size * 0.6, height: size * 0.6)
-                    .frame(width: size, height: size)
+                    .frame(width: RaceRows.iconSize * 0.6, height: RaceRows.iconSize * 0.6)
             }
         }
     }
@@ -99,6 +101,16 @@ struct YearReviewCardView: View {
                 Text("yearReviewEmpty")
                     .font(.title3)
                     .opacity(0.8)
+            } else if review.startedLate {
+                Text("yearReviewStartedOn \(dayText(review.reviewedDays.lowerBound))")
+                    .font(.title3)
+                    .opacity(0.8)
+            }
+            if let statsSince = review.statsSince {
+                Text("yearReviewStatsSince \(dayText(statsSince))")
+                    .font(.footnote)
+                    .opacity(0.6)
+                    .padding(.top, 8)
             }
         }
         .multilineTextAlignment(.center)
@@ -120,7 +132,8 @@ struct YearReviewCardView: View {
                 CountUpText(target: review.totalTime, isOn: isActive, skipped: skipped) {
                     String(localized: "yearReviewTotalDays \(fullDays($0))")
                 }
-                CountUpText(target: review.totalTime / Double(max(review.daysInYear, 1)), isOn: isActive, skipped: skipped) {
+                let perDay = review.totalTime / Double(max(review.trackedDayCount, 1))
+                CountUpText(target: perDay, isOn: isActive, skipped: skipped) {
                     String(localized: "yearReviewPerDay \(YearReviewFormat.hours($0))")
                 }
             }
@@ -152,6 +165,10 @@ struct YearReviewCardView: View {
         return text
     }
 
+    private func dayText(_ date: Date) -> String {
+        date.formatted(YearReviewFormat.gmt(.dateTime.month(.wide).day()))
+    }
+
     private func fullDays(_ time: TimeInterval) -> String {
         (time / 86400).formatted(.number.precision(.fractionLength(1)))
     }
@@ -166,7 +183,8 @@ extension YearReviewCard {
         case .totalTime: CountUpTiming.total(duration: CountUpTiming.totalTimeDuration)
         case .topChannels, .tags: RaceTiming.duration(stepCount: review.raceSteps.count)
         case .mediaSplit: YearReviewMediaSplit.duration
-        case .busiestMonth: YearReviewBusiestMonth.duration(busiest: review.busiestMonthIndex)
+        case .busiestMonth:
+            YearReviewBusiestPeriod.duration(busiest: review.busiestPeriodIndex, count: review.periods.count)
         case .topDays: YearReviewTopDays.duration(count: review.topDays.count)
         case .streak: YearReviewStreak.duration(count: review.streakDays.count)
         case .daysWatched: YearReviewActiveDays.duration(for: review)

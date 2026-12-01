@@ -10,10 +10,11 @@ struct YearReviewRace<Leading: View>: View {
     let caption: Text
     let entries: [RaceEntry]
     let steps: [RaceStep]
+    let months: ClosedRange<Int>
     let isActive: Bool
     var skipped = false
     var onFinished: (Bool) -> Void = { _ in }
-    @ViewBuilder let leading: (RaceEntry, CGFloat) -> Leading
+    @ViewBuilder let leading: (RaceEntry) -> Leading
 
     @State private var step = -1
     @State private var finished = false
@@ -32,13 +33,13 @@ struct YearReviewRace<Leading: View>: View {
             VStack(spacing: 4) {
                 Group {
                     ReviewCaption(text: caption)
-                    Text(current.map { YearReviewFormat.monthName($0.month) } ?? " ")
+                    Text(current.map(stepLabel) ?? " ")
                         .font(.headline)
                         .opacity(finished ? 0 : 0.75)
                         .contentTransition(.numericText())
                 }
                 .allowsHitTesting(false)
-                YearProgressStrip(monthsElapsed: current?.monthsElapsed ?? 0)
+                YearProgressStrip(months: months, monthsElapsed: current?.monthsElapsed ?? Double(months.lowerBound))
                     .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { stripWidth = $0 }
                     .contentShape(.rect.inset(by: -16))
                     .gesture(scrub)
@@ -53,9 +54,9 @@ struct YearReviewRace<Leading: View>: View {
                         entry,
                         rank: rank,
                         fraction: entry.value(at: step) / longest,
-                        hourDigits: hourDigits,
-                        isWinner: finished && rank == 0
+                        hourDigits: hourDigits
                     )
+                    .reviewShine(finished && rank == 0, haptic: false)
                     .opacity(rank < RaceRows.ranked ? 1 : 0.35)
                 }
                 .allowsHitTesting(false)
@@ -87,7 +88,8 @@ struct YearReviewRace<Leading: View>: View {
             .onChanged { value in
                 guard !steps.isEmpty else { return }
                 scrubbed = true
-                let monthsElapsed = 12 * value.location.x / max(stripWidth, 1)
+                let monthsElapsed = Double(months.lowerBound)
+                    + Double(months.count) * value.location.x / max(stripWidth, 1)
                 let target = steps.lastIndex { $0.monthsElapsed <= monthsElapsed } ?? -1
                 guard target != step else { return }
                 withAnimation(.snappy(duration: 0.25)) {
@@ -101,6 +103,12 @@ struct YearReviewRace<Leading: View>: View {
             }
     }
 
+    private func stepLabel(_ step: RaceStep) -> String {
+        step.isDaily
+            ? step.date.formatted(YearReviewFormat.gmt(.dateTime.month(.wide).day()))
+            : YearReviewFormat.monthName(step.month)
+    }
+
     private func land() {
         withAnimation(.spring(duration: 0.8, bounce: 0.3)) { finished = true }
     }
@@ -110,18 +118,19 @@ struct YearReviewRace<Leading: View>: View {
     }
 
     private func row(
-        _ entry: RaceEntry, rank: Int, fraction: Double, hourDigits: Int, isWinner: Bool
+        _ entry: RaceEntry, rank: Int, fraction: Double, hourDigits: Int
     ) -> some View {
         HStack(spacing: 14) {
             Text(verbatim: "\(rank + 1)")
-                .font(isWinner ? .largeTitle.bold() : .title2.bold())
+                .font(.title2.bold())
                 .monospacedDigit()
                 .frame(width: 30)
                 .contentTransition(.numericText())
-            leading(entry, isWinner ? 84 : 44)
+            leading(entry)
+                .frame(width: RaceRows.iconSize, height: RaceRows.iconSize)
             VStack(alignment: .leading, spacing: 6) {
                 Text(entry.name)
-                    .font(isWinner ? .title2.bold() : .headline)
+                    .font(.headline)
                     .lineLimit(1)
                 DurationBar(fraction: fraction)
                 Text(YearReviewFormat.timestamp(entry.value(at: step), hourDigits: hourDigits))
@@ -131,7 +140,6 @@ struct YearReviewRace<Leading: View>: View {
                     .opacity(0.75)
             }
         }
-        .padding(.vertical, isWinner ? 8 : 0)
     }
 
     private func run() async {
@@ -149,6 +157,7 @@ struct YearReviewRace<Leading: View>: View {
 }
 
 private struct YearProgressStrip: View {
+    let months: ClosedRange<Int>
     var monthsElapsed: Double
 
     // tiles fill one after another instead of animating independently
@@ -159,7 +168,7 @@ private struct YearProgressStrip: View {
 
     var body: some View {
         HStack(spacing: 3) {
-            ForEach(0..<12, id: \.self) { month in
+            ForEach(Array(months), id: \.self) { month in
                 let fill = min(max(monthsElapsed - Double(month), 0), 1)
                 VStack(spacing: 4) {
                     Rectangle()

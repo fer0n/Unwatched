@@ -7,13 +7,18 @@ import Foundation
 import UnwatchedShared
 
 struct RaceStep {
+    /// The step's last day.
+    let date: Date
     let month: Int
     let monthsElapsed: Double
+    /// Daily steps label the day, weekly ones only the month.
+    let isDaily: Bool
 }
 
 enum RaceRows {
     static let ranked = 5
     static let shown = ranked + 1
+    static let iconSize: CGFloat = 44
 }
 
 struct RaceEntry: Identifiable {
@@ -43,61 +48,68 @@ extension [RaceEntry] {
 }
 
 extension YearReview {
-    static func weeklyTime(
+    /// Each channel's cumulative time per step of `stepDays`, counted from `start`.
+    static func steppedTime(
         _ entries: [SendableWatchTimeEntry],
-        weekCount: Int,
+        start: Date,
+        stepDays: Int,
+        stepCount: Int,
         calendar: Calendar
     ) -> [String: [TimeInterval]] {
-        var weekly: [String: [TimeInterval]] = [:]
+        var stepped: [String: [TimeInterval]] = [:]
         for entry in entries {
-            let week = ((calendar.ordinality(of: .day, in: .year, for: entry.date) ?? 1) - 1) / 7
-            guard week < weekCount else { continue }
-            weekly[entry.channelId, default: Array(repeating: 0, count: weekCount)][week] += entry.watchTime
+            let day = calendar.dateComponents([.day], from: start, to: entry.date).day ?? -1
+            let step = day / stepDays
+            guard day >= 0, step < stepCount else { continue }
+            stepped[entry.channelId, default: Array(repeating: 0, count: stepCount)][step] += entry.watchTime
         }
-        return weekly.mapValues(cumulative)
+        return stepped.mapValues(cumulative)
     }
 
-    /// One step per week, ending on its last day.
-    static func raceSteps(year: Int, weekCount: Int, dayCount: Int, calendar: Calendar) -> [RaceStep] {
-        guard let start = calendar.date(from: DateComponents(year: year)) else { return [] }
-        return (0..<weekCount).map { week in
-            let lastDay = min(week * 7 + 6, dayCount - 1)
+    static func raceSteps(start: Date, stepDays: Int, stepCount: Int, dayCount: Int, calendar: Calendar) -> [RaceStep] {
+        (0..<stepCount).map { step in
+            let lastDay = min(step * stepDays + stepDays - 1, dayCount - 1)
             let date = calendar.date(byAdding: .day, value: lastDay, to: start) ?? start
             let month = calendar.component(.month, from: date) - 1
             let day = calendar.component(.day, from: date)
             let monthLength = calendar.range(of: .day, in: .month, for: date)?.count ?? 30
-            return RaceStep(month: month, monthsElapsed: Double(month) + Double(day) / Double(monthLength))
+            return RaceStep(
+                date: date,
+                month: month,
+                monthsElapsed: Double(month) + Double(day) / Double(monthLength),
+                isDaily: stepDays == 1
+            )
         }
     }
 
     static func channelRace(
         _ channels: [ChannelStat],
-        weekly: [String: [TimeInterval]],
-        weekCount: Int
+        stepped: [String: [TimeInterval]],
+        stepCount: Int
     ) -> [RaceEntry] {
-        let empty = Array(repeating: TimeInterval(0), count: weekCount)
+        let empty = Array(repeating: TimeInterval(0), count: stepCount)
         return everShown(channels.map {
-            RaceEntry(id: $0.channelId, name: $0.channelName, symbol: nil, cumulative: weekly[$0.channelId] ?? empty)
-        }, weekCount: weekCount)
+            RaceEntry(id: $0.channelId, name: $0.channelName, symbol: nil, cumulative: stepped[$0.channelId] ?? empty)
+        }, stepCount: stepCount)
     }
 
     static func tagRace(
         _ tags: [TagChannels],
-        weekly: [String: [TimeInterval]],
-        weekCount: Int,
+        stepped: [String: [TimeInterval]],
+        stepCount: Int,
         images: [String: StatsChannelImage]
     ) -> [RaceEntry] {
         let entries = tags.map { tag in
-            let series = weekly.filter { tag.contains($0.key, isPodcast: images.isPodcast($0.key)) }.values
-            let sum = (0..<weekCount).map { week in series.reduce(0) { $0 + $1[week] } }
+            let series = stepped.filter { tag.contains($0.key, isPodcast: images.isPodcast($0.key)) }.values
+            let sum = (0..<stepCount).map { step in series.reduce(0) { $0 + $1[step] } }
             return RaceEntry(id: tag.id, name: tag.name, symbol: tag.symbol, cumulative: sum)
         }
-        return everShown(entries.filter { $0.total > 0 }, weekCount: weekCount)
+        return everShown(entries.filter { $0.total > 0 }, stepCount: stepCount)
     }
 
-    private static func everShown(_ entries: [RaceEntry], weekCount: Int) -> [RaceEntry] {
+    private static func everShown(_ entries: [RaceEntry], stepCount: Int) -> [RaceEntry] {
         var ids = Set<String>()
-        for step in -1..<weekCount {
+        for step in -1..<stepCount {
             ids.formUnion(entries.ranked(at: step).prefix(RaceRows.shown).map(\.id))
         }
         return entries.filter { ids.contains($0.id) }

@@ -27,8 +27,8 @@ struct YearReviewOutro: View {
                 GridRow {
                     summary(review.activeDays.formatted(), "yearReviewActiveDays", "calendar")
                     summary(
-                        YearReviewFormat.monthName(review.busiestMonthIndex),
-                        "yearReviewBusiestMonth",
+                        review.busiestPeriod.name(review.periodUnit),
+                        review.periodUnit.caption,
                         "chart.bar.fill"
                     )
                     if let day = review.topDays.first {
