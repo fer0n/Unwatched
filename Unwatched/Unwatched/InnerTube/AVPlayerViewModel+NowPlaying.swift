@@ -181,7 +181,10 @@ extension AVPlayerViewModel {
         if let duration = video.duration, duration > 0 {
             info[MPMediaItemPropertyPlaybackDuration] = duration
         }
-        if let chapter = Self.chapterSubtitle(player) {
+        // CarPlay's album/artist button sits on the album line
+        if Self.isCarPlayActive {
+            info[MPMediaItemPropertyAlbumTitle] = Self.chapterSubtitle(player) ?? video.sourceName
+        } else if let chapter = Self.chapterSubtitle(player) {
             info[MPMediaItemPropertyArtist] = chapter
             info[MPMediaItemPropertyAlbumTitle] = video.sourceName
         } else {
@@ -192,6 +195,15 @@ extension AVPlayerViewModel {
         }
 
         MPNowPlayingInfoCenter.default().nowPlayingInfo = info
+    }
+
+    @MainActor
+    static var isCarPlayActive = false {
+        didSet {
+            if shared.commandsSetUp {
+                shared.updateNowPlayingInfo()
+            }
+        }
     }
 
     @MainActor

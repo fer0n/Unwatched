@@ -9,9 +9,10 @@ import SwiftData
 import UnwatchedShared
 
 @MainActor
-final class CarPlayNowPlaying {
+final class CarPlayNowPlaying: NSObject {
     private weak var interfaceController: CPInterfaceController?
     private weak var speedTemplate: CPListTemplate?
+    private weak var chapterTemplate: CPListTemplate?
     private var isInstalled = false
     private var shownButtons: Buttons?
 
@@ -20,6 +21,8 @@ final class CarPlayNowPlaying {
         let hasNext: Bool
         let speed: Double
         let hasVideo: Bool
+        let hasChapters: Bool
+        let currentChapterId: String?
     }
 
     init(interfaceController: CPInterfaceController) {
@@ -28,6 +31,8 @@ final class CarPlayNowPlaying {
 
     func install() {
         isInstalled = true
+        CPNowPlayingTemplate.shared.add(self)
+        AVPlayerViewModel.isCarPlayActive = true
         BackgroundPlaybackManager.shared.prepare()
         updateButtons()
     }
@@ -35,7 +40,10 @@ final class CarPlayNowPlaying {
     func uninstall() {
         isInstalled = false
         shownButtons = nil
+        CPNowPlayingTemplate.shared.remove(self)
+        CPNowPlayingTemplate.shared.isAlbumArtistButtonEnabled = false
         CPNowPlayingTemplate.shared.updateNowPlayingButtons([])
+        AVPlayerViewModel.isCarPlayActive = false
     }
 
     private func updateButtons() {
@@ -48,7 +56,9 @@ final class CarPlayNowPlaying {
                 hasPrevious: player.currentChapter != nil,
                 hasNext: player.nextChapter != nil,
                 speed: player.playbackSpeed,
-                hasVideo: player.video != nil
+                hasVideo: player.video != nil,
+                hasChapters: player.video?.orderedChapterData.isEmpty == false,
+                currentChapterId: player.currentChapter?.chapterId
             )
         } onChange: { [weak self] in
             Task { @MainActor in self?.updateButtons() }
@@ -56,7 +66,11 @@ final class CarPlayNowPlaying {
         guard buttons != shownButtons else {
             return
         }
+        if buttons.currentChapterId != shownButtons?.currentChapterId {
+            refreshChapters()
+        }
         shownButtons = buttons
+        CPNowPlayingTemplate.shared.isAlbumArtistButtonEnabled = buttons.hasChapters
 
         let previousChapter = Self.button(Const.previousChapterSF) {
             Log.info("carPlay: previous chapter")
@@ -81,7 +95,7 @@ final class CarPlayNowPlaying {
             self?.showMore()
         }
         more.isEnabled = buttons.hasVideo
-        CPNowPlayingTemplate.shared.updateNowPlayingButtons([previousChapter, nextChapter, speed, nextVideo, more])
+        CPNowPlayingTemplate.shared.updateNowPlayingButtons([previousChapter, nextChapter, speed, more, nextVideo])
     }
 
     private static func button(_ symbol: String, action: @escaping @MainActor () -> Void) -> CPNowPlayingImageButton {
@@ -135,6 +149,79 @@ final class CarPlayNowPlaying {
             }
             action()
         }
+    }
+
+    // MARK: Chapters
+
+    private func showChapters() {
+        guard let sections = chapterSections() else {
+            return
+        }
+        Log.info("carPlay: chapters")
+        let template = CPListTemplate(title: String(localized: "chapters"), sections: sections)
+        chapterTemplate = template
+        interfaceController?.pushTemplate(template, animated: true, completion: nil)
+    }
+
+    private func chapterSections() -> [CPListSection]? {
+        let player = PlayerManager.shared
+        guard let video = player.video else {
+            return nil
+        }
+        let chapters = video.orderedChapterData
+        guard !chapters.isEmpty else {
+            return nil
+        }
+        let id = video.persistentModelID
+        let currentId = player.currentChapter?.chapterId
+        let items = chapters.map { chapter in
+            let isCurrent = chapter.chapterId == currentId
+            let time = ChapterListItem.ChapterTimeInfo(
+                chapter: chapter,
+                currentTime: isCurrent ? player.currentTime : nil
+            ).short
+            let item = CPListItem(
+                text: chapter.titleText ?? time,
+                detailText: chapter.titleText == nil ? nil : time,
+                image: UIImage(systemName: chapter.isActive ? "checkmark.circle.fill" : "circle"),
+                accessoryImage: nil,
+                accessoryType: .none
+            )
+            item.isPlaying = isCurrent
+            item.playingIndicatorLocation = .trailing
+            item.handler = { [weak self] _, completion in
+                MainActor.assumeIsolated {
+                    defer { completion() }
+                    self?.selectChapter(chapter.chapterId, of: id)
+                }
+            }
+            return item
+        }
+        return [CPListSection(items: Array(items.prefix(CPListTemplate.maximumItemCount)))]
+    }
+
+    private func refreshChapters() {
+        if let chapterTemplate, let sections = chapterSections() {
+            chapterTemplate.updateSections(sections)
+        }
+    }
+
+    private func selectChapter(_ chapterId: String, of id: PersistentIdentifier) {
+        let player = PlayerManager.shared
+        guard let video = player.video, video.persistentModelID == id,
+              let chapter = video.orderedChapterData.first(where: { $0.chapterId == chapterId }) else {
+            interfaceController?.popToRootTemplate(animated: true, completion: nil)
+            return
+        }
+        if !chapter.isActive {
+            Log.info("carPlay: enable chapter")
+            player.setChapterActive(true, chapter, of: video)
+            refreshChapters()
+            return
+        }
+        Log.info("carPlay: chapter")
+        player.playChapter(chapter, of: video, source: "carPlay", modelContext: DataProvider.mainContext)
+        interfaceController?.popTemplate(animated: true, completion: nil)
     }
 
     // MARK: Speed
@@ -195,6 +282,12 @@ final class CarPlayNowPlaying {
         }
         item.isEnabled = PlayerManager.shared.video?.isPodcast == true && (isOn || CloudKeyValueStore.hasPremium)
         return item
+    }
+}
+
+extension CarPlayNowPlaying: @MainActor CPNowPlayingTemplateObserver {
+    func nowPlayingTemplateAlbumArtistButtonTapped(_ nowPlayingTemplate: CPNowPlayingTemplate) {
+        showChapters()
     }
 }
 

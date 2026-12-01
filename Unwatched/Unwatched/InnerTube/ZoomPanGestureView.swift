@@ -138,7 +138,11 @@ private struct SnapIndicator: View {
             .font(.subheadline.weight(.semibold))
             .padding(.horizontal, 16)
             .padding(.vertical, 8)
+            #if os(visionOS)
+            .background(.regularMaterial, in: Capsule())
+            #else
             .glassEffect(.regular, in: Capsule())
+            #endif
             .padding(.top, 12)
             .accessibilityHidden(true)
     }

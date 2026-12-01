@@ -17,7 +17,6 @@ final class CarPlayQueueList {
         let progress: [Int]
         let currentId: String?
         let isPlaying: Bool
-        let videoEnded: Bool
         let seekSeconds: Int
     }
 
@@ -71,7 +70,6 @@ final class CarPlayQueueList {
             progress: videos.map { Int((Self.progress(of: $0) ?? 0) * 20) },
             currentId: player.video?.youtubeId,
             isPlaying: player.isPlaying,
-            videoEnded: player.videoEnded,
             seekSeconds: Int(player.userSeekSeconds)
         )
         guard shown != self.shown else {
@@ -136,15 +134,16 @@ extension CarPlayQueueList {
         let artwork = scene.artwork
         let item = CPListItem(
             text: video.title,
-            detailText: video.sourceName,
+            detailText: Self.detailText(for: video),
             image: url.flatMap(artwork.cached),
             accessoryImage: nil,
             accessoryType: .none
         )
         item.isPlaying = isCurrent && PlayerManager.shared.isPlaying
         if #available(iOS 26.4, *) {
-            item.playbackConfiguration = playbackConfiguration(for: video, isCurrent: isCurrent)
-        } else if let progress = Self.progress(of: video) {
+            item.playbackConfiguration = playbackConfiguration(for: video)
+        }
+        if let progress = Self.progress(of: video) {
             item.playbackProgress = progress
         }
         item.isEnabled = BackgroundPlaybackManager.shared.canStart(video)
@@ -161,25 +160,36 @@ extension CarPlayQueueList {
         return item
     }
 
+    // presentation only: the system's time label wraps
     @available(iOS 26.4, *)
-    private func playbackConfiguration(for video: Video, isCurrent: Bool) -> CPPlaybackConfiguration {
-        let player = PlayerManager.shared
-        let action: CPPlaybackConfiguration.Action = if isCurrent && player.isPlaying {
-            .pause
-        } else if isCurrent && player.videoEnded {
-            .replay
-        } else {
-            .play
-        }
+    private func playbackConfiguration(for video: Video) -> CPPlaybackConfiguration {
         // a car that can't show video never delivers the tap
         let canShowVideo = scene.supportsVideoPlayback
-        let duration = video.duration ?? 0
         return CPPlaybackConfiguration(
             preferredPresentation: video.isPodcast || !canShowVideo ? .audio : .video,
-            playbackAction: action,
-            elapsedTime: CMTime(seconds: (Self.progress(of: video) ?? 0) * duration, preferredTimescale: 600),
-            duration: CMTime(seconds: duration, preferredTimescale: 600)
+            playbackAction: .none,
+            elapsedTime: .zero,
+            duration: .zero
         )
+    }
+
+    private static func detailText(for video: Video) -> String? {
+        guard let duration = video.duration, duration > 0 else {
+            return video.sourceName
+        }
+        let elapsed = video.elapsedSeconds ?? 0
+        let time = if elapsed > 0 {
+            String(localized: "\(formatMinutes(duration - elapsed)) remaining")
+        } else {
+            formatMinutes(duration)
+        }
+        return [time, video.sourceName].compactMap(\.self).joined(separator: " · ")
+    }
+
+    private static func formatMinutes(_ seconds: Double) -> String {
+        let minutes = max(1, (seconds / 60).rounded())
+        return Duration.seconds(minutes * 60)
+            .formatted(.units(allowed: [.hours, .minutes], width: .narrow))
     }
 
     private static func progress(of video: Video) -> Double? {
