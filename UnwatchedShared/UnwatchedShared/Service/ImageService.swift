@@ -134,6 +134,8 @@ public struct ImageService {
 
     public static func cleanupImages(olderThanDays days: Int) {
         Task.detached {
+            let hold = SuspensionGuard("cleanupImages")
+            defer { hold.end() }
             do {
                 let imageContainer = DataProvider.shared.localCacheContainer
                 let context = ModelContext(imageContainer)

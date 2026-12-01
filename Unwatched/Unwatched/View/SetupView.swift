@@ -169,11 +169,13 @@ struct SetupView: View {
         NotificationManager.handleNotifications()
         #endif
         let saveTask = Task {
-            await saveData()
-            if DataProvider.mainContext.hasChanges {
-                try? DataProvider.mainContext.save()
+            await SuspensionGuard.run("saveOnClose") {
+                await saveData()
+                if DataProvider.mainContext.hasChanges {
+                    try? DataProvider.mainContext.save()
+                }
+                await statsTask?.value
             }
-            await statsTask?.value
         }
         RefreshManager.shared.handleBecameInactive()
 

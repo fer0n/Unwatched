@@ -128,6 +128,8 @@ public extension ChapterService {
     /// costs a re-parse, nothing more.
     static func cleanupDerivedChapters(olderThanDays days: Int) {
         Task.detached {
+            let hold = SuspensionGuard("cleanupDerivedChapters")
+            defer { hold.end() }
             let context = ModelContext(DataProvider.shared.localCacheContainer)
             let cutoffDate = Calendar.current.date(byAdding: .day, value: -days, to: .now) ?? .now
 

@@ -235,7 +235,7 @@ struct UserDataService {
                 guard let directory = getBackupsDirectory()?.appendingPathComponent(filename) else {
                     throw UserDataServiceError.directoryError
                 }
-                let data = try self.exportFile()
+                let data = try SuspensionGuard.run("backup") { try self.exportFile() }
                 try data.write(to: directory)
             } catch {
                 Log.data.error("saveToIcloud: \(error)")

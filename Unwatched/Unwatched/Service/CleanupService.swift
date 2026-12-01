@@ -164,6 +164,8 @@ struct CleanupService {
             return
         }
         Task.detached {
+            let hold = SuspensionGuard("cleanup")
+            defer { hold.end() }
             let actor = CleanupActor()
             if let watchedDays {
                 await actor.deleteOldWatchedVideos(olderThan: watchedDays)

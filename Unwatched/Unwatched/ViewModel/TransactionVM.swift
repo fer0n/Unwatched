@@ -63,7 +63,9 @@ enum HistoryMaintenance {
             return
         }
         Task.detached {
-            await pruneConsumedHistory()
+            await SuspensionGuard.run("pruneHistory") {
+                await pruneConsumedHistory()
+            }
         }
     }
 

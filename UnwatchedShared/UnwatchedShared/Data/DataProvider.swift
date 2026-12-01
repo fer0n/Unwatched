@@ -50,6 +50,8 @@ public final class DataProvider: Sendable {
 
     public let container: ModelContainer = {
         LaunchTrace.mark(LaunchTrace.Phase.containerBegin)
+        let hold = SuspensionGuard("openStore")
+        defer { hold.end() }
         Log.data.info("getModelContainer")
         var enableIcloudSync = UserDefaults.standard.bool(forKey: Const.enableIcloudSync)
         #if os(tvOS)
@@ -147,6 +149,8 @@ public final class DataProvider: Sendable {
     #endif
 
     public let localCacheContainer: ModelContainer = {
+        let hold = SuspensionGuard("openImageCache")
+        defer { hold.end() }
         let schema = Schema(DataProvider.cacheEntries)
         let fileName = "imageCache.sqlite"
 
