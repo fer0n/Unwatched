@@ -507,6 +507,7 @@ public struct Const {
     public static let preferPlayerType = "preferPlayerType"
 
     public static let videoListFormat = "videoListFormat"
+    public static let podcastSideArtwork = "podcastSideArtwork"
     public static let inboxAppearance = "inboxAppearance"
     public static let inboxOldestFirst = "inboxOldestFirst"
     public static let hidePlayerPageIndicator = "hidePlayerPageIndicator"

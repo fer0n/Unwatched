@@ -15,6 +15,8 @@ public struct VideoListItemThumbnailOverlay: View {
     var color: Color?
     var showDuration = true
     var fixedProgressbarHeight: CGFloat?
+    /// Beside square cover art: the bar is inset and rounded.
+    var sideArtwork: Bool
 
     @ScaledMetric var progressbarHeight: CGFloat = 5
     @ScaledMetric var padding: CGFloat = 3
@@ -23,11 +25,13 @@ public struct VideoListItemThumbnailOverlay: View {
     public init(
         video: VideoData,
         videoDuration: Double? = nil,
-        barHeight: CGFloat? = nil
+        barHeight: CGFloat? = nil,
+        sideArtwork: Bool = false
     ) {
         self.video = video
         self.videoDuration = videoDuration
         self.fixedProgressbarHeight = barHeight
+        self.sideArtwork = sideArtwork
     }
 
     public var body: some View {
@@ -50,15 +54,27 @@ public struct VideoListItemThumbnailOverlay: View {
         let download = downloadProgress
         // one branch keeps the bar's identity, so the download fill can fade
         if progress != nil || download != nil || hasDuration {
-            GeometryReader { geo in
+            let bar = GeometryReader { geo in
                 ProgressBar(
                     color,
                     progress.map { max(radius * 3, geo.size.width * $0) },
-                    barHeight,
-                    downloadWidth: download.map { geo.size.width * $0 }
+                    trackHeight,
+                    downloadWidth: download.map { geo.size.width * $0 },
+                    fillInset: sideArtwork ? Self.fillGap : 0
                 )
             }
-            .transition(.opacity)
+            if sideArtwork {
+                // ProgressBar's spacer won't fit a bar-height frame
+                bar
+                    .mask(alignment: .bottom) {
+                        Capsule().frame(height: trackHeight)
+                    }
+                    .padding([.horizontal, .bottom], insetPadding)
+                    .transition(.opacity)
+            } else {
+                bar
+                    .transition(.opacity)
+            }
         }
     }
 
@@ -72,21 +88,35 @@ public struct VideoListItemThumbnailOverlay: View {
                 radius: radius,
                 padding: padding 
             )
-            .padding(.bottom, padding + barHeight + 1)
-            .padding(.trailing, padding + 1)
+            .padding(.bottom, sideArtwork ? insetPadding + trackHeight + padding : padding + barHeight + 1)
+            .padding(.trailing, sideArtwork ? insetPadding : padding + 1)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
         }
     }
 
-    @ViewBuilder
     var downloadIndicator: some View {
         PodcastDownloadIndicator(video: video, radius: radius, padding: padding)
-            .padding(.bottom, padding + barHeight + 1)
-            .padding(.leading, padding + 1)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+            .padding(sideArtwork
+                ? EdgeInsets(top: insetPadding, leading: 0, bottom: 0, trailing: insetPadding)
+                : EdgeInsets(top: 0, leading: padding + 1, bottom: padding + barHeight + 1, trailing: 0))
+            .frame(
+                maxWidth: .infinity,
+                maxHeight: .infinity,
+                alignment: sideArtwork ? .topTrailing : .bottomLeading
+            )
     }
 
     // MARK: - Helpers
+
+    private static let fillGap: CGFloat = 1
+
+    private var trackHeight: CGFloat {
+        sideArtwork ? barHeight + Self.fillGap : barHeight
+    }
+
+    private var insetPadding: CGFloat {
+        padding * 2
+    }
 
     var barHeight: CGFloat {
         fixedProgressbarHeight ?? progressbarHeight

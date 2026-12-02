@@ -19,6 +19,7 @@ public struct VideoListItemThumbnail: View {
     let imageUrls: [URL?]
 
     @Environment(\.displayScale) private var displayScale
+    @AppStorage(Const.podcastSideArtwork) private var podcastSideArtwork = false
 
     public init(
         _ video: VideoData,
@@ -42,17 +43,16 @@ public struct VideoListItemThumbnail: View {
 
     public var body: some View {
         if squareArtwork {
-            // the slot the rest of the list uses, so rows keep lining up, with the art centred in the space that
-            // leaves it and the cover's own background filling the rest.
+            // the slot the rest of the list uses, so rows keep lining up, with the cover's own background filling
+            // the space the art leaves.
             slot
                 .overlay { ArtworkBackdrop(urls: imageUrls, maxPixelSize: maxPixelSize) }
-                .overlay { artwork }
-                .overlay { thumbnailOverlay }
+                .overlay { squareArtworkContent }
                 .clipShape(shape)
                 .artworkBorder(shape)
         } else {
             artwork
-                .overlay { thumbnailOverlay }
+                .overlay { thumbnailOverlay() }
                 .clipShape(shape)
                 .artworkBorder(shape)
         }
@@ -67,8 +67,27 @@ public struct VideoListItemThumbnail: View {
         RoundedRectangle(cornerRadius: cornerRadius)
     }
 
-    private var thumbnailOverlay: some View {
-        VideoListItemThumbnailOverlay(video: video, videoDuration: config.videoDuration, barHeight: barHeight)
+    @ViewBuilder
+    private var squareArtworkContent: some View {
+        if podcastSideArtwork {
+            HStack(spacing: 0) {
+                artwork
+                    .layoutPriority(1)
+                thumbnailOverlay(sideArtwork: true)
+            }
+        } else {
+            artwork
+            thumbnailOverlay()
+        }
+    }
+
+    private func thumbnailOverlay(sideArtwork: Bool = false) -> some View {
+        VideoListItemThumbnailOverlay(
+            video: video,
+            videoDuration: config.videoDuration,
+            barHeight: barHeight,
+            sideArtwork: sideArtwork
+        )
     }
 
     /// Podcast cover art is square: filling a 16:9 thumbnail with it cuts off the top and the bottom, so it keeps its
