@@ -15,7 +15,7 @@ export function isReportsPath(pathname) {
   return /^\/dashboard\/reports(\/|$)/.test(pathname);
 }
 
-export async function handleReportUpload(request, env) {
+export async function handleReportUpload(request, env, ctx) {
   let form;
   try {
     form = await request.formData();
@@ -65,11 +65,7 @@ export async function handleReportUpload(request, env) {
   ]);
   await env.REPORTS.put(`report:${id}`, JSON.stringify(report), options);
 
-  try {
-    await sendReportEmail(env, report);
-  } catch (error) {
-    console.error("Report email failed", error);
-  }
+  ctx.waitUntil(sendReportEmail(env, report).catch((error) => console.error("Report email failed", error)));
 
   return Response.json({ id }, { status: 201 });
 }

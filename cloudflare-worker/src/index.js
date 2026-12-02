@@ -15,7 +15,7 @@ function sortedParamsJSON(params) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
 
     if (LINKS_HOSTS.has(url.hostname)) {
@@ -77,7 +77,7 @@ export default {
       if (!reportAllowed) {
         return new Response("Rate limit exceeded", { status: 429 });
       }
-      return handleReportUpload(request, env);
+      return handleReportUpload(request, env, ctx);
     }
 
     let body;
