@@ -238,7 +238,9 @@ struct ReviewSpan {
         end = isCurrentYear
             ? today
             : calendar.date(from: DateComponents(year: year, month: 12, day: 31)) ?? today
-        statsSince = calendar.component(.year, from: Self.statsLaunch) == year ? Self.statsLaunch : nil
+        // Beta builds tracked before the launch.
+        let trackingBegan = min(Self.statsLaunch, firstDay ?? .distantFuture)
+        statsSince = calendar.component(.year, from: trackingBegan) == year ? trackingBegan : nil
         let trackedStart = max(yearStart, statsSince ?? yearStart)
         let lateStart = firstDay.flatMap {
             (calendar.dateComponents([.day], from: trackedStart, to: $0).day ?? 0) > Self.lateStartDays ? $0 : nil
