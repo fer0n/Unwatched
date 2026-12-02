@@ -64,6 +64,8 @@ final class AVPlayerViewModel: PlayerBackend {
     }
     /// YouTube's length for the video. Outlives `currentPlayerInfo`, which the WKWebView paths clear.
     @ObservationIgnored var reportedLength: Double?
+    /// The HLS stream turned down for being cut short, to play if no client has all of it.
+    @ObservationIgnored var cutShortFallback: (videoId: String, info: PlayerInfo, client: String)?
     @ObservationIgnored var transcriptConfirmationVideoId: String?
     @ObservationIgnored var currentHLSHeaders: [String: String] = [:]
     @ObservationIgnored var isUsingComposition = false
@@ -248,6 +250,7 @@ final class AVPlayerViewModel: PlayerBackend {
         originalAudioLanguage = nil
         currentPlayerInfo = nil
         reportedLength = nil
+        cutShortFallback = nil
         currentHLSHeaders = [:]
         isUsingComposition = false
         isUsingWebViewHLS = false
@@ -449,6 +452,7 @@ final class AVPlayerViewModel: PlayerBackend {
     func retryLoad() {
         guard let videoId = player.video?.youtubeId else { return }
         loadError = nil
+        cutShortFallback = nil
         hasRetriedPlayback = false
         hasAppliedH264Cap = false
         player.isLoading = Date()

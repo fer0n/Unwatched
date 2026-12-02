@@ -61,10 +61,19 @@ extension AVPlayerViewModel {
     }
 
     @MainActor
-    private func handOffToWebsitePlayer() -> Bool {
+    private var canHandOffToWebsitePlayer: Bool {
         #if os(iOS)
         // the page can't load without a screen
-        guard player.nativeFallbackActive, !BackgroundMonitor.inBackground else { return false }
+        player.nativeFallbackActive && !BackgroundMonitor.inBackground
+        #else
+        false
+        #endif
+    }
+
+    @MainActor
+    private func handOffToWebsitePlayer() -> Bool {
+        #if os(iOS)
+        guard canHandOffToWebsitePlayer else { return false }
         Log.player.info("[AVPlayerView] native fallback failed: handing off to the YouTube page")
         player.nativeFallbackActive = false
         player.swapToWebsitePlayer(forceResume: true)
@@ -83,6 +92,15 @@ extension AVPlayerViewModel {
         let length = item.duration.seconds
         guard let reportedLength, length.isFinite, length > 0 else { return false }
         return reportedLength - length > max(60, reportedLength * 0.1)
+    }
+
+    /// Part of a just-ended live stream beats an error, unless the YouTube page can play all of it.
+    @MainActor
+    func playCutShortFallback(videoId: String) async -> Bool {
+        guard let fallback = cutShortFallback, fallback.videoId == videoId,
+              !canHandOffToWebsitePlayer else { return false }
+        Log.player.info("[AVPlayerView] no full-length stream, playing the cut-short one from \(fallback.client): \(videoId)")
+        return await tryHLS(videoId: videoId, info: fallback.info, client: fallback.client, acceptCutShort: true)
     }
 
     @MainActor

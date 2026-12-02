@@ -325,8 +325,11 @@ extension AVPlayerViewModel {
                     return
                 }
             }
+            if cutShortFallback?.videoId == videoId { break }
         }
 
+        guard !Task.isCancelled, player.video?.youtubeId == videoId else { return }
+        if await playCutShortFallback(videoId: videoId) { return }
         guard !Task.isCancelled, player.video?.youtubeId == videoId else { return }
         Log.player.error("[AVPlayerView] all retry attempts exhausted: \(videoId)")
         Signal.error("nativeStreamUnavailable")
@@ -375,7 +378,7 @@ extension AVPlayerViewModel {
     ///  • WebSafari HLS  → Safari macOS UA (CDN validates it)
     ///  • all other HLS  → iOS UA
     @MainActor
-    func tryHLS(videoId: String, info: PlayerInfo, client: String) async -> Bool {
+    func tryHLS(videoId: String, info: PlayerInfo, client: String, acceptCutShort: Bool = false) async -> Bool {
         guard let hlsURL = info.hlsURL else { return false }
         let headers = StreamHeaders.hls(forClient: client)
         let asset = AVURLAsset(url: hlsURL, options: ["AVURLAssetHTTPHeaderFieldsKey": headers])
@@ -392,7 +395,9 @@ extension AVPlayerViewModel {
         applyTranscriptUrl(from: info, client: client)
         applyAspectRatioFromFormats(info)
 
-        return await attemptItem(item, videoId: videoId)
+        if await attemptItem(item, videoId: videoId, acceptCutShort: acceptCutShort) { return true }
+        if isCutShort(item) { cutShortFallback = (videoId, info, client) }
+        return false
     }
 
     /// Composes a video-only + audio-only adaptive stream pair via `AVMutableComposition`.
@@ -685,7 +690,8 @@ extension AVPlayerViewModel {
     /// `false` on `.failed`, timeout, or cancellation. This is the loop's per-stream primitive —
     /// the equivalent of SmartTubeIOS's `attemptURL` awaiting `readyToPlay` before reporting success.
     @MainActor
-    func attemptItem(_ item: AVPlayerItem, videoId: String, timeout: Double = 18) async -> Bool {
+    func attemptItem(_ item: AVPlayerItem, videoId: String, timeout: Double = 18,
+                     acceptCutShort: Bool = false) async -> Bool {
         guard player.video?.youtubeId == videoId, !Task.isCancelled else { return false }
         statusObserverTask?.cancel()
         setupSecondaryObservers(item: item, videoId: videoId)
@@ -720,7 +726,7 @@ extension AVPlayerViewModel {
         }
 
         guard played, player.video?.youtubeId == videoId, !Task.isCancelled else { return false }
-        guard !isCutShort(item) else {
+        guard acceptCutShort || !isCutShort(item) else {
             Log.player.warning("[AVPlayerView] stream is cut short at \(Int(item.duration.seconds))s: \(videoId)")
             avPlayer.pause()
             return false
@@ -990,6 +996,7 @@ extension AVPlayerViewModel {
     @MainActor
     func handOverToPlayback(elapsed: Double? = nil, duration: Double?) {
         player.isLoading = nil
+        loadError = nil
         withAnimation { player.unstarted = false }
         player.handleAutoStart(nil)
         syncPlayPause(persistTime: false)
