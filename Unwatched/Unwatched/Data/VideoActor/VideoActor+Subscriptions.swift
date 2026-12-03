@@ -4,6 +4,7 @@
 //
 
 import SwiftData
+import Synchronization
 import SwiftUI
 import Observation
 import OSLog
@@ -11,6 +12,7 @@ import UnwatchedShared
 
 // Subscriptions
 extension VideoActor {
+    private static let avatarLookups = Mutex<Set<String>>([])
 
     /// Fetch the existing Subscription via SendableSubscription's persistentId
     func getSubscription(via sub: SendableSubscription) -> Subscription? {
@@ -113,11 +115,15 @@ extension VideoActor {
         }
         do {
             let feed = try await VideoCrawler.loadFeedFromRSS(url: url, ignoreCache: ignoreCache)
+            var showImageUrl = feed.showImageUrl
+            if showImageUrl == nil {
+                showImageUrl = await missingChannelAvatar(sub)
+            }
             return FetchResult(
                 sub: sub,
                 videos: feed.videos,
                 errorMessage: nil,
-                showImageUrl: feed.showImageUrl,
+                showImageUrl: showImageUrl,
                 subscriptionTitle: feed.subscriptionTitle
             )
         } catch {
@@ -134,6 +140,13 @@ extension VideoActor {
                 feedUnavailable: (error as? URLError)?.code == .badServerResponse
             )
         }
+    }
+
+    /// Once per launch: some channels never return one
+    private func missingChannelAvatar(_ sub: SendableSubscription) async -> URL? {
+        guard sub.thumbnailUrl == nil, !sub.isPodcast, let channelId = sub.youtubeChannelId,
+              VideoActor.avatarLookups.withLock({ $0.insert(channelId).inserted }) else { return nil }
+        return try? await InnerTubeAPI().fetchChannelAvatarURL(channelId: channelId)
     }
 
     func isYoutubeOutage(_ outcomes: [FetchOutcome]) -> Bool {

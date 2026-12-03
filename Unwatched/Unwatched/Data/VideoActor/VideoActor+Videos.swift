@@ -11,7 +11,7 @@ struct FetchResult: Sendable {
     let errorMessage: String?
     var feedUnavailable = false
     var isFallback = false
-    /// The feed's own cover; search artwork is capped at 600px
+    /// The feed's own cover (search artwork is capped at 600px), or a missing channel avatar
     var showImageUrl: URL?
     var subscriptionTitle: String?
 
