@@ -17,7 +17,7 @@ struct YearReviewCardView: View {
     var onRaceFinished: (Bool) -> Void = { _ in }
 
     var body: some View {
-        raised(footer: card == .intro ? review.flatMap(statsSince) : nil) {
+        raised(footer: footer) {
             if let review {
                 content(review)
             } else if isLoading {
@@ -43,6 +43,14 @@ struct YearReviewCardView: View {
             }
         }
         .frame(maxWidth: .infinity)
+    }
+
+    private var footer: Text? {
+        switch card {
+        case .intro: review.flatMap(statsSince)
+        case .totalTime: Text("yearReviewTotalRealTime")
+        default: nil
+        }
     }
 
     private func statsSince(_ review: YearReview) -> Text? {

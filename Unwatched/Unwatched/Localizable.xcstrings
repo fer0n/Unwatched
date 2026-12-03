@@ -35098,6 +35098,40 @@
         }
       }
     },
+    "yearReviewTotalRealTime" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Zeiten sind echte Zeit, nicht Abspielzeit."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All times are real time, not media time."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todos los tiempos son en tiempo real, no de reproducción."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toutes les durées sont en temps réel, pas en temps de lecture."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wszystkie czasy podano w czasie rzeczywistym, a nie w czasie odtwarzania."
+          }
+        }
+      }
+    },
     "yearReviewVideosLabel" : {
       "localizations" : {
         "de" : {
