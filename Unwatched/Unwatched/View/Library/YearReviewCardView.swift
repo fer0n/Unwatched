@@ -17,7 +17,7 @@ struct YearReviewCardView: View {
     var onRaceFinished: (Bool) -> Void = { _ in }
 
     var body: some View {
-        Group {
+        raised(footer: card == .intro ? review.flatMap(statsSince) : nil) {
             if let review {
                 content(review)
             } else if isLoading {
@@ -25,6 +25,28 @@ struct YearReviewCardView: View {
             }
         }
         .allowsHitTesting(card.isRace)
+    }
+
+    /// Places a slide a third of the way down: free space splits 1:2 above and below.
+    private func raised(footer: Text?, @ViewBuilder slide: () -> some View) -> some View {
+        VStack(spacing: 0) {
+            Spacer(minLength: 0)
+            slide().layoutPriority(1)
+            Spacer(minLength: 0)
+            Spacer(minLength: 0)
+            if let footer {
+                footer
+                    .font(.footnote)
+                    .opacity(0.6)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    private func statsSince(_ review: YearReview) -> Text? {
+        review.statsSince.map { Text("yearReviewStatsSince \(dayText($0))") }
     }
 
     @ViewBuilder
@@ -95,21 +117,24 @@ struct YearReviewCardView: View {
 
     private func intro(_ review: YearReview) -> some View {
         VStack(spacing: 12) {
-            ReviewCaption(text: Text("yearReview"))
-            YearReviewYear(year: review.year)
+            VStack(spacing: 0) {
+                YearReviewYear(year: review.year)
+                Text("yearReview")
+                    .font(.system(size: 80, weight: .heavy))
+                    .textCase(.uppercase)
+                    .minimumScaleFactor(0.1)
+                    .lineLimit(1)
+                    .opacity(0.75)
+            }
             if review.totalTime == 0 {
                 Text("yearReviewEmpty")
                     .font(.title3)
                     .opacity(0.8)
+                    .padding(.top, 8)
             } else if review.startedLate {
                 Text("yearReviewStartedOn \(dayText(review.reviewedDays.lowerBound))")
                     .font(.title3)
                     .opacity(0.8)
-            }
-            if let statsSince = review.statsSince {
-                Text("yearReviewStatsSince \(dayText(statsSince))")
-                    .font(.footnote)
-                    .opacity(0.6)
                     .padding(.top, 8)
             }
         }
@@ -117,61 +142,80 @@ struct YearReviewCardView: View {
     }
 
     private func totalTime(_ review: YearReview) -> some View {
-        let hours = (review.totalTime / 3600).rounded(.down)
-        let minutes = ((review.totalTime - hours * 3600) / 60).rounded(.down)
-        return VStack(spacing: 12) {
+        VStack(spacing: 12) {
             ReviewCaption(text: Text("yearReviewTotalCaption"))
-            CountUpText(target: review.totalTime, isOn: isActive, skipped: skipped) { value in
-                let progress = review.totalTime > 0 ? value / review.totalTime : 1
-                return totalTimeText(progress: progress, hours: hours, minutes: minutes)
+            VStack(spacing: -14) {
+                CountUpText(target: review.totalTime, isOn: isActive, skipped: skipped) { value in
+                    Int(min(value, review.totalTime) / 60).formatted(.number.grouping(.never))
+                }
+                .reviewNumber(size: 84)
+                .countUp(isActive, skipped: skipped, duration: CountUpTiming.totalTimeDuration)
+                .countUpHaptics(isActive, skipped: skipped, duration: CountUpTiming.totalTimeDuration, ticks: 28)
+                Text(minutesUnit(review.totalTime))
+                    .font(.system(size: 32, weight: .heavy))
+                    .opacity(0.6)
             }
-            .reviewNumber(size: 64)
-            .countUp(isActive, skipped: skipped, duration: CountUpTiming.totalTimeDuration)
-            .countUpHaptics(isActive, skipped: skipped, duration: CountUpTiming.totalTimeDuration, ticks: 28)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(
+                Duration.seconds(review.totalTime).formatted(.units(allowed: [.minutes], width: .wide))
+            )
             VStack(spacing: 4) {
-                CountUpText(target: review.totalTime, isOn: isActive, skipped: skipped) {
-                    String(localized: "yearReviewTotalDays \(fullDays($0))")
+                if review.totalTime >= 3600 {
+                    CountUpText(target: review.totalTime, isOn: isActive, skipped: skipped) {
+                        AttributedString(localized: "yearReviewTotalHours \(highlighted($0, units: [.hours]))")
+                    }
+                }
+                if review.totalTime >= 86400 {
+                    CountUpText(target: review.totalTime, isOn: isActive, skipped: skipped) {
+                        AttributedString(
+                            localized: "yearReviewTotalDaysOr \(highlighted($0, units: [.days], fraction: .oneDecimal))"
+                        )
+                    }
                 }
                 let perDay = review.totalTime / Double(max(review.trackedDayCount, 1))
                 CountUpText(target: perDay, isOn: isActive, skipped: skipped) {
-                    String(localized: "yearReviewPerDay \(YearReviewFormat.hours($0))")
+                    AttributedString(
+                        localized: "yearReviewPerDay \(highlighted($0, units: [.hours, .minutes], width: .abbreviated))"
+                    )
                 }
             }
             .countUp(isActive, skipped: skipped, duration: CountUpTiming.totalTimeDuration)
             .font(.title3)
-            .opacity(0.8)
+            .foregroundStyle(.white.opacity(0.75))
             .padding(.top, 8)
         }
         .multilineTextAlignment(.center)
     }
 
-    /// Hours and minutes each count up to their final value, so the width never changes.
-    private func totalTimeText(progress: Double, hours: Double, minutes: Double) -> AttributedString {
-        let unitFont = Font.system(size: 32, weight: .heavy)
-        let progress = min(max(progress, 0), 1)
-        let shownHours = (hours * progress).rounded(.down)
-        var text = AttributedString()
-        if hours > 0 {
-            text += YearReviewFormat.paddedNumber(
-                shownHours * 3600, unit: .hours, digits: YearReviewFormat.digits(hours), unitFont: unitFont
-            )
-        }
-        if minutes > 0 || hours == 0 {
-            if hours > 0 { text += AttributedString(" ") }
-            let shownMinutes = (minutes * progress).rounded(.down) * 60
-            let digits = YearReviewFormat.digits(minutes)
-            text += YearReviewFormat.paddedNumber(shownMinutes, unit: .minutes, digits: digits, unitFont: unitFont)
+    /// A duration inside a sentence; its numbers are bolder and brighter than the words around them.
+    private func highlighted(
+        _ time: TimeInterval,
+        units: Set<Duration.UnitsFormatStyle.Unit>,
+        width: Duration.UnitsFormatStyle.UnitWidth = .wide,
+        fraction: Duration.UnitsFormatStyle.FractionalPartDisplayStrategy = .hide(rounded: .down)
+    ) -> AttributedString {
+        let style = Duration.UnitsFormatStyle(allowedUnits: units, width: width, fractionalPart: fraction)
+        var text = Duration.seconds(time).formatted(style.attributed)
+        for run in text.runs where run.measurement == .value {
+            text[run.range].inlinePresentationIntent = .stronglyEmphasized
+            text[run.range].foregroundColor = .white
         }
         return text
+    }
+
+    /// The localized abbreviated unit alone, e.g. "min".
+    private func minutesUnit(_ time: TimeInterval) -> String {
+        let text = Duration.seconds(time).formatted(.units(allowed: [.minutes], width: .abbreviated).attributed)
+        return text.runs.filter { $0.measurement == .unit }.map { String(text[$0.range].characters) }.joined()
     }
 
     private func dayText(_ date: Date) -> String {
         date.formatted(YearReviewFormat.gmt(.dateTime.month(.wide).day()))
     }
+}
 
-    private func fullDays(_ time: TimeInterval) -> String {
-        (time / 86400).formatted(.number.precision(.fractionLength(1)))
-    }
+private extension Duration.UnitsFormatStyle.FractionalPartDisplayStrategy {
+    static let oneDecimal = Self.show(length: 1, rounded: .down)
 }
 
 extension YearReviewCard {

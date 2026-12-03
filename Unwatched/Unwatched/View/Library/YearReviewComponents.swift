@@ -52,22 +52,6 @@ enum YearReviewFormat {
         )
     }
 
-    /// Like `padded`, with the unit shortened, smaller and dimmed next to the number.
-    static func paddedNumber(
-        _ seconds: TimeInterval,
-        unit: Duration.UnitsFormatStyle.Unit,
-        digits: Int,
-        unitFont: Font
-    ) -> AttributedString {
-        let style = unitsStyle(unit, digits: digits, width: .abbreviated)
-        var text = Duration.seconds(max(seconds, 0)).formatted(style.attributed)
-        for run in text.runs where run.measurement == .unit {
-            text[run.range].font = unitFont
-            text[run.range].foregroundColor = .white.opacity(0.6)
-        }
-        return text
-    }
-
     /// A count-up format for `target` seconds whose text keeps the same digit count while counting.
     static func countingHours(target: TimeInterval) -> (Double) -> String {
         let targetHours = (target / 3600).rounded(.down)
