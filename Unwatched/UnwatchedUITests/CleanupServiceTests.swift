@@ -546,4 +546,88 @@ class CleanupServiceTests: XCTestCase {
     }
 }
 
+// a swipe in the card stack merges the inbox copy right away, rather than showing it as the next card
+extension CleanupServiceTests {
+    @MainActor
+    func testCardSwipeClearMergesInboxDuplicate() throws {
+        let context = DataProvider.newContext()
+        let copies = makeCopies(keeper: .inbox, duplicate: .inbox, context)
+        copies.duplicate.elapsedSeconds = 42
+        try context.save()
+
+        let merged = swipe(.clear, copies.keeper, context)
+
+        let video = try onlyCopy(of: copies.keeper.youtubeId)
+        XCTAssertEqual(video.title, "keeper")
+        XCTAssertNil(video.inboxEntry)
+        XCTAssertNotNil(video.clearedDate)
+        XCTAssertEqual(video.elapsedSeconds, 42, "the duplicate's progress was lost")
+        XCTAssertEqual(merged.count, 1)
+    }
+
+    @MainActor
+    func testCardSwipeQueueMergesInboxDuplicate() throws {
+        let context = DataProvider.newContext()
+        let copies = makeCopies(keeper: .inbox, duplicate: .inbox, context)
+        try context.save()
+
+        swipe(.queueLast, copies.keeper, context)
+
+        let video = try onlyCopy(of: copies.keeper.youtubeId)
+        XCTAssertNil(video.inboxEntry)
+        XCTAssertNotNil(video.queueEntry)
+        XCTAssertNil(video.clearedDate)
+    }
+
+    @MainActor
+    func testCardSwipeSkipLeavesDuplicate() throws {
+        let context = DataProvider.newContext()
+        let copies = makeCopies(keeper: .inbox, duplicate: .inbox, context)
+        try context.save()
+
+        let merged = swipe(.skip, copies.keeper, context)
+
+        XCTAssertTrue(merged.isEmpty)
+        let youtubeId = copies.keeper.youtubeId
+        let fetch = FetchDescriptor<Video>(predicate: #Predicate<Video> { $0.youtubeId == youtubeId })
+        XCTAssertEqual(try DataProvider.newContext().fetchCount(fetch), 2)
+    }
+
+    @MainActor
+    func testCardSwipeLeavesThePlayingDuplicate() throws {
+        let context = DataProvider.newContext()
+        let copies = makeCopies(keeper: .inbox, duplicate: .inbox, context)
+        try context.save()
+        let player = PlayerManager()
+        player.video = copies.duplicate
+
+        let merged = swipe(.clear, copies.keeper, context, player: player)
+
+        XCTAssertTrue(merged.isEmpty)
+        XCTAssertFalse(copies.duplicate.isDeleted)
+        XCTAssertNotNil(copies.duplicate.inboxEntry)
+    }
+
+    @MainActor
+    @discardableResult
+    private func swipe(
+        _ action: InboxCardAction,
+        _ video: Video,
+        _ context: ModelContext,
+        player: PlayerManager = PlayerManager()
+    ) -> Set<PersistentIdentifier> {
+        let commits = InboxCardCommits()
+        commits.append(action, video, via: "test")
+        XCTAssertEqual(commits.filingIds, action == .skip ? [] : [video.youtubeId])
+        return commits.flush(context, player, TinyUndoManager())
+    }
+
+    private func onlyCopy(of youtubeId: String) throws -> Video {
+        let fetch = FetchDescriptor<Video>(predicate: #Predicate<Video> { $0.youtubeId == youtubeId })
+        let videos = try DataProvider.newContext().fetch(fetch)
+        XCTAssertEqual(videos.count, 1, "the duplicate is still there")
+        return try XCTUnwrap(videos.first { $0.title == "keeper" })
+    }
+}
+
 // swiftlint:enable all

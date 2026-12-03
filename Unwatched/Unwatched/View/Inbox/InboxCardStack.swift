@@ -133,12 +133,14 @@ struct InboxCardStack: View {
     }
 
     private func commitPending() {
-        commits.flush(
+        let mergedEntryIds = commits.flush(
             modelContext,
             player,
             undoManager,
             queueFilter: navManager.queueFilter(modelContext)
         )
+        // deleted duplicates, until the query refetches
+        awaitingRemovalEntryIds.formUnion(mergedEntryIds)
     }
 
     /// Every card the stack draws, back to front
@@ -226,7 +228,7 @@ struct InboxCardStack: View {
 
     /// The videos the stack keeps around, skipped ones last
     private var visibleVideos: [Video] {
-        let hidden = Set(departing.map(\.id)).union(landedIds)
+        let hidden = Set(departing.map(\.id)).union(landedIds).union(commits.filingIds)
         let skippedIds = commits.skippedIds
         let skipped = Set(skippedIds)
         var result = [Video]()

@@ -185,6 +185,7 @@
 		8817FA9F2C30668E002DE44F /* ChangeChapterButtonStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8817FA9E2C30668E002DE44F /* ChangeChapterButtonStyle.swift */; };
 		88190E3C2B99D32100F048C3 /* RefreshManager+CloudKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88190E3B2B99D32100F048C3 /* RefreshManager+CloudKit.swift */; };
 		88190E3E2B99D97900F048C3 /* CleanupService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88190E3D2B99D97900F048C3 /* CleanupService.swift */; };
+		C90EABAECC040A48D6DBEAE7 /* VideoMerge.swift in Sources */ = {isa = PBXBuildFile; fileRef = C204E951FD14DB13363B6401 /* VideoMerge.swift */; };
 		88190EF52EC235EE00C1C321 /* MyTint.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88190EF42EC235EE00C1C321 /* MyTint.swift */; };
 		88190EF62EC235EE00C1C321 /* MyTint.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88190EF42EC235EE00C1C321 /* MyTint.swift */; };
 		881942A22C97379400B7A7B1 /* PlayerLoadingTimeout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 881942A12C97378100B7A7B1 /* PlayerLoadingTimeout.swift */; };
@@ -624,6 +625,7 @@
 		889AF94E2C50ED05001CEDE6 /* SubscriptionService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8891F0B12B4E9F4E0098A3FB /* SubscriptionService.swift */; };
 		889AF94F2C50ED05001CEDE6 /* VideoListItemDetails.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8804A3EE2B8B88A000D3F4F1 /* VideoListItemDetails.swift */; };
 		889AF9502C50ED05001CEDE6 /* CleanupService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88190E3D2B99D97900F048C3 /* CleanupService.swift */; };
+		1A15F3EAC56F35D4B0647A82 /* VideoMerge.swift in Sources */ = {isa = PBXBuildFile; fileRef = C204E951FD14DB13363B6401 /* VideoMerge.swift */; };
 		889AF9512C50ED05001CEDE6 /* VideoListItemMoreMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8899246E2C48150A001185A6 /* VideoListItemMoreMenu.swift */; };
 		889AF9522C50ED05001CEDE6 /* SetupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88BDC3A22B76A9BF00656D63 /* SetupView.swift */; };
 		889AF9532C50ED05001CEDE6 /* VideoListItemStatus.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8804A3F12B8B898000D3F4F1 /* VideoListItemStatus.swift */; };
@@ -1476,6 +1478,7 @@
 		8817FA9E2C30668E002DE44F /* ChangeChapterButtonStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChangeChapterButtonStyle.swift; sourceTree = "<group>"; };
 		88190E3B2B99D32100F048C3 /* RefreshManager+CloudKit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RefreshManager+CloudKit.swift"; sourceTree = "<group>"; };
 		88190E3D2B99D97900F048C3 /* CleanupService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CleanupService.swift; sourceTree = "<group>"; };
+		C204E951FD14DB13363B6401 /* VideoMerge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoMerge.swift; sourceTree = "<group>"; };
 		88190EF42EC235EE00C1C321 /* MyTint.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyTint.swift; sourceTree = "<group>"; };
 		881942A12C97378100B7A7B1 /* PlayerLoadingTimeout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerLoadingTimeout.swift; sourceTree = "<group>"; };
 		881964F22CCA449A0084ADE4 /* VideoListVM.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoListVM.swift; sourceTree = "<group>"; };
@@ -2697,6 +2700,7 @@
 				D13AF38C51A813AF7F83C14F /* ChapterAutomation+BackgroundTask.swift */,
 				8891F0B12B4E9F4E0098A3FB /* SubscriptionService.swift */,
 				88190E3D2B99D97900F048C3 /* CleanupService.swift */,
+				C204E951FD14DB13363B6401 /* VideoMerge.swift */,
 				888C49C42B5FA75700CDEC76 /* UrlService.swift */,
 				889931DC2D732635009096AB /* ClipboardService.swift */,
 				88F149D62F03D98500516422 /* StatsService.swift */,
@@ -3671,6 +3675,7 @@
 				88F3AAA12C9990E60030B2EA /* TestData.swift in Sources */,
 				88899D962E035E6A002C05BC /* SubscriptionTitleFitlerPreview.swift in Sources */,
 				889AF9502C50ED05001CEDE6 /* CleanupService.swift in Sources */,
+				1A15F3EAC56F35D4B0647A82 /* VideoMerge.swift in Sources */,
 				88EE64BE2E64A1B700A3DD36 /* ContextMenuAction.swift in Sources */,
 				88CD38762E20782500E7B21C /* TranscriptView.swift in Sources */,
 				88CD38A42E20E66300E7B21C /* TranscriptViewModel.swift in Sources */,
@@ -4310,6 +4315,7 @@
 				88AA01022F000001000000A2 /* PlayerActionsRow.swift in Sources */,
 				885D6A722F5A173F00961381 /* FakePipButton.swift in Sources */,
 				88190E3E2B99D97900F048C3 /* CleanupService.swift in Sources */,
+				C90EABAECC040A48D6DBEAE7 /* VideoMerge.swift in Sources */,
 				883D44F9301807A400950B89 /* SearchSubscriptionListItem.swift in Sources */,
 				883D44F73018079C00950B89 /* LocalSearchService.swift in Sources */,
 				88F85F4F2E100B1F00FB15A1 /* ChapterControlError.swift in Sources */,

@@ -20,6 +20,11 @@ final class InboxCardCommits {
 
     private var pending = [Commit]()
 
+    /// Swiped but not written yet, holds back their duplicate rows too
+    var filingIds: Set<String> {
+        Set(pending.lazy.filter { $0.action != .skip }.map(\.video.youtubeId))
+    }
+
     private static let maxSkipped = 50
 
     func append(_ action: InboxCardAction, _ video: Video, via: String) {
@@ -29,25 +34,29 @@ final class InboxCardCommits {
     /// Writes everything swiped so far, in the order it was swiped
     ///
     /// - Parameter queueFilter: the slice "queue next" counts in.
+    /// - Returns: the inbox entries of duplicate rows the write merged away.
+    @discardableResult
     func flush(
         _ modelContext: ModelContext,
         _ player: PlayerManager,
         _ undoManager: TinyUndoManager,
         queueFilter: QueueFilter = .all
-    ) {
+    ) -> Set<PersistentIdentifier> {
         // nothing is waiting on its card any more, whatever the undo button was standing in for
         // is about to be registered for real
         undoManager.setHasPendingAction(false)
-        guard !pending.isEmpty else { return }
+        guard !pending.isEmpty else { return [] }
         let commits = pending
         pending = []
 
         var wrote = false
         var reloadsPlayer = false
+        var mergedEntryIds = Set<PersistentIdentifier>()
         for commit in commits {
             let result = apply(commit, modelContext, player, undoManager, queueFilter)
             wrote = wrote || result.wrote
             reloadsPlayer = reloadsPlayer || result.reloadsPlayer
+            mergedEntryIds.formUnion(result.mergedEntryIds)
         }
 
         if wrote {
@@ -56,6 +65,7 @@ final class InboxCardCommits {
         if reloadsPlayer {
             player.loadTopmostVideoFromQueue()
         }
+        return mergedEntryIds
     }
 
     private func apply(
@@ -64,7 +74,7 @@ final class InboxCardCommits {
         _ player: PlayerManager,
         _ undoManager: TinyUndoManager,
         _ queueFilter: QueueFilter
-    ) -> (wrote: Bool, reloadsPlayer: Bool) {
+    ) -> (wrote: Bool, reloadsPlayer: Bool, mergedEntryIds: [PersistentIdentifier]) {
         let (action, video) = (commit.action, commit.video)
         Signal.videoAction(action.analyticsAction, .inboxCards, via: commit.via)
         skippedIds.removeAll { $0 == video.youtubeId }
@@ -77,7 +87,7 @@ final class InboxCardCommits {
         switch action {
         case .skip:
             skip(video.youtubeId)
-            return (wrote: false, reloadsPlayer: false)
+            return (wrote: false, reloadsPlayer: false, mergedEntryIds: [])
         case .clear:
             // saved once for the whole batch in `flush`, a few quick swipes land together
             VideoService.clearEntries(from: video, modelContext: modelContext, save: false)
@@ -96,8 +106,36 @@ final class InboxCardCommits {
         }
 
         video.isNew = false
+        let mergedEntryIds = mergeInboxDuplicates(into: video, except: player.video, modelContext)
         undoManager.registerAction(.moveToInbox([video.persistentModelID]))
-        return (wrote: true, reloadsPlayer: requiresQueueChange)
+        return (wrote: true, reloadsPlayer: requiresQueueChange, mergedEntryIds: mergedEntryIds)
+    }
+
+    /// An unmerged copy would come straight back as the next card. The playing row is left to
+    /// the refresh dedupe, the player can't lose its model.
+    private func mergeInboxDuplicates(
+        into video: Video,
+        except playing: Video?,
+        _ modelContext: ModelContext
+    ) -> [PersistentIdentifier] {
+        let youtubeId = video.youtubeId
+        let fetch = FetchDescriptor<InboxEntry>(
+            predicate: #Predicate { $0.video?.youtubeId == youtubeId }
+        )
+        let entries = ((try? modelContext.fetch(fetch)) ?? []).filter {
+            !$0.isDeleted && $0.video != video && $0.video != playing
+        }
+        guard !entries.isEmpty else { return [] }
+
+        let entryIds = entries.map(\.persistentModelID)
+        let duplicates = entries.compactMap(\.video)
+        var merge = VideoMerge(modelContext: modelContext)
+        for duplicate in duplicates {
+            merge.merge(from: duplicate, into: video)
+        }
+        CleanupService.deleteVideos(duplicates, save: false, modelContext)
+        Log.data.info("inbox cards: merged \(duplicates.count) duplicate(s) of \(youtubeId)")
+        return entryIds
     }
 
     private func skip(_ youtubeId: String) {
