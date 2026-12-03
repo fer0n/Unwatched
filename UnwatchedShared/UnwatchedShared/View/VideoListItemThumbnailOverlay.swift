@@ -15,7 +15,7 @@ public struct VideoListItemThumbnailOverlay: View {
     var color: Color?
     var showDuration = true
     var fixedProgressbarHeight: CGFloat?
-    /// Beside square cover art: the bar is inset and rounded.
+    /// Beside square cover art: the bar is an outlined capsule inset from the edges.
     var sideArtwork: Bool
 
     @ScaledMetric var progressbarHeight: CGFloat = 5
@@ -54,26 +54,21 @@ public struct VideoListItemThumbnailOverlay: View {
         let download = downloadProgress
         // one branch keeps the bar's identity, so the download fill can fade
         if progress != nil || download != nil || hasDuration {
-            let bar = GeometryReader { geo in
-                ProgressBar(
-                    color,
-                    progress.map { max(radius * 3, geo.size.width * $0) },
-                    trackHeight,
-                    downloadWidth: download.map { geo.size.width * $0 },
-                    fillInset: sideArtwork ? Self.fillGap : 0
-                )
-            }
             if sideArtwork {
-                // ProgressBar's spacer won't fit a bar-height frame
-                bar
-                    .mask(alignment: .bottom) {
-                        Capsule().frame(height: trackHeight)
-                    }
+                SideProgressBar(color: color, progress: progress, download: download, height: trackHeight)
                     .padding([.horizontal, .bottom], insetPadding)
+                    .frame(maxHeight: .infinity, alignment: .bottom)
                     .transition(.opacity)
             } else {
-                bar
-                    .transition(.opacity)
+                GeometryReader { geo in
+                    ProgressBar(
+                        color,
+                        progress.map { max(radius * 3, geo.size.width * $0) },
+                        barHeight,
+                        downloadWidth: download.map { geo.size.width * $0 }
+                    )
+                }
+                .transition(.opacity)
             }
         }
     }
@@ -108,10 +103,8 @@ public struct VideoListItemThumbnailOverlay: View {
 
     // MARK: - Helpers
 
-    private static let fillGap: CGFloat = 1
-
     private var trackHeight: CGFloat {
-        sideArtwork ? barHeight + Self.fillGap : barHeight
+        sideArtwork ? barHeight + 1 : barHeight
     }
 
     private var insetPadding: CGFloat {
