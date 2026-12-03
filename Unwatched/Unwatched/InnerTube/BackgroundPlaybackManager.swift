@@ -128,22 +128,22 @@ final class BackgroundPlaybackManager {
 
     /// `PlayerView.handleVideoEnded`, minus the review prompt.
     private func handleVideoEnded() {
-        if player.isRepeating {
-            Log.player.info("backgroundPlayback: videoEnded, loop")
+        let action = player.videoEndAction()
+        Log.player.info("backgroundPlayback: videoEnded, \(String(describing: action))")
+        switch action {
+        case .restart:
             player.restartVideo()
             return
+        case .stop:
+            player.stopAtVideoEnd()
+            return
+        case .continuousPlay, .finish:
+            break
         }
         defer { player.showMenuIfQueueRanOut() }
-        let continuousPlay = UserDefaults.standard.bool(forKey: Const.continuousPlay)
-        Log.player.info("backgroundPlayback: videoEnded, continuousPlay: \(continuousPlay)")
         Signal.interaction("Player.Finished")
-        guard continuousPlay else {
-            if Const.markWatchedOnEnded.bool ?? true {
-                player.markVideoWatched(showMenu: false)
-            } else {
-                player.pause()
-                player.setVideoEnded(true)
-            }
+        guard action == .continuousPlay else {
+            player.finishVideo()
             return
         }
         let modelContext = DataProvider.mainContext

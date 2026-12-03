@@ -8,6 +8,9 @@ import SwiftUI
 import MediaPlayer
 import UnwatchedShared
 
+enum SleepTimerEnd {
+    case chapter, video
+}
 @Observable class SleepTimerViewModel {
     @ObservationIgnored private var startFadeOutAtSecond: Int = 40
     @ObservationIgnored private var fadeOutAudio = true
@@ -32,14 +35,17 @@ import UnwatchedShared
     var lowerVolumeBy: Float?
     var setVolumeTo: Float?
 
+    private(set) var endMode: SleepTimerEnd?
+
     @ObservationIgnored var onEnded: ((_ fadeOutSeconds: Double?) -> Void)?
+    @ObservationIgnored var secondsUntilEnd: ((SleepTimerEnd) -> Int?)?
 
     deinit {
         timer?.invalidate()
     }
 
     var isOn: Bool {
-        remainingMinutes > 0
+        remainingMinutes > 0 || endMode != nil
     }
 
     var remainingText: String? {
@@ -56,11 +62,25 @@ import UnwatchedShared
         return String(localized: "sleepTimer")
     }
 
-    func addTime(_ minutes: Int) {
+    func addTime(_ minutes: Int, isPlaying: Bool) {
         Log.player.info("addTime \(minutes)")
+        endMode = nil
         remainingSeconds += minutes * 60
         Log.player.info("remainingSeconds \(self.remainingSeconds)")
+        didChangeTarget(isPlaying: isPlaying)
+    }
+
+    func setEndMode(_ mode: SleepTimerEnd, isPlaying: Bool) {
+        Log.player.info("setEndMode \(String(describing: mode))")
+        endMode = mode
+        remainingSeconds = secondsUntilEnd?(mode) ?? 0
+        didChangeTarget(isPlaying: isPlaying)
+    }
+
+    private func didChangeTarget(isPlaying: Bool) {
         resetAudioFadeOut()
+        restoreVolume()
+        syncWithPlayback(isPlaying: isPlaying)
     }
 
     func startTimer() {
@@ -70,6 +90,11 @@ import UnwatchedShared
     }
 
     func handleTimerUpdate() {
+        if let endMode {
+            remainingSeconds = max(secondsUntilEnd?(endMode) ?? remainingSeconds, 0)
+            handleAudioFadeOut()
+            return
+        }
         handleAudioFadeOut()
         if remainingSeconds == 1 {
             remainingSeconds = 0
@@ -87,6 +112,7 @@ import UnwatchedShared
         timer = nil
         withAnimation {
             remainingSeconds = 0
+            endMode = nil
         }
         resetAudioFadeOut()
         restoreVolume()
@@ -95,6 +121,7 @@ import UnwatchedShared
 
     func setupFadeOut() {
         #if os(iOS)
+        guard remainingSeconds > 0 else { return }
         startFadeOutTime = remainingSeconds
         let vol = AVAudioSession.sharedInstance().outputVolume
         oldVolume = vol
@@ -106,6 +133,10 @@ import UnwatchedShared
     func handleAudioFadeOut() {
         guard fadeOutAudio else {
             return
+        }
+        if remainingSeconds > startFadeOutAtSecond && volumeStep != nil {
+            restoreVolume()
+            resetAudioFadeOut()
         }
         if remainingSeconds <= startFadeOutAtSecond && volumeStep == nil {
             setupFadeOut()
@@ -131,7 +162,7 @@ import UnwatchedShared
     }
 
     private func resumeTimer() {
-        if remainingSeconds > 0 && timer == nil {
+        if (remainingSeconds > 0 || endMode != nil) && timer == nil {
             startTimer()
         }
     }

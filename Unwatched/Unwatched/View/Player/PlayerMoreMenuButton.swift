@@ -109,7 +109,7 @@ struct PlayerMoreMenuButton<Content>: View where Content: View {
         } else if sleepTimerVM.isOn {
             // number symbols only go up to 50
             let minutes = sleepTimerVM.remainingMinutes
-            if isCircleVariant && minutes <= 50 {
+            if isCircleVariant && minutes > 0 && minutes <= 50 {
                 return "\(minutes).circle.fill"
             }
             return isCircleVariant

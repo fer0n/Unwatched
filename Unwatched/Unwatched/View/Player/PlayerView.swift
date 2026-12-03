@@ -294,17 +294,21 @@ struct PlayerView: View {
 
     @MainActor
     func handleVideoEnded() {
-        if player.isRepeating {
-            Log.player.info(">handleVideoEnded: loop")
+        let action = player.videoEndAction()
+        Log.player.info(">handleVideoEnded: \(String(describing: action))")
+        switch action {
+        case .restart:
             player.restartVideo()
             return
+        case .stop:
+            player.stopAtVideoEnd()
+            return
+        case .continuousPlay, .finish:
+            break
         }
-
-        let continuousPlay = UserDefaults.standard.bool(forKey: Const.continuousPlay)
-        Log.player.info(">handleVideoEnded, continuousPlay: \(continuousPlay)")
         onVideoEnded()
 
-        if continuousPlay {
+        if action == .continuousPlay {
             if let video = player.video {
                 VideoService.setVideoWatched(
                     video, modelContext: modelContext
@@ -318,11 +322,8 @@ struct PlayerView: View {
                 )
             }
             player.autoSetNextVideo(.continuousPlay, modelContext)
-        } else if Const.markWatchedOnEnded.bool ?? true {
-            player.markVideoWatched(showMenu: false)
         } else {
-            player.pause()
-            player.setVideoEnded(true)
+            player.finishVideo()
         }
         player.showMenuIfQueueRanOut()
     }

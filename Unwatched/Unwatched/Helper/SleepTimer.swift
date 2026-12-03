@@ -16,8 +16,20 @@ struct SleepTimer: View {
 
     var body: some View {
         Menu {
+            addTimeButton(1)
             addTimeButton(5)
             addTimeButton(30)
+
+            if player.currentChapter != nil || viewModel.endMode == .chapter {
+                endToggle(.chapter, "sleepTimerEndOfChapter", systemImage: Const.chaptersSF)
+            }
+            if player.video?.duration != nil || viewModel.endMode == .video {
+                endToggle(
+                    .video,
+                    player.isAudioOnly ? "sleepTimerEndOfEpisode" : "sleepTimerEndOfVideo",
+                    systemImage: "forward.end"
+                )
+            }
 
             Button {
                 viewModel.stopTimer()
@@ -36,17 +48,34 @@ struct SleepTimer: View {
         #endif
     }
 
+    func endToggle(_ mode: SleepTimerEnd, _ title: LocalizedStringKey, systemImage: String) -> some View {
+        Toggle(isOn: Binding(
+            get: { viewModel.endMode == mode },
+            set: { isOn in
+                if isOn {
+                    withAnimation {
+                        viewModel.setEndMode(mode, isPlaying: player.isPlaying)
+                    }
+                    Signal.interaction("Player.MoreMenu", "sleepTimerEnd")
+                } else {
+                    viewModel.stopTimer()
+                }
+                hapticToggle.toggle()
+            }
+        )) {
+            Label(title, systemImage: systemImage)
+        }
+    }
+
     func addTimeButton(_ minutes: Int) -> some View {
         Button {
             if viewModel.remainingSeconds == 0 {
                 withAnimation {
-                    viewModel.addTime(minutes)
+                    viewModel.addTime(minutes, isPlaying: player.isPlaying)
                 }
             } else {
-                viewModel.addTime(minutes)
+                viewModel.addTime(minutes, isPlaying: player.isPlaying)
             }
-            viewModel.restoreVolume()
-            viewModel.syncWithPlayback(isPlaying: player.isPlaying)
             hapticToggle.toggle()
             Signal.interaction("Player.MoreMenu", "sleepTimer")
         } label: {
@@ -70,6 +99,8 @@ struct SleepTimerPlaybackSync: ViewModifier {
         content
             .onAppear {
                 viewModel.onEnded = player.onSleepTimerEnded
+                viewModel.secondsUntilEnd = player.secondsUntilSleepTimerEnd
+                player.sleepTimer = viewModel
             }
             .onPlayerPlayingChange { isPlaying in
                 viewModel.syncWithPlayback(isPlaying: isPlaying)

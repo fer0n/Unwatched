@@ -8,6 +8,10 @@ import SwiftData
 import OSLog
 import UnwatchedShared
 
+enum VideoEndAction {
+    case restart, stop, continuousPlay, finish
+}
+
 extension PlayerManager {
     /// The engine that owns playback, which is whichever player is on screen.
     @MainActor
@@ -154,8 +158,13 @@ extension PlayerManager {
     }
 
     @MainActor
+    var chapterEndTime: Double? {
+        currentEndTime.flatMap { $0 > 0 ? $0 : nil } ?? video?.duration
+    }
+
+    @MainActor
     var currentRemaining: Double? {
-        if let end = currentEndTime ?? video?.duration,
+        if let end = chapterEndTime,
            let current = currentTime {
             return max(end - current, 0)
         }
@@ -659,6 +668,59 @@ extension PlayerManager {
             seconds -= fadeOutSeconds
         }
         updateElapsedTime(seconds)
+    }
+
+    @MainActor
+    func secondsUntilSleepTimerEnd(_ end: SleepTimerEnd) -> Int? {
+        guard let currentTime else { return nil }
+        let endTime = switch end {
+        case .chapter: chapterEndTime
+        case .video: video?.duration
+        }
+        guard let endTime else { return nil }
+        return Int(((endTime - currentTime) / playbackSpeed).rounded(.up))
+    }
+
+    @MainActor
+    func handleSleepTimerChapterEnd(from previous: Double?, to time: Double, end: Double) {
+        guard let sleepTimer, sleepTimer.endMode == .chapter,
+              currentChapter?.isActive == true,
+              let previous, previous < end, end <= time,
+              time - previous <= Const.elapsedTimeMonitorSeconds * Const.speedMax else { return }
+        Log.player.info("sleep timer: end of chapter")
+        pause()
+        sleepTimer.stopTimer()
+    }
+
+    @MainActor
+    func videoEndAction() -> VideoEndAction {
+        let sleepTimerEnded = sleepTimer?.endMode != nil
+        if sleepTimerEnded {
+            Log.player.info("sleep timer: end of video")
+            sleepTimer?.stopTimer()
+        }
+        if isRepeating {
+            return sleepTimerEnded ? .stop : .restart
+        }
+        if !sleepTimerEnded && UserDefaults.standard.bool(forKey: Const.continuousPlay) {
+            return .continuousPlay
+        }
+        return .finish
+    }
+
+    @MainActor
+    func finishVideo() {
+        if Const.markWatchedOnEnded.bool ?? true {
+            markVideoWatched(showMenu: false)
+        } else {
+            stopAtVideoEnd()
+        }
+    }
+
+    @MainActor
+    func stopAtVideoEnd() {
+        pause()
+        setVideoEnded(true)
     }
 
     @MainActor

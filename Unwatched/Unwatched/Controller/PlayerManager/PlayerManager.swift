@@ -76,6 +76,7 @@ import UnwatchedShared
     @ObservationIgnored var playbackSpeedTask: Task<Void, Never>?
 
     @ObservationIgnored var previousIsPlaying = false
+    @ObservationIgnored weak var sleepTimer: SleepTimerViewModel?
 
     #if DEBUG
     /// Stands a fake engine in for the real one, so the dispatch itself can be tested without a player.

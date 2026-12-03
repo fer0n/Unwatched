@@ -18,8 +18,12 @@ extension PlayerManager {
 
     @MainActor
     func monitorChapters(time: Double) {
+        let previous = currentTime
         currentTime = time
         if let endTime = earlyEndTime ?? currentEndTime, time >= endTime {
+            if let currentEndTime {
+                handleSleepTimerChapterEnd(from: previous, to: time, end: currentEndTime)
+            }
             handleChapterChange()
         } else if let current = currentChapter,
                   time < current.startTime - Const.elapsedTimeMonitorSeconds * Const.speedMax {
@@ -189,6 +193,7 @@ extension PlayerManager {
         changeChapterTask = Task { @MainActor in
             do {
                 try await Task.sleep(for: .seconds(delay))
+                handleSleepTimerChapterEnd(from: currentTime, to: targetTime, end: targetTime)
                 handleChapterChange(for: targetTime)
             } catch { }
         }
