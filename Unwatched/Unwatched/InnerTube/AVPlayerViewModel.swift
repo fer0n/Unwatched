@@ -234,9 +234,9 @@ final class AVPlayerViewModel: PlayerBackend {
         guard PlayerSwitchManager.shared.nativeIsCurrent else {
             Log.player.info("loadVideo: skipped, the native player is no longer current")
             // a paged player outlives the switch
-            stop()
-            cancelStallHandling()
-            loadedVideoId = nil
+            if loadedVideoId != nil {
+                unloadPlayback()
+            }
             return
         }
         guard let videoId = player.video?.youtubeId, videoId != loadedVideoId else { return }
@@ -485,11 +485,26 @@ final class AVPlayerViewModel: PlayerBackend {
         } else {
             liveOwners.removeAll()
         }
+        unloadPlayback()
+        prefetchManager.cancelAll()
+        onVideoEnded = {}
+        // The audio session is process-wide: WebKit plays the embedded player's media on this very session, so it may
+        // only be given up while the native player is still the engine that plays.
+        let handingOver = PlayerSwitchManager.shared.isTakingOver
+            || !PlayerSwitchManager.shared.nativeIsCurrent
+        if player.video == nil || !handingOver {
+            PlayerAudioSession.deactivate()
+        } else {
+            Log.player.info("[AVPlayerView] cleanup: leaving the audio session to the player taking over")
+        }
+    }
+
+    @MainActor
+    private func unloadPlayback() {
         stopTimeObserver()
         loadTask?.cancel()
         backgroundQualityUpgradeTask?.cancel()
         webViewCacheTask?.cancel()
-        prefetchManager.cancelAll()
         statusObserverTask?.cancel()
         endObserverTask?.cancel()
         presentationSizeObserver?.invalidate()
@@ -503,18 +518,7 @@ final class AVPlayerViewModel: PlayerBackend {
         teardownRemoteCommands()
         clearPendingReposition()
         player.precisePosition = nil
-        // instance outlives the view: the next one starts over
         loadedVideoId = nil
-        onVideoEnded = {}
-        // The audio session is process-wide: WebKit plays the embedded player's media on this very session, so it may
-        // only be given up while the native player is still the engine that plays.
-        let handingOver = PlayerSwitchManager.shared.isTakingOver
-            || !PlayerSwitchManager.shared.nativeIsCurrent
-        if player.video == nil || !handingOver {
-            PlayerAudioSession.deactivate()
-        } else {
-            Log.player.info("[AVPlayerView] cleanup: leaving the audio session to the player taking over")
-        }
     }
 
     // MARK: - Pre-fetch
