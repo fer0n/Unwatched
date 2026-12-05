@@ -19,7 +19,6 @@ struct AnimatableDetents: ViewModifier, @preconcurrency Animatable {
     @State var enableLarge = true
     @State var enableMaxSheetHeight = true
     @State var enablePlayerControlHeight = true
-    @State var restorePlayerControlHeight = false
 
     var animatableData: CGFloat {
         get { playerControlHeight }
@@ -65,15 +64,15 @@ struct AnimatableDetents: ViewModifier, @preconcurrency Animatable {
         let sheetPos = SheetPositionReader.shared
         if allowPlayerControlHeight {
             enablePlayerControlHeight = true
-            guard restorePlayerControlHeight else { return }
-            restorePlayerControlHeight = false
+            guard sheetPos.restorePlayerControlHeight else { return }
+            sheetPos.restorePlayerControlHeight = false
             try? await Task.sleep(for: .milliseconds(200))
             if sheetPos.isMiniPlayer {
                 sheetPos.setDetentVideoPlayer()
             }
         } else {
             if sheetPos.isVideoPlayer {
-                restorePlayerControlHeight = true
+                sheetPos.restorePlayerControlHeight = true
                 sheetPos.setDetentMiniPlayer()
                 try? await Task.sleep(for: .milliseconds(300))
                 guard !Task.isCancelled else { return }

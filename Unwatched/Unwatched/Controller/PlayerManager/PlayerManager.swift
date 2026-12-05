@@ -87,6 +87,8 @@ import UnwatchedShared
     @ObservationIgnored var transitionTask: Task<Void, Never>?
     /// True while the cover is up but the next video hasn't been swapped in yet
     @ObservationIgnored var transitionPendingSwap = false
+    /// The video `setNextVideo` will swap in once the fade covers the old one
+    @ObservationIgnored var incomingVideo: Video?
     @ObservationIgnored var earlyEndTime: Double?
 
     init() {
@@ -258,6 +260,7 @@ import UnwatchedShared
 
     @MainActor
     private func hardClearVideo() {
+        incomingVideo = nil
         self.video = nil
         UserDefaults.standard.set(nil, forKey: Const.nowPlayingVideo)
     }
@@ -476,6 +479,7 @@ extension PlayerManager {
             applyVideo(nextVideo, source)
             return
         }
+        incomingVideo = nextVideo
         fadeToNextVideo { [weak self] in
             self?.applyVideo(nextVideo, source)
         }
@@ -494,6 +498,7 @@ extension PlayerManager {
     @MainActor
     private func applyVideo(_ nextVideo: Video?, _ source: VideoSource) {
         updateElapsedTime()
+        incomingVideo = nil
         if nextVideo != nil {
             self.videoSource = source
         }

@@ -137,12 +137,12 @@ struct WatchNotificationHandlerViewModifier: ViewModifier {
     }
 
     func addAndPlay(_ url: URL, source: String) {
-        navManager.handlePlay()
         Signal.playbackStarted(source)
         Task {
             do {
                 if let video = try await VideoService.importFirst(url, in: .queue, at: 0) {
                     player.playVideo(video)
+                    navManager.handlePlay()
                 }
             } catch {
                 Log.sync.error("addAndPlay: \(error)")

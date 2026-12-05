@@ -10,7 +10,7 @@ struct PlaybackSettingsView: View {
     @AppStorage(Const.fullscreenControlsSetting) var fullscreenControlsSetting: FullscreenControls = .autoHide
     @AppStorage(Const.continuousPlay) var continuousPlay: Bool = false
     @AppStorage(Const.markWatchedOnEnded) var markWatchedOnEnded: Bool = true
-    @AppStorage(Const.hideMenuOnPlay) var hideMenuOnPlay: Bool = true
+    @AppStorage(Const.menuOnPlay) var menuOnPlay: MenuOnPlay = .defaultValue
     @AppStorage(Const.playVideoFullscreen) var playVideoFullscreen: Bool = false
     @AppStorage(Const.returnToQueue) var returnToQueue: Bool = true
     @AppStorage(Const.rotateOnPlay) var rotateOnPlay: Bool = false
@@ -99,9 +99,13 @@ struct PlaybackSettingsView: View {
                 }
 
                 MySection("onPlaySettings") {
-                    Toggle(isOn: $hideMenuOnPlay) {
-                        Text("hideMenuOnPlay")
+                    Picker("menuOnPlay", selection: $menuOnPlay) {
+                        ForEach(MenuOnPlay.options, id: \.self) { option in
+                            Text(option.description)
+                                .tag(option)
+                        }
                     }
+                    .pickerStyle(.menu)
 
                     Toggle(isOn: $returnToQueue) {
                         Text("returnToQueue")

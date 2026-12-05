@@ -89,6 +89,9 @@ import UnwatchedShared
         UserDefaults.standard.set(sheetHeight, forKey: Const.sheetHeight)
     }
 
+    /// Return to the controls detent once the player offers it again
+    @ObservationIgnored var restorePlayerControlHeight = false
+
     private(set) var fixedSheetHeight: CGFloat?
     var sheetCoversMiniPlayer = false
 
@@ -165,6 +168,23 @@ import UnwatchedShared
         Log.info("setDetentVideoPlayer()")
         selectedDetent = .height(fixedSheetHeight == nil ? playerControlHeight : maxSheetHeight)
         setSwipedBelow(true)
+    }
+
+    /// Picks the detent for the video about to play, which a fade may not have swapped in yet
+    @MainActor
+    func setDetentVideoPlayer(for video: Video) {
+        let player = PlayerManager.shared
+        guard video.youtubeId != player.video?.youtubeId else {
+            setDetentVideoPlayer()
+            return
+        }
+        let incomingLimits = video.isAudioOnly == true || video.isYtShort == true
+        restorePlayerControlHeight = !incomingLimits && player.limitHeight && layout?.isDuoOuterScreen != true
+        if incomingLimits || restorePlayerControlHeight {
+            setDetentMiniPlayer()
+        } else {
+            setDetentVideoPlayer()
+        }
     }
 
     func setDetentMinimumSheet() {

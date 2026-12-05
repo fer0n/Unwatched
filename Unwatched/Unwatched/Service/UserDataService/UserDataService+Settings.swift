@@ -45,6 +45,7 @@ extension UserDataService {
         // ...or the legacy exclude-toggle backup content settings
         migrateBackupContentSettingsIfNeeded()
         migratePodcastCellularSettingIfNeeded()
+        migrateMenuOnPlayIfNeeded()
         #if os(iOS)
         NotificationManager.ensurePermissionsAreGivenForSettings()
         #endif
@@ -87,6 +88,21 @@ extension UserDataService {
         }
         defaults.set(legacyValue ? -1 : 0, forKey: Const.podcastDownloadCellularHours)
         defaults.removeObject(forKey: Const.legacyPodcastDownloadOnCellular)
+    }
+
+    /// A stored legacy `true` was chosen explicitly, so it stays `.hide`; backups can bring unsupported options
+    static func migrateMenuOnPlayIfNeeded(defaults: UserDefaults = .standard) {
+        if let legacyValue = defaults.object(forKey: Const.legacyHideMenuOnPlay) as? Bool {
+            let value: MenuOnPlay = legacyValue ? .hide : .nothing
+            defaults.set(value.rawValue, forKey: Const.menuOnPlay)
+            defaults.removeObject(forKey: Const.legacyHideMenuOnPlay)
+        }
+        if let rawValue = defaults.object(forKey: Const.menuOnPlay) as? Int {
+            let value = MenuOnPlay(rawValue: rawValue)?.supported ?? .defaultValue
+            if value.rawValue != rawValue {
+                defaults.set(value.rawValue, forKey: Const.menuOnPlay)
+            }
+        }
     }
 
     /// The primary icon was teal until blue became the default theme. Users who picked teal

@@ -267,18 +267,11 @@ import UnwatchedShared
             showBrowser = false
         }
 
-        if (Const.hideMenuOnPlay.bool ?? true) || (Device.isIphone && rotateOnPlay) {
-            #if os(macOS)
-            toggleSidebar(show: false)
-            #else
-            withAnimation {
-                if SheetPositionReader.shared.bigScreen || Device.isVision {
-                    UserDefaults.standard.set(true, forKey: Const.hideControlsFullscreen)
-                }
-                SheetPositionReader.shared.setDetentMinimumSheet()
-            }
-            #endif
+        var menuOnPlay = Device.isIphone && rotateOnPlay ? .hide : MenuOnPlay.setting
+        if menuOnPlay == .lower && SheetPositionReader.shared.bigScreen {
+            menuOnPlay = .hide
         }
+        applyMenuOnPlay(menuOnPlay)
 
         if SheetPositionReader.shared.landscapeFullscreen {
             showMenu = false
@@ -320,6 +313,37 @@ import UnwatchedShared
         navManager.showMenu = showMenu
         // navManager.playerTab = .chapterDescription
         return navManager
+    }
+}
+
+extension NavigationManager {
+    @MainActor
+    private func applyMenuOnPlay(_ menuOnPlay: MenuOnPlay) {
+        switch menuOnPlay {
+        case .hide:
+            #if os(macOS)
+            toggleSidebar(show: false)
+            #else
+            withAnimation {
+                if SheetPositionReader.shared.bigScreen || Device.isVision {
+                    UserDefaults.standard.set(true, forKey: Const.hideControlsFullscreen)
+                }
+                SheetPositionReader.shared.setDetentMinimumSheet()
+            }
+            #endif
+        case .lower:
+            #if os(iOS)
+            let sheetPos = SheetPositionReader.shared
+            let player = PlayerManager.shared
+            if !sheetPos.landscapeFullscreen, let video = player.incomingVideo ?? player.video {
+                withAnimation {
+                    sheetPos.setDetentVideoPlayer(for: video)
+                }
+            }
+            #endif
+        case .nothing:
+            break
+        }
     }
 }
 

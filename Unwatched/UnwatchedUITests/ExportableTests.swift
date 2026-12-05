@@ -314,7 +314,7 @@ class ExportableTests: XCTestCase {
 
                 // Playback
                 Const.fullscreenControlsSetting: FullscreenControls.enabled.rawValue,
-                Const.hideMenuOnPlay: false,
+                Const.menuOnPlay: MenuOnPlay.nothing.rawValue,
                 Const.playVideoFullscreen: true,
                 Const.returnToQueue: false,
                 Const.rotateOnPlay: true,

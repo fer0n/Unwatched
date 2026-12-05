@@ -22,7 +22,6 @@ export const BOOL_SETTINGS = [
   ["originalAudio", true, "Original Audio"],
   ["trimSilence", false, "Trim Silence"],
   ["backgroundPlayback", true, "Background Playback"],
-  ["hideMenuOnPlay", true, "Hide Menu on Play"],
   ["returnToQueue", true, "Return to Queue"],
   ["rotateOnPlay", false, "Rotate on Play"],
   ["markWatchedOnEnded", true, "Mark Watched on Ended"],
@@ -78,6 +77,8 @@ export const VALUE_SETTINGS = [
   ["videoListFormat", 0, "Video List Format", { 0: "Compact", 1: "Expansive" }],
   ["browserDisplayMode", 0, "Browser", { 0: "In-app", 1: "In-app (old sheet)", 3: "External", 2: "Disabled" }],
   ["fullscreenControlsSetting", 1, "Fullscreen Controls", { 0: "Enabled", 1: "Auto-hide", 2: "Disabled" }],
+  // visionOS defaults to 0 (Hide)
+  ["menuOnPlay", 1, "Menu on Play", { 0: "Hide", 1: "Lower", 2: "Don't change" }],
   ["sponsorSegmentSetting", 1, "SponsorBlock: Sponsor", { 0: "Off", 1: "Show", 2: "Show & skip" }],
   ["selfPromoSegmentSetting", 1, "SponsorBlock: Self-promo", { 0: "Off", 1: "Show", 2: "Show & skip" }],
   // 2 is the old "dark" from before the light option was removed (AppAppearance shifted
