@@ -16,6 +16,7 @@ struct InboxCard: View, Equatable {
     @Environment(NavigationManager.self) private var navManager
     @Environment(PlayerManager.self) private var player
     @Environment(\.modelContext) private var modelContext
+    @AppStorage(Const.podcastSideArtwork) private var podcastSideArtwork = false
 
     let video: Video
     let layout: Layout
@@ -83,13 +84,7 @@ struct InboxCard: View, Equatable {
     private var thumbnail: some View {
         Color.clear
             .frame(width: layout.mediaSize.width, height: layout.mediaSize.height)
-            .overlay {
-                if squareArtwork {
-                    ArtworkBackdrop(urls: content.imageUrls)
-                }
-            }
-            .overlay { artwork }
-            .clipped()
+            .overlay { media }
             .overlay(alignment: .bottomTrailing) {
                 if video.duration != nil || video.isYtShort == true || video.noDuration == true {
                     VideoListItemDurationOverlay(
@@ -117,20 +112,50 @@ struct InboxCard: View, Equatable {
         video.isAudioOnly == true
     }
 
+    /// Cover alone on the card, like the detail page
+    private var floatingArtwork: Bool {
+        squareArtwork && podcastSideArtwork
+    }
+
+    @ViewBuilder
+    private var media: some View {
+        if floatingArtwork {
+            floatingCover
+        } else {
+            ZStack {
+                if squareArtwork {
+                    ArtworkBackdrop(urls: content.imageUrls)
+                }
+                artwork
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .clipped()
+        }
+    }
+
+    private var floatingCover: some View {
+        artwork
+            .clipShape(.rect(cornerRadius: Self.cornerRadius - Self.contentPadding, style: .continuous))
+            .shadow(color: .black.opacity(0.2), radius: 8, y: 3)
+            .padding([.top, .horizontal], Self.contentPadding)
+            .padding(.bottom, layout.isHorizontal ? Self.contentPadding : 0)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: layout.isHorizontal ? .topLeading : .top)
+    }
+
     private var artwork: some View {
-        CachedImageView(urls: content.imageUrls) { image in
-            // 4:3 thumbnails have black bars baked in, fill 16:9 first to crop them off
-            Color.clear
-                .aspectRatio(squareArtwork ? 1 : Const.defaultVideoAspectRatio,
-                             contentMode: squareArtwork ? .fit : .fill)
-                .overlay {
+        // 4:3 thumbnails have black bars baked in, fill 16:9 first to crop them off
+        Color.clear
+            .aspectRatio(squareArtwork ? 1 : Const.defaultVideoAspectRatio,
+                         contentMode: squareArtwork ? .fit : .fill)
+            .overlay {
+                CachedImageView(urls: content.imageUrls) { image in
                     image
                         .resizable()
                         .scaledToFill()
+                } placeholder: {
+                    Color.backgroundColor
                 }
-        } placeholder: {
-            Color.backgroundColor
-        }
+            }
     }
 
     private var title: some View {
