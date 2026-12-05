@@ -371,3 +371,51 @@ final class MigrationTests: XCTestCase {
         }
     }
 }
+
+/// The cache plan starts at 2.0.0. An older cache store must fail to open rather than open half
+/// migrated, because failing is what makes `DataProvider.localCacheContainer` discard it.
+final class DroppedCacheSchemaTests: XCTestCase {
+    /// The 1.0.0 cache shape, as shipped before the plan was trimmed.
+    enum PreTwoCacheSchema: VersionedSchema {
+        static let versionIdentifier = Schema.Version(1, 0, 0)
+        static var models: [any PersistentModel.Type] { [CachedImage.self] }
+
+        @Model final class CachedImage {
+            @Attribute(.unique) var imageUrl: URL?
+            @Attribute(.externalStorage) var imageData: Data?
+            var createdOn: Date?
+
+            init(_ imageUrl: URL) {
+                self.imageUrl = imageUrl
+                self.createdOn = .now
+            }
+        }
+    }
+
+    func testPreTwoCacheStoreFailsToOpen() throws {
+        let directory = URL.temporaryDirectory.appending(path: "dropped-cache-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let url = directory.appending(path: "cache.sqlite")
+
+        try autoreleasepool {
+            let old = Schema(versionedSchema: PreTwoCacheSchema.self)
+            let container = try ModelContainer(
+                for: old,
+                configurations: [ModelConfiguration(schema: old, url: url, cloudKitDatabase: .none)]
+            )
+            let context = ModelContext(container)
+            context.insert(PreTwoCacheSchema.CachedImage(URL(string: "https://example.com/a.jpg")!))
+            try context.save()
+        }
+
+        let schema = Schema(DataProvider.cacheEntries)
+        XCTAssertThrowsError(
+            try ModelContainer(
+                for: schema,
+                migrationPlan: CachedImageMigrationPlan.self,
+                configurations: [ModelConfiguration(schema: schema, url: url, cloudKitDatabase: .none)]
+            )
+        )
+    }
+}

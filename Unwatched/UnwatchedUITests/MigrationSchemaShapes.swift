@@ -169,38 +169,6 @@ extension MigrationTests {
     ]
 
     static let expectedCacheShapes: [String: [String: [String]]] = [
-        "1.0.0": [
-            "CachedImage": ["createdOn", "imageData", "imageUrl"]
-        ],
-        "1.1.0": [
-            "CachedImage": ["createdOn", "imageData", "imageUrl"]
-        ],
-        "1.2.0": [
-            "CachedImage": ["colorHex", "createdOn", "imageData", "imageUrl"]
-        ],
-        "2.0.0": [
-            "CachedImage": ["colorHex", "createdOn", "imageData", "imageUrl"],
-            "Transcript": ["data", "youtubeId"]
-        ],
-        "2.1.0": [
-            "CachedImage": ["colorHex", "createdOn", "imageData", "imageUrl", "lastAccessedOn"],
-            "Transcript": ["data", "youtubeId"]
-        ],
-        "2.2.0": [
-            "CachedImage": ["colorHex", "createdOn", "imageData", "imageUrl", "lastAccessedOn"],
-            "Transcript": ["data", "youtubeId"],
-            "CachedChapters": ["data", "sourceHash", "updatedDate", "youtubeId"]
-        ],
-        "2.3.0": [
-            "CachedImage": ["colorHex", "createdOn", "imageData", "imageUrl", "lastAccessedOn"],
-            "Transcript": ["data", "youtubeId"],
-            "CachedChapters": ["data", "sourceHash", "updatedDate", "youtubeId"],
-            "CachedEpisode": [
-                "chaptersUrl", "duration", "episodeDescription", "episodeId", "episodeUrl",
-                "feedUrl", "isAudioOnly", "mediaUrl", "publishedDate", "thumbnailUrl", "title",
-                "updatedDate"
-            ]
-        ],
         "2.4.0": [
             "CachedImage": ["colorHex", "createdOn", "imageData", "imageUrl", "lastAccessedOn"],
             "Transcript": ["data", "youtubeId"],
