@@ -90,15 +90,6 @@ extension UserDataService {
         return hadBrowserTab
     }
 
-    /// The totals used to be counted on the episode's clock, which runs at the playback rate, and
-    /// there's no rate left to divide them by after the fact.
-    static func resetTrimSilenceStatsIfNeeded(defaults: UserDefaults = .standard) {
-        guard !defaults.bool(forKey: Const.trimSilenceStatsAreWallClock) else { return }
-        defaults.set(true, forKey: Const.trimSilenceStatsAreWallClock)
-        defaults.removeObject(forKey: Const.trimSilenceSecondsSaved)
-        defaults.removeObject(forKey: Const.trimSilenceSecondsPlayed)
-    }
-
     /// The old list held premieres as well as streams. Dropping it lets those still in a feed be
     /// checked again and show up; the streams among them are simply re-confirmed.
     static func resetHiddenLiveStreamIdsIfNeeded(defaults: UserDefaults = .standard) {

@@ -34,7 +34,6 @@ struct UnwatchedApp: App {
                     UserDataService.migrateMenuOnPlayIfNeeded()
                     UserDataService.removeSettingsWithoutControl()
                     UserDataService.migrateTealAppIconIfNeeded()
-                    UserDataService.resetTrimSilenceStatsIfNeeded()
                     UserDataService.resetHiddenLiveStreamIdsIfNeeded()
                     try? Tips.configure([
                         .displayFrequency(.immediate),
