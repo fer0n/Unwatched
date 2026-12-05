@@ -236,6 +236,7 @@ final class AVPlayerViewModel: PlayerBackend {
             // a paged player outlives the switch
             stop()
             cancelStallHandling()
+            loadedVideoId = nil
             return
         }
         guard let videoId = player.video?.youtubeId, videoId != loadedVideoId else { return }
@@ -277,6 +278,12 @@ final class AVPlayerViewModel: PlayerBackend {
             for await interruption in PlayerAudioSession.interruptions {
                 guard !Task.isCancelled else { return }
                 await MainActor.run {
+                    let isCurrent = PlayerSwitchManager.shared.nativeIsCurrent
+                    Log.player.info(
+                        "[AVPlayerView] interruption \(String(describing: interruption)), current: \(isCurrent)"
+                    )
+                    // a paged player outlives a switch; the web page's audio would pause the page
+                    guard isCurrent else { return }
                     switch interruption {
                     // commands, not reports: the engine has to actually stop and restart
                     case .began:
