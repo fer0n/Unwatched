@@ -27,6 +27,7 @@ extension SearchVM {
         homeFeedTask?.cancel()
         isLoadingHomeFeed = homeFeed.isEmpty
         let seeds = Self.homeFeedSeeds()
+        isFetchingHomeFeed = true
         homeFeedTask = Task {
             do {
                 let page = try await HomeFeedService.shared.fetch(seedIds: seeds)
@@ -41,13 +42,9 @@ extension SearchVM {
                 Log.error("home feed failed: \(error)")
             }
             isLoadingHomeFeed = false
+            isFetchingHomeFeed = false
             homeFeedTask = nil
         }
-    }
-
-    func reloadHomeFeed() async {
-        loadHomeFeedIfNeeded(force: true)
-        await homeFeedTask?.value
     }
 
     func loadMoreHomeFeedIfNeeded(currentItem: SendableVideo) {

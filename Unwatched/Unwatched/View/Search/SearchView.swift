@@ -40,7 +40,17 @@ struct SearchView: View {
             }
             .myNavigationTitle("search")
             .toolbar {
-                RefreshToolbarContent()
+                if vm.showsYoutube {
+                    ToolbarItem(placement: .confirmationAction) {
+                        browserReloadButton
+                    }
+                } else if showsRecommendationsReload {
+                    ToolbarItem(placement: .confirmationAction) {
+                        recommendationsReloadButton
+                    }
+                } else {
+                    RefreshToolbarContent()
+                }
                 if showsResultsInline {
                     filterToolbarItem
                 }
@@ -194,7 +204,7 @@ struct SearchView: View {
 
     @ViewBuilder
     var rootContent: some View {
-        if showsResultsInline && vm.hasSearched && !vm.isEditingQuery {
+        if showsInlineResults {
             resultsBody
         } else if vm.showsYoutube {
             if browserSheetHoldsWebView {
@@ -337,6 +347,39 @@ extension SearchView {
         .accessibilityLabel("pasteUrl")
         .font(.footnote)
         .fontWeight(.bold)
+    }
+
+    /// The feed refresh would read as reloading the page.
+    var browserReloadButton: some View {
+        reloadButton(label: "reloadPage", isLoading: false) {
+            browserManager.reload()
+            Signal.log("Search.BrowserReload")
+        }
+    }
+
+    var recommendationsReloadButton: some View {
+        reloadButton(label: "refresh", isLoading: vm.isFetchingHomeFeed) {
+            vm.loadHomeFeedIfNeeded(force: true)
+            Signal.log("Search.RecommendationsReload")
+        }
+    }
+
+    func reloadButton(label: LocalizedStringKey, isLoading: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: Const.refreshSF)
+                .symbolEffect(.rotate, options: .speed(1.5), isActive: isLoading)
+        }
+        .accessibilityLabel(label)
+        .myTint(neutral: true)
+    }
+
+    /// Ignores focus so it doesn't flip with the recent searches.
+    var showsRecommendationsReload: Bool {
+        showRecommendations && !showsInlineResults
+    }
+
+    var showsInlineResults: Bool {
+        showsResultsInline && vm.hasSearched && !vm.isEditingQuery
     }
 
     var browserSheetHoldsWebView: Bool {

@@ -63,6 +63,7 @@ final class SearchVM {
     var homeFeed: [SendableVideo] = []
     var isLoadingHomeFeed = false
     var isLoadingMoreHomeFeed = false
+    var isFetchingHomeFeed = false
     @ObservationIgnored var homeFeedToken: String?
     @ObservationIgnored var homeFeedLoadedAt: Date?
     @ObservationIgnored var homeFeedAccountVersion = 0

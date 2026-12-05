@@ -167,9 +167,6 @@ struct SearchSuggestionsView: View {
         .scrollContentBackground(.hidden)
         .listStyle(.plain)
         .environment(\.videoListContext, .search)
-        .refreshable {
-            await vm.reloadHomeFeed()
-        }
     }
 
     /// A tappable suggestion/recent row that runs `action` for its term.
