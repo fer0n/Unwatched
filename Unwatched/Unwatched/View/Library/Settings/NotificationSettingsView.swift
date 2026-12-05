@@ -7,7 +7,7 @@ import SwiftUI
 import UnwatchedShared
 
 struct NotificationSettingsView: View {
-    #if os(iOS)
+    #if os(iOS) || os(visionOS)
     @Environment(Alerter.self) var alerter
     #endif
 
@@ -47,9 +47,12 @@ struct NotificationSettingsView: View {
             }
             .disabled(notificationsDisabled)
         }
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         .onAppear {
             Task {
+                if videoAddedToInbox || videoAddedToQueue || showNotificationBadge {
+                    try? await NotificationManager.askNotificationPermission()
+                }
                 notificationsDisabled = await NotificationManager.areNotificationsDisabled()
             }
         }
@@ -73,7 +76,7 @@ struct NotificationSettingsView: View {
     }
 
     func handleNotificationPermission() {
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         Task {
             do {
                 try await NotificationManager.askNotificationPermission()

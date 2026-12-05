@@ -72,7 +72,7 @@ extension PlayerWebView {
             blockResumeOnWake: isMacOS,
             fullscreenTitle: "\(String(localized: "toggleFullscreen")) (f)",
             enableLogging: UserDefaults.standard.bool(forKey: Const.enableLogging),
-            originalAudio: UserDefaults.standard.bool(forKey: Const.originalAudio),
+            originalAudio: Const.originalAudio.bool ?? true,
             playbackId: playbackId,
             seekSeconds: player.userSeekSeconds,
             migrateCaptionsOff: UserDefaults.standard.bool(forKey: Const.disableCaptions),

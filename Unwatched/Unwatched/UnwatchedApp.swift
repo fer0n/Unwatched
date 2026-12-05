@@ -32,6 +32,7 @@ struct UnwatchedApp: App {
                     UserDataService.migrateKeepMediaSettingsIfNeeded()
                     UserDataService.migratePodcastCellularSettingIfNeeded()
                     UserDataService.migrateMenuOnPlayIfNeeded()
+                    UserDataService.removeSettingsWithoutControl()
                     UserDataService.migrateTealAppIconIfNeeded()
                     UserDataService.resetTrimSilenceStatsIfNeeded()
                     UserDataService.resetHiddenLiveStreamIdsIfNeeded()

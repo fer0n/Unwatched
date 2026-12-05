@@ -71,6 +71,10 @@ extension ThemeColor {
     func setAppIcon(onSuccess: (@Sendable () -> Void)? = nil) {
         #if os(iOS)
         Task { @MainActor in
+            guard UIApplication.shared.alternateIconName != self.appIconName else {
+                onSuccess?()
+                return
+            }
             UIApplication.shared.setAlternateIconName(self.appIconName) { error in
                 if let error {
                     Log.error("Error setting alternate icon: \(error)")

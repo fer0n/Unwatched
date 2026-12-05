@@ -293,6 +293,15 @@ class ExportableTests: XCTestCase {
         XCTAssertNotNil(Const.syncedSettingsDefaults[Const.defaultLiveStreamSetting])
     }
 
+    func testRemovingLocalSettingsLeavesThemUnset() throws {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: #function))
+        defer { defaults.removePersistentDomain(forName: #function) }
+
+        defaults.set(30.0, forKey: Const.doubleTapSeekDuration)
+        UserDataService.removeLocalSettings(defaults: defaults)
+        XCTAssertNil(defaults.object(forKey: Const.doubleTapSeekDuration))
+    }
+
     func testSettingsBackup() {
         do {
             UserDefaults.standard.register(defaults: Const.settingsDefaults)
@@ -363,7 +372,8 @@ class ExportableTests: XCTestCase {
             UserDataService.importBackup(data)
 
             // settings set correctly?
-            for (key, value) in settingsOppositeDefaults {
+            for (key, value) in settingsOppositeDefaults
+            where !UserDataService.settingsWithoutControl.contains(key) {
                 let currentValue = UserDefaults.standard.value(forKey: key)
                 XCTAssertEqualAny(currentValue, value, "\(key), \(value)")
             }
