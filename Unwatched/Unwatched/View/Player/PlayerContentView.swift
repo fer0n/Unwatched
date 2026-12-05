@@ -214,16 +214,14 @@ struct PlayerContentView: View {
 
     func chapterDescriptionPage(_ video: Video) -> some View {
         chapterDescription(video)
-            .overlay(alignment: .top) {
+            .overlay {
                 if inlinePlayer != nil && !hideMiniPlayer {
-                    ZStack(alignment: .top) {
-                        miniPlayerBackdrop
-
-                        InlineMiniPlayer {
-                            navManager.playerTab = .controls
-                        }
-                        .frame(maxWidth: .infinity)
+                    InlineMiniPlayer {
+                        navManager.playerTab = .controls
                     }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                    .background(Color.playerBackgroundColor.ignoresSafeArea(edges: .top))
+                    .transition(.opacity.animation(.easeInOut(duration: 0.25)))
                 }
             }
     }
@@ -241,20 +239,6 @@ struct PlayerContentView: View {
         #if os(iOS)
         .softSafeAreaBarSpacer(edge: .bottom, padding: aboveSheetPadding)
         #endif
-    }
-
-    /// Covers the notes from the screen's top down to where dragging the sheet hides the mini player.
-    private var miniPlayerBackdrop: some View {
-        GeometryReader { proxy in
-            let sheetPos = SheetPositionReader.shared
-            let pageTop = proxy.frame(in: .global).minY
-            let bottom = max(sheetPos.sheetDistanceToTop, pageTop + sheetPos.playerAboveSheetHeight)
-
-            Color.playerBackgroundColor
-                .frame(maxWidth: .infinity)
-                .frame(height: bottom + SheetPositionReader.swipedBelowThreshold)
-                .ignoresSafeArea(edges: .top)
-        }
     }
 
     private var descriptionBottomSpacer: CGFloat {

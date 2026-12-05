@@ -42,7 +42,7 @@ import UnwatchedShared
     @ObservationIgnored var menuStateBeforeFullscreen: MenuState?
     var selectedDetent: PresentationDetent = .height(Const.minSheetDetent)
     @ObservationIgnored var sheetHeight: CGFloat = .zero
-    @ObservationIgnored private(set) var sheetDistanceToTop: CGFloat = .zero
+    @ObservationIgnored private var sheetDistanceToTop: CGFloat = .zero
 
     @ObservationIgnored var debouncedPlayerControlHeight: Task<(), Never>?
 
@@ -134,7 +134,7 @@ import UnwatchedShared
         selectedDetent == .large
     }
 
-    var playerAboveSheetHeight: CGFloat {
+    private var playerAboveSheetHeight: CGFloat {
         Const.playerAboveSheetHeight - (Const.iOS26_1 ? 15 : 0)
     }
 
@@ -179,7 +179,7 @@ import UnwatchedShared
         setSwipedBelow(false)
     }
 
-    static let swipedBelowThreshold: CGFloat = Const.iOS26_1 ? 60 : 50
+    private static let swipedBelowThreshold: CGFloat = Const.iOS26_1 ? 60 : 50
 
     // global position changes
     func handleSheetMinYUpdate(_ minY: CGFloat) {
