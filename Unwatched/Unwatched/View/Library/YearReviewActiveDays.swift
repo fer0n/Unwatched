@@ -55,7 +55,7 @@ struct YearReviewActiveDays: View {
     }
 
     private func shareText(_ share: Double) -> String {
-        let share = share.formatted(.percent.precision(.fractionLength(0)))
+        let share = share.formatted(.percent.precision(.fractionLength(0)).rounded(rule: .down))
         if review.startedLate {
             return String(localized: "yearReviewActiveDaysShareSince \(share)")
         }

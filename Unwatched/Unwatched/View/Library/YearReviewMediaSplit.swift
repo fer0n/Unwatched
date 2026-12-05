@@ -33,7 +33,7 @@ struct YearReviewMediaSplit: View {
             .overlay {
                 VStack(spacing: 2) {
                     CountUpText(target: winnerTime / review.totalTime, isOn: revealed, skipped: skipped) {
-                        $0.formatted(.percent.precision(.fractionLength(0)))
+                        $0.formatted(.percent.precision(.fractionLength(0)).rounded(rule: .down))
                     }
                     .countUp(revealed, skipped: skipped, duration: 1.8, delay: 0)
                     .countUpHaptics(revealed, skipped: skipped, duration: 1.8, delay: 0, ticks: 16)
