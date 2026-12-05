@@ -510,6 +510,7 @@ public struct Const {
     public static let podcastSideArtwork = "podcastSideArtwork"
     public static let inboxAppearance = "inboxAppearance"
     public static let inboxOldestFirst = "inboxOldestFirst"
+    public static let tagShowsChannels = "tagShowsChannels"
     public static let hidePlayerPageIndicator = "hidePlayerPageIndicator"
 
     public static let playerType = "playerType"

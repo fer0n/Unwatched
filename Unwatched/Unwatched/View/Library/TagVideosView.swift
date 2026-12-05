@@ -10,10 +10,12 @@ import UnwatchedShared
 /// Every video a tag shows.
 struct TagVideosView: View {
     @Environment(\.modelContext) private var modelContext
+    @Environment(NavigationManager.self) private var navManager
 
     @Query(sort: \Tag.order) private var tags: [Tag]
 
     @State private var videoListVM = VideoListVM(listId: "tagVideos")
+    @AppStorage(Const.tagShowsChannels) private var showsChannels = false
 
     let tag: Tag
 
@@ -23,7 +25,9 @@ struct TagVideosView: View {
         ZStack {
             MyBackgroundColor()
 
-            if membership.isEmpty || videoListVM.hasNoVideos {
+            if showsChannels {
+                TagChannelsList(membership: membership, symbol: tag.displaySymbol)
+            } else if membership.isEmpty || videoListVM.hasNoVideos {
                 ContentUnavailableView("noVideosYet",
                                        systemImage: tag.displaySymbol,
                                        description: Text("noVideosForTagDescription"))
@@ -37,6 +41,25 @@ struct TagVideosView: View {
         }
         .concentricMacWorkaround()
         .myNavigationTitle(.verbatim(tag.name))
+        .paneToolbar(placement: .primaryAction) {
+            Menu {
+                CheckmarkToggle("videos", systemImage: Const.allVideosViewSF, isOn: !showsChannels) {
+                    showsChannels = false
+                }
+                CheckmarkToggle("channels", systemImage: Const.channelSF, isOn: showsChannels) {
+                    showsChannels = true
+                }
+                Divider()
+                Button {
+                    navManager.editedTag = .existing(tag)
+                } label: {
+                    Label("editTag", systemImage: Const.settingsViewSF)
+                }
+            } label: {
+                Image(systemName: "ellipsis")
+            }
+            .accessibilityLabel("moreOptions")
+        }
         .onChange(of: membership) { _, newMembership in
             videoListVM.filter = newMembership.filter
             Task {
@@ -72,6 +95,49 @@ struct TagVideosView: View {
                 channelExceptionIds: Tag.releasedVideos(tags).map(\.youtubeId),
                 isExcluding: true
             )
+        }
+    }
+}
+
+struct TagChannelsList: View {
+    @Query(filter: #Predicate<Subscription> { !$0.isArchived })
+    private var subscriptions: [Subscription]
+
+    let membership: TagMembership
+    let symbol: String
+
+    var body: some View {
+        let channels = channels
+
+        if channels.isEmpty {
+            ContentUnavailableView("noSubscriptions", systemImage: symbol)
+        } else {
+            List(channels, id: \.persistentModelID) { subscription in
+                TagChannelRow(subscription: subscription)
+            }
+            .listStyle(.plain)
+            .scrollContentBackground(.hidden)
+        }
+    }
+
+    private var channels: [Subscription] {
+        let ids = Set(membership.subscriptionIds)
+        return subscriptions
+            .filter { membership.includes($0, ids: ids) }
+            .sorted { $0.displayTitle.localizedStandardCompare($1.displayTitle) == .orderedAscending }
+    }
+}
+
+private struct TagChannelRow: View {
+    let subscription: Subscription
+
+    var body: some View {
+        if let sendable = subscription.toExport {
+            NavigationLink(value: sendable) {
+                SubscriptionListItem(subscription: sendable)
+            }
+            .listRowInsets(.vertical, 8)
+            .myListRowBackground()
         }
     }
 }
@@ -129,6 +195,13 @@ struct TagMembership: Equatable {
     /// A subtractive tag always shows whatever it hasn't taken away.
     var isEmpty: Bool {
         !isExcluding && subscriptionIds.isEmpty && addedVideoIds.isEmpty && podcasts != .all
+    }
+
+    func includes(_ subscription: Subscription, ids: Set<PersistentIdentifier>) -> Bool {
+        if subscription.isPodcast, podcasts != .listed {
+            return podcasts == .all
+        }
+        return ids.contains(subscription.persistentModelID) != isExcluding
     }
 
     var filter: Predicate<Video>? {

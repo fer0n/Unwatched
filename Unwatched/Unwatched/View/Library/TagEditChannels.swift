@@ -71,39 +71,50 @@ struct ChannelsSection: View {
                 toggle(subscription)
             } label: {
                 ChannelRow(
-                    title: subscription.displayTitle,
+                    subscription: subscription,
                     otherTags: otherTagsBySubscription[subscription.persistentModelID] ?? [],
                     isCovered: isCovered(subscription)
                 )
-                .contentShape(Rectangle())
+                .contentShape(.rect)
             }
             #if os(macOS)
             .buttonStyle(.plain)
             #endif
+            .accessibilityAddTraits(isCovered(subscription) ? .isSelected : [])
         }
     }
 }
 
 private struct ChannelRow: View {
-    let title: String
+    let subscription: Subscription
     let otherTags: [TagBadge]
     let isCovered: Bool
 
+    @ScaledMetric private var imageSize = 30
+
     var body: some View {
-        HStack {
-            Text(title)
+        HStack(spacing: 10) {
+            // Color.secondary: .secondary renders as a lighter tint inside a row button
+            Image(systemName: isCovered ? "checkmark.circle.fill" : "circle")
+                .font(.title3)
+                .foregroundStyle(isCovered ? AnyShapeStyle(.tint) : AnyShapeStyle(Color.secondary))
+                .accessibilityHidden(true)
+
+            SubscriptionImage(
+                thumbnailUrl: subscription.thumbnailUrl,
+                isPodcast: subscription.isPodcast,
+                size: imageSize
+            )
+            .accessibilityHidden(true)
+
+            Text(subscription.displayTitle)
                 .lineLimit(1)
                 .foregroundStyle(Color.neutralAccentColor)
-            Spacer()
-            // Color.secondary, not .secondary: inside a row button the hierarchical
-            // style renders as a lighter tint, not grey
+            Spacer(minLength: 0)
             ForEach(otherTags) { other in
                 Image(systemName: other.symbol)
                     .foregroundStyle(Color.secondary)
                     .accessibilityLabel(other.name)
-            }
-            if isCovered {
-                Image(systemName: Const.checkmarkSF)
             }
         }
     }
