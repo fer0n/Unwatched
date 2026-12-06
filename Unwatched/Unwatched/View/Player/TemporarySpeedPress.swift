@@ -6,30 +6,50 @@
 import SwiftUI
 
 struct TemporarySpeedPress: ViewModifier {
-    let minDuration: Double
-    let maxDistance: Double
-    let onPress: () -> Void
-    let onRelease: () -> Void
+    @Environment(PlayerManager.self) private var player
+    @State private var isPressed = false
+
+    let slowDown: Bool
+    var enabled = true
+
+    static let minDuration: Double = 0.2
+    static let maxDistance: Double = 10
 
     func body(content: Content) -> some View {
         #if canImport(UIKit) && !os(visionOS)
         content
             .gesture(
                 LongPressRecognizer(
-                    minDuration: minDuration,
-                    maxDistance: maxDistance,
-                    onPress: onPress,
-                    onRelease: onRelease
+                    minDuration: Self.minDuration,
+                    maxDistance: Self.maxDistance,
+                    enabled: enabled,
+                    onPress: press,
+                    onRelease: release
                 )
             )
         #else
         content
-            .onLongPressGesture(minimumDuration: minDuration, maximumDistance: maxDistance) {
-                onPress()
+            .onLongPressGesture(minimumDuration: Self.minDuration, maximumDistance: Self.maxDistance) {
+                press()
             } onPressingChanged: { pressing in
-                if !pressing { onRelease() }
+                if !pressing { release() }
             }
         #endif
+    }
+
+    private func press() {
+        isPressed = true
+        if slowDown {
+            player.temporarySlowDown()
+        } else {
+            player.temporarySpeedUp()
+        }
+    }
+
+    private func release() {
+        guard isPressed else { return }
+        isPressed = false
+        player.resetTemporaryPlaybackSpeed()
     }
 }
 
@@ -37,6 +57,7 @@ struct TemporarySpeedPress: ViewModifier {
 private struct LongPressRecognizer: UIGestureRecognizerRepresentable {
     let minDuration: Double
     let maxDistance: Double
+    let enabled: Bool
     let onPress: () -> Void
     let onRelease: () -> Void
 
@@ -47,6 +68,7 @@ private struct LongPressRecognizer: UIGestureRecognizerRepresentable {
     func updateUIGestureRecognizer(_ recognizer: UILongPressGestureRecognizer, context: Context) {
         recognizer.minimumPressDuration = minDuration
         recognizer.allowableMovement = maxDistance
+        recognizer.isEnabled = enabled
     }
 
     func handleUIGestureRecognizerAction(_ recognizer: UILongPressGestureRecognizer, context: Context) {

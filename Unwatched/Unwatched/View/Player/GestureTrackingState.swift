@@ -15,7 +15,7 @@ class GestureTrackingState {
     @ObservationIgnored private var isSwiping = false
     @ObservationIgnored var longTouchSent = false
     @ObservationIgnored private var centerTouch = false
-    /// Matches `PlayerBackgroundGestureRecognizer.minDuration`; a swipe cancels on movement anyway.
+    /// Matches `TemporarySpeedPress.minDuration`; a swipe cancels on movement anyway.
     @ObservationIgnored private let longPressThreshold: TimeInterval = 0.2
     @ObservationIgnored private let swipeThreshold: CGFloat = 50
     @ObservationIgnored private let doubleTapInterval: TimeInterval = 0.3

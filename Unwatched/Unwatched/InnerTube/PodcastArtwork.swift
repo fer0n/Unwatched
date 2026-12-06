@@ -12,13 +12,23 @@ struct PodcastArtworkTapArea: View {
     @Environment(PlayerManager.self) private var player
     private let openFromPlayer = OpenFromPlayerAction()
 
+    let isPinching: Bool
+
     var body: some View {
+        HStack(spacing: 0) {
+            half(slowDown: true)
+            half(slowDown: false)
+        }
+    }
+
+    private func half(slowDown: Bool) -> some View {
         Color.clear
             .contentShape(Rectangle())
             .onTapGesture {
                 guard let subscription = player.video?.subscription else { return }
                 openFromPlayer.open(subscription)
             }
+            .modifier(TemporarySpeedPress(slowDown: slowDown, enabled: !isPinching))
     }
 }
 

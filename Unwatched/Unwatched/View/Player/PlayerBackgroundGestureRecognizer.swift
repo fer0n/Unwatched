@@ -15,34 +15,21 @@ struct PlayerBackgroundGestureRecognizer: View {
     @State private var tapCount = 0
     @State private var lastTapTime = Date()
 
-    // long press
-    @State var longPressed: Bool = false
-    let minDuration: Double = 0.2
-    let maxDistance: Double = 10
-
     var body: some View {
         HStack(spacing: 0) {
             Color.playerBackground
                 .onTapGesture {
                     handleTap(isLeftSide: true)
                 }
-                .modifier(temporarySpeedPress(slowDown: true))
+                .modifier(TemporarySpeedPress(slowDown: true))
 
             Color.playerBackground
                 .onTapGesture {
                     handleTap(isLeftSide: false)
                 }
-                .modifier(temporarySpeedPress(slowDown: false))
+                .modifier(TemporarySpeedPress(slowDown: false))
         }
         .sensoryFeedback(Const.sensoryFeedback, trigger: hapticToggle)
-    }
-
-    private func temporarySpeedPress(slowDown: Bool) -> TemporarySpeedPress {
-        TemporarySpeedPress(minDuration: minDuration, maxDistance: maxDistance) {
-            handleLongPressEnded(slowDown: slowDown)
-        } onRelease: {
-            handleLongPressChanged(false)
-        }
     }
 
     private func handleTap(isLeftSide: Bool) {
@@ -71,22 +58,6 @@ struct PlayerBackgroundGestureRecognizer: View {
                 hapticToggle.toggle()
                 OverlayFullscreenVM.shared.show(.seekForward)
             }
-        }
-    }
-
-    func handleLongPressEnded(slowDown: Bool) {
-        longPressed = true
-        if slowDown {
-            player.temporarySlowDown()
-        } else {
-            player.temporarySpeedUp()
-        }
-    }
-
-    func handleLongPressChanged(_ value: Bool) {
-        if !value && longPressed {
-            longPressed = false
-            player.resetTemporaryPlaybackSpeed()
         }
     }
 }

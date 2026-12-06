@@ -199,7 +199,7 @@ struct AVPlayerView: View {
             .allowsHitTesting(false)
             .overlay {
                 if hideMiniPlayer {
-                    PodcastArtworkTapArea()
+                    PodcastArtworkTapArea(isPinching: isTwoFingerGesturing)
                 } else {
                     Color.tappableClear
                         .onTapGesture { handleMiniPlayerTap() }
