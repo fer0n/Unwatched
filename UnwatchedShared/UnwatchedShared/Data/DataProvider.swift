@@ -206,16 +206,17 @@ public final class DataProvider: Sendable {
         }
     }()
 
+    /// The store, its `-wal`/`-shm` sidecars and the `_SUPPORT` folder holding its external data.
     private static func removeStore(at url: URL) {
-        for sidecar in ["", "-wal", "-shm"] {
-            let file = url.deletingLastPathComponent()
-                .appendingPathComponent(url.lastPathComponent + sidecar)
+        let directory = url.deletingLastPathComponent()
+        let supportDirectory = ".\(url.deletingPathExtension().lastPathComponent)_SUPPORT"
+        let names = ((try? FileManager.default.contentsOfDirectory(atPath: directory.path)) ?? [])
+            .filter { $0.hasPrefix(url.lastPathComponent) || $0 == supportDirectory }
+        for name in names {
             do {
-                try FileManager.default.removeItem(at: file)
-            } catch CocoaError.fileNoSuchFile {
-                continue
+                try FileManager.default.removeItem(at: directory.appending(path: name))
             } catch {
-                Log.data.error("Could not remove \(file.lastPathComponent): \(error)")
+                Log.data.error("Could not remove \(name): \(error)")
             }
         }
     }
