@@ -22,6 +22,9 @@ struct OnboardingView: View {
     @Environment(RefreshManager.self) var refresher
     @Environment(NavigationManager.self) var navManager
     @Environment(\.dismiss) var dismiss
+    #if os(macOS)
+    @Environment(\.openSettings) var openSettings
+    #endif
 
     @Bindable var viewModel: OnboardingViewModel
     @State private var importSource: OnboardingImportPage.Source?
@@ -29,10 +32,23 @@ struct OnboardingView: View {
     @State private var usedImport: String?
     @State private var hasSubscriptions = false
     @State private var welcomeBack: WelcomeBack?
+    @State private var recoverySearch: StoreRecoveryCard.Search?
+
+    init(viewModel: OnboardingViewModel) {
+        _viewModel = Bindable(viewModel)
+        let isRecovering = viewModel.isFirstRun && StoreRecovery.pending == .syncOff
+        _recoverySearch = State(initialValue: isRecovering ? .searching : nil)
+    }
 
     var body: some View {
         NavigationStack {
-            OnboardingChannelsPage(viewModel: viewModel, welcomeBack: $welcomeBack) {
+            OnboardingChannelsPage(
+                viewModel: viewModel,
+                welcomeBack: $welcomeBack,
+                recoverySearch: recoverySearch,
+                onStartFresh: startFresh,
+                onOpenBackupSettings: openBackupSettings
+            ) {
                 openImport(.youtube)
             } onImportPodcasts: {
                 showOpmlPicker = true
@@ -71,8 +87,20 @@ struct OnboardingView: View {
             hasSubscriptions = (await SubscriptionService.getActiveSubscriptionCount().value ?? 0) > 0
         }
         .task {
-            guard viewModel.isFirstRun, let found = await WelcomeBack.find() else { return }
-            withAnimation { welcomeBack = found }
+            guard viewModel.isFirstRun else { return }
+            let isRecovering = recoverySearch != nil
+            let found = await WelcomeBack.find()
+            if isRecovering && recoverySearch == nil {
+                if found != nil { WelcomeBack.isHandled = true }
+                return
+            }
+            withAnimation {
+                if isRecovering {
+                    recoverySearch = found.map { .found($0) } ?? .noBackup
+                } else {
+                    welcomeBack = found
+                }
+            }
         }
         .fileImporter(isPresented: $showOpmlPicker, allowedContentTypes: [.opml, .xml]) { result in
             if let url = try? result.get() {
@@ -107,9 +135,42 @@ struct OnboardingView: View {
             OnboardingInboxTip.onboardingFinished = true
         }
         viewModel.subscribeAndRefresh(refresher)
+        finishStoreRecovery()
         onboardingCompleted = true
         navManager.navigateTo(.inbox)
         dismiss()
+    }
+
+    private func startFresh() {
+        Signal.onboardingStep("storeRecovery", parameters: ["action": "startFresh"])
+        dropStoreRecovery()
+    }
+
+    private func openBackupSettings() {
+        Signal.onboardingStep("storeRecovery", parameters: ["action": "backupFile"])
+        dropStoreRecovery()
+        onboardingCompleted = true
+        settingsSplashShown = true
+        #if os(macOS)
+        navManager.openSettings(.userData, openSettings)
+        #else
+        navManager.openSettings(.userData)
+        #endif
+        dismiss()
+    }
+
+    private func dropStoreRecovery() {
+        if case .found = recoverySearch {
+            WelcomeBack.isHandled = true
+        }
+        withAnimation { recoverySearch = nil }
+        finishStoreRecovery()
+    }
+
+    private func finishStoreRecovery() {
+        if StoreRecovery.pending == .syncOff {
+            StoreRecovery.finish()
+        }
     }
 
     func openImport(_ source: OnboardingImportPage.Source) {

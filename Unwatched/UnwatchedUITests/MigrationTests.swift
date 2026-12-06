@@ -372,10 +372,7 @@ final class MigrationTests: XCTestCase {
     }
 }
 
-/// The cache plan starts at 2.0.0. An older cache store must fail to open rather than open half
-/// migrated, because failing is what makes `DataProvider.localCacheContainer` discard it.
 final class DroppedCacheSchemaTests: XCTestCase {
-    /// The 1.0.0 cache shape, as shipped before the plan was trimmed.
     enum PreTwoCacheSchema: VersionedSchema {
         static let versionIdentifier = Schema.Version(1, 0, 0)
         static var models: [any PersistentModel.Type] { [CachedImage.self] }
@@ -417,5 +414,125 @@ final class DroppedCacheSchemaTests: XCTestCase {
                 configurations: [ModelConfiguration(schema: schema, url: url, cloudKitDatabase: .none)]
             )
         )
+    }
+}
+
+final class StoreRecoveryTests: XCTestCase {
+    enum UnknownSchema: VersionedSchema {
+        static let versionIdentifier = Schema.Version(0, 9, 0)
+        static var models: [any PersistentModel.Type] { [Video.self] }
+
+        @Model final class Video {
+            var youtubeId: String = ""
+            init() {}
+        }
+    }
+
+    private var directory: URL!
+
+    override func setUpWithError() throws {
+        directory = URL.temporaryDirectory.appending(path: "store-recovery-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+    }
+
+    override func tearDownWithError() throws {
+        try? FileManager.default.removeItem(at: directory)
+        directory = nil
+    }
+
+    private func makeStore(_ version: any VersionedSchema.Type, name: String) throws -> URL {
+        let url = directory.appending(path: "\(name).sqlite")
+        try autoreleasepool {
+            let schema = Schema(versionedSchema: version)
+            let container = try ModelContainer(
+                for: schema,
+                configurations: [ModelConfiguration(schema: schema, url: url, cloudKitDatabase: .none)]
+            )
+            try ModelContext(container).save()
+        }
+        return url
+    }
+
+    func testUnknownSchemaIsRecoverable() throws {
+        let store = try makeStore(UnknownSchema.self, name: "unknown")
+        XCTAssertEqual(StoreRecovery.check(store), .unknownSchema)
+    }
+
+    func testEveryListedVersionIsKnown() throws {
+        for version in UnwatchedMigrationPlan.schemas {
+            let identifier = "\(Schema(versionedSchema: version).version)"
+            let store = try makeStore(version, name: identifier)
+            XCTAssertEqual(StoreRecovery.check(store), .knownSchema, "schema \(identifier)")
+        }
+    }
+
+    func testCorruptStoreIsLeftAlone() throws {
+        let store = directory.appending(path: "corrupt.sqlite")
+        try Data("not a database".utf8).write(to: store)
+        XCTAssertEqual(StoreRecovery.check(store), .unreadable)
+    }
+
+    func testUnreadableStoreIsLeftAlone() throws {
+        let store = try makeStore(UnwatchedSchemaV1p19.self, name: "locked")
+        try FileManager.default.setAttributes([.posixPermissions: 0o000], ofItemAtPath: store.path)
+        defer { try? FileManager.default.setAttributes([.posixPermissions: 0o644], ofItemAtPath: store.path) }
+        XCTAssertEqual(StoreRecovery.check(store), .unreadable)
+    }
+
+    func testMissingStoreIsLeftAlone() {
+        XCTAssertEqual(StoreRecovery.check(directory.appending(path: "missing.sqlite")), .unreadable)
+    }
+
+    func testMoveAsideKeepsTheStoreAndFreesItsPlace() throws {
+        let store = try makeStore(UnknownSchema.self, name: "default")
+        let other = directory.appending(path: "imageCache.sqlite")
+        try Data().write(to: other)
+
+        let movedTo = StoreRecovery.asideFolder(for: store)
+        try StoreRecovery.moveAside(store, into: movedTo)
+
+        let fileManager = FileManager.default
+        XCTAssertFalse(fileManager.fileExists(atPath: store.path))
+        XCTAssertTrue(fileManager.fileExists(atPath: other.path), "only the store's own files move")
+        let moved = movedTo.appending(path: store.lastPathComponent)
+        XCTAssertEqual(StoreRecovery.check(moved), .unknownSchema, "the moved store is intact")
+
+        let schema = Schema(versionedSchema: UnwatchedSchemaV1p19.self)
+        XCTAssertNoThrow(try ModelContainer(
+            for: schema,
+            migrationPlan: UnwatchedMigrationPlan.self,
+            configurations: [ModelConfiguration(schema: schema, url: store, cloudKitDatabase: .none)]
+        ), "a fresh store opens in its place")
+    }
+
+    private func scratchDefaults() throws -> UserDefaults {
+        let name = "StoreRecoveryTests-\(UUID().uuidString)"
+        addTeardownBlock { UserDefaults.standard.removePersistentDomain(forName: name) }
+        return try XCTUnwrap(UserDefaults(suiteName: name))
+    }
+
+    func testRecordWithoutSyncReopensOnboarding() throws {
+        let defaults = try scratchDefaults()
+        defaults.set(true, forKey: Const.onboardingCompleted)
+        defaults.set(true, forKey: Const.onboardingStarted)
+        defaults.set(true, forKey: Const.welcomeBackHandled)
+
+        StoreRecovery.record(syncWasOn: false, defaults: defaults)
+
+        XCTAssertFalse(defaults.bool(forKey: Const.onboardingCompleted))
+        XCTAssertFalse(defaults.bool(forKey: Const.onboardingStarted))
+        XCTAssertFalse(defaults.bool(forKey: Const.welcomeBackHandled))
+        XCTAssertEqual(StoreRecovery.takeReport(defaults: defaults), "syncOff")
+        XCTAssertNil(StoreRecovery.takeReport(defaults: defaults), "reported once")
+    }
+
+    func testRecordWithSyncKeepsOnboardingDone() throws {
+        let defaults = try scratchDefaults()
+        defaults.set(true, forKey: Const.onboardingCompleted)
+
+        StoreRecovery.record(syncWasOn: true, defaults: defaults)
+
+        XCTAssertTrue(defaults.bool(forKey: Const.onboardingCompleted))
+        XCTAssertEqual(StoreRecovery.takeReport(defaults: defaults), "syncOn")
     }
 }

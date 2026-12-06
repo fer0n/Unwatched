@@ -9,6 +9,9 @@ import UnwatchedShared
 struct OnboardingChannelsPage: View {
     @Bindable var viewModel: OnboardingViewModel
     @Binding var welcomeBack: WelcomeBack?
+    var recoverySearch: StoreRecoveryCard.Search?
+    var onStartFresh: () -> Void = {}
+    var onOpenBackupSettings: () -> Void = {}
     var onImportFromYoutube: () -> Void
     var onImportPodcasts: () -> Void
     var onBackupRestored: () -> Void
@@ -20,6 +23,17 @@ struct OnboardingChannelsPage: View {
         ScrollView {
             LazyVStack(spacing: 0) {
                 if viewModel.searchText.isEmpty {
+                    if let recoverySearch {
+                        StoreRecoveryCard(
+                            search: recoverySearch,
+                            onRestored: onBackupRestored,
+                            onStartFresh: onStartFresh,
+                            onOpenBackupSettings: onOpenBackupSettings
+                        )
+                        .padding(.horizontal, OnboardingLayout.horizontalPadding)
+                        .padding(.top, 8)
+                        .transition(.opacity.combined(with: .scale(scale: 0.96)))
+                    }
                     if let welcomeBack {
                         WelcomeBackCard(welcomeBack: welcomeBack, onRestored: onBackupRestored) {
                             withAnimation { self.welcomeBack = nil }

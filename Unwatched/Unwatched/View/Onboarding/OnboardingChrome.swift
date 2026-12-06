@@ -36,6 +36,70 @@ extension View {
     func onboardingSheetStyle(dismissable: Bool = false) -> some View {
         modifier(OnboardingSheetStyle(dismissable: dismissable))
     }
+
+    func onboardingCard(failure: Binding<String?>) -> some View {
+        self
+            .padding(16)
+            #if os(visionOS)
+            .background(.quaternary, in: RoundedRectangle(cornerRadius: 22))
+            #else
+            .glassEffect(.regular, in: RoundedRectangle(cornerRadius: 22))
+            #endif
+            .padding(.bottom, 16)
+            .alert("errorOccured", isPresented: Binding(
+                get: { failure.wrappedValue != nil },
+                set: { if !$0 { failure.wrappedValue = nil } }
+            )) {
+                Button("ok", role: .cancel) { }
+            } message: {
+                Text(verbatim: failure.wrappedValue ?? "")
+            }
+    }
+}
+
+struct OnboardingCardButton: View {
+    enum Style {
+        case prominent, bordered, plain
+    }
+
+    @AppStorage(Const.themeColor) var theme = ThemeColor()
+
+    let title: LocalizedStringKey
+    var style = Style.prominent
+    let action: () -> Void
+
+    init(_ title: LocalizedStringKey, style: Style = .prominent, action: @escaping () -> Void) {
+        self.title = title
+        self.style = style
+        self.action = action
+    }
+
+    var body: some View {
+        switch style {
+        case .prominent:
+            Button(action: action) {
+                Text(title).frame(maxWidth: .infinity)
+            }
+            .themeProminentButton(theme, capsule: true)
+            .controlSize(.large)
+        case .bordered:
+            Button(action: action) {
+                Text(title).frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.bordered)
+            .buttonBorderShape(.capsule)
+            .controlSize(.large)
+        case .plain:
+            Button(action: action) {
+                Text(title)
+                    .font(.subheadline)
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(.secondary)
+            .padding(.top, 2)
+        }
+    }
 }
 
 private struct OnboardingSheetStyle: ViewModifier {
@@ -51,6 +115,32 @@ private struct OnboardingSheetStyle: ViewModifier {
             .background { MyBackgroundColor(macOS: false) }
             .tint(theme.color)
             .interactiveDismissDisabled(!dismissable)
+    }
+}
+
+struct OnboardingCardIcon: View {
+    let systemName: String
+    let color: Color
+
+    var body: some View {
+        Image(systemName: systemName)
+            .font(.title2)
+            .foregroundStyle(.white)
+            .frame(width: 42, height: 42)
+            .background(color.gradient, in: RoundedRectangle(cornerRadius: 12))
+    }
+}
+
+struct RestartNowButton: View {
+    @AppStorage(Const.onboardingCompleted) var onboardingCompleted = false
+    @AppStorage(Const.settingsSplashShown) var settingsSplashShown = false
+
+    var body: some View {
+        OnboardingCardButton("restartNow") {
+            onboardingCompleted = true
+            settingsSplashShown = true
+            exit(0)
+        }
     }
 }
 

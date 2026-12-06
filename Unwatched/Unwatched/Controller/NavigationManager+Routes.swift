@@ -154,8 +154,8 @@ extension NavigationManager {
     }
 
     #if os(macOS)
-    func openChapterSettings(_ openSettings: OpenSettingsAction) {
-        settingsWindowTab = .chapters
+    func openSettings(_ tab: SettingsWindowTab, _ openSettings: OpenSettingsAction) {
+        settingsWindowTab = tab
         openSettings()
     }
     #else
@@ -185,7 +185,7 @@ struct OpenChapterSettingsAction: DynamicProperty {
     @MainActor
     func callAsFunction() {
         #if os(macOS)
-        navManager.openChapterSettings(openSettings)
+        navManager.openSettings(.chapters, openSettings)
         #else
         navManager.openSettings(.settingsChapters)
         #endif

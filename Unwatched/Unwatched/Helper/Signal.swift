@@ -27,7 +27,12 @@ struct Signal {
         #if os(macOS)
         let migrationOutcome = DataProvider.takeMacStoreMigrationOutcome()
         #endif
+        let storeRecovery = StoreRecovery.takeReport()
         if !AnalyticsSettings.isEnabled { return }
+        if let storeRecovery {
+            log("Migration.StoreRecovery", parameters: ["sync": storeRecovery])
+            error("StoreRecovery")
+        }
         #if os(macOS)
         if let migrationOutcome {
             log("Migration.MacStore", parameters: ["outcome": migrationOutcome.rawValue])

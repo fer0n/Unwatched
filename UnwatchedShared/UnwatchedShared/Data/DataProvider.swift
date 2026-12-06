@@ -72,47 +72,75 @@ public final class DataProvider: Sendable {
 
         SettingsMigration.run()
 
-        let config = ModelConfiguration(
+        let container: ModelContainer
+        do {
+            container = try openStore(enableIcloudSync: enableIcloudSync)
+        } catch {
+            guard let recovered = recoverUnknownSchema(enableIcloudSync: enableIcloudSync) else {
+                fatalError("Could not create ModelContainer: \(error)")
+            }
+            container = recovered
+        }
+        LaunchTrace.mark(LaunchTrace.Phase.containerEnd)
+        Task { @MainActor in
+            DataProvider.migrationWorkaround(container.mainContext)
+        }
+        return container
+    }()
+
+    private static func storeConfiguration(enableIcloudSync: Bool) -> ModelConfiguration {
+        ModelConfiguration(
             schema: DataProvider.schema,
             groupContainer: DataProvider.groupContainer,
             cloudKitDatabase: enableIcloudSync ? .private("iCloud.com.pentlandFirth.Unwatched") : .none
         )
+    }
 
+    private static func openStore(enableIcloudSync: Bool) throws -> ModelContainer {
         Log.data.info("getModelContainer: config set")
-
         do {
-            let container: ModelContainer
-            do {
-                container = try ModelContainer(
-                    for: DataProvider.schema,
-                    migrationPlan: UnwatchedMigrationPlan.self,
-                    configurations: [config]
-                )
-            } catch {
-                Log.data.error("getModelContainer error: \(error)")
-
-                // workaround for migration (disable sync for initial launch)
-                Log.data.info("getModelContainer: fallback")
-                let config = ModelConfiguration(
-                    schema: DataProvider.schema,
-                    groupContainer: DataProvider.groupContainer,
-                    cloudKitDatabase: .none
-                )
-                container = try ModelContainer(
-                    for: DataProvider.schema,
-                    migrationPlan: UnwatchedMigrationPlan.self,
-                    configurations: [config]
-                )
-            }
-            LaunchTrace.mark(LaunchTrace.Phase.containerEnd)
-            Task { @MainActor in
-                DataProvider.migrationWorkaround(container.mainContext)
-            }
-            return container
+            return try ModelContainer(
+                for: DataProvider.schema,
+                migrationPlan: UnwatchedMigrationPlan.self,
+                configurations: [storeConfiguration(enableIcloudSync: enableIcloudSync)]
+            )
         } catch {
-            fatalError("Could not create ModelContainer: \(error)")
+            Log.data.error("getModelContainer error: \(error)")
+
+            // workaround for migration (disable sync for initial launch)
+            Log.data.info("getModelContainer: fallback")
+            return try ModelContainer(
+                for: DataProvider.schema,
+                migrationPlan: UnwatchedMigrationPlan.self,
+                configurations: [storeConfiguration(enableIcloudSync: false)]
+            )
         }
-    }()
+    }
+
+    private static func recoverUnknownSchema(enableIcloudSync: Bool) -> ModelContainer? {
+        let store = storeConfiguration(enableIcloudSync: false).url
+        guard StoreRecovery.mayRecover, StoreRecovery.check(store) == .unknownSchema else {
+            return nil
+        }
+        #if !os(tvOS) && !os(watchOS)
+        StoreRecovery.record(syncWasOn: enableIcloudSync)
+        #endif
+        do {
+            let folder = StoreRecovery.asideFolder(for: store)
+            try? FileManager.default.removeItem(at: folder)
+            // SwiftData would copy the pre-app-group store into the freed spot
+            let appContainerStore = ModelConfiguration(groupContainer: .none, cloudKitDatabase: .none).url
+            if appContainerStore != store, FileManager.default.fileExists(atPath: appContainerStore.path) {
+                try StoreRecovery.moveAside(appContainerStore, into: folder.appending(path: "App Container"))
+            }
+            try StoreRecovery.moveAside(store, into: folder)
+            Log.data.error("getModelContainer: unknown schema, moved the store aside")
+            return try openStore(enableIcloudSync: enableIcloudSync)
+        } catch {
+            Log.data.error("getModelContainer: recovery failed: \(error)")
+            return nil
+        }
+    }
 
     /// Applies video placements that `migrateV1p6toV1p7` collected but never got to write back.
     ///
@@ -206,13 +234,9 @@ public final class DataProvider: Sendable {
         }
     }()
 
-    /// The store, its `-wal`/`-shm` sidecars and the `_SUPPORT` folder holding its external data.
     private static func removeStore(at url: URL) {
         let directory = url.deletingLastPathComponent()
-        let supportDirectory = ".\(url.deletingPathExtension().lastPathComponent)_SUPPORT"
-        let names = ((try? FileManager.default.contentsOfDirectory(atPath: directory.path)) ?? [])
-            .filter { $0.hasPrefix(url.lastPathComponent) || $0 == supportDirectory }
-        for name in names {
+        for name in (try? StoreRecovery.storeFileNames(of: url)) ?? [] {
             do {
                 try FileManager.default.removeItem(at: directory.appending(path: name))
             } catch {

@@ -47,7 +47,7 @@ struct WelcomeBack {
     private let backupDeviceId: String?
     private let settings: [String: AnyCodable]?
 
-    private static let handledKey = "welcomeBackHandled"
+    private static let handledKey = Const.welcomeBackHandled
     private static let maxSettingsAge: TimeInterval = 180 * 24 * 60 * 60
 
     static var isHandled: Bool {
@@ -190,7 +190,7 @@ extension WelcomeBack {
         }
     }
 
-    func turnOnSync() {
+    func turnOnSync(loggedAs step: String = "welcomeBack") {
         UserDataService.restoreSettings(settings, includeSynced: false)
         UserDefaults.standard.set(true, forKey: Const.enableIcloudSync)
         SyncHandoff.publishSyncState(true)
@@ -198,7 +198,7 @@ extension WelcomeBack {
             SyncHandoff.requestSync(on: backupDeviceId)
         }
         Self.isHandled = true
-        Signal.onboardingStep("welcomeBack", parameters: ["offer": analyticsName, "action": "sync"])
+        Signal.onboardingStep(step, parameters: ["offer": analyticsName, "action": "sync"])
     }
 
     func restoreSettings() {
@@ -206,21 +206,21 @@ extension WelcomeBack {
         finishRestore(action: "settingsOnly")
     }
 
-    func restoreLibrary() async throws {
+    func restoreLibrary(loggedAs step: String = "welcomeBack") async throws {
         let url = backupURL
         let backup = try await Task.detached(priority: .userInitiated) {
             try UserDataService.decodeBackup(Data(contentsOf: url))
         }.value
         UserDataService.restoreSettings(settings, includeSynced: false)
         try UserDataService.restoreVideoData(from: backup)
-        finishRestore(action: "restore")
+        finishRestore(action: "restore", step: step)
     }
 
-    private func finishRestore(action: String) {
+    private func finishRestore(action: String, step: String = "welcomeBack") {
         UserDefaults.standard.set(false, forKey: Const.enableIcloudSync)
         SyncHandoff.declinePendingRequest()
         Self.isHandled = true
-        Signal.onboardingStep("welcomeBack", parameters: ["offer": analyticsName, "action": action])
+        Signal.onboardingStep(step, parameters: ["offer": analyticsName, "action": action])
     }
 
     func dismiss() {

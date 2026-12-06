@@ -8,10 +8,6 @@ import OSLog
 import UnwatchedShared
 
 struct WelcomeBackCard: View {
-    @AppStorage(Const.onboardingCompleted) var onboardingCompleted = false
-    @AppStorage(Const.settingsSplashShown) var settingsSplashShown = false
-    @AppStorage(Const.themeColor) var theme = ThemeColor()
-
     let welcomeBack: WelcomeBack
     let onRestored: () -> Void
     let onDismiss: () -> Void
@@ -28,30 +24,16 @@ struct WelcomeBackCard: View {
                 offerContent
             }
         }
-        .padding(16)
-        #if os(visionOS)
-        .background(.quaternary, in: RoundedRectangle(cornerRadius: 22))
-        #else
-        .glassEffect(.regular, in: RoundedRectangle(cornerRadius: 22))
-        #endif
-        .padding(.bottom, 16)
-        .alert("errorOccured", isPresented: Binding(
-            get: { failure != nil },
-            set: { if !$0 { failure = nil } }
-        )) {
-            Button("ok", role: .cancel) { }
-        } message: {
-            Text(verbatim: failure ?? "")
-        }
+        .onboardingCard(failure: $failure)
     }
 
     @ViewBuilder
     private var offerContent: some View {
         HStack(alignment: .top, spacing: 12) {
-            icon
+            OnboardingCardIcon(systemName: iconName, color: .blue)
             VStack(alignment: .leading, spacing: 1) {
                 title.font(.headline)
-                subtitle
+                welcomeBack.lastBackupLine
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             }
@@ -73,27 +55,14 @@ struct WelcomeBackCard: View {
         VStack(spacing: 8) {
             switch welcomeBack.offer {
             case .syncWasOn, .otherDevice:
-                primaryButton(syncButtonTitle, action: turnOnSync)
-                textButton("welcomeBackRestoreInstead", action: restoreLibrary)
+                OnboardingCardButton(syncButtonTitle, action: turnOnSync)
+                OnboardingCardButton("welcomeBackRestoreInstead", style: .plain, action: restoreLibrary)
             case .sameDevice:
-                primaryButton("restoreBackup", action: restoreLibrary)
-                Button(action: restoreSettings) {
-                    Text("restoreSettingsFromBackup").frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.bordered)
-                .buttonBorderShape(.capsule)
-                .controlSize(.large)
+                OnboardingCardButton("restoreBackup", action: restoreLibrary)
+                OnboardingCardButton("restoreSettingsFromBackup", style: .bordered, action: restoreSettings)
             }
         }
         .disabled(isRestoring)
-    }
-
-    private var icon: some View {
-        Image(systemName: iconName)
-            .font(.title2)
-            .foregroundStyle(.white)
-            .frame(width: 42, height: 42)
-            .background(Color.blue.gradient, in: RoundedRectangle(cornerRadius: 12))
     }
 
     private var iconName: String {
@@ -118,10 +87,6 @@ struct WelcomeBackCard: View {
         case .sameDevice:
             Text("welcomeBackFoundBackup")
         }
-    }
-
-    private var subtitle: Text {
-        Text("welcomeBackLastBackup \(welcomeBack.backupDeviceName) \(relative(welcomeBack.backupDate))")
     }
 
     private func body(for offer: WelcomeBack.Offer) -> Text {
@@ -164,11 +129,7 @@ struct WelcomeBackCard: View {
             .font(.footnote)
             .foregroundStyle(.secondary)
 
-        primaryButton("restartNow") {
-            onboardingCompleted = true
-            settingsSplashShown = true
-            exit(0)
-        }
+        RestartNowButton()
     }
 
     private func checklistRow(_ text: LocalizedStringKey, done: Bool) -> some View {
@@ -208,27 +169,10 @@ struct WelcomeBackCard: View {
         Signal.error("backupRestoreFailed")
         failure = error.localizedDescription
     }
+}
 
-    private func primaryButton(_ title: LocalizedStringKey, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(title).frame(maxWidth: .infinity)
-        }
-        .themeProminentButton(theme, capsule: true)
-        .controlSize(.large)
-    }
-
-    private func textButton(_ title: LocalizedStringKey, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(title)
-                .font(.subheadline)
-                .frame(maxWidth: .infinity)
-        }
-        .buttonStyle(.plain)
-        .foregroundStyle(.secondary)
-        .padding(.top, 2)
-    }
-
-    private func relative(_ date: Date) -> String {
-        date.formatted(.relative(presentation: .named))
+extension WelcomeBack {
+    var lastBackupLine: Text {
+        Text("welcomeBackLastBackup \(backupDeviceName) \(backupDate.formatted(.relative(presentation: .named)))")
     }
 }
