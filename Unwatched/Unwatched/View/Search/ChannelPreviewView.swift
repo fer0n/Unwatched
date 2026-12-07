@@ -285,8 +285,7 @@ extension ChannelPreviewView {
             return
         }
 
-        // Fetch the channel avatar and playlists concurrently with the video feed.
-        async let avatar = api.fetchChannelAvatarURL(channelId: channelId)
+        async let avatar = ownerAvatar()
         async let channelPlaylists = api.fetchChannelPlaylists(channelId: channelId)
         await subManager.setIsSubscribed(SubscriptionInfo(channelId: channelId))
 
@@ -294,7 +293,7 @@ extension ChannelPreviewView {
             try await api.fetchChannelVideos(channelId: channelId)
         }
 
-        if let avatarUrl = try? await avatar {
+        if let avatarUrl = await avatar {
             channelImageUrl = avatarUrl
         }
         if let loadedPlaylists = try? await channelPlaylists {
@@ -307,11 +306,21 @@ extension ChannelPreviewView {
             loadFailed = true
             return
         }
+        async let avatar = ownerAvatar()
         await subManager.setIsSubscribed(SubscriptionInfo(playlistId: playlistId))
 
         await loadVideos(rss: url) {
             try await api.fetchPlaylistVideos(playlistId: playlistId)
         }
+
+        if let avatarUrl = await avatar {
+            channelImageUrl = avatarUrl
+        }
+    }
+
+    private func ownerAvatar() async -> URL? {
+        guard sub.thumbnailUrl == nil, let channelId = sub.youtubeChannelId else { return nil }
+        return try? await api.fetchChannelAvatarURL(channelId: channelId)
     }
 
     /// RSS feeds 404 for hours most days; InnerTube's dates are approximate.
