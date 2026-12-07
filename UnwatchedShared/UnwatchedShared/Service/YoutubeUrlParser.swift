@@ -101,6 +101,11 @@ public enum YoutubeUrlParser {
                 || isLegacyChannelUrl(url))
     }
 
+    /// True if the URL points at a YouTube playlist page or playlist feed.
+    public static func isPlaylistUrl(_ url: URL) -> Bool {
+        isYoutubeHost(url) && getPlaylistId(from: url) != nil
+    }
+
     private static func isYoutubeHost(_ url: URL) -> Bool {
         let host = url.host()?.lowercased() ?? ""
         return host == "youtube.com" || host.hasSuffix(".youtube.com")

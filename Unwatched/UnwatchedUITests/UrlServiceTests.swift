@@ -149,7 +149,11 @@ final class UrlServiceTests: XCTestCase {
             ("https://twitter.com/@someone", nil),
             ("https://medium.com/@someone/post", nil),
             ("https://www.youtube.com/feed/subscriptions", nil),
-            ("https://www.youtube.com/playlist?list=PLBsP89CPrMeO7uztAu6YxSB10cRMpjgiY", nil),
+            ("https://www.youtube.com/playlist?list=PLBsP89CPrMeO7uztAu6YxSB10cRMpjgiY", .subscription),
+            ("https://www.youtube.com/watch?v=jNQXAC9IVRw&list=PLBsP89CPrMeO7uztAu6YxSB10cRMpjgiY", .video),
+            ("https://m.youtube.com/playlist?list=PLDSpdP6G2mHvrG8-MlfOsRXFd4N2V7otL", .subscription),
+            ("https://www.youtube.com/feeds/videos.xml?playlist_id=PLBsP89CPrMeO7uztAu6YxSB10cRMpjgiY", .subscription),
+            ("https://example.com/playlist?list=PLBsP89CPrMeO7uztAu6YxSB10cRMpjgiY", nil),
             ("https://feeds.megaphone.fm/vergecast", nil),
             ("https://example.com", nil),
         ]

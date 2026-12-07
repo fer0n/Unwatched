@@ -12,7 +12,9 @@ public enum DescriptionLinkTarget: Sendable {
     public init?(_ url: URL) {
         if YoutubeUrlParser.getYoutubeId(from: url) != nil || PodcastSearchService.episodeTrackId(from: url) != nil {
             self = .video
-        } else if YoutubeUrlParser.isChannelUrl(url) || PodcastSearchService.collectionId(from: url) != nil {
+        } else if YoutubeUrlParser.isChannelUrl(url)
+                    || YoutubeUrlParser.isPlaylistUrl(url)
+                    || PodcastSearchService.collectionId(from: url) != nil {
             self = .subscription
         } else {
             return nil
