@@ -122,14 +122,16 @@ struct InboxCard: View, Equatable {
         if floatingArtwork {
             floatingCover
         } else {
-            ZStack {
-                if squareArtwork {
-                    ArtworkBackdrop(urls: content.imageUrls)
+            Color.clear
+                .overlay {
+                    ZStack {
+                        if squareArtwork {
+                            ArtworkBackdrop(urls: content.imageUrls)
+                        }
+                        artwork
+                    }
                 }
-                artwork
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .clipped()
+                .clipped()
         }
     }
 
