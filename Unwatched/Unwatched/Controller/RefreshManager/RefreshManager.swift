@@ -59,6 +59,7 @@ enum RefreshSource {
 
     @ObservationIgnored var pendingQuickCleanup = false
     @ObservationIgnored var syncStartedAt: Date?
+    @ObservationIgnored var syncIncludedImport = false
     @ObservationIgnored var isActive = false
     @ObservationIgnored var isBackingUp = false
 
@@ -92,6 +93,7 @@ enum RefreshSource {
     func clearSyncState() {
         isSyncingIcloud = false
         syncStartedAt = nil
+        syncIncludedImport = false
     }
 
     func refreshAll(

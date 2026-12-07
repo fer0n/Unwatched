@@ -33,7 +33,11 @@ extension RefreshManager {
                         }
                     }
                 } else {
+                    let isImport = event.type == .import
                     syncDoneTask = Task {
+                        if isImport {
+                            self.syncIncludedImport = true
+                        }
                         do {
                             try await Task.sleep(for: .seconds(3))
                             await self.handleIcloudSyncDone()
@@ -52,10 +56,12 @@ extension RefreshManager {
 
     func handleIcloudSyncDone() async {
         Log.sync.info("iCloud sync: handleIcloudSyncDone")
+        let includedImport = syncIncludedImport
         clearSyncState()
         PlayerManager.shared.handlePotentialUpdate()
         HistoryMaintenance.pruneConsumedHistoryIfDue()
-        if pendingQuickCleanup {
+        let importMayHaveDuplicates = autoRefreshIgnoresSync && includedImport
+        if pendingQuickCleanup || importMayHaveDuplicates {
             await quickCleanup()
         }
         if !autoRefreshIgnoresSync {
