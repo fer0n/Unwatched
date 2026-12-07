@@ -73,15 +73,20 @@ public enum YoutubeUrlParser {
     }
 
     public static func getPlaylistId(from urlString: String) -> String? {
+        // https://www.youtube.com/playlist?si=x&list=PL6BHqJ_7o92sPDB2UpgWBYdeyeSs-pc8_
         // https://www.youtube.com/feeds/videos.xml?playlist_id=PLKp8CenWaxrBvyoP7cq3ESrXhnS7yGaTh
-        if let playlistId = firstCapture(in: urlString, regex: #"\/videos\.xml\?playlist_id=([^\s\/\?\n#]+)"#) {
-            return playlistId
+        guard let components = URLComponents(string: urlString) else { return nil }
+        let path = components.path.hasSuffix("/") ? String(components.path.dropLast()) : components.path
+        let name: String
+        if path.hasSuffix("/playlist") {
+            name = "list"
+        } else if path.hasSuffix("/videos.xml") {
+            name = "playlist_id"
+        } else {
+            return nil
         }
-        // https://www.youtube.com/playlist?list=PL6BHqJ_7o92sPDB2UpgWBYdeyeSs-pc8_
-        if let playlistId = firstCapture(in: urlString, regex: #"\/playlist\?list=([^\s\/\?\n#]+)"#) {
-            return playlistId
-        }
-        return nil
+        let id = components.queryItems?.first(where: { $0.name == name })?.value
+        return id?.isEmpty == false ? id : nil
     }
 
     /// https://www.youtube.com/shorts/rCllEeHXjUw

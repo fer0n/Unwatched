@@ -150,6 +150,7 @@ final class UrlServiceTests: XCTestCase {
             ("https://medium.com/@someone/post", nil),
             ("https://www.youtube.com/feed/subscriptions", nil),
             ("https://www.youtube.com/playlist?list=PLBsP89CPrMeO7uztAu6YxSB10cRMpjgiY", .subscription),
+            ("https://www.youtube.com/playlist?si=abc&list=PLBsP89CPrMeO7uztAu6YxSB10cRMpjgiY", .subscription),
             ("https://www.youtube.com/watch?v=jNQXAC9IVRw&list=PLBsP89CPrMeO7uztAu6YxSB10cRMpjgiY", .video),
             ("https://m.youtube.com/playlist?list=PLDSpdP6G2mHvrG8-MlfOsRXFd4N2V7otL", .subscription),
             ("https://www.youtube.com/feeds/videos.xml?playlist_id=PLBsP89CPrMeO7uztAu6YxSB10cRMpjgiY", .subscription),
@@ -159,6 +160,22 @@ final class UrlServiceTests: XCTestCase {
         ]
         for (link, expected) in cases {
             XCTAssertEqual(DescriptionLinkTarget(URL(string: link)!), expected, link)
+        }
+    }
+
+    func testPlaylistId() {
+        let cases: [(String, String?)] = [
+            ("https://www.youtube.com/playlist?list=PL6BHqJ_7o92sPDB2UpgWBYdeyeSs-pc8_", "PL6BHqJ_7o92sPDB2UpgWBYdeyeSs-pc8_"),
+            ("https://www.youtube.com/playlist?si=abc&list=PLDSpdP6G2mHvrG8", "PLDSpdP6G2mHvrG8"),
+            ("https://www.youtube.com/playlist/?list=PL1#top", "PL1"),
+            ("https://www.youtube.com/feeds/videos.xml?playlist_id=PLKp8CenWaxrBvyoP7cq3ESrXhnS7yGaTh",
+             "PLKp8CenWaxrBvyoP7cq3ESrXhnS7yGaTh"),
+            ("https://www.youtube.com/watch?v=jNQXAC9IVRw&list=PL1", nil),
+            ("https://www.youtube.com/playlist?list=", nil),
+            ("https://www.youtube.com/feeds/videos.xml?channel_id=UCBa659QWEk1AI4Tg--mrJ2A", nil),
+        ]
+        for (link, expected) in cases {
+            XCTAssertEqual(YoutubeUrlParser.getPlaylistId(from: link), expected, link)
         }
     }
 
