@@ -12,21 +12,26 @@ struct CopyUrlOptions: View {
     var asSection: Bool = false
     var video: Video
     var getTimestamp: (() -> Double)?
-    var onSuccess: (() -> Void)?
+    var share: ((URL) -> Void)?
+    var onCopied: (() -> Void)?
 
     var body: some View {
         if asSection {
-            Section("copyUrl") {
+            Section(title) {
                 options
             }
         } else {
             Menu {
                 options
             } label: {
-                Text("copyUrl")
+                Text(title)
                 Image(systemName: Const.shareSF)
             }
         }
+    }
+
+    var title: LocalizedStringKey {
+        share == nil ? "copyUrl" : "shareVideo"
     }
 
     @ViewBuilder
@@ -68,7 +73,7 @@ struct CopyUrlOptions: View {
                     channelId: channel.youtubeChannelId,
                     mobile: false,
                     videosSubPath: false) {
-                    copyUrl(urlString, "channel")
+                    deliver(urlString, "channel")
                 }
             } label: {
                 Label("channel", systemImage: "person.fill")
@@ -84,7 +89,7 @@ struct CopyUrlOptions: View {
                     playlistId: playlistId,
                     mobile: false
                 ) {
-                    copyUrl(urlString, "playlist")
+                    deliver(urlString, "playlist")
                 }
             } label: {
                 Text("playlist")
@@ -97,7 +102,7 @@ struct CopyUrlOptions: View {
     var copyUrlButton: some View {
         Button {
             guard let url = UrlService.getShareUrl(video) else { return }
-            copyUrl(url, "video")
+            deliver(url, "video")
         } label: {
             Label("video", systemImage: "play.rectangle.fill")
                 .fontWeight(.black)
@@ -109,7 +114,7 @@ struct CopyUrlOptions: View {
         if let getTimestamp {
             Button {
                 guard let url = UrlService.getShareUrl(video, timestamp: getTimestamp()) else { return }
-                copyUrl(url, "timestamp")
+                deliver(url, "timestamp")
             } label: {
                 Text("videoAtTimestamp")
                 iconPlaceholder
@@ -125,9 +130,15 @@ struct CopyUrlOptions: View {
         #endif
     }
 
-    func copyUrl(_ url: String, _ option: String) {
+    func deliver(_ url: String, _ option: String) {
+        if let share {
+            guard let url = URL(string: url) else { return }
+            share(url)
+            Signal.interaction("Player.MoreMenu", "shareUrl", parameters: ["option": option])
+            return
+        }
         ClipboardService.set(url)
         Signal.interaction("Player.MoreMenu", "copyUrl", parameters: ["option": option])
-        onSuccess?()
+        onCopied?()
     }
 }

@@ -35,7 +35,7 @@ struct DescriptionDetailHeaderView: View {
         .buttonStyle(.plain)
         .buttonBorderShape(.roundedRectangle(radius: 10))
         .contextMenu {
-            CopyUrlOptions(asSection: true, video: video, onSuccess: {
+            CopyUrlOptions(asSection: true, video: video, onCopied: {
                 hapticToggle.toggle()
             })
         }

@@ -15,6 +15,7 @@ struct PlayerMoreMenuButton<Content>: View where Content: View {
     @State var channelColor: Color?
     @State var hapticToggle = false
     @State var flashSymbol: String?
+    @State var shareRequest: IdentifiableURL?
 
     @State var sleepTimerVM: SleepTimerViewModel
 
@@ -30,6 +31,7 @@ struct PlayerMoreMenuButton<Content>: View where Content: View {
             PlayerMoreMenuContent(
                 hapticToggle: $hapticToggle,
                 flashSymbol: $flashSymbol,
+                shareRequest: $shareRequest,
                 sleepTimerVM: $sleepTimerVM,
                 channelColor: channelColor,
                 showClear: showClear,
@@ -50,6 +52,9 @@ struct PlayerMoreMenuButton<Content>: View where Content: View {
         }
         #if !os(visionOS)
         .buttonStyle(.plain)
+        #endif
+        #if os(iOS)
+        .background(ShareSheetPresenter(request: shareRequest))
         #endif
         .menuIndicator(.hidden)
         .environment(\.menuOrder, .fixed)
@@ -137,6 +142,7 @@ struct PlayerMoreMenuContent: View {
 
     @Binding var hapticToggle: Bool
     @Binding var flashSymbol: String?
+    @Binding var shareRequest: IdentifiableURL?
     @Binding var sleepTimerVM: SleepTimerViewModel
     var channelColor: Color?
 
@@ -250,7 +256,8 @@ struct PlayerMoreMenuContent: View {
         if let video = player.video {
             CopyUrlOptions(
                 video: video,
-                getTimestamp: getTimestamp
+                getTimestamp: getTimestamp,
+                share: share
             ) {
                 hapticToggle.toggle()
                 flashSymbol = isCircleVariant ? "checkmark.circle.fill" : "checkmark"
@@ -426,6 +433,14 @@ struct PlayerMoreMenuContent: View {
             hapticToggle.toggle()
             Signal.interaction("Player.MoreMenu", "bookmark")
         }
+    }
+
+    var share: ((URL) -> Void)? {
+        #if os(iOS)
+        { shareRequest = IdentifiableURL(url: $0) }
+        #else
+        nil
+        #endif
     }
 
     func getTimestamp() -> Double {

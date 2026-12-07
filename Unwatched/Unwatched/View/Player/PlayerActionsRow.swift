@@ -31,7 +31,7 @@ struct PlayerActionsRow: View {
 
             if player.isAudioOnly {
                 airPlayButton
-                CopyUrlButton()
+                ShareUrlButton()
             } else {
                 PipButton()
 

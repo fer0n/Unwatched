@@ -675,8 +675,8 @@
 		88AA01032F000001000000A3 /* PlayerActionsRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88AA01012F000001000000A1 /* PlayerActionsRow.swift */; };
 		88AA01122F000001000000B2 /* TrimSilenceOption.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88AA01112F000001000000B1 /* TrimSilenceOption.swift */; };
 		88AA01132F000001000000B3 /* TrimSilenceOption.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88AA01112F000001000000B1 /* TrimSilenceOption.swift */; };
-		88AA01222F000001000000C2 /* CopyUrlButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88AA01212F000001000000C1 /* CopyUrlButton.swift */; };
-		88AA01232F000001000000C3 /* CopyUrlButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88AA01212F000001000000C1 /* CopyUrlButton.swift */; };
+		88AA01222F000001000000C2 /* ShareUrlButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88AA01212F000001000000C1 /* ShareUrlButton.swift */; };
+		88AA01232F000001000000C3 /* ShareUrlButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88AA01212F000001000000C1 /* ShareUrlButton.swift */; };
 		88AA10010001000000000002 /* PlayerSwitchManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88AA10010001000000000001 /* PlayerSwitchManager.swift */; };
 		88AA10010001000000000003 /* PlayerSwitchManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88AA10010001000000000001 /* PlayerSwitchManager.swift */; };
 		88AA10010001000000000012 /* WebPlayerWarmup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88AA10010001000000000011 /* WebPlayerWarmup.swift */; };
@@ -1713,7 +1713,7 @@
 		88AA00112F9A000100000004 /* YoutubeCookieFilterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YoutubeCookieFilterTests.swift; sourceTree = "<group>"; };
 		88AA01012F000001000000A1 /* PlayerActionsRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerActionsRow.swift; sourceTree = "<group>"; };
 		88AA01112F000001000000B1 /* TrimSilenceOption.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrimSilenceOption.swift; sourceTree = "<group>"; };
-		88AA01212F000001000000C1 /* CopyUrlButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CopyUrlButton.swift; sourceTree = "<group>"; };
+		88AA01212F000001000000C1 /* ShareUrlButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareUrlButton.swift; sourceTree = "<group>"; };
 		88AA10010001000000000001 /* PlayerSwitchManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerSwitchManager.swift; sourceTree = "<group>"; };
 		88AA10010001000000000011 /* WebPlayerWarmup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebPlayerWarmup.swift; sourceTree = "<group>"; };
 		88AA10010001000000000021 /* PlayerWebView+Adopt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PlayerWebView+Adopt.swift"; sourceTree = "<group>"; };
@@ -2399,7 +2399,7 @@
 				7A11CE01AA0000000000A001 /* SpeedMenuButton.swift */,
 				7A11CE01AA0000000000A002 /* SpeedMenuContent.swift */,
 				3C85E93CAC0494132A399378 /* SpeedPopoverContent.swift */,
-				88AA01212F000001000000C1 /* CopyUrlButton.swift */,
+				88AA01212F000001000000C1 /* ShareUrlButton.swift */,
 				88AA01112F000001000000B1 /* TrimSilenceOption.swift */,
 				88ABDF432D64F0A400DBD7F8 /* CustomSettingsToggleStyle.swift */,
 				88373C0E2C8AF43600ACBB3B /* NextChapterButton.swift */,
@@ -3893,7 +3893,7 @@
 				7A11CE01AA0000000000B002 /* SpeedMenuButton.swift in Sources */,
 				7A11CE01AA0000000000B004 /* SpeedMenuContent.swift in Sources */,
 				E58390F4B9E2A45DE3644C93 /* SpeedPopoverContent.swift in Sources */,
-				88AA01222F000001000000C2 /* CopyUrlButton.swift in Sources */,
+				88AA01222F000001000000C2 /* ShareUrlButton.swift in Sources */,
 				88AA01122F000001000000B2 /* TrimSilenceOption.swift in Sources */,
 				88D127C22D927C370052F42D /* PlayerShortcut.swift in Sources */,
 				AB1CDE012ED0000000000012 /* KeyboardShortcut+Help.swift in Sources */,
@@ -4479,7 +4479,7 @@
 				7A11CE01AA0000000000B001 /* SpeedMenuButton.swift in Sources */,
 				7A11CE01AA0000000000B003 /* SpeedMenuContent.swift in Sources */,
 				E58390F4B9E2A45DE3644C92 /* SpeedPopoverContent.swift in Sources */,
-				88AA01232F000001000000C3 /* CopyUrlButton.swift in Sources */,
+				88AA01232F000001000000C3 /* ShareUrlButton.swift in Sources */,
 				8801CBC43067AF93007E4C90 /* NavigationManager+Routes.swift in Sources */,
 				88AA01132F000001000000B3 /* TrimSilenceOption.swift in Sources */,
 				88DD14752E7E981F007BA1F4 /* PlayerEmbedded.swift in Sources */,
