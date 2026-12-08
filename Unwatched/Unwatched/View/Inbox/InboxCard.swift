@@ -16,7 +16,6 @@ struct InboxCard: View, Equatable {
     @Environment(NavigationManager.self) private var navManager
     @Environment(PlayerManager.self) private var player
     @Environment(\.modelContext) private var modelContext
-    @AppStorage(Const.podcastSideArtwork) private var podcastSideArtwork = false
 
     let video: Video
     let layout: Layout
@@ -106,31 +105,19 @@ struct InboxCard: View, Equatable {
             .accessibilityAction(.default, playVideo)
     }
 
-    /// Podcast cover art is square, the same as in the video lists: it keeps its own shape in the card's video-shaped
-    /// slot instead of being cropped to fill it.
+    /// Podcast cover art is square: it sits alone on the card, like the detail page, instead of being cropped to fill
+    /// the card's video-shaped slot.
     private var squareArtwork: Bool {
         video.isAudioOnly == true
     }
 
-    /// Cover alone on the card, like the detail page
-    private var floatingArtwork: Bool {
-        squareArtwork && podcastSideArtwork
-    }
-
     @ViewBuilder
     private var media: some View {
-        if floatingArtwork {
+        if squareArtwork {
             floatingCover
         } else {
             Color.clear
-                .overlay {
-                    ZStack {
-                        if squareArtwork {
-                            ArtworkBackdrop(urls: content.imageUrls)
-                        }
-                        artwork
-                    }
-                }
+                .overlay { artwork }
                 .clipped()
         }
     }

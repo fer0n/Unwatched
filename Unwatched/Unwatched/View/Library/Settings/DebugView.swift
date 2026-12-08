@@ -49,7 +49,7 @@ struct DebugView: View {
 
                 MySection {
                     Toggle(isOn: $podcastSideArtwork) {
-                        Text(verbatim: "Podcast artwork on the side (new layout)")
+                        Text(verbatim: "Podcast artwork on the side in lists (new layout)")
                     }
                 }
 
