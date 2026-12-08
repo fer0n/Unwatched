@@ -35,6 +35,11 @@ struct DescriptionDetailHeaderView: View {
         .buttonStyle(.plain)
         .buttonBorderShape(.roundedRectangle(radius: 10))
         .contextMenu {
+            Button("copyTitle", systemImage: Const.copySF) {
+                ClipboardService.set(video.title)
+                hapticToggle.toggle()
+            }
+            Divider()
             CopyUrlOptions(asSection: true, video: video, onCopied: {
                 hapticToggle.toggle()
             })
