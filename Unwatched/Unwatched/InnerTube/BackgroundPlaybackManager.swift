@@ -160,6 +160,59 @@ final class BackgroundPlaybackManager {
         player.autoSetNextVideo(.continuousPlay, modelContext)
     }
 }
+
+extension AVPlayerViewModel {
+    static let backgroundStartTimeout: Double = 25
+
+    /// iOS suspends a silent background app before a cold load can start playing.
+    @MainActor
+    func keepAwakeWhileStarting(videoId: String) {
+        backgroundStartTask?.cancel()
+        backgroundStartTask = nil
+        guard UIApplication.shared.applicationState != .active else { return }
+        let hold = BackgroundTaskHold(name: "StartPlayback", videoId: videoId)
+        guard hold.isHeld else { return }
+        Log.player.info("[AVPlayerView] background start: keeping the app awake for \(videoId)")
+        backgroundStartTask = Task { @MainActor [weak self] in
+            defer { hold.end() }
+            let started = await Poll.until(timeout: Self.backgroundStartTimeout, step: 0.25) {
+                guard let self, loadedVideoId == videoId, loadError == nil else { return .abort }
+                if isRendering { return .done }
+                let loadedIdle = player.isLoading == nil && !player.isPlaying
+                return loadedIdle ? .abort : .retry
+            }
+            guard let self, !Task.isCancelled else { return }
+            let status = avPlayer.timeControlStatus.rawValue
+            let waiting = avPlayer.reasonForWaitingToPlay?.rawValue ?? "-"
+            Log.player.info("[AVPlayerView] background start: \(started ? "playing" : "not playing") \(videoId), "
+                + "isLoading: \(player.isLoading != nil), isPlaying: \(player.isPlaying), "
+                + "timeControlStatus: \(status), waiting: \(waiting)")
+        }
+    }
+}
+
+/// A background task that ends exactly once, by its owner or by expiring.
+@MainActor
+private final class BackgroundTaskHold {
+    private var id: UIBackgroundTaskIdentifier = .invalid
+
+    var isHeld: Bool { id != .invalid }
+
+    init(name: String, videoId: String) {
+        id = UIApplication.shared.beginBackgroundTask(withName: name) { [weak self] in
+            MainActor.assumeIsolated {
+                Log.player.info("[AVPlayerView] background start: out of background time for \(videoId)")
+                self?.end()
+            }
+        }
+    }
+
+    func end() {
+        guard id != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(id)
+        id = .invalid
+    }
+}
 #endif
 
 enum BackgroundPlaybackError: Error, CustomLocalizedStringResourceConvertible {

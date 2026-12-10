@@ -36,6 +36,8 @@ final class AVPlayerPrefetchManager {
     }
 
     private var prefetchTask: Task<Void, Never>?
+    private var retryTask: Task<Void, Never>?
+    private var retryVideoId: String?
     private var prefetchingVideoId: String?
     private(set) var result: PrefetchResult?
 
@@ -49,9 +51,16 @@ final class AVPlayerPrefetchManager {
 
     /// `at` is the position playback will resume at, so warming buffers the segments needed next.
     @MainActor
-    func prefetchNext(videoId: String, at time: Double? = nil) {
+    func prefetchNext(videoId: String, at time: Double? = nil, retryIfEmpty: Bool = false) {
+        if retryIfEmpty, retryVideoId == videoId { return }
+        startPrefetch(videoId: videoId, at: time, retryIfEmpty: retryIfEmpty, attempt: 0)
+    }
+
+    @MainActor
+    private func startPrefetch(videoId: String, at time: Double?, retryIfEmpty: Bool, attempt: Int) {
         if result?.videoId == videoId { return }
         if prefetchingVideoId == videoId { return }
+        cancelRetry()
         prefetchTask?.cancel()
         prefetchTask = nil
         stopWarming()
@@ -66,12 +75,42 @@ final class AVPlayerPrefetchManager {
                 if let built {
                     self.startWarming(built.asset, videoId: videoId, at: time)
                     self.probeStream(built)
+                } else if retryIfEmpty {
+                    self.scheduleRetry(videoId: videoId, at: time, attempt: attempt)
                 }
             }
         }
     }
 
     private static let probeTimeout: Double = 10
+
+    /// Clients that refuse a video often serve it a minute later.
+    private static let retryDelays: [Double] = [20, 60, 180]
+
+    @MainActor
+    private func cancelRetry() {
+        retryTask?.cancel()
+        retryTask = nil
+        retryVideoId = nil
+    }
+
+    @MainActor
+    private func scheduleRetry(videoId: String, at time: Double?, attempt: Int) {
+        guard attempt < Self.retryDelays.count else {
+            Log.player.info("[AVPlayerView] prefetch gave up: \(videoId)")
+            return
+        }
+        let delay = Self.retryDelays[attempt]
+        Log.player.info("[AVPlayerView] prefetch retry \(attempt + 1) in \(Int(delay))s: \(videoId)")
+        retryVideoId = videoId
+        retryTask = Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .seconds(delay))
+            guard let self, !Task.isCancelled else { return }
+            retryTask = nil
+            retryVideoId = nil
+            startPrefetch(videoId: videoId, at: time, retryIfEmpty: true, attempt: attempt + 1)
+        }
+    }
 
     /// Warms `videoId` and returns whether handing playback over to it won't stall. The result is
     /// left in place either way, for `consumeResult` to pick up.
@@ -101,6 +140,7 @@ final class AVPlayerPrefetchManager {
         let pre = result
         result = nil
         stopWarming()
+        cancelRetry()
         prefetchTask?.cancel()
         prefetchTask = nil
         prefetchingVideoId = nil
@@ -110,13 +150,14 @@ final class AVPlayerPrefetchManager {
     /// Drops whatever is held unless it is for `videoId`. See `AVPlayerViewModel.discardPrefetch`.
     @MainActor
     func discardUnlessHolding(_ videoId: String?) {
-        guard let held = result?.videoId ?? prefetchingVideoId, held != videoId else { return }
+        guard let held = result?.videoId ?? prefetchingVideoId ?? retryVideoId, held != videoId else { return }
         Log.player.info("[AVPlayerView] discarding stale prefetch: \(held)")
         cancelAll()
     }
 
     @MainActor
     func cancelAll() {
+        cancelRetry()
         prefetchTask?.cancel()
         prefetchTask = nil
         prefetchingVideoId = nil

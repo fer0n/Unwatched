@@ -30,6 +30,8 @@ final class AVPlayerViewModel: PlayerBackend {
     @ObservationIgnored var presentationSizeObserver: NSKeyValueObservation?
     @ObservationIgnored var interruptionObserverTask: Task<Void, Never>?
     @ObservationIgnored var rateObserverTask: Task<Void, Never>?
+    @ObservationIgnored var timeControlStatusObserver: NSKeyValueObservation?
+    @ObservationIgnored var backgroundStartTask: Task<Void, Never>?
     @ObservationIgnored var stallRecoveryTask: Task<Void, Never>?
     @ObservationIgnored var stallCheckTask: Task<Void, Never>?
     @ObservationIgnored var stallObserverTask: Task<Void, Never>?
@@ -297,12 +299,17 @@ final class AVPlayerViewModel: PlayerBackend {
         }
 
         rateObserverTask = Task {
-            for await _ in NotificationCenter.default.notifications(
+            for await note in NotificationCenter.default.notifications(
                 named: AVPlayer.rateDidChangeNotification, object: avPlayer
             ) {
                 guard !Task.isCancelled else { return }
                 let isNowPlaying = avPlayer.rate != 0
+                let reason = (note.userInfo?[AVPlayer.rateDidChangeReasonKey] as? AVPlayer.RateDidChangeReason)?
+                    .rawValue ?? "unknown"
                 await MainActor.run {
+                    if reason != AVPlayer.RateDidChangeReason.setRateCalled.rawValue {
+                        Log.player.info("[AVPlayerView] rate \(avPlayer.rate) (\(reason)), isPlaying: \(player.isPlaying)")
+                    }
                     // `avPlayer` isn't the engine that's playing, and its rate is stale
                     guard !isUsingPodcastEngine, isOnCurrentVideo else { return }
                     // the pause `installItem` makes to reposition isn't the user's
@@ -326,6 +333,17 @@ final class AVPlayerViewModel: PlayerBackend {
                     }
                 }
             }
+        }
+
+        timeControlStatusObserver = timeControlStatusObserver ?? avPlayer.observe(\.timeControlStatus) { avPlayer, _ in
+            let status = switch avPlayer.timeControlStatus {
+            case .paused: "paused"
+            case .waitingToPlayAtSpecifiedRate:
+                "waiting (\(avPlayer.reasonForWaitingToPlay?.rawValue ?? "no reason"))"
+            case .playing: "playing"
+            @unknown default: "unknown"
+            }
+            Log.player.info("[AVPlayerView] timeControlStatus: \(status)")
         }
 
         startStallObserver()
@@ -355,6 +373,10 @@ final class AVPlayerViewModel: PlayerBackend {
             updateNowPlayingInfo()
             fetchArtwork()
         }
+
+        #if os(iOS)
+        keepAwakeWhileStarting(videoId: videoId)
+        #endif
 
         // Use a pre-built item if the prefetch completed for this video.
         if let pre = prefetchManager.consumeResult(for: videoId) {
@@ -511,6 +533,8 @@ final class AVPlayerViewModel: PlayerBackend {
         presentationSizeObserver = nil
         interruptionObserverTask?.cancel()
         rateObserverTask?.cancel()
+        backgroundStartTask?.cancel()
+        backgroundStartTask = nil
         cancelStallHandling()
         avPlayer.pause()
         podcastEngine.unload()
@@ -525,7 +549,7 @@ final class AVPlayerViewModel: PlayerBackend {
 
     @MainActor
     func prefetchNext(videoId: String) {
-        prefetchManager.prefetchNext(videoId: videoId)
+        prefetchManager.prefetchNext(videoId: videoId, retryIfEmpty: true)
     }
 
     /// Drops a prefetched/warming stream once the queue no longer has a next-up video — otherwise it would keep
