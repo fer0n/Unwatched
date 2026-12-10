@@ -15,6 +15,7 @@ struct AVPlayerView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(FullscreenVideoLayout.self) private var videoLayout: FullscreenVideoLayout?
     @AppStorage(Const.pipAutoEnable) private var pipAutoEnable = true
+    @AppStorage(Const.shufflePlay) private var shufflePlay = false
 
     var handleVideoEnded: () -> Void
     var handleSwipe: (SwipeDirecton) -> Void
@@ -231,8 +232,10 @@ struct AVPlayerView: View {
         let filter = player.queueFilter(modelContext)
         return corePlayerView
             .background {
-                NextQueueVideoReader(filter: filter, videoId: $nextPrefetchVideoId)
-                    .id(filter)
+                if !shufflePlay {
+                    NextQueueVideoReader(filter: filter, videoId: $nextPrefetchVideoId)
+                        .id(filter)
+                }
             }
             .onChange(of: scenePhase) { _, phase in vm.handleScenePhaseChange(phase) }
             .onChange(of: player.isLoading) { _, new in
@@ -241,6 +244,9 @@ struct AVPlayerView: View {
             }
             .onChange(of: nextPrefetchVideoId) { _, _ in
                 prefetchNextHLS()
+            }
+            .onChange(of: shufflePlay) { _, isOn in
+                if isOn { nextPrefetchVideoId = nil }
             }
             .onDisappear {
                 // paged offscreen, not gone: `lifetime` tears the player down when it really is

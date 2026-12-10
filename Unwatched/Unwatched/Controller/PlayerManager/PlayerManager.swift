@@ -464,7 +464,10 @@ extension PlayerManager {
 extension PlayerManager {
     @MainActor
     func autoSetNextVideo(_ source: VideoSource, _ modelContext: ModelContext) {
-        let next = queueFilter(modelContext).nextVideo(skipping: video?.youtubeId, modelContext)
+        let filter = queueFilter(modelContext)
+        let next = UserDefaults.standard.bool(forKey: Const.shufflePlay)
+            ? filter.randomVideo(skipping: video?.youtubeId, modelContext)
+            : filter.nextVideo(skipping: video?.youtubeId, modelContext)
         setNextVideo(next, source)
     }
 
@@ -480,6 +483,7 @@ extension PlayerManager {
             return
         }
         incomingVideo = nextVideo
+        moveToTopOfQueue(nextVideo)
         fadeToNextVideo { [weak self] in
             self?.applyVideo(nextVideo, source)
         }

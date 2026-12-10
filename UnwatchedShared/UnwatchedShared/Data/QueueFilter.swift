@@ -183,6 +183,12 @@ public struct QueueFilter: Hashable, Sendable {
         nextVideo(skipping: currentYoutubeId, in: entries(context, limit: 2))
     }
 
+    public func randomVideo(skipping currentYoutubeId: String?, _ context: ModelContext) -> Video? {
+        videos(context)
+            .filter { $0.youtubeId != currentYoutubeId }
+            .randomElement()
+    }
+
     public func isEmpty(_ context: ModelContext) -> Bool {
         entries(context, limit: 1).isEmpty
     }

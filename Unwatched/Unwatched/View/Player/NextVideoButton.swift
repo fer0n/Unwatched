@@ -11,6 +11,7 @@ struct CoreNextButton<Content>: View where Content: View {
     @Environment(\.modelContext) var modelContext
     @Environment(PlayerManager.self) var player
     @AppStorage(Const.continuousPlay) var continuousPlay: Bool = false
+    @AppStorage(Const.shufflePlay) var shufflePlay: Bool = false
     @State var hapticToggle: Bool = false
 
     private let contentImage: ((Image, _ isOn: Bool) -> Content)
@@ -34,12 +35,8 @@ struct CoreNextButton<Content>: View where Content: View {
         let label = String(localized: "nextVideo")
 
         contentImage(
-            Image(
-                systemName: isCircleVariant
-                    ? Const.nextVideoCircleSF
-                    : Const.nextVideoSF
-            ),
-            continuousPlay || player.isRepeating
+            Image(systemName: iconName),
+            continuousPlay || shufflePlay || player.isRepeating
         )
         .symbolEffect(.bounce.down, value: player.video)
         .contentTransition(.symbolEffect(.replace, options: .speed(7)))
@@ -52,8 +49,17 @@ struct CoreNextButton<Content>: View where Content: View {
         .sensoryFeedback(Const.sensoryFeedback, trigger: hapticToggle)
     }
 
+    private var iconName: String {
+        switch (shufflePlay, isCircleVariant) {
+        case (true, true): "shuffle.circle.fill"
+        case (true, false): "shuffle"
+        case (false, true): Const.nextVideoCircleSF
+        case (false, false): Const.nextVideoSF
+        }
+    }
+
     var menuGroups: [MenuActionGroup] {
-        var groups = [MenuActionGroup([continuousPlayAction, repeatAction])]
+        var groups = [MenuActionGroup([continuousPlayAction, shuffleAction, repeatAction])]
 
         if extendedContextMenu {
             var extended = [
@@ -81,6 +87,16 @@ struct CoreNextButton<Content>: View where Content: View {
         }
     }
 
+    private var shuffleAction: MenuAction {
+        shufflePlay
+            ? MenuAction(String(localized: "shuffleEnabled"), systemImage: "shuffle") {
+                shufflePlay = false
+            }
+            : MenuAction(String(localized: "shuffle"), systemImage: "shuffle") {
+                shufflePlay = true
+            }
+    }
+
     private var repeatAction: MenuAction {
         player.isRepeating
             ? MenuAction(String(localized: "loopVideoEnabled"), systemImage: "repeat.1") {
@@ -104,6 +120,7 @@ struct CoreNextButton<Content>: View where Content: View {
 struct NextVideoButton: View {
 
     @Environment(PlayerManager.self) var player
+    @AppStorage(Const.shufflePlay) var shufflePlay: Bool = false
     var isSmall: Bool = false
     var stroke: Bool = true
     var backgroundColor: Color?
@@ -112,6 +129,7 @@ struct NextVideoButton: View {
     var body: some View {
         CoreNextButton(endOverlay: endOverlay) { image, isOn in
             image
+                .fontWeight(shufflePlay ? .bold : nil)
                 .playerToggleModifier(isOn: isOn,
                                       isSmall: isSmall,
                                       stroke: stroke,

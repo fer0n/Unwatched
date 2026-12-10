@@ -69,6 +69,7 @@ extension Const {
         Const.returnToQueue: true,
         Const.rotateOnPlay: false,
         Const.markWatchedOnEnded: true,
+        Const.shufflePlay: false,
         Const.temporarySpeedUp: Const.speedMax,
         Const.temporarySlowDown: Const.speedMin,
         Const.playVideoFullscreen: false,

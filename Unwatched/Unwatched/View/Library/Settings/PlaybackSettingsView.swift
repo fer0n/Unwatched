@@ -9,6 +9,7 @@ import UnwatchedShared
 struct PlaybackSettingsView: View {
     @AppStorage(Const.fullscreenControlsSetting) var fullscreenControlsSetting: FullscreenControls = .autoHide
     @AppStorage(Const.continuousPlay) var continuousPlay: Bool = false
+    @AppStorage(Const.shufflePlay) var shufflePlay: Bool = false
     @AppStorage(Const.markWatchedOnEnded) var markWatchedOnEnded: Bool = true
     @AppStorage(Const.menuOnPlay) var menuOnPlay: MenuOnPlay = .defaultValue
     @AppStorage(Const.playVideoFullscreen) var playVideoFullscreen: Bool = false
@@ -89,6 +90,10 @@ struct PlaybackSettingsView: View {
 
                     Toggle(isOn: $continuousPlay) {
                         Text("continuousPlay")
+                    }
+
+                    Toggle(isOn: $shufflePlay) {
+                        Text("shuffle")
                     }
                 }
 
