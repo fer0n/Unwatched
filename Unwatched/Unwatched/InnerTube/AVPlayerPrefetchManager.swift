@@ -38,6 +38,7 @@ final class AVPlayerPrefetchManager {
     private var prefetchTask: Task<Void, Never>?
     private var retryTask: Task<Void, Never>?
     private var retryVideoId: String?
+    private var pausedUntil: Date?
     private var prefetchingVideoId: String?
     private(set) var result: PrefetchResult?
 
@@ -56,8 +57,23 @@ final class AVPlayerPrefetchManager {
         startPrefetch(videoId: videoId, at: time, retryIfEmpty: retryIfEmpty, attempt: 0)
     }
 
+    private static let botCheckPause: TimeInterval = 300
+
+    @MainActor
+    func pauseForBotCheck() {
+        Log.player.info("[AVPlayerView] prefetch paused for \(Int(Self.botCheckPause))s after a bot check")
+        pausedUntil = .now + Self.botCheckPause
+        cancelAll()
+    }
+
+    @MainActor
+    func resumeAfterBotCheck() {
+        pausedUntil = nil
+    }
+
     @MainActor
     private func startPrefetch(videoId: String, at time: Double?, retryIfEmpty: Bool, attempt: Int) {
+        if retryIfEmpty, let pausedUntil, pausedUntil > .now { return }
         if result?.videoId == videoId { return }
         if prefetchingVideoId == videoId { return }
         cancelRetry()

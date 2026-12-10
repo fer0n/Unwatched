@@ -189,6 +189,7 @@ extension AVPlayerViewModel {
         enum FetchOutcome: @unchecked Sendable {
             case result(FetchResult)
             case ipBlocked(Error)
+            case botCheck(Error)
             case scheduled(Error)
             case ageRestricted(Error)
             case unavailable(priority: Int, error: Error)
@@ -198,6 +199,7 @@ extension AVPlayerViewModel {
         @Sendable func verdict(_ error: Error, priority: Int) -> FetchOutcome? {
             if case APIError.ageRestricted = error { return .ageRestricted(error) }
             if case APIError.ipBlocked = error { return .ipBlocked(error) }
+            if case APIError.botCheck = error { return .botCheck(error) }
             if case APIError.scheduled = error { return .scheduled(error) }
             if case APIError.unavailable = error { return .unavailable(priority: priority, error: error) }
             if case APIError.removed = error { return .removed(error) }
@@ -207,6 +209,7 @@ extension AVPlayerViewModel {
         let api = self.api
         var unavailable: (priority: Int, error: Error)?
         var removed: Error?
+        var botCheck: Error?
 
         for attempt in 1...3 {
             guard !Task.isCancelled, player.video?.youtubeId == videoId else { return }
@@ -218,6 +221,7 @@ extension AVPlayerViewModel {
             var scheduledError: Error?
             var ageError: Error?
             var removedCount = 0
+            var botCheckCount = 0
             var played = false
 
             // each fetch survives transient network blips via retryWithBackoff
@@ -256,6 +260,9 @@ extension AVPlayerViewModel {
                     case .removed(let err):
                         removed = err
                         removedCount += 1
+                    case .botCheck(let err):
+                        botCheck = err
+                        botCheckCount += 1
                     case .result(let r):
                         if r.client == "Android" { androidInfoForMuxed = r.info }
                         if r.info.hlsURL != nil {
@@ -293,6 +300,19 @@ extension AVPlayerViewModel {
                 Log.player.error("[AVPlayerView] IP blocked during parallel fetch: \(videoId)")
                 Signal.error("youtubeIpBlocked")
                 failPlayback(ipBlockError)
+                return
+            }
+            if botCheckCount > 0, botCheckCount + removedCount == Self.retryClients.count, let botCheck {
+                if removedCount > botCheckCount, let removed {
+                    if !failPlayback(removed) {
+                        player.pause()
+                    }
+                    return
+                }
+                Log.player.error("[AVPlayerView] every client got the bot check: \(videoId)")
+                Signal.error("youtubeBotCheck")
+                AVPlayerPrefetchManager.shared.pauseForBotCheck()
+                failPlayback(botCheck)
                 return
             }
             guard !Task.isCancelled, player.video?.youtubeId == videoId else { return }
@@ -333,7 +353,7 @@ extension AVPlayerViewModel {
         guard !Task.isCancelled, player.video?.youtubeId == videoId else { return }
         Log.player.error("[AVPlayerView] all retry attempts exhausted: \(videoId)")
         Signal.error("nativeStreamUnavailable")
-        failPlayback(unavailable?.error ?? removed ?? APIError.unavailable("Unable to play this video"))
+        failPlayback(unavailable?.error ?? botCheck ?? APIError.unavailable("Unable to play this video"))
     }
 
     /// Tries HLS → adaptive composition → (optionally) muxed from one `PlayerInfo`.
@@ -995,6 +1015,7 @@ extension AVPlayerViewModel {
     /// Turns a loaded player into a playing one, whichever engine loaded it.
     @MainActor
     func handOverToPlayback(elapsed: Double? = nil, duration: Double?) {
+        AVPlayerPrefetchManager.shared.resumeAfterBotCheck()
         player.isLoading = nil
         loadError = nil
         withAnimation { player.unstarted = false }

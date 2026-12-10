@@ -102,6 +102,7 @@ public actor InnerTubeAPI {
     // caused by session/IP mismatch after a network transition.
     nonisolated private let pathMonitor = NWPathMonitor()
     private var lastPathStatus: NWPath.Status? = nil
+    private var lastPathRoute: (interfaces: [String], gateways: [NWEndpoint]) = ([], [])
 
     /// The web client context used to fetch home/search/channel feeds.
     let webClientContext: [String: Any] = [
@@ -307,7 +308,11 @@ public actor InnerTubeAPI {
         // on first start by comparing to the previously recorded status.
         let prev = lastPathStatus
         lastPathStatus = path.status
-        guard path.status == .satisfied, prev == .satisfied else { return }
+        // Unwatched: updates also arrive with nothing changed, every few seconds on some networks
+        let route = (interfaces: path.availableInterfaces.map(\.name), gateways: path.gateways)
+        let prevRoute = lastPathRoute
+        lastPathRoute = route
+        guard path.status == .satisfied, prev == .satisfied, route != prevRoute else { return }
         visitorData = nil
         Log.innerTube.notice("visitorData cleared — network path changed (VPN/WiFi transition)")
     }

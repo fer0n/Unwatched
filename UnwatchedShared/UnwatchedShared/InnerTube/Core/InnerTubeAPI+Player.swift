@@ -646,7 +646,7 @@ extension InnerTubeAPI {
             .flatMap { $0["description"] as? [String: Any] }
             .flatMap { $0["content"] as? String }
         let playabilityDetail = interstitialDescription ?? errorSubreason
-        Log.innerTube.notice("parsePlayerInfo id=\(videoId) playability=\(playabilityStatus) reason=\(playabilityReason ?? "nil") hasStreamingData=\(streamingData != nil)")
+        Log.innerTube.notice("parsePlayerInfo id=\(videoId) playability=\(playabilityStatus) reason=\(playabilityReason ?? "nil") detail=\(playabilityDetail ?? "nil") hasStreamingData=\(streamingData != nil)")
 
         // Fail early for definitely-unplayable videos so callers don't waste work on
         // related/SponsorBlock fetches. Mirrors Android playabilityStatus check.
@@ -662,8 +662,7 @@ extension InnerTubeAPI {
                 throw APIError.scheduled(start)
             }
             // Age-gate / sign-in: checked before IP-block so the caller shows "Sign In" not "Try Again".
-            // An age gate is singled out because it names the reason; "sign in to confirm you're not
-            // a bot" is bot detection and stays `signInRequired`.
+            // Unwatched: age gates and bot checks get their own cases, as neither is fixed by signing in.
             let lowerReason = reason.lowercased()
             let ageStatuses: Set<String> = ["AGE_VERIFICATION_REQUIRED", "AGE_CHECK_REQUIRED"]
             let ageKeywords = [
@@ -673,6 +672,9 @@ extension InnerTubeAPI {
             if ageStatuses.contains(playabilityStatus)
                 || ageKeywords.contains(where: { lowerReason.contains($0) }) {
                 throw APIError.ageRestricted
+            }
+            if lowerReason.contains("not a bot") {
+                throw APIError.botCheck(reason)
             }
             if playabilityStatus == "LOGIN_REQUIRED" || lowerReason.contains("sign in") {
                 throw APIError.signInRequired

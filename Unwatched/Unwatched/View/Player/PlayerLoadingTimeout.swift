@@ -98,7 +98,7 @@ struct PlayerLoadingTimeout: View {
     }
 
     private var isScheduled: Bool {
-        if case .scheduled = error as? APIError { true } else { false }
+        APIError.isScheduled(error)
     }
 
     private var errorMessage: String? {
@@ -107,7 +107,7 @@ struct PlayerLoadingTimeout: View {
         }
         guard let error = error as? APIError else { return nil }
         switch error {
-        case .ipBlocked:
+        case .ipBlocked, .botCheck:
             return String(localized: "YouTube is blocking this network. Turn off your VPN or try again later.")
         case .scheduled(let date?) where date > .now:
             return String(localized: "Starts \(date.formatted(.relative(presentation: .named)))")

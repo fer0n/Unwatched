@@ -12,6 +12,10 @@ extension APIError {
     static func isRemoved(_ error: Error?) -> Bool {
         if case .removed = error as? APIError { true } else { false }
     }
+
+    static func isScheduled(_ error: Error?) -> Bool {
+        if case .scheduled = error as? APIError { true } else { false }
+    }
 }
 
 /// What the player does when resolving a stream produced a verdict no client will get past.
@@ -55,6 +59,7 @@ extension AVPlayerViewModel {
         clearPendingReposition()
         // the YouTube page can't play a removed video either
         if !APIError.isRemoved(error), handOffToWebsitePlayer() { return true }
+        player.reportPaused()
         player.isLoading = nil
         loadError = error
         return false

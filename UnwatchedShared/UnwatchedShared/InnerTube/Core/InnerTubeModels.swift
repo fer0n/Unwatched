@@ -299,6 +299,8 @@ public enum APIError: LocalizedError {
     /// the source IP address (VPN, proxy, shared datacenter IP). The associated value is
     /// the raw `playabilityStatus.reason` string from the response.
     case ipBlocked(String)
+    /// Unwatched: "Sign in to confirm you're not a bot". Per client: others may still play.
+    case botCheck(String)
     /// Thrown when the video is age-restricted or otherwise requires the user to sign in
     /// before it can be played. Unlike `unavailable`, retrying with the same credentials
     /// will not succeed — the user must authenticate first.
@@ -321,7 +323,7 @@ public enum APIError: LocalizedError {
             return "This video is age-restricted or requires sign in to watch."
         case .ageRestricted:
             return "This video is age-restricted. Sign in to YouTube to watch it."
-        case .ipBlocked:
+        case .ipBlocked, .botCheck:
             return "YouTube is temporarily blocking this network. Disable your VPN, try a different VPN server, or wait a few minutes and retry."
         case .scheduled(let date):
             guard let date else { return "This video hasn't started yet." }

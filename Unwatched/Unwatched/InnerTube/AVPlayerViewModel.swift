@@ -426,6 +426,10 @@ final class AVPlayerViewModel: PlayerBackend {
     /// already set.
     @MainActor
     func handleIsPlayingChange() {
+        if player.isPlaying, loadError != nil, !APIError.isScheduled(loadError) {
+            retryLoad()
+            return
+        }
         syncPlayPause()
         updateNowPlayingInfo()
     }

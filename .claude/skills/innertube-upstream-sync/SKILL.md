@@ -41,7 +41,7 @@ mirror SmartTubeIOS. Design goals and constraints for the layer are in
 | `AppSubsystem.swift` | same | **Do NOT overwrite** — Unwatched-specific content |
 | `CaptionTrack.swift` | same | Near drop-in; strip `package` |
 | `Video.swift` | `ITVideo.swift` | Renamed `Video→ITVideo`, `Chapter→ITChapter`; extra fields — see below |
-| `InnerTubeAPI.swift` | same | Drop-in; strip `package` |
+| `InnerTubeAPI.swift` | same | Near drop-in; strip `package`; keep the interface check in `handlePathUpdate` — see below |
 | `InnerTubeAPI+Networking.swift` | same | Drop-in; strip `package` |
 | `InnerTubeAPI+Player.swift` | same | Keep `import NaturalLanguage` + `originalAudioLanguage` detection — see below |
 | `InnerTubeAPI+TextHelpers.swift` | same | Drop-in; strip `package` |
@@ -88,8 +88,13 @@ method's parameter and result types must be public as well.
 
 **`InnerTubeModels.swift`:** `PlayerInfo` carries an extra `originalAudioLanguage: String`
 field not in upstream — preserve it in the struct and in `applyingPoToken(_:)`. `APIError` also
-carries the Unwatched-only `ageRestricted` case (alongside `ipBlocked`/`scheduled`) — preserve it
-and its `errorDescription`.
+carries the Unwatched-only `ageRestricted` and `botCheck(String)` cases (alongside `ipBlocked`/`scheduled`)
+— preserve them and their `errorDescription`.
+
+**`InnerTubeAPI.swift`:** `handlePathUpdate` only clears `visitorData` when `path.availableInterfaces`
+or `path.gateways` changed, not on every update with a satisfied status. `NWPathMonitor` also reports updates where nothing
+changed, every few seconds on some networks (a 2.1.1 user log had ~20 a minute), which left
+`visitorData` nil almost all the time.
 
 **`InnerTubeAPI+Networking.swift`:** `seedVisionOSSession` sends the `SOCS=CAI` consent cookie as a
 `Cookie` header instead of writing it to `HTTPCookieStorage.shared`. `InnerTubeAPI`'s session has no
@@ -100,9 +105,11 @@ web view's cookie file.
 `originalAudioLanguage` detection block inside `parsePlayerInfo` (uses
 `NLLanguageRecognizer` on title+description). Keep `ITVideo(` constructor calls. Keep the
 age-gate branch in `parsePlayerInfo`'s unplayable block, which throws `APIError.ageRestricted`
-*before* the `signInRequired` check: an age gate is definitive on every unauthenticated client,
-whereas "sign in to confirm you're not a bot" is per-client and must stay `signInRequired` so the
-retry loop keeps going. Keep the error-screen detail in the same block: `playabilityDetail` (the
+*before* the `signInRequired` check: an age gate is definitive on every unauthenticated client.
+"Sign in to confirm you're not a bot" throws `APIError.botCheck(reason)`, also before `signInRequired`.
+It is per client (AndroidVR gets it alone while the rest play), so `verdict(_:)` counts it rather than
+short-circuiting the way `ipBlocked` does; `exhaustiveRetry` gives up only when every client got it or
+called the video removed. The `parsePlayerInfo` log line also prints `detail=` (`playabilityDetail`). Keep the error-screen detail in the same block: `playabilityDetail` (the
 `playerInterstitialRenderer…interstitialViewModel.description` text, else the
 `playerErrorMessageRenderer` subreason) is what `APIError.unavailable` carries, so a removed video
 reads "This video has been removed by the uploader" rather than `reason`'s bare "Video unavailable" (the
