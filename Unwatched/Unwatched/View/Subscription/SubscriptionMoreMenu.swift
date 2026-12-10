@@ -13,6 +13,8 @@ struct SubscriptionMoreMenu: View {
     @Environment(\.pageForegroundColor) var pageForegroundColor
     @Environment(\.modelContext) var modelContext
     @Environment(RefreshManager.self) var refresher
+    @Environment(NavigationManager.self) var navManager
+    @AppStorage(Const.browserDisplayMode) var browserDisplayMode: BrowserDisplayMode = .inApp
     @State private var pendingEpisodeLimit: PendingEpisodeLimit?
 
     var body: some View {
@@ -53,6 +55,12 @@ struct SubscriptionMoreMenu: View {
                     .containsPremium()
                 }
                 Section {
+                    if browserDisplayMode != .disabled, !subscription.isPodcast,
+                       let url = subscription.youtubeUrl() {
+                        Button("openInAppBrowser", systemImage: Const.viewInBrowserSF) {
+                            navManager.openUrlInApp(.url(url))
+                        }
+                    }
                     if let shareURL = subscription.youtubeUrl(mobile: false).flatMap(URL.init(string:)) {
                         ShareLink(item: shareURL) {
                             Label("shareVideo", systemImage: Const.shareSF)
