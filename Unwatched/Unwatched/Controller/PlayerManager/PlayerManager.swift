@@ -50,6 +50,8 @@ import UnwatchedShared
     var isRepeating: Bool = false
     var videoSource: VideoSource?
     var videoEnded: Bool = false
+    /// The fastest the current stream can play; nil when it has no limit.
+    var speedCap: Double?
     var tallFullscreenOverlay: Bool = false
     var unstarted: Bool = true
     var transitionCovered: Bool = false

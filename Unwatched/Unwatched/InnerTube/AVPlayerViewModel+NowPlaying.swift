@@ -135,12 +135,12 @@ extension AVPlayerViewModel {
     @MainActor
     private static func seek(toEpisodeTime time: Double) {
         let vm = AVPlayerViewModel.shared
-        if vm.isUsingPodcastEngine {
-            vm.podcastEngine.seek(to: time)
-        } else {
-            vm.avPlayer.seek(to: CMTime(seconds: time, preferredTimescale: 600),
-                             toleranceBefore: .zero, toleranceAfter: .zero)
+        Log.player.info("[AVPlayerView] remote seek to \(Int(time))s, hidden: \(vm.isVideoHidden)")
+        guard vm.isUsingPodcastEngine else {
+            vm.seek(to: time)
+            return
         }
+        vm.podcastEngine.seek(to: time)
         patchElapsedTime(time)
     }
 
@@ -170,10 +170,11 @@ extension AVPlayerViewModel {
 
         let raw = elapsedOverride ?? lastObservedTime ?? currentFileTime()
         let elapsed = (raw.isNaN || raw.isInfinite) ? 0.0 : raw
+        let speed = effectivePlaybackSpeed
         var info: [String: Any] = [
             MPMediaItemPropertyTitle: video.title,
-            MPNowPlayingInfoPropertyPlaybackRate: player.isPlaying ? player.playbackSpeed : 0.0,
-            MPNowPlayingInfoPropertyDefaultPlaybackRate: player.playbackSpeed,
+            MPNowPlayingInfoPropertyPlaybackRate: player.isPlaying ? speed : 0.0,
+            MPNowPlayingInfoPropertyDefaultPlaybackRate: speed,
             MPNowPlayingInfoPropertyElapsedPlaybackTime: elapsed,
             MPNowPlayingInfoPropertyMediaType: MPNowPlayingInfoMediaType.video.rawValue
         ]

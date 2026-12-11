@@ -38,7 +38,7 @@ extension AVPlayerViewModel {
             reloadHLSItem(height: height)
         } else {
             guard let item = avPlayer.currentItem else { return }
-            StreamQualityHelper.apply(height: height, to: item)
+            applyQuality(height: height, to: item)
         }
     }
 
@@ -48,7 +48,7 @@ extension AVPlayerViewModel {
         guard let hlsURL = currentPlayerInfo?.hlsURL else { return }
         let savedTime = resumePosition
         let item = AVPlayerItem(asset: HLSAsset.make(master: hlsURL, headers: currentHLSHeaders))
-        StreamQualityHelper.apply(height: height, to: item)
+        applyQuality(height: height, to: item)
         if savedTime > 1 { pendingSeekToTime = savedTime }
         startObservingItem(item, videoId: player.video?.youtubeId ?? "")
         installItem(item)
@@ -62,6 +62,55 @@ extension AVPlayerViewModel {
               !isUsingComposition else { return }
         Log.player.info("[AVPlayerView] AirPlay started — reloading without the rewritten master")
         reloadHLSItem(height: targetQualityHeight)
+    }
+
+    // MARK: - Audio only while hidden
+
+    @MainActor
+    func observeVideoVisibility() {
+        #if os(iOS)
+        if appLifecycleTasks.isEmpty {
+            appLifecycleTasks = [
+                (UIApplication.didEnterBackgroundNotification, true),
+                (UIApplication.willEnterForegroundNotification, false),
+                (UIApplication.didBecomeActiveNotification, false)
+            ].map { name, inBackground in
+                Task { @MainActor [weak self] in
+                    for await _ in NotificationCenter.default.notifications(named: name) {
+                        self?.updateVideoHidden(inBackground: inBackground)
+                    }
+                }
+            }
+        }
+        #endif
+        updateVideoHidden()
+    }
+
+    /// `inBackground` from the lifecycle notifications, which arrive before scenes change state;
+    /// `applicationState` reads background throughout launch.
+    @MainActor
+    func updateVideoHidden(inBackground: Bool? = nil) {
+        #if os(iOS)
+        let onScreen = UIApplication.shared.connectedScenes.contains {
+            $0 is UIWindowScene && [.foregroundActive, .foregroundInactive].contains($0.activationState)
+        }
+        let hidden = (inBackground ?? !onScreen) && !player.pipEnabled
+        #else
+        let hidden = false
+        #endif
+        guard hidden != isVideoHidden else { return }
+        isVideoHidden = hidden
+        Log.player.info("[AVPlayerView] video hidden: \(hidden)")
+        guard let item = avPlayer.currentItem, HLSMasterLoader.isRewritten(item.asset) else { return }
+        applyQuality(height: targetQualityHeight, to: item)
+    }
+
+    @MainActor
+    private func applyQuality(height: Int, to item: AVPlayerItem) {
+        StreamQualityHelper.apply(height: height, to: item)
+        if isVideoHidden, HLSMasterLoader.isRewritten(item.asset) {
+            item.preferredPeakBitRate = Double(hlsAudioOnlyBandwidth + 5_000)
+        }
     }
 
     // MARK: - Quality preference
@@ -78,7 +127,7 @@ extension AVPlayerViewModel {
     @MainActor
     func applyQualityPreference(to item: AVPlayerItem, qualities: [(height: Int, label: String)]) {
         let height = targetQualityHeight
-        StreamQualityHelper.apply(height: height, to: item)
+        applyQuality(height: height, to: item)
         if !qualityPicked && !isUsingComposition {
             player.reportVideoQuality(StreamQualityHelper.menuHeight(forCap: height, in: qualities))
         }

@@ -131,6 +131,7 @@ struct InlineSpeedControl: View {
                 .padding(.trailing, iconOverlap)
 
             speedSelection
+                .modifier(SpeedCapBadge(speed: selectedSpeed))
                 .help(
                     String(localized: "playbackSpeed"),
                     shortcuts: [PlayerShortcut.speedUp.primary, PlayerShortcut.slowDown.primary]
@@ -180,7 +181,8 @@ struct InlineSpeedControl: View {
             canSetCustomSpeed: player.video?.subscription != nil,
             tagLock: tagLock,
             trimSilence: .forPlayer(player, isOn: trimSilence),
-            accessibilityLabel: accessibilityLabel
+            accessibilityLabel: accessibilityLabel,
+            speedCap: player.speedCap
         ) {
             speedScroller
         }
@@ -438,4 +440,27 @@ extension View {
     .environment(PlayerManager.getDummy())
     .environment(NavigationManager())
     .frame(width: 350)
+}
+
+/// The speed actually playing, when the stream can't play as fast as the one set.
+struct SpeedCapBadge: ViewModifier {
+    @Environment(PlayerManager.self) var player
+    var speed: Double
+
+    func body(content: Content) -> some View {
+        content.overlay(alignment: .topTrailing) {
+            if let cap = player.speedCap, speed > cap {
+                Text(verbatim: SpeedHelper.label(cap))
+                    .font(.system(size: 11, weight: .bold))
+                    .fontWidth(.condensed)
+                    .foregroundStyle(Color.automaticWhite)
+                    .padding(.horizontal, 4)
+                    .padding(.vertical, 1.5)
+                    .background(Color.automaticBlack, in: Capsule())
+                    .offset(x: 5, y: -5)
+                    .allowsHitTesting(false)
+                    .accessibilityLabel(String(localized: "speedCappedNote \(SpeedHelper.label(cap))"))
+            }
+        }
+    }
 }

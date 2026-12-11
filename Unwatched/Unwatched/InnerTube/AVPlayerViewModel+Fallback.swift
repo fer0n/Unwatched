@@ -110,6 +110,8 @@ extension AVPlayerViewModel {
 
     @MainActor
     func handlePlayedToEnd(item: AVPlayerItem, videoId: String) {
+        let peak = Int(item.preferredPeakBitRate / 1000)
+        Log.player.info("[AVPlayerView] played to end at \(Int(item.currentTime().seconds))s of \(Int(item.duration.seconds))s, rate \(avPlayer.rate), peak cap \(peak) kbps")
         if let window = liveWindow(of: item), hasLiveEdgeMoved(item, to: window.end.seconds) {
             Log.player.info("[AVPlayerView] caught up with the live stream: \(videoId)")
             lastStalledAt = Date()
@@ -118,15 +120,30 @@ extension AVPlayerViewModel {
             seek(to: max(window.start.seconds, window.end.seconds - offset))
             return
         }
-        guard isCutShort(item) else {
+        let cutShort = isCutShort(item)
+        let endedEarly = currentPlayerInfo?.hlsURL != nil
+            && item.duration.seconds - item.currentTime().seconds > Self.earlyEndMargin
+        guard cutShort || endedEarly else {
             onVideoEnded()
             return
         }
-        Log.player.warning("[AVPlayerView] cut-short stream ran out, not ending the video: \(videoId)")
+        if !cutShort, !reloadedAfterEarlyEnd {
+            reloadedAfterEarlyEnd = true
+            Log.player.warning("[AVPlayerView] ended early, reloading: \(videoId)")
+            reloadHLSItem(height: targetQualityHeight)
+            return
+        }
+        for event in item.errorLog()?.events.suffix(3) ?? [] {
+            Log.player.warning("[AVPlayerView] item error \(event.errorStatusCode) \(event.errorDomain): \(event.errorComment ?? "-")")
+        }
+        Log.player.warning("[AVPlayerView] stream ran out before the end, not ending the video: \(videoId)")
         if !failPlayback(APIError.unavailable("Unable to play this video")) {
             player.pause()
         }
     }
+
+    /// AVPlayer has reported a YouTube stream's end minutes early (above 2×), with nothing in its error log.
+    static let earlyEndMargin: Double = 30
 
     // MARK: - Live edge
 

@@ -802,8 +802,8 @@ extension AVPlayerViewModel {
     /// progressive podcast enclosure then plays for a few seconds, runs dry and goes quiet.
     @MainActor
     func startAtCurrentSpeed() {
-        let speed = isNearLiveEdge ? min(player.playbackSpeed, 1) : player.playbackSpeed
-        let rate = Float(speed)
+        updateSpeedCap()
+        let rate = Float(effectivePlaybackSpeed)
         if avPlayer.automaticallyWaitsToMinimizeStalling {
             // `defaultRate` also changes the rate of playback already running
             avPlayer.defaultRate = rate
@@ -811,6 +811,23 @@ extension AVPlayerViewModel {
         } else {
             avPlayer.rate = rate
         }
+    }
+
+    /// HLS plays above 2× only with I-frame playlists, which YouTube's lack: AVPlayer freezes on stray
+    /// frames and reports the end early.
+    static let maxRateWithoutFastForward: Double = 2
+
+    @MainActor
+    var effectivePlaybackSpeed: Double {
+        let speed = min(player.playbackSpeed, player.speedCap ?? .infinity)
+        return isNearLiveEdge ? min(speed, 1) : speed
+    }
+
+    @MainActor
+    func updateSpeedCap() {
+        let noFastForward = player.video?.mediaUrl == nil && avPlayer.currentItem?.canPlayFastForward == false
+        let cap = noFastForward ? Self.maxRateWithoutFastForward : nil
+        if player.speedCap != cap { player.speedCap = cap }
     }
 
     // MARK: - Trim silence
@@ -889,6 +906,7 @@ extension AVPlayerViewModel {
     @MainActor
     func handOverToPlayback(elapsed: Double? = nil, duration: Double?) {
         AVPlayerPrefetchManager.shared.resumeAfterBotCheck()
+        updateSpeedCap()
         player.isLoading = nil
         loadError = nil
         withAnimation { player.unstarted = false }

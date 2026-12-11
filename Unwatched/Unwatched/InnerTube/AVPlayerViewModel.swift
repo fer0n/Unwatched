@@ -28,6 +28,9 @@ final class AVPlayerViewModel: PlayerBackend {
     @ObservationIgnored var presentationSizeObserver: NSKeyValueObservation?
     @ObservationIgnored var externalPlaybackObserver: NSKeyValueObservation?
     @ObservationIgnored var interruptionObserverTask: Task<Void, Never>?
+    @ObservationIgnored var appLifecycleTasks: [Task<Void, Never>] = []
+    /// In the background without PiP: nothing shows the video, so only its audio is fetched.
+    @ObservationIgnored var isVideoHidden = false
     @ObservationIgnored var rateObserverTask: Task<Void, Never>?
     @ObservationIgnored var timeControlStatusObserver: NSKeyValueObservation?
     @ObservationIgnored var backgroundStartTask: Task<Void, Never>?
@@ -51,6 +54,7 @@ final class AVPlayerViewModel: PlayerBackend {
     /// The `AVPlayerView`s driving this instance; see `cleanup(owner:)`.
     @ObservationIgnored private var liveOwners: Set<UUID> = []
     @ObservationIgnored var hasRetriedPlayback = false
+    @ObservationIgnored var reloadedAfterEarlyEnd = false
     @ObservationIgnored var hasAppliedH264Cap = false
     /// The user picked a quality in the menu (or a capped one failed): the settings' cap no longer applies.
     @ObservationIgnored var qualityPicked = false
@@ -235,6 +239,8 @@ final class AVPlayerViewModel: PlayerBackend {
         // otherwise the lock screen shows the empty player's zero for the whole load
         lastObservedTime = player.getStartPosition()
         hasRetriedPlayback = false
+        reloadedAfterEarlyEnd = false
+        player.speedCap = nil
         hasAppliedH264Cap = false
         qualityPicked = false
         NetworkCost.warmUp()
@@ -261,6 +267,8 @@ final class AVPlayerViewModel: PlayerBackend {
         externalPlaybackObserver = avPlayer.observe(\.isExternalPlaybackActive, options: [.new]) { [weak self] _, _ in
             Task { @MainActor [weak self] in self?.handleExternalPlaybackChange() }
         }
+
+        observeVideoVisibility()
 
         interruptionObserverTask = Task {
             for await interruption in PlayerAudioSession.interruptions {
@@ -398,10 +406,11 @@ final class AVPlayerViewModel: PlayerBackend {
         handlePlaybackSpeedChange()
     }
 
-    /// PiP on the native player isn't a command: `AVPlayerView` hands `player.pipEnabled` down to
-    /// `AVPlayerViewController.isPipRequested`, which is declarative and belongs in the view.
+    /// `AVPlayerView` starts and stops PiP itself; here it only decides whether video is fetched.
     @MainActor
-    func setPip(_ enabled: Bool) {}
+    func setPip(_ enabled: Bool) {
+        updateVideoHidden()
+    }
 
     @MainActor
     func cueVideo() {
@@ -529,6 +538,7 @@ final class AVPlayerViewModel: PlayerBackend {
         backgroundStartTask?.cancel()
         backgroundStartTask = nil
         cancelStallHandling()
+        player.speedCap = nil
         avPlayer.pause()
         podcastEngine.unload()
         setUsingPodcastEngine(false)

@@ -86,9 +86,10 @@ private extension URL {
     }
 }
 
+/// What the added AAC-LC variant declares: a peak bit rate just above it selects it.
+public let hlsAudioOnlyBandwidth = 160_000
+
 /// Appends an audio-only variant playing the AAC-LC group's default rendition, unchanged without one.
-/// YouTube's masters have none, so with nothing on screen AVPlayer keeps downloading video; with one
-/// it can drop to audio by itself, within the same item.
 public func addingAudioOnlyVariant(to manifest: String) -> String {
     let lines = manifest.components(separatedBy: .newlines)
     var audioCodecs: [String: String] = [:]
@@ -117,7 +118,7 @@ public func addingAudioOnlyVariant(to manifest: String) -> String {
         return manifest
     }
 
-    let bandwidth = codec == "mp4a.40.2" ? 160_000 : 64_000
+    let bandwidth = codec == "mp4a.40.2" ? hlsAudioOnlyBandwidth : 64_000
     let attributes = "BANDWIDTH=\(bandwidth),CODECS=\"\(codec)\",AUDIO=\"\(group)\"\(groupAttributes[group] ?? "")"
     let variant = "#EXT-X-STREAM-INF:\(attributes)\n\(uri)"
     let trimmed = manifest.hasSuffix("\n") ? String(manifest.dropLast()) : manifest

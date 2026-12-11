@@ -108,7 +108,7 @@ struct PlayerLoadingTimeout: View {
         guard let error = error as? APIError else { return nil }
         switch error {
         case .ipBlocked, .botCheck:
-            return String(localized: "YouTube is blocking this network. Turn off your VPN or try again later.")
+            return String(localized: "YouTube is blocking this network. Switch between Wi-Fi and mobile data, turn off your VPN, or try again later.")
         case .scheduled(let date?) where date > .now:
             return String(localized: "Starts \(date.formatted(.relative(presentation: .named)))")
         case .scheduled:

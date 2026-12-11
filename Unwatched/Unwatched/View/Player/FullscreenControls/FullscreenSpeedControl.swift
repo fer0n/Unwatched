@@ -98,6 +98,7 @@ struct FullscreenSpeedControl: View {
         #if !os(visionOS)
         .modifier(PlayerControlButtonStyle(isOn: hasCustomSetting))
         #endif
+        .modifier(SpeedCapBadge(speed: player.debouncedPlaybackSpeed))
     }
 
     var hasTempSpeed: Bool {

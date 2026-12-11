@@ -27599,6 +27599,40 @@
         }
       }
     },
+    "speedCappedNote %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bei diesem Video maximal %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plays at %@ for this video"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este vídeo se reproduce a %@ como máximo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette vidéo est lue à %@ au maximum"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten film odtwarzany jest maksymalnie z prędkością %@"
+          }
+        }
+      }
+    },
     "speedChange" : {
       "localizations" : {
         "de" : {
@@ -35849,8 +35883,33 @@
         }
       }
     },
-    "YouTube is blocking this network. Turn off your VPN or try again later." : {
-
+    "YouTube is blocking this network. Switch between Wi-Fi and mobile data, turn off your VPN, or try again later." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YouTube blockiert dieses Netzwerk. Wechsle zwischen WLAN und mobilen Daten, deaktiviere dein VPN oder versuche es später erneut."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YouTube está bloqueando esta red. Cambia entre wifi y datos móviles, desactiva tu VPN o inténtalo más tarde."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YouTube bloque ce réseau. Passez du Wi-Fi aux données mobiles (ou inversement), désactivez votre VPN ou réessayez plus tard."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YouTube blokuje tę sieć. Przełącz między Wi-Fi a danymi komórkowymi, wyłącz VPN lub spróbuj ponownie później."
+          }
+        }
+      }
     },
     "youtubeApiKey" : {
       "localizations" : {

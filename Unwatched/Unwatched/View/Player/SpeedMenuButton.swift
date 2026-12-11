@@ -24,6 +24,7 @@ struct SpeedMenuButton<Label: View>: UIViewControllerRepresentable {
     var tagLock: TagSpeedLockOption?
     var trimSilence: TrimSilenceOption?
     var accessibilityLabel: String?
+    var speedCap: Double?
     @CloudStorage(Const.recentPlaybackSpeeds) var recentSpeeds = ""
     @ViewBuilder var label: () -> Label
 
@@ -42,7 +43,12 @@ struct SpeedMenuButton<Label: View>: UIViewControllerRepresentable {
     /// Mirrors `SpeedMenuContent`: a stepper, 1× and the recent speeds, the channel and tag locks and trim silence.
     /// Every action keeps the menu open, the way `menuActionDismissBehavior(.disabled)` does there.
     private var menu: UIMenu {
-        var children: [UIMenuElement] = [stepperSection, quickSpeedSection, customSettingAction]
+        var children: [UIMenuElement] = [stepperSection]
+        if let speedCap, selectedSpeed > speedCap {
+            let note = String(localized: "speedCappedNote \(SpeedHelper.label(speedCap))")
+            children.append(UIAction(title: note, attributes: .disabled) { _ in })
+        }
+        children += [quickSpeedSection, customSettingAction]
         if let tagLock {
             children.append(tagLockAction(tagLock))
         }
