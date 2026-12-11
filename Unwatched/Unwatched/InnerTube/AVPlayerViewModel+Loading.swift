@@ -2,7 +2,6 @@ import AVKit
 import OSLog
 import SwiftUI
 import UnwatchedShared
-import WebKit
 
 /// One row of `AVPlayerViewModel.retryClients`.
 struct RetryClient: Sendable {
@@ -17,8 +16,8 @@ extension AVPlayerViewModel {
 
     /// Loads and plays `videoId`.
     @MainActor
-    func fetchAndPlay(videoId: String, useAndroidFallback: Bool = false) async {
-        Log.player.info("[AVPlayerView] fetchAndPlay: \(videoId) android=\(useAndroidFallback)")
+    func fetchAndPlay(videoId: String) async {
+        Log.player.info("[AVPlayerView] fetchAndPlay: \(videoId)")
 
         if let video = player.video, let mediaUrl = video.mediaUrl {
             await playDirectMedia(
@@ -28,18 +27,8 @@ extension AVPlayerViewModel {
             return
         }
 
-        if !useAndroidFallback,
-           let cached = WKHLSManager.shared.validEntry(for: videoId) {
-            Log.player.info("[AVPlayerView] wkHLS: cache hit for \(videoId)")
-            if await playWebViewHLS(url: cached.url, nSolver: cached.nSolver, poToken: cached.poToken, videoId: videoId) {
-                return
-            }
-        }
-
-        if !useAndroidFallback {
-            if await primaryRace(videoId: videoId) { return }
-            if Task.isCancelled { return }
-        }
+        if await primaryFetch(videoId: videoId) { return }
+        if Task.isCancelled { return }
 
         await exhaustiveRetry(videoId: videoId)
     }
@@ -67,116 +56,40 @@ extension AVPlayerViewModel {
         clearPendingReposition()
     }
 
-    // MARK: - Primary race (iOS client HLS vs WKWebView extraction)
+    // MARK: - Primary fetch
 
-    /// Starts WKWebView HLS extraction in parallel with the iOS client fetch.
+    /// visionOS HLS, the one client still serving stream URLs for most videos.
     @MainActor
-    func primaryRace(videoId: String) async -> Bool {
-        let webViewTask = Task { await YouTubeWebViewHLSExtractor.shared.extractHLSURL(videoId: videoId) }
-
-        let info: PlayerInfo
+    func primaryFetch(videoId: String) async -> Bool {
         do {
-            info = try await retryWithBackoff(label: "iOS-primary") {
-                try await self.api.fetchPlayerInfo(videoId: videoId)
+            let info = try await retryWithBackoff(label: "VisionOS-primary") {
+                try await self.api.fetchPlayerInfoVisionOS(videoId: videoId)
             }
+            guard !Task.isCancelled, player.video?.youtubeId == videoId else { return false }
+            guard info.hlsURL != nil else {
+                Log.player.info("[AVPlayerView] VisionOS has no HLS: \(videoId)")
+                return false
+            }
+            return await tryHLS(videoId: videoId, info: info, client: "VisionOS")
         } catch {
-            // IP-block / sign-in / transient: let exhaustiveRetry surface a precise error.
-            YouTubeWebViewHLSExtractor.shared.cancel()
-            webViewTask.cancel()
-            Log.player.error("[AVPlayerView] primary iOS fetch failed: \(videoId) — \(error.localizedDescription)")
+            guard !Task.isCancelled else { return false }
+            Log.player.info("[AVPlayerView] primary fetch failed: \(videoId) — \(error.localizedDescription)")
             return handleScheduledVideo(error, videoId: videoId)
         }
-
-        if info.hlsURL != nil {
-            YouTubeWebViewHLSExtractor.shared.cancel()
-            webViewTask.cancel()
-            return await tryHLS(videoId: videoId, info: info, client: "iOS")
-        }
-
-        // iOS has no HLS. The extraction is the only route above 360p for these videos, but it
-        // takes seconds to tens of seconds — far longer than `exhaustiveRetry` needs to find a
-        // playable stream (measured: 3.7 s of a 5.4 s cold load was spent waiting for it, and it
-        // had not finished even then). So don't wait: fall through now and let the extraction
-        // upgrade the stream in place if it lands while playback is still on the muxed fallback.
-        Log.player.info("[AVPlayerView] iOS has no HLS — continuing with exhaustiveRetry,"
-                    + " WKWebView extraction upgrades in place: \(videoId)")
-        cacheWebViewExtractionWhenDone(webViewTask, videoId: videoId)
-        return false
-    }
-
-    // MARK: - Late WKWebView extraction
-
-    /// How long after the muxed fallback started a late extraction may still swap the stream.
-    /// Past this the rebuffer costs more than the quality gain is worth; the URL is cached either
-    /// way, so the next play of the same video starts on HLS via `fetchAndPlay`'s fast path.
-    static let webViewLateSwapMaxAge: Double = 20
-
-    /// Keeps the WKWebView extraction started by `primaryRace` alive after playback has moved on: its URL is cached
-    /// for the next play, and — while playback is still on the 360p muxed fallback — swapped in live.
-    @MainActor
-    func cacheWebViewExtractionWhenDone(_ task: Task<URL?, Never>, videoId: String) {
-        webViewCacheTask?.cancel()
-        webViewCacheTask = Task { @MainActor in
-            guard let url = await task.value, !Task.isCancelled else { return }
-            let pot = YouTubeWebViewHLSExtractor.shared.extractedPoToken
-            let nSolver = YouTubeWebViewHLSExtractor.shared.extractedNSolver
-            if let pot { await self.api.storeExternalPoToken(pot, for: videoId) }
-            WKHLSManager.shared.store(url: url, nSolver: nSolver, poToken: pot, for: videoId)
-            Log.player.info("[AVPlayerView] late WKWebView extraction cached for \(videoId)")
-
-            guard !Task.isCancelled, self.player.video?.youtubeId == videoId else { return }
-            await self.swapInWebViewHLS(url: url, nSolver: nSolver, poToken: pot, videoId: videoId)
-        }
-    }
-
-    /// Upgrades a playing 360p muxed fallback to a freshly extracted WKWebView HLS stream,
-    /// resuming at the current position. Mirrors `backgroundQualityUpgrade`'s swap, down to
-    /// restoring the fallback when the new item never becomes ready.
-    @MainActor
-    func swapInWebViewHLS(url: URL, nSolver: (unsolved: String, solved: String)?,
-                          poToken: String?, videoId: String) async {
-        // `backgroundQualityUpgrade` may still be deciding; both replace the current item, so
-        // let it settle first rather than have the two swap over each other.
-        if let upgrade = backgroundQualityUpgradeTask { _ = await upgrade.value }
-        guard !Task.isCancelled, player.video?.youtubeId == videoId else { return }
-        guard let startedAt = muxedFallbackStartedAt else {
-            Log.player.info("[AVPlayerView] late wkHLS: not on the muxed fallback — cached only: \(videoId)")
-            return
-        }
-        let age = startedAt.distance(to: Date())
-        if age > Self.webViewLateSwapMaxAge {
-            Log.player.info("[AVPlayerView] late wkHLS: fallback running for \(Int(age))s — cached only: \(videoId)")
-            return
-        }
-
-        let pos = resumePosition
-        let resume = (pos > 0.5 && !pos.isNaN && !pos.isInfinite) ? pos : nil
-
-        let fallbackInfo = currentPlayerInfo
-        pendingSeekToTime = resume
-        Log.player.info("[AVPlayerView] late wkHLS: upgrading muxed → HLS: \(videoId)")
-        if await playWebViewHLS(url: url, nSolver: nSolver, poToken: poToken, videoId: videoId) { return }
-
-        guard !Task.isCancelled, player.video?.youtubeId == videoId, let fallbackInfo else { return }
-        Log.player.info("[AVPlayerView] late wkHLS: upgrade failed — restoring muxed fallback: \(videoId)")
-        pendingSeekToTime = resume
-        _ = await tryMuxed(videoId: videoId, info: fallbackInfo, client: "Android")
     }
 
     // MARK: - Exhaustive parallel retry
 
     /// Priority is lower = preferred when several clients come back with adaptive-only streams.
     static let retryClients: [RetryClient] = [
-        RetryClient(priority: 1, name: "MWEB", fetch: { try await $0.fetchPlayerInfoMWEB(videoId: $1) }),
-        RetryClient(priority: 2, name: "TVEmbedded", fetch: { try await $0.fetchPlayerInfoTVEmbedded(videoId: $1) }),
-        RetryClient(priority: 3, name: "WebSafari", fetch: { try await $0.fetchPlayerInfoWebSafari(videoId: $1) }),
-        RetryClient(priority: 4, name: "iOS", fetch: { try await $0.fetchPlayerInfo(videoId: $1) }),
-        RetryClient(priority: 5, name: "Android", fetch: { try await $0.fetchPlayerInfoAndroid(videoId: $1) }),
-        RetryClient(priority: 6, name: "AndroidVR", fetch: { try await $0.fetchPlayerInfoAndroidVR(videoId: $1) }),
+        RetryClient(priority: 0, name: "VisionOS", fetch: { try await $0.fetchPlayerInfoVisionOS(videoId: $1) }),
+        RetryClient(priority: 1, name: "TVEmbedded", fetch: { try await $0.fetchPlayerInfoTVEmbedded(videoId: $1) }),
+        RetryClient(priority: 2, name: "iOS", fetch: { try await $0.fetchPlayerInfo(videoId: $1) }),
+        RetryClient(priority: 3, name: "Android", fetch: { try await $0.fetchPlayerInfoAndroid(videoId: $1) }),
+        RetryClient(priority: 4, name: "AndroidVR", fetch: { try await $0.fetchPlayerInfoAndroidVR(videoId: $1) }),
     ]
 
-    /// The new spine, mirroring SmartTubeIOS `exhaustiveRetry`'s attempt loop (lines 241-454):
-    /// repeat up to 3 times, each attempt firing all clients in parallel. HLS results are played
+    /// Repeat up to 3 times, each attempt firing all clients in parallel. HLS results are played
     /// immediately as they arrive (first success wins); adaptive-only results are queued and tried
     /// in priority order; muxed is the last resort. IP-block short-circuits the whole loop.
     @MainActor
@@ -393,10 +306,7 @@ extension AVPlayerViewModel {
 
     // MARK: - Stream attempts
 
-    /// Plays the HLS manifest from `info`. UA mirrors SmartTubeIOS's two playback paths:
-    ///  • iOS client HLS → Chrome/Web UA unlocks higher-quality variants
-    ///  • WebSafari HLS  → Safari macOS UA (CDN validates it)
-    ///  • all other HLS  → iOS UA
+    /// Plays the HLS manifest from `info`, with the UA `StreamHeaders.hlsUserAgent` picks for `client`.
     @MainActor
     func tryHLS(videoId: String, info: PlayerInfo, client: String, acceptCutShort: Bool = false) async -> Bool {
         guard let hlsURL = info.hlsURL else { return false }
@@ -409,8 +319,6 @@ extension AVPlayerViewModel {
         currentPlayerInfo = info
         currentHLSHeaders = headers
         isUsingComposition = false
-        isUsingWebViewHLS = false
-        muxedFallbackStartedAt = nil
         player.availableVideoQualities = qualities
         applyTranscriptUrl(from: info, client: client)
         applyAspectRatioFromFormats(info)
@@ -500,8 +408,6 @@ extension AVPlayerViewModel {
             originalAudioLanguage = info.originalAudioLanguage
             currentPlayerInfo = info
             isUsingComposition = true
-            isUsingWebViewHLS = false
-            muxedFallbackStartedAt = nil
             player.availableVideoQualities = qualities
             applyTranscriptUrl(from: info, client: client)
             applyAspectRatioFromFormats(info)
@@ -531,8 +437,6 @@ extension AVPlayerViewModel {
         currentPlayerInfo = info
         currentHLSHeaders = [:]
         isUsingComposition = false
-        isUsingWebViewHLS = false
-        muxedFallbackStartedAt = Date()
         player.availableVideoQualities = qualities
         applyTranscriptUrl(from: info, client: client)
         applyAspectRatioFromFormats(info)
@@ -543,27 +447,26 @@ extension AVPlayerViewModel {
     // MARK: - Background quality upgrade
 
     /// After a low-quality muxed (360p) stream starts playing, fetch an HLS manifest in the
-    /// background (TVEmbedded → MWEB) and swap the item at the current position so the user sees
-    /// no gap. If the upgrade fails to play, the muxed fallback is restored. Mirrors
-    /// SmartTubeIOS `backgroundQualityUpgrade`.
+    /// background (VisionOS → TVEmbedded) and swap the item at the current position so the user sees
+    /// no gap. If the upgrade fails to play, the muxed fallback is restored.
     @MainActor
     func backgroundQualityUpgrade(videoId: String, fallbackInfo: PlayerInfo) async {
         try? await Task.sleep(nanoseconds: 700_000_000)   // let readyToPlay fire first
         guard !Task.isCancelled, player.video?.youtubeId == videoId else { return }
 
-        var upgradeInfo: PlayerInfo?
-        if let tv = try? await retryWithBackoff(label: "upgrade/TVEmbedded", {
+        var upgrade: (client: String, info: PlayerInfo)?
+        if let vision = try? await retryWithBackoff(label: "upgrade/VisionOS", {
+            try await self.api.fetchPlayerInfoVisionOS(videoId: videoId)
+        }), vision.hlsURL != nil {
+            upgrade = ("VisionOS", vision)
+        } else if let tv = try? await retryWithBackoff(label: "upgrade/TVEmbedded", {
             try await self.api.fetchPlayerInfoTVEmbedded(videoId: videoId)
         }), tv.hlsURL != nil {
-            upgradeInfo = tv
-        } else if let mw = try? await retryWithBackoff(label: "upgrade/MWEB", {
-            try await self.api.fetchPlayerInfoMWEB(videoId: videoId)
-        }), mw.hlsURL != nil {
-            upgradeInfo = mw
+            upgrade = ("TVEmbedded", tv)
         }
 
         guard !Task.isCancelled, player.video?.youtubeId == videoId else { return }
-        guard let upgradeInfo else {
+        guard let upgrade else {
             Log.player.info("[AVPlayerView] no HLS quality upgrade available — staying on muxed: \(videoId)")
             return
         }
@@ -572,61 +475,12 @@ extension AVPlayerViewModel {
         let resume = (pos > 0.5 && !pos.isNaN && !pos.isInfinite) ? pos : nil
         pendingSeekToTime = resume
         Log.player.info("[AVPlayerView] attempting background HLS quality upgrade: \(videoId)")
-        if await tryHLS(videoId: videoId, info: upgradeInfo, client: "TVEmbedded") { return }
+        if await tryHLS(videoId: videoId, info: upgrade.info, client: upgrade.client) { return }
 
         // Upgrade failed — restore the muxed fallback at the saved position.
         Log.player.info("[AVPlayerView] HLS upgrade failed — restoring muxed fallback: \(videoId)")
         pendingSeekToTime = resume
         _ = await tryMuxed(videoId: videoId, info: fallbackInfo, client: "Android")
-    }
-
-    // MARK: - WKWebView HLS playback
-
-    @MainActor
-    func playWebViewHLS(url: URL, nSolver: (unsolved: String, solved: String)?, poToken: String?, videoId: String) async -> Bool {
-        Log.player.info("[AVPlayerView] wkHLS: probing manifest: \(videoId)")
-        let ua = WKHLSManager.desktopSafariUA
-        var request = URLRequest(url: url, timeoutInterval: 20)
-        request.setValue(ua, forHTTPHeaderField: "User-Agent")
-        guard let (data, response) = try? await URLSession.app.data(for: request),
-              let http = response as? HTTPURLResponse,
-              http.statusCode == 200,
-              let manifestText = String(data: data, encoding: .utf8),
-              !manifestText.isEmpty else {
-            Log.player.error("[AVPlayerView] wkHLS: manifest fetch failed: \(videoId)")
-            return false
-        }
-
-        guard let proxyURL = url.proxyURL else { return false }
-        let proxyLoader = YTHLSProxyLoader(ua: ua, nSolver: nSolver, poToken: poToken)
-        let asset = AVURLAsset(url: proxyURL)
-        asset.resourceLoader.setDelegate(proxyLoader, queue: .global(qos: .userInitiated))
-
-        let item = AVPlayerItem(asset: asset)
-        let qualities = StreamQualityHelper.qualitiesFromHLSManifest(manifestText)
-        let audioTracks = parseHLSAudioLanguages(from: manifestText)
-
-        currentPlayerInfo = nil
-        currentHLSHeaders = [:]
-        isUsingComposition = false
-        isUsingWebViewHLS = true
-        muxedFallbackStartedAt = nil
-        webViewHLSMasterURL = url
-        webViewHLSNSolver = nSolver
-        webViewHLSPoToken = poToken
-        webViewHLSProxyLoader = proxyLoader
-        webViewHLSSelectedContentID = nil  // default = original audio
-        webViewHLSAudioContentIDs = Dictionary(uniqueKeysWithValues: audioTracks.map { ($0.languageCode, $0.contentID) })
-        player.availableVideoQualities = qualities
-        if !audioTracks.isEmpty {
-            player.availableAudioLanguages = audioTracks.map { (code: $0.languageCode, name: $0.name) }
-            player.reportAudioLanguage(
-                audioTracks.first(where: \.isOriginal)?.languageCode
-                    ?? audioTracks.first?.languageCode
-                    ?? ""
-            )
-        }
-        return await attemptItem(item, videoId: videoId)
     }
 
     // MARK: - Item lifecycle
@@ -707,8 +561,7 @@ extension AVPlayerViewModel {
 
     /// Replaces the current item and awaits its first terminal status. Returns `true` on
     /// `.readyToPlay` (running success side-effects and installing the ongoing observers),
-    /// `false` on `.failed`, timeout, or cancellation. This is the loop's per-stream primitive —
-    /// the equivalent of SmartTubeIOS's `attemptURL` awaiting `readyToPlay` before reporting success.
+    /// `false` on `.failed`, timeout, or cancellation.
     @MainActor
     func attemptItem(_ item: AVPlayerItem, videoId: String, timeout: Double = 18,
                      acceptCutShort: Bool = false) async -> Bool {
@@ -842,8 +695,7 @@ extension AVPlayerViewModel {
     }
 
     /// Classifies an item failure via `qualityRecoveryAction` and either re-fetches fresh
-    /// streams (the exhaustive parallel retry) or surfaces the error. Mirrors SmartTubeIOS's
-    /// `QualityRecoveryPolicy` wiring. Guarded by `hasRetriedPlayback` to avoid loops.
+    /// streams (the exhaustive parallel retry) or surfaces the error. Guarded by `hasRetriedPlayback` to avoid loops.
     @MainActor
     func handleItemFailure(item: AVPlayerItem, videoId: String) {
         // nothing to recover to: the enclosure URL is the only stream a podcast episode has
@@ -910,7 +762,6 @@ extension AVPlayerViewModel {
         switch client {
         case "ANDROID_VR":          return InnerTubeClients.AndroidVR.userAgent
         case "ANDROID":             return InnerTubeClients.Android.userAgent
-        case "MWEB":                return InnerTubeClients.MWEB.userAgent
         case "WEB", "WEB_CREATOR":  return InnerTubeClients.Web.userAgent
         case "TVHTML5":             return InnerTubeClients.TV.userAgent
         default:                    return InnerTubeClients.iOS.userAgent

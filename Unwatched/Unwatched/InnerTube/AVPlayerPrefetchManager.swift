@@ -1,7 +1,6 @@
 import AVKit
 import OSLog
 import UnwatchedShared
-import WebKit
 
 // Manages background pre-building of AVPlayerItems for the next queued video.
 //
@@ -24,14 +23,6 @@ final class AVPlayerPrefetchManager {
         let client: String?
         let headers: [String: String]
         let originalAudioLanguage: String
-        let isWebViewHLS: Bool
-        /// The 360p muxed MP4 last resort — see `AVPlayerViewModel.muxedFallbackStartedAt`.
-        let isMuxed: Bool
-        let masterURL: URL?
-        let nSolver: (unsolved: String, solved: String)?
-        let poToken: String?
-        let proxyLoader: YTHLSProxyLoader?
-        let audioTracks: [AudioTrack]
         let qualities: [(height: Int, label: String)]
     }
 
@@ -228,10 +219,6 @@ final class AVPlayerPrefetchManager {
     private func probeStream(_ pre: PrefetchResult) {
         warmupProbeFailed = false
         probeTask?.cancel()
-        guard !pre.isWebViewHLS else {
-            // its manifest was already fetched and status-checked while the result was built
-            return
-        }
         let url = pre.asset.url
         var headers = pre.headers
         if headers["User-Agent"] == nil {
@@ -280,16 +267,6 @@ extension AVPlayerPrefetchManager {
     private func buildResult(videoId: String) async -> PrefetchResult? {
         Log.player.info("[AVPlayerView] prefetch starting: \(videoId)")
 
-        if let cached = await MainActor.run(body: { WKHLSManager.shared.validEntry(for: videoId) }) {
-            Log.player.info("[AVPlayerView] prefetch wkHLS cache hit: \(videoId)")
-            return await buildWebViewHLSResult(url: cached.url, nSolver: cached.nSolver,
-                                               poToken: cached.poToken, originalAudioLanguage: "",
-                                               videoId: videoId)
-        }
-
-        // Deliberately no WKWebView extraction here: it takes up to 40 s, it can only ever
-        // finish long after the user has moved on, and it monopolises the shared singleton
-        // extractor that the foreground `primaryRace` needs.
         let results = await fetchAllClients(videoId: videoId)
         guard !Task.isCancelled else { return nil }
 
@@ -301,16 +278,11 @@ extension AVPlayerPrefetchManager {
             return PrefetchResult(videoId: videoId, asset: asset,
                                   playerInfo: hit.info, client: hit.client, headers: headers,
                                   originalAudioLanguage: hit.info.originalAudioLanguage,
-                                  isWebViewHLS: false, isMuxed: false, masterURL: nil, nSolver: nil,
-                                  poToken: nil, proxyLoader: nil, audioTracks: [],
                                   qualities: StreamQualityHelper.videoQualities(from: hit.info))
         }
 
-        // 2. Muxed direct MP4 (360p) — `exhaustiveRetry`'s last resort. Android only, exactly
-        //    as the playback loop does it: other clients hand out muxed URLs that AVPlayer
-        //    cannot open (observed: MWEB's itag=18 fails with -11829 "Cannot Open"), which
-        //    would burn the prefetch on a stream that is guaranteed to fail.
-        //    SABR URLs serve binary UMP data rather than a playable MP4, so they're excluded.
+        // 2. Muxed 360p, Android only like the playback loop: other clients' muxed URLs fail
+        //    with -11829 "Cannot Open". SABR URLs serve UMP, not MP4.
         for hit in results where hit.client == "Android" {
             guard let muxedURL = hit.info.bestMuxedDownloadURL,
                   !muxedURL.absoluteString.contains("c=TVHTML5") else { continue }
@@ -321,8 +293,6 @@ extension AVPlayerPrefetchManager {
             return PrefetchResult(videoId: videoId, asset: asset,
                                   playerInfo: hit.info, client: hit.client, headers: [:],
                                   originalAudioLanguage: hit.info.originalAudioLanguage,
-                                  isWebViewHLS: false, isMuxed: true, masterURL: nil, nSolver: nil,
-                                  poToken: nil, proxyLoader: nil, audioTracks: [],
                                   qualities: StreamQualityHelper.videoQualities(from: hit.info, muxedOnly: true))
         }
 
@@ -330,47 +300,18 @@ extension AVPlayerPrefetchManager {
         return nil
     }
 
-    /// Fires the same InnerTube clients as `AVPlayerViewModel.exhaustiveRetry`, in parallel,
-    /// and returns every success ordered by preference (lower = preferred).
-    ///
-    /// Deliberately a separate implementation rather than a shared helper: `exhaustiveRetry`
-    /// is kept structurally aligned with upstream SmartTubeIOS so syncs stay a straight
-    /// diff-and-apply, and it plays items as they arrive — which a prefetch must not do.
-    /// A single pass only; when it comes up empty the normal load path runs as usual.
+    /// One parallel pass over `retryClients`, successes ordered by priority. Plays nothing.
     private func fetchAllClients(videoId: String) async -> [ClientResult] {
         let api = self.api
         var results: [ClientResult] = []
 
         await withTaskGroup(of: Optional<ClientResult>.self) { group in
-            group.addTask {
-                (try? await retryWithBackoff(label: "prefetch/MWEB") {
-                    try await api.fetchPlayerInfoMWEB(videoId: videoId)
-                }).map { ClientResult(priority: 1, client: "MWEB", info: $0) }
-            }
-            group.addTask {
-                (try? await retryWithBackoff(label: "prefetch/TVEmbedded") {
-                    try await api.fetchPlayerInfoTVEmbedded(videoId: videoId)
-                }).map { ClientResult(priority: 2, client: "TVEmbedded", info: $0) }
-            }
-            group.addTask {
-                (try? await retryWithBackoff(label: "prefetch/WebSafari") {
-                    try await api.fetchPlayerInfoWebSafari(videoId: videoId)
-                }).map { ClientResult(priority: 3, client: "WebSafari", info: $0) }
-            }
-            group.addTask {
-                (try? await retryWithBackoff(label: "prefetch/iOS") {
-                    try await api.fetchPlayerInfo(videoId: videoId)
-                }).map { ClientResult(priority: 4, client: "iOS", info: $0) }
-            }
-            group.addTask {
-                (try? await retryWithBackoff(label: "prefetch/Android") {
-                    try await api.fetchPlayerInfoAndroid(videoId: videoId)
-                }).map { ClientResult(priority: 5, client: "Android", info: $0) }
-            }
-            group.addTask {
-                (try? await retryWithBackoff(label: "prefetch/AndroidVR") {
-                    try await api.fetchPlayerInfoAndroidVR(videoId: videoId)
-                }).map { ClientResult(priority: 6, client: "AndroidVR", info: $0) }
+            for client in AVPlayerViewModel.retryClients {
+                group.addTask {
+                    (try? await retryWithBackoff(label: "prefetch/\(client.name)") {
+                        try await client.fetch(api, videoId)
+                    }).map { ClientResult(priority: client.priority, client: client.name, info: $0) }
+                }
             }
 
             for await maybe in group {
@@ -383,30 +324,4 @@ extension AVPlayerPrefetchManager {
         return results
     }
 
-    private func buildWebViewHLSResult(url: URL, nSolver: (unsolved: String, solved: String)?,
-                                       poToken: String? = nil, originalAudioLanguage: String,
-                                       videoId: String, playerInfo: PlayerInfo? = nil) async -> PrefetchResult? {
-        let ua = WKHLSManager.desktopSafariUA
-        var request = URLRequest(url: url, timeoutInterval: 20)
-        request.setValue(ua, forHTTPHeaderField: "User-Agent")
-        guard let (data, response) = try? await URLSession.app.data(for: request),
-              let http = response as? HTTPURLResponse, http.statusCode == 200,
-              let manifestText = String(data: data, encoding: .utf8), !manifestText.isEmpty else {
-            Log.player.info("[AVPlayerView] prefetch wkHLS manifest probe failed: \(videoId)")
-            return nil
-        }
-        guard let proxyURL = url.proxyURL else { return nil }
-        let proxyLoader = YTHLSProxyLoader(ua: ua, nSolver: nSolver, poToken: poToken)
-        let asset = AVURLAsset(url: proxyURL)
-        asset.resourceLoader.setDelegate(proxyLoader, queue: .global(qos: .userInitiated))
-        let qualities = StreamQualityHelper.qualitiesFromHLSManifest(manifestText)
-        let audioTracks = parseHLSAudioLanguages(from: manifestText)
-        Log.player.info("[AVPlayerView] prefetch built asset (wkHLS): \(videoId)")
-        return PrefetchResult(videoId: videoId, asset: asset,
-                              playerInfo: playerInfo, client: nil, headers: [:],
-                              originalAudioLanguage: originalAudioLanguage,
-                              isWebViewHLS: true, isMuxed: false, masterURL: url, nSolver: nSolver,
-                              poToken: poToken, proxyLoader: proxyLoader, audioTracks: audioTracks,
-                              qualities: qualities)
-    }
 }

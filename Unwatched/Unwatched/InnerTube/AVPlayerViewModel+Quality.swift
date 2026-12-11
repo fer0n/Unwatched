@@ -1,7 +1,6 @@
 import AVKit
 import OSLog
 import UnwatchedShared
-import WebKit
 
 extension AVPlayerViewModel {
 
@@ -20,71 +19,15 @@ extension AVPlayerViewModel {
 
     func handleAudioLanguageChange(_ lang: String) {
         guard !lang.isEmpty else { return }
-        if isUsingWebViewHLS {
-            // WKWebView HLS: audio is encoded per-variant via YT-EXT-AUDIO-CONTENT-ID,
-            // not via #EXT-X-MEDIA groups, so AVFoundation can't switch tracks without
-            // reloading the item. Rebuild the proxy with the new content ID filter.
-            if let entry = webViewHLSAudioContentIDs[lang] {
-                webViewHLSSelectedContentID = entry
-            } else {
-                webViewHLSSelectedContentID = nil
-            }
-            reloadWebViewHLSForLanguage()
-            return
-        }
         guard let item = avPlayer.currentItem else { return }
         Task { await self.selectAudioTrack(lang, for: item) }
-    }
-
-    @MainActor
-    private func reloadWebViewHLSForLanguage() {
-        guard let masterURL = webViewHLSMasterURL,
-              let proxyURL = masterURL.proxyURL else { return }
-        let ua = WKHLSManager.desktopSafariUA
-        let proxyLoader = YTHLSProxyLoader(ua: ua, nSolver: webViewHLSNSolver,
-                                           selectedLanguageContentID: webViewHLSSelectedContentID,
-                                           poToken: webViewHLSPoToken)
-        let asset = AVURLAsset(url: proxyURL)
-        asset.resourceLoader.setDelegate(proxyLoader, queue: .global(qos: .userInitiated))
-        let item = AVPlayerItem(asset: asset)
-        let height = player.selectedVideoQuality
-        if height > 0 {
-            item.preferredMaximumResolution = CGSize(width: Double(height) * 4, height: Double(height))
-            item.preferredPeakBitRate = StreamQualityHelper.peakBitRate(for: height)
-        }
-        let savedTime = resumePosition
-        if savedTime > 1 { pendingSeekToTime = savedTime }
-        webViewHLSProxyLoader = proxyLoader
-        startObservingItem(item, videoId: player.video?.youtubeId ?? "")
-        installItem(item)
     }
 
     // MARK: - Quality change
 
     @MainActor
     func handleQualityChange(height: Int) {
-        if isUsingWebViewHLS, let masterURL = webViewHLSMasterURL {
-            let ua = WKHLSManager.desktopSafariUA
-            guard let proxyURL = masterURL.proxyURL else { return }
-            let proxyLoader = YTHLSProxyLoader(ua: ua, nSolver: webViewHLSNSolver,
-                                               selectedLanguageContentID: webViewHLSSelectedContentID,
-                                               poToken: webViewHLSPoToken)
-            let asset = AVURLAsset(url: proxyURL)
-            asset.resourceLoader.setDelegate(proxyLoader, queue: .global(qos: .userInitiated))
-            let item = AVPlayerItem(asset: asset)
-            if height == 0 {
-                item.preferredMaximumResolution = .zero
-                item.preferredPeakBitRate = 0
-            } else {
-                item.preferredMaximumResolution = CGSize(width: Double(height) * 4, height: Double(height))
-                item.preferredPeakBitRate = StreamQualityHelper.peakBitRate(for: height)
-            }
-            let savedTime = resumePosition
-            if savedTime > 1 { pendingSeekToTime = savedTime }
-            webViewHLSProxyLoader = proxyLoader
-            startObservingItem(item, videoId: player.video?.youtubeId ?? "")
-            installItem(item)
-        } else if isUsingComposition, let info = currentPlayerInfo {
+        if isUsingComposition, let info = currentPlayerInfo {
             let savedTime = resumePosition
             loadTask?.cancel()
             loadTask = Task {

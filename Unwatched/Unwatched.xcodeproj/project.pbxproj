@@ -325,13 +325,6 @@
 		883F41072BDEDE7000535952 /* HandleVideoUrlDropModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = 883F41062BDEDE7000535952 /* HandleVideoUrlDropModifier.swift */; };
 		884069D72D7A290D00814A72 /* SearchField.swift in Sources */ = {isa = PBXBuildFile; fileRef = 884069D62D7A290D00814A72 /* SearchField.swift */; };
 		884069D82D7A290D00814A72 /* SearchField.swift in Sources */ = {isa = PBXBuildFile; fileRef = 884069D62D7A290D00814A72 /* SearchField.swift */; };
-		8841286F2FC838A7001B06AE /* YTHLSProxyLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8841286E2FC838A7001B06AE /* YTHLSProxyLoader.swift */; };
-		884128702FC838A7001B06AE /* YouTubeWebViewHLSExtractor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8841286D2FC838A7001B06AE /* YouTubeWebViewHLSExtractor.swift */; };
-		884128712FC838A7001B06AE /* WKHLSManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 884128722FC838A7001B06AE /* WKHLSManager.swift */; };
-		884128752FC838C3001B06AE /* yt.solver.lib.min.js in Resources */ = {isa = PBXBuildFile; fileRef = 884128732FC838C3001B06AE /* yt.solver.lib.min.js */; };
-		884128762FC838C3001B06AE /* yt.solver.core.min.js in Resources */ = {isa = PBXBuildFile; fileRef = 884128722FC838C3001B06AE /* yt.solver.core.min.js */; };
-		884128822FC838A7001B06AE /* AudioTrack.swift in Sources */ = {isa = PBXBuildFile; fileRef = 884128812FC838A7001B06AE /* AudioTrack.swift */; };
-		884128842FC838A7001B06AE /* HLSAudioLanguageParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 884128832FC838A7001B06AE /* HLSAudioLanguageParser.swift */; };
 		88415BEA2C50E1D50072778F /* ExportableTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88415BE92C50E1D50072778F /* ExportableTests.swift */; };
 		88415BFD2C50EB500072778F /* Date.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88250C602B49273100174C8D /* Date.swift */; };
 		8841E1F52EC6950800C64B58 /* PlayerGestureOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8841E1F42EC6950800C64B58 /* PlayerGestureOverlay.swift */; };
@@ -1232,16 +1225,11 @@
 		FE7A00000000000000000006 /* AVPlayerViewModel+NowPlaying.swift in Sources */ = {isa = PBXBuildFile; fileRef = A98F6959E647463E9DA39786 /* AVPlayerViewModel+NowPlaying.swift */; };
 		FE7A00000000000000000007 /* AVPlayerViewModel+Quality.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39205759BFC648CB9CBED597 /* AVPlayerViewModel+Quality.swift */; };
 		FE7A00000000000000000008 /* AVPlayerViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8821534B2FC03C3000167AEE /* AVPlayerViewModel.swift */; };
-		FE7A00000000000000000009 /* AudioTrack.swift in Sources */ = {isa = PBXBuildFile; fileRef = 884128812FC838A7001B06AE /* AudioTrack.swift */; };
-		FE7A0000000000000000000B /* HLSAudioLanguageParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 884128832FC838A7001B06AE /* HLSAudioLanguageParser.swift */; };
 		FE7A0000000000000000000C /* InnerTubeAPI+Metadata.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8816E3902FEB16D0004EB1ED /* InnerTubeAPI+Metadata.swift */; };
 		FE7A0000000000000000000D /* InnerTubeAPI+Storyboard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8816E3A12FEB16D0004EB1ED /* InnerTubeAPI+Storyboard.swift */; };
 		FE7A0000000000000000000E /* PlayerScrubberOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88F844762FCAB25F000FC034 /* PlayerScrubberOverlay.swift */; };
 		FE7A0000000000000000000F /* PlayerViewControllerRepresentable.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8821534C2FC03C3000167AEE /* PlayerViewControllerRepresentable.swift */; };
 		FE7A00000000000000000010 /* ScrubberThumbnails.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8816E3A32FEB16D0004EB1ED /* ScrubberThumbnails.swift */; };
-		FE7A00000000000000000011 /* WKHLSManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 884128722FC838A7001B06AE /* WKHLSManager.swift */; };
-		FE7A00000000000000000012 /* YTHLSProxyLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8841286E2FC838A7001B06AE /* YTHLSProxyLoader.swift */; };
-		FE7A00000000000000000013 /* YouTubeWebViewHLSExtractor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8841286D2FC838A7001B06AE /* YouTubeWebViewHLSExtractor.swift */; };
 		FE7A00000000000000000014 /* ZoomPanGestureView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 885CC15B2FD1E01A00A6549A /* ZoomPanGestureView.swift */; };
 		FE7A00000000000000000105 /* AVPlayerViewModel+Fallback.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E0DD1B9C0A34CB595032684 /* AVPlayerViewModel+Fallback.swift */; };
 		FE8A33BC936977DFEC5CE9B6 /* TranscriptError.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12DD3D7D2C5077368D185474 /* TranscriptError.swift */; };
@@ -1567,13 +1555,6 @@
 		883EE0972B7B422A00D0A83A /* AsyncSharableUrl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AsyncSharableUrl.swift; sourceTree = "<group>"; };
 		883F41062BDEDE7000535952 /* HandleVideoUrlDropModifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HandleVideoUrlDropModifier.swift; sourceTree = "<group>"; };
 		884069D62D7A290D00814A72 /* SearchField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchField.swift; sourceTree = "<group>"; };
-		8841286D2FC838A7001B06AE /* YouTubeWebViewHLSExtractor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YouTubeWebViewHLSExtractor.swift; sourceTree = "<group>"; };
-		8841286E2FC838A7001B06AE /* YTHLSProxyLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YTHLSProxyLoader.swift; sourceTree = "<group>"; };
-		884128722FC838A7001B06AE /* WKHLSManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WKHLSManager.swift; sourceTree = "<group>"; };
-		884128722FC838C3001B06AE /* yt.solver.core.min.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = yt.solver.core.min.js; sourceTree = "<group>"; };
-		884128732FC838C3001B06AE /* yt.solver.lib.min.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = yt.solver.lib.min.js; sourceTree = "<group>"; };
-		884128812FC838A7001B06AE /* AudioTrack.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioTrack.swift; sourceTree = "<group>"; };
-		884128832FC838A7001B06AE /* HLSAudioLanguageParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HLSAudioLanguageParser.swift; sourceTree = "<group>"; };
 		88415BE92C50E1D50072778F /* ExportableTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExportableTests.swift; sourceTree = "<group>"; };
 		8841E1F42EC6950800C64B58 /* PlayerGestureOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerGestureOverlay.swift; sourceTree = "<group>"; };
 		8841E1F82EC7110200C64B58 /* CurrentChapterPopup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CurrentChapterPopup.swift; sourceTree = "<group>"; };
@@ -2577,27 +2558,6 @@
 			path = Menu;
 			sourceTree = "<group>";
 		};
-		884128742FC838C3001B06AE /* Resources */ = {
-			isa = PBXGroup;
-			children = (
-				884128722FC838C3001B06AE /* yt.solver.core.min.js */,
-				884128732FC838C3001B06AE /* yt.solver.lib.min.js */,
-			);
-			path = Resources;
-			sourceTree = "<group>";
-		};
-		884128802FC838A7001B06AE /* SmartTube */ = {
-			isa = PBXGroup;
-			children = (
-				884128742FC838C3001B06AE /* Resources */,
-				884128812FC838A7001B06AE /* AudioTrack.swift */,
-				884128832FC838A7001B06AE /* HLSAudioLanguageParser.swift */,
-				8841286D2FC838A7001B06AE /* YouTubeWebViewHLSExtractor.swift */,
-				8841286E2FC838A7001B06AE /* YTHLSProxyLoader.swift */,
-			);
-			path = SmartTube;
-			sourceTree = "<group>";
-		};
 		8843E0FF2E57D00200A303F5 /* Premium */ = {
 			isa = PBXGroup;
 			children = (
@@ -3190,8 +3150,6 @@
 			children = (
 				F6E752B17B521261C873B3BA /* BackgroundPlaybackManager.swift */,
 				88F844762FCAB25F000FC034 /* PlayerScrubberOverlay.swift */,
-				884128802FC838A7001B06AE /* SmartTube */,
-				884128722FC838A7001B06AE /* WKHLSManager.swift */,
 				3F0F611A97CF421FAF1F47ED /* AVPlayerPrefetchManager.swift */,
 				BE66417B2F2F4BB8AA39AE78 /* AVPlayerStreamHelpers.swift */,
 				8821534B2FC03C3000167AEE /* AVPlayerViewModel.swift */,
@@ -3539,8 +3497,6 @@
 				88D8F03D2BB21135009B54FC /* PrivacyInfo.xcprivacy in Resources */,
 				887AC8D42B49CECF00512852 /* Localizable.xcstrings in Resources */,
 				888129AB2D60802500BE47E4 /* InfoPlist.xcstrings in Resources */,
-				884128752FC838C3001B06AE /* yt.solver.lib.min.js in Resources */,
-				884128762FC838C3001B06AE /* yt.solver.core.min.js in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -3626,16 +3582,11 @@
 				FE7A00000000000000000006 /* AVPlayerViewModel+NowPlaying.swift in Sources */,
 				FE7A00000000000000000007 /* AVPlayerViewModel+Quality.swift in Sources */,
 				FE7A00000000000000000008 /* AVPlayerViewModel.swift in Sources */,
-				FE7A00000000000000000009 /* AudioTrack.swift in Sources */,
-				FE7A0000000000000000000B /* HLSAudioLanguageParser.swift in Sources */,
 				FE7A0000000000000000000C /* InnerTubeAPI+Metadata.swift in Sources */,
 				FE7A0000000000000000000D /* InnerTubeAPI+Storyboard.swift in Sources */,
 				FE7A0000000000000000000E /* PlayerScrubberOverlay.swift in Sources */,
 				FE7A0000000000000000000F /* PlayerViewControllerRepresentable.swift in Sources */,
 				FE7A00000000000000000010 /* ScrubberThumbnails.swift in Sources */,
-				FE7A00000000000000000011 /* WKHLSManager.swift in Sources */,
-				FE7A00000000000000000012 /* YTHLSProxyLoader.swift in Sources */,
-				FE7A00000000000000000013 /* YouTubeWebViewHLSExtractor.swift in Sources */,
 				FE7A00000000000000000014 /* ZoomPanGestureView.swift in Sources */,
 				AAAE745A96FB143D33C48E35 /* PinchPanGestureRecognizer.swift in Sources */,
 				4823416A34B9B0861290898C /* PagerPanLock.swift in Sources */,
@@ -4394,11 +4345,6 @@
 				AA11C0DE5E1F00D1C0FFEE0B /* Tag+Defaults.swift in Sources */,
 				887E72922B91ED9500928946 /* FullscreenPlayerControls.swift in Sources */,
 				A1C0B7D22F9E000100C0FFEE /* FullscreenControlBand.swift in Sources */,
-				8841286F2FC838A7001B06AE /* YTHLSProxyLoader.swift in Sources */,
-				884128702FC838A7001B06AE /* YouTubeWebViewHLSExtractor.swift in Sources */,
-				884128822FC838A7001B06AE /* AudioTrack.swift in Sources */,
-				884128842FC838A7001B06AE /* HLSAudioLanguageParser.swift in Sources */,
-				884128712FC838A7001B06AE /* WKHLSManager.swift in Sources */,
 				88F1EE4C2B5C48F5009866A0 /* VideoNotAvailableView.swift in Sources */,
 				88275576301E4BCE0033352A /* InboxCardAction.swift in Sources */,
 				8866B6952CF68C6C0034F44A /* PlayerMoreMenuButton.swift in Sources */,
@@ -5230,7 +5176,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 373;
+				CURRENT_PROJECT_VERSION = 374;
 				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -5300,7 +5246,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 373;
+				CURRENT_PROJECT_VERSION = 374;
 				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;

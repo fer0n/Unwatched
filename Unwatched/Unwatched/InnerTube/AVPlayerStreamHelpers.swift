@@ -1,16 +1,15 @@
 import UnwatchedShared
 
 enum StreamHeaders {
-    /// UA the CDN accepts for an HLS manifest signed by `client`. Mirrors SmartTubeIOS's
-    /// two playback paths:
+    /// UA the CDN accepts for an HLS manifest signed by `client`:
     ///  • iOS client HLS → Chrome/Web UA unlocks higher-quality variants
-    ///  • WebSafari HLS  → Safari macOS UA (CDN validates it)
+    ///  • VisionOS HLS   → its own Safari UA
     ///  • all other HLS  → iOS UA
     /// Shared by the playback loop and the prefetch so the two can't drift apart.
     static func hlsUserAgent(forClient client: String) -> String {
         switch client {
-        case "WebSafari": return InnerTubeClients.WebSafari.userAgent
         case "iOS":       return InnerTubeClients.Web.userAgent
+        case "VisionOS":  return InnerTubeClients.VisionOS.userAgent
         default:          return InnerTubeClients.iOS.userAgent
         }
     }
@@ -51,22 +50,6 @@ enum StreamQualityHelper {
             let label = fps > 30 ? "\(height)p\(fps)" : "\(height)p"
             return (height: height, label: label)
         }
-        return [(height: 0, label: String(localized: "qualityAuto"))] + options
-    }
-
-    static func qualitiesFromHLSManifest(_ m3u8: String) -> [(height: Int, label: String)] {
-        var heights = Set<Int>()
-        for line in m3u8.components(separatedBy: "\n") {
-            guard line.hasPrefix("#EXT-X-STREAM-INF:") else { continue }
-            if let resRange = line.range(of: "RESOLUTION="),
-               let xIdx = line[resRange.upperBound...].firstIndex(of: "x") {
-                let afterX = line.index(after: xIdx)
-                let heightStr = String(line[afterX...].prefix(while: { $0.isNumber }))
-                if let h = Int(heightStr), h > 0 { heights.insert(h) }
-            }
-        }
-        guard heights.count > 1 else { return [] }
-        let options = heights.sorted(by: >).map { h in (height: h, label: "\(h)p") }
         return [(height: 0, label: String(localized: "qualityAuto"))] + options
     }
 }

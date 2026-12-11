@@ -8,7 +8,7 @@ extension AVPlayerViewModel {
     // MARK: - Transcript
 
     /// iOS/Android/AndroidVR often omit captions from their `/player` response even when present.
-    private static let captionReliableClients: Set<String> = ["MWEB", "TVEmbedded", "WebSafari"]
+    private static let captionReliableClients: Set<String> = ["TVEmbedded"]
 
     @MainActor
     func applyTranscriptUrl(from info: PlayerInfo, client: String) {

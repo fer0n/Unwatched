@@ -1,8 +1,8 @@
 # InnerTube Layer — Maintenance Guide
 
-Unwatched's native YouTube playback layer: a subset of SmartTubeIOS adapted for
-Unwatched's architecture. Replaces the WKWebView player when
-`Settings → Debug → useAVPlayer` is enabled.
+Unwatched's native YouTube playback layer: AVPlayer over streams resolved through the InnerTube
+API in `Core/` (mirrored from SmartTubeIOS). Used when the player type is Native, and as a
+stand-in when the embedded player fails.
 
 **Platforms:** iOS, visionOS and macOS all run this player. The two places platforms diverge
 are `PlayerViewControllerRepresentable.swift` (a UIKit and an AppKit host over one shared
@@ -12,22 +12,19 @@ backgrounding, so the background-detach workaround is UIKit-only. Pinch-to-zoom 
 `ZoomPanModifier` no-ops on visionOS and macOS.
 
 **The API layer lives in the shared framework:**
-`UnwatchedShared/UnwatchedShared/InnerTube/Core/`. Everything else — the WKWebView extraction,
-the AVPlayer view models, the player UI — stays here in the app target, since it needs WebKit and
-the app's own types. tvOS has no WKWebView, so it drives `InnerTubeAPI` directly
-(`Unwatched/tvOS/Player/TvStreamResolver.swift`); this split is what lets it.
+`UnwatchedShared/UnwatchedShared/InnerTube/Core/`. The AVPlayer view models and the player UI
+stay here in the app target, since they need the app's own types. tvOS drives `InnerTubeAPI`
+directly (`Unwatched/tvOS/Player/TvStreamResolver.swift`); this split is what lets it.
 
 ---
 
 ## Design goals
 
-**Keep `SmartTube/` and `Core/` vanilla** (sourced from upstream; minimise diff
-so future merges are a straight diff-and-apply):
-- Don't add Unwatched-specific logic inside those files.
-- Put Unwatched-specific code in the Unwatched-owned files (`AVPlayerViewModel.swift`,
-  `AVPlayerView.swift`, `WKHLSManager.swift`) and call into SmartTube files from there.
-- If an upstream file needs a small change, document it in the diff table in the
-  `innertube-upstream-sync` skill and in a comment at the change site.
+**Keep `Core/` vanilla** (sourced from upstream; minimise diff so future merges are a straight
+diff-and-apply):
+- Don't add Unwatched-specific logic inside those files; put it in this folder.
+- If an upstream file needs a small change, document it in the `innertube-upstream-sync` skill
+  and in a comment at the change site.
 
 **Keep the AVPlayer layer decoupled:**
 - No AV-player-specific imports/logic outside `InnerTube/`.
@@ -45,10 +42,10 @@ so future merges are a straight diff-and-apply):
 
 ## Upstream sync
 
-`SmartTube/` and `Core/` mirror SmartTubeIOS (`../SmartTubeIOS`). **Before syncing, or before
-changing a mirrored file, load the `innertube-upstream-sync` skill** — it has the last synced
-commit, the upstream-vs-Unwatched file map and diff tables, every per-file adaptation, and the
-post-sync checklist. The adaptations that most often get lost in an edit:
+`Core/` mirrors SmartTubeIOS (`../SmartTubeIOS`); which clients to use follows yt-dlp. **Before
+syncing, changing a mirrored file or changing the client list, load the `innertube-upstream-sync`
+skill** — it has both upstreams, the file map, every adaptation and the post-sync checklist. The
+adaptations that most often get lost in an edit:
 
 - `package` is always `public` here — `Core/` is its own module and the app reads it across the
   boundary.
@@ -81,36 +78,27 @@ package and both call into it. If it starts failing, update the embedded WEB cli
 in `ChannelAvatarService.swift`, not here.
 
 **visionOS client** (`fetchPlayerInfoVisionOS`, `InnerTubeClients.VisionOS`) — yt-dlp's
-first-choice JS-less client, no PO token. Probed 2026-10-14: it returned `hlsManifestUrl` for every
-playable test video (H.264 to 1080p, VP9 above that to 4K; 1080p segments at ~25× realtime), while
-the iOS client returned HLS for 1 in 10 ("Stream URLs require decryption" for the rest). tvOS
-plays it first (`TvStreamResolver.hdItem`), with `TvHLSMasterLoader` passing the master through
-`filterHLSMasterManifest` to keep only `avc1` ≤ 1080p; if that item fails before it starts, tvOS
-falls back to the old 360p chain. The iOS player doesn't use it yet — a candidate for
-`primaryRace`/`exhaustiveRetry`, which would give HD without waiting for the WKWebView extraction.
-Upstream applies the same filter inside `YTHLSProxyLoader` (`2320131`); that loader change was
-not pulled, since tvOS doesn't compile the loader (`#if canImport(WebKit)`).
+first-choice JS-less client, no PO token. Since 2026-12-10 YouTube sends every other client, its own
+web page included, formats without URLs (`serverAbrStreamingUrl` only); visionOS still returns HLS
+(18 of 18 videos that failed everywhere else, H.264 to 1080p, VP9 above). It goes first everywhere:
+`primaryFetch`, `retryClients`, the prefetch, `backgroundQualityUpgrade`, and tvOS's
+`TvStreamResolver.hdItem`. tvOS passes the master through `filterHLSMasterManifest` (`avc1` ≤ 1080p,
+via `TvHLSMasterLoader`); iOS lets AVPlayer pick the variants.
 
 ---
 
 ## Playback orchestration (`AVPlayerViewModel+Loading.swift`)
 
-`fetchAndPlay` mirrors the *attempt loop* of upstream `PlaybackViewModel.exhaustiveRetry`
-(the bottom half) — not the top-half Phase -1a/-2/-1b race,
-which depends on `VideoPreloadCache`/`BotGuardWebViewRunner` (not mirrored). Flow:
+`fetchAndPlay` (podcasts aside):
 
-1. **Fast path** — cached WKWebView HLS URL (`WKHLSManager.validEntry`).
-2. **`primaryRace`** — iOS client fetch with a WKWebView extraction started alongside it;
-   lightweight stand-in for upstream's BotGuard race, no extra infrastructure needed.
-   iOS HLS plays immediately and cancels the extraction. If iOS has no HLS the extraction
-   is *not* waited for (it takes seconds to tens of seconds) — playback falls through to
-   `exhaustiveRetry` and `cacheWebViewExtractionWhenDone` caches the late URL and, while
-   still on the 360p muxed fallback, swaps it in via `swapInWebViewHLS`.
-3. **`exhaustiveRetry`** — 3 attempts; each fires ~6 InnerTube clients in parallel
-   (`withTaskGroup`: MWEB, TVEmbedded, WebSafari, iOS, Android, AndroidVR). HLS results
-   play immediately as they arrive (first `.readyToPlay` wins via `attemptItem`);
-   adaptive-only results queue by priority; muxed is the last resort, after which
-   `backgroundQualityUpgrade` tries to swap up to HLS while playing.
+1. **`primaryFetch`** — visionOS HLS, which plays in about a second. Any error goes on to step 2,
+   whose `verdict(_:)` decides what it means.
+2. **`exhaustiveRetry`** — 3 attempts; each fires the `retryClients` in parallel (`withTaskGroup`:
+   VisionOS, TVEmbedded, iOS, Android, AndroidVR). HLS results play immediately as they arrive
+   (first `.readyToPlay` wins via `attemptItem`); adaptive-only results queue by priority; muxed is
+   the last resort, after which `backgroundQualityUpgrade` tries to swap up to HLS while playing.
+   The prefetch fires the same list once. MWEB and WebSafari were dropped in 2026-12: neither had
+   a playable stream for any video probed.
 
 Supporting pieces, all in `+Loading.swift`:
 - **`attemptItem`** — replaces the item and awaits its first terminal status (18s
@@ -128,8 +116,10 @@ Supporting pieces, all in `+Loading.swift`:
   **`qualityRecoveryAction`** (403/quality-cap/H.264 decode → re-`exhaustiveRetry`;
   else surface the error).
 
-Keep this attempt-loop structurally aligned with upstream so a `diff` still maps.
-Don't pull upstream's race/cache helpers without mirroring their infrastructure.
+The loop started as a port of SmartTubeIOS's `exhaustiveRetry`, but upstream's iOS app plays in a
+web view since 2026-06 and its AVPlayer pipeline is legacy: there is nothing to keep aligned with.
+There is no WKWebView HLS extraction any more either (removed 2026-12: youtube.com's own player
+response stopped carrying `hlsManifestUrl`).
 
 ---
 

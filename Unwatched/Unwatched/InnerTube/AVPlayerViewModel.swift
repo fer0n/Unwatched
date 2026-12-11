@@ -3,7 +3,6 @@ import MediaPlayer
 import OSLog
 import SwiftUI
 import UnwatchedShared
-import WebKit
 
 @Observable
 final class AVPlayerViewModel: PlayerBackend {
@@ -23,8 +22,6 @@ final class AVPlayerViewModel: PlayerBackend {
 
     @ObservationIgnored var loadTask: Task<Void, Never>?
     @ObservationIgnored var backgroundQualityUpgradeTask: Task<Void, Never>?
-    /// Outlives `loadTask`: caches a WKWebView extraction that lost the `primaryRace` deadline.
-    @ObservationIgnored var webViewCacheTask: Task<Void, Never>?
     @ObservationIgnored var endObserverTask: Task<Void, Never>?
     @ObservationIgnored var statusObserverTask: Task<Void, Never>?
     @ObservationIgnored var presentationSizeObserver: NSKeyValueObservation?
@@ -64,26 +61,13 @@ final class AVPlayerViewModel: PlayerBackend {
             if let length = currentPlayerInfo?.video.duration, length > 0 { reportedLength = length }
         }
     }
-    /// YouTube's length for the video. Outlives `currentPlayerInfo`, which the WKWebView paths clear.
+    /// YouTube's length for the video. Outlives `currentPlayerInfo`.
     @ObservationIgnored var reportedLength: Double?
     /// The HLS stream turned down for being cut short, to play if no client has all of it.
     @ObservationIgnored var cutShortFallback: (videoId: String, info: PlayerInfo, client: String)?
     @ObservationIgnored var transcriptConfirmationVideoId: String?
     @ObservationIgnored var currentHLSHeaders: [String: String] = [:]
     @ObservationIgnored var isUsingComposition = false
-    @ObservationIgnored var isUsingWebViewHLS = false
-    /// When the 360p muxed MP4 last resort was installed; nil while playing anything else.
-    /// Doubles as the "am I on the fallback" test — the only state a late WKWebView extraction
-    /// is allowed to upgrade out of — and as the age the swap deadline is measured against.
-    /// Deliberately not the playback position: a resumed video starts minutes in and would
-    /// never qualify (see `swapInWebViewHLS`).
-    @ObservationIgnored var muxedFallbackStartedAt: Date?
-    @ObservationIgnored var webViewHLSMasterURL: URL?
-    @ObservationIgnored var webViewHLSNSolver: (unsolved: String, solved: String)?
-    @ObservationIgnored var webViewHLSPoToken: String?
-    @ObservationIgnored var webViewHLSProxyLoader: YTHLSProxyLoader?
-    @ObservationIgnored var webViewHLSAudioContentIDs: [String: String?] = [:]
-    @ObservationIgnored var webViewHLSSelectedContentID: String?
     /// Where a newly installed item has to be repositioned to; outstanding means the player is
     /// not at the position it reports (see `resumePosition`).
     @ObservationIgnored var pendingSeekToTime: Double?
@@ -256,21 +240,12 @@ final class AVPlayerViewModel: PlayerBackend {
         cutShortFallback = nil
         currentHLSHeaders = [:]
         isUsingComposition = false
-        isUsingWebViewHLS = false
-        muxedFallbackStartedAt = nil
-        webViewHLSMasterURL = nil
-        webViewHLSNSolver = nil
-        webViewHLSPoToken = nil
-        webViewHLSProxyLoader = nil
-        webViewHLSAudioContentIDs = [:]
-        webViewHLSSelectedContentID = nil
         pendingSeekToTime = nil
 
         statusObserverTask?.cancel()
         endObserverTask?.cancel()
         loadTask?.cancel()
         backgroundQualityUpgradeTask?.cancel()
-        webViewCacheTask?.cancel()
         interruptionObserverTask?.cancel()
         rateObserverTask?.cancel()
         cancelStallHandling()
@@ -386,7 +361,7 @@ final class AVPlayerViewModel: PlayerBackend {
         // Cancel any still-running prefetch; fetchAndPlay runs directly.
         prefetchManager.cancelAll()
 
-        loadTask = Task { await self.fetchAndPlay(videoId: videoId, useAndroidFallback: false) }
+        loadTask = Task { await self.fetchAndPlay(videoId: videoId) }
     }
 
     // MARK: - PlayerBackend
@@ -490,7 +465,7 @@ final class AVPlayerViewModel: PlayerBackend {
         hasAppliedH264Cap = false
         player.isLoading = Date()
         loadTask?.cancel()
-        loadTask = Task { await self.fetchAndPlay(videoId: videoId, useAndroidFallback: false) }
+        loadTask = Task { await self.fetchAndPlay(videoId: videoId) }
     }
 
     // MARK: - Cleanup
@@ -530,7 +505,6 @@ final class AVPlayerViewModel: PlayerBackend {
         stopTimeObserver()
         loadTask?.cancel()
         backgroundQualityUpgradeTask?.cancel()
-        webViewCacheTask?.cancel()
         statusObserverTask?.cancel()
         endObserverTask?.cancel()
         presentationSizeObserver?.invalidate()
@@ -575,23 +549,8 @@ final class AVPlayerViewModel: PlayerBackend {
         currentPlayerInfo = pre.playerInfo
         currentHLSHeaders = pre.headers
         isUsingComposition = false
-        isUsingWebViewHLS = pre.isWebViewHLS
-        muxedFallbackStartedAt = pre.isMuxed ? Date() : nil
-        webViewHLSMasterURL = pre.masterURL
-        webViewHLSNSolver = pre.nSolver
-        webViewHLSPoToken = pre.poToken
-        webViewHLSProxyLoader = pre.proxyLoader
-        webViewHLSSelectedContentID = nil
-        webViewHLSAudioContentIDs = Dictionary(uniqueKeysWithValues: pre.audioTracks.map { ($0.languageCode, $0.contentID) })
         hasRetriedPlayback = false
         player.availableVideoQualities = pre.qualities
-        if !pre.audioTracks.isEmpty {
-            player.availableAudioLanguages = pre.audioTracks.map { (code: $0.languageCode, name: $0.name) }
-            player.reportAudioLanguage(
-                pre.audioTracks.first(where: \.isOriginal)?.languageCode
-                    ?? pre.audioTracks.first?.languageCode ?? ""
-            )
-        }
         if let info = pre.playerInfo {
             applyTranscriptUrl(from: info, client: pre.client ?? "iOS")
             applyAspectRatioFromFormats(info)
