@@ -509,6 +509,8 @@ extension AVPlayerViewModel {
     /// `replaceCurrentItem`: the new item would otherwise start at zero as soon as it turns ready.
     @MainActor
     func installItem(_ item: AVPlayerItem) {
+        networkReloadTask?.cancel()
+        networkReloadTask = nil
         let target = pendingSeekToTime ?? player.getStartPosition()
         if target > Self.minResumePosition, !target.isNaN, !target.isInfinite {
             pendingSeekToTime = target
@@ -624,22 +626,10 @@ extension AVPlayerViewModel {
         presentationSizeObserver?.invalidate()
         presentationSizeObserver = item.observe(\.presentationSize, options: [.initial, .new]) { [weak self] _, change in
             guard let size = change.newValue else { return }
-            Log.player.info("[AVPlayerView] presentationSize \(Int(size.width))x\(Int(size.height))")
             guard size.width > 0, size.height > 0 else { return }
             Task { @MainActor [weak self] in
                 guard let self, player.video?.youtubeId == videoId else { return }
                 player.handleAspectRatio(size.width / size.height)
-            }
-        }
-        accessLogTask?.cancel()
-        accessLogTask = Task {
-            let entries = NotificationCenter.default.notifications(
-                named: AVPlayerItem.newAccessLogEntryNotification,
-                object: item
-            )
-            for await _ in entries {
-                guard let event = item.accessLog()?.events.last else { continue }
-                Log.player.info("[AVPlayerView] variant \(Int(event.indicatedBitrate / 1000)) kbps")
             }
         }
         endObserverTask?.cancel()
@@ -905,6 +895,7 @@ extension AVPlayerViewModel {
     /// Turns a loaded player into a playing one, whichever engine loaded it.
     @MainActor
     func handOverToPlayback(elapsed: Double? = nil, duration: Double?) {
+        defer { handleNetworkCostChange() }
         AVPlayerPrefetchManager.shared.resumeAfterBotCheck()
         updateSpeedCap()
         player.isLoading = nil

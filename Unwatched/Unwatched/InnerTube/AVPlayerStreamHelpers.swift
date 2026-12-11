@@ -103,8 +103,11 @@ enum StreamQualityHelper {
 
 /// Whether the route in use is metered: cellular, a personal hotspot, or Low Data Mode.
 enum NetworkCost {
+    static let pathChanged = Notification.Name("NetworkCostPathChanged")
+
     private static let monitor: NWPathMonitor = {
         let monitor = NWPathMonitor()
+        monitor.pathUpdateHandler = { _ in NotificationCenter.default.post(name: pathChanged, object: nil) }
         monitor.start(queue: DispatchQueue(label: "NetworkCost"))
         return monitor
     }()

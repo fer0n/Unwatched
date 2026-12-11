@@ -347,6 +347,13 @@ extension PlayerManager {
         }
     }
 
+    /// Set when `speed` is faster than the stream can play.
+    @MainActor
+    func speedCapNote(for speed: Double) -> String? {
+        guard let speedCap, speed > speedCap else { return nil }
+        return String(localized: "speedCappedNote \(SpeedHelper.label(speedCap))")
+    }
+
     @MainActor
     var debouncedPlaybackSpeed: Double {
         get {

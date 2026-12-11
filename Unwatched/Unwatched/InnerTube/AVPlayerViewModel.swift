@@ -22,7 +22,6 @@ final class AVPlayerViewModel: PlayerBackend {
 
     @ObservationIgnored var loadTask: Task<Void, Never>?
     @ObservationIgnored var backgroundQualityUpgradeTask: Task<Void, Never>?
-    @ObservationIgnored var accessLogTask: Task<Void, Never>?
     @ObservationIgnored var endObserverTask: Task<Void, Never>?
     @ObservationIgnored var statusObserverTask: Task<Void, Never>?
     @ObservationIgnored var presentationSizeObserver: NSKeyValueObservation?
@@ -58,6 +57,8 @@ final class AVPlayerViewModel: PlayerBackend {
     @ObservationIgnored var hasAppliedH264Cap = false
     /// The user picked a quality in the menu (or a capped one failed): the settings' cap no longer applies.
     @ObservationIgnored var qualityPicked = false
+    @ObservationIgnored var appliedQualityHeight: Int?
+    @ObservationIgnored var networkReloadTask: Task<Void, Never>?
     @ObservationIgnored var originalAudioLanguage: String?
     @ObservationIgnored var commandsSetUp = false
     @ObservationIgnored var artworkImage: PlatformImage?
@@ -240,6 +241,7 @@ final class AVPlayerViewModel: PlayerBackend {
         lastObservedTime = player.getStartPosition()
         hasRetriedPlayback = false
         reloadedAfterEarlyEnd = false
+        appliedQualityHeight = nil
         player.speedCap = nil
         hasAppliedH264Cap = false
         qualityPicked = false
@@ -256,7 +258,6 @@ final class AVPlayerViewModel: PlayerBackend {
 
         statusObserverTask?.cancel()
         endObserverTask?.cancel()
-        accessLogTask?.cancel()
         loadTask?.cancel()
         backgroundQualityUpgradeTask?.cancel()
         interruptionObserverTask?.cancel()
@@ -264,11 +265,13 @@ final class AVPlayerViewModel: PlayerBackend {
         cancelStallHandling()
         startTimeObserver()
 
+        #if !os(visionOS)
         externalPlaybackObserver = avPlayer.observe(\.isExternalPlaybackActive, options: [.new]) { [weak self] _, _ in
             Task { @MainActor [weak self] in self?.handleExternalPlaybackChange() }
         }
+        #endif
 
-        observeVideoVisibility()
+        observeAppState()
 
         interruptionObserverTask = Task {
             for await interruption in PlayerAudioSession.interruptions {
@@ -524,11 +527,12 @@ final class AVPlayerViewModel: PlayerBackend {
     @MainActor
     private func unloadPlayback() {
         stopTimeObserver()
+        networkReloadTask?.cancel()
+        networkReloadTask = nil
         loadTask?.cancel()
         backgroundQualityUpgradeTask?.cancel()
         statusObserverTask?.cancel()
         endObserverTask?.cancel()
-        accessLogTask?.cancel()
         presentationSizeObserver?.invalidate()
         presentationSizeObserver = nil
         externalPlaybackObserver?.invalidate()

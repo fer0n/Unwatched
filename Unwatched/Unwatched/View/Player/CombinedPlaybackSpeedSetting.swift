@@ -182,7 +182,7 @@ struct InlineSpeedControl: View {
             tagLock: tagLock,
             trimSilence: .forPlayer(player, isOn: trimSilence),
             accessibilityLabel: accessibilityLabel,
-            speedCap: player.speedCap
+            speedCapNote: player.speedCapNote(for: selectedSpeed)
         ) {
             speedScroller
         }
@@ -449,7 +449,7 @@ struct SpeedCapBadge: ViewModifier {
 
     func body(content: Content) -> some View {
         content.overlay(alignment: .topTrailing) {
-            if let cap = player.speedCap, speed > cap {
+            if let note = player.speedCapNote(for: speed), let cap = player.speedCap {
                 Text(verbatim: SpeedHelper.label(cap))
                     .font(.system(size: 11, weight: .bold))
                     .fontWidth(.condensed)
@@ -459,7 +459,7 @@ struct SpeedCapBadge: ViewModifier {
                     .background(Color.automaticBlack, in: Capsule())
                     .offset(x: 5, y: -5)
                     .allowsHitTesting(false)
-                    .accessibilityLabel(String(localized: "speedCappedNote \(SpeedHelper.label(cap))"))
+                    .accessibilityLabel(note)
             }
         }
     }
