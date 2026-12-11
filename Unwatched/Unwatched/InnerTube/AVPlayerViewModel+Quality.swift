@@ -34,21 +34,34 @@ extension AVPlayerViewModel {
             loadTask = Task {
                 await self.rebuildCompositionForQuality(height: height, info: info, savedTime: savedTime)
             }
-        } else if let hlsURL = currentPlayerInfo?.hlsURL {
-            // HLS: must replace the item so AVPlayer renegotiates ABR from scratch.
-            // Setting hints on an already-playing item does not force a quality change.
-            let savedTime = resumePosition
-            let asset = AVURLAsset(url: hlsURL,
-                                   options: ["AVURLAssetHTTPHeaderFieldsKey": currentHLSHeaders])
-            let item = AVPlayerItem(asset: asset)
-            StreamQualityHelper.apply(height: height, to: item)
-            if savedTime > 1 { pendingSeekToTime = savedTime }
-            startObservingItem(item, videoId: player.video?.youtubeId ?? "")
-            installItem(item)
+        } else if currentPlayerInfo?.hlsURL != nil {
+            reloadHLSItem(height: height)
         } else {
             guard let item = avPlayer.currentItem else { return }
             StreamQualityHelper.apply(height: height, to: item)
         }
+    }
+
+    /// Replaces the item: hints on a playing HLS item don't make AVPlayer renegotiate its variant.
+    @MainActor
+    func reloadHLSItem(height: Int) {
+        guard let hlsURL = currentPlayerInfo?.hlsURL else { return }
+        let savedTime = resumePosition
+        let item = AVPlayerItem(asset: HLSAsset.make(master: hlsURL, headers: currentHLSHeaders))
+        StreamQualityHelper.apply(height: height, to: item)
+        if savedTime > 1 { pendingSeekToTime = savedTime }
+        startObservingItem(item, videoId: player.video?.youtubeId ?? "")
+        installItem(item)
+    }
+
+    /// An AirPlay receiver can't load a rewritten master, so starting AirPlay swaps in the plain one.
+    @MainActor
+    func handleExternalPlaybackChange() {
+        guard avPlayer.isExternalPlaybackActive,
+              HLSMasterLoader.isRewritten(avPlayer.currentItem?.asset),
+              !isUsingComposition else { return }
+        Log.player.info("[AVPlayerView] AirPlay started — reloading without the rewritten master")
+        reloadHLSItem(height: targetQualityHeight)
     }
 
     // MARK: - Quality preference

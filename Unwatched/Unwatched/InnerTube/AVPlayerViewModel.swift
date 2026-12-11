@@ -22,9 +22,11 @@ final class AVPlayerViewModel: PlayerBackend {
 
     @ObservationIgnored var loadTask: Task<Void, Never>?
     @ObservationIgnored var backgroundQualityUpgradeTask: Task<Void, Never>?
+    @ObservationIgnored var accessLogTask: Task<Void, Never>?
     @ObservationIgnored var endObserverTask: Task<Void, Never>?
     @ObservationIgnored var statusObserverTask: Task<Void, Never>?
     @ObservationIgnored var presentationSizeObserver: NSKeyValueObservation?
+    @ObservationIgnored var externalPlaybackObserver: NSKeyValueObservation?
     @ObservationIgnored var interruptionObserverTask: Task<Void, Never>?
     @ObservationIgnored var rateObserverTask: Task<Void, Never>?
     @ObservationIgnored var timeControlStatusObserver: NSKeyValueObservation?
@@ -248,12 +250,17 @@ final class AVPlayerViewModel: PlayerBackend {
 
         statusObserverTask?.cancel()
         endObserverTask?.cancel()
+        accessLogTask?.cancel()
         loadTask?.cancel()
         backgroundQualityUpgradeTask?.cancel()
         interruptionObserverTask?.cancel()
         rateObserverTask?.cancel()
         cancelStallHandling()
         startTimeObserver()
+
+        externalPlaybackObserver = avPlayer.observe(\.isExternalPlaybackActive, options: [.new]) { [weak self] _, _ in
+            Task { @MainActor [weak self] in self?.handleExternalPlaybackChange() }
+        }
 
         interruptionObserverTask = Task {
             for await interruption in PlayerAudioSession.interruptions {
@@ -512,8 +519,11 @@ final class AVPlayerViewModel: PlayerBackend {
         backgroundQualityUpgradeTask?.cancel()
         statusObserverTask?.cancel()
         endObserverTask?.cancel()
+        accessLogTask?.cancel()
         presentationSizeObserver?.invalidate()
         presentationSizeObserver = nil
+        externalPlaybackObserver?.invalidate()
+        externalPlaybackObserver = nil
         interruptionObserverTask?.cancel()
         rateObserverTask?.cancel()
         backgroundStartTask?.cancel()

@@ -219,7 +219,7 @@ final class AVPlayerPrefetchManager {
     private func probeStream(_ pre: PrefetchResult) {
         warmupProbeFailed = false
         probeTask?.cancel()
-        let url = pre.asset.url
+        let url = HLSMasterLoader.streamURL(of: pre.asset)
         var headers = pre.headers
         if headers["User-Agent"] == nil {
             headers["User-Agent"] = AVPlayerViewModel.userAgent(forStreamURL: url)
@@ -273,7 +273,7 @@ extension AVPlayerPrefetchManager {
         // 1. HLS, in the same client-priority order the playback loop prefers.
         if let hit = results.first(where: { $0.info.hlsURL != nil }), let hlsURL = hit.info.hlsURL {
             let headers = StreamHeaders.hls(forClient: hit.client)
-            let asset = AVURLAsset(url: hlsURL, options: ["AVURLAssetHTTPHeaderFieldsKey": headers])
+            let asset = HLSAsset.make(master: hlsURL, headers: headers)
             Log.player.info("[AVPlayerView] prefetch built asset (HLS/\(hit.client)): \(videoId)")
             return PrefetchResult(videoId: videoId, asset: asset,
                                   playerInfo: hit.info, client: hit.client, headers: headers,

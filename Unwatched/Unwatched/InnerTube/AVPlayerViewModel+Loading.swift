@@ -311,7 +311,7 @@ extension AVPlayerViewModel {
     func tryHLS(videoId: String, info: PlayerInfo, client: String, acceptCutShort: Bool = false) async -> Bool {
         guard let hlsURL = info.hlsURL else { return false }
         let headers = StreamHeaders.hls(forClient: client)
-        let asset = AVURLAsset(url: hlsURL, options: ["AVURLAssetHTTPHeaderFieldsKey": headers])
+        let asset = HLSAsset.make(master: hlsURL, headers: headers)
         let item = AVPlayerItem(asset: asset)
         let qualities = StreamQualityHelper.videoQualities(from: info, muxedOnly: false)
 
@@ -623,10 +623,23 @@ extension AVPlayerViewModel {
     func setupSecondaryObservers(item: AVPlayerItem, videoId: String) {
         presentationSizeObserver?.invalidate()
         presentationSizeObserver = item.observe(\.presentationSize, options: [.initial, .new]) { [weak self] _, change in
-            guard let size = change.newValue, size.width > 0, size.height > 0 else { return }
+            guard let size = change.newValue else { return }
+            Log.player.info("[AVPlayerView] presentationSize \(Int(size.width))x\(Int(size.height))")
+            guard size.width > 0, size.height > 0 else { return }
             Task { @MainActor [weak self] in
                 guard let self, player.video?.youtubeId == videoId else { return }
                 player.handleAspectRatio(size.width / size.height)
+            }
+        }
+        accessLogTask?.cancel()
+        accessLogTask = Task {
+            let entries = NotificationCenter.default.notifications(
+                named: AVPlayerItem.newAccessLogEntryNotification,
+                object: item
+            )
+            for await _ in entries {
+                guard let event = item.accessLog()?.events.last else { continue }
+                Log.player.info("[AVPlayerView] variant \(Int(event.indicatedBitrate / 1000)) kbps")
             }
         }
         endObserverTask?.cancel()

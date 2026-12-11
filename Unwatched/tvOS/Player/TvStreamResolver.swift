@@ -11,7 +11,7 @@ import UnwatchedShared
 /// **HD:** the VISIONOS client is the one client that still returns an HLS manifest for
 /// video-on-demand without a browser session — H.264 up to 1080p, no proof-of-origin token, and the
 /// CDN serves it far faster than realtime. Its master also lists VP9 variants, which
-/// `TvHLSMasterLoader` filters out.
+/// `hdItem` filters out: AVPlayer would pick one and fail.
 ///
 /// **360p fallback:** the app-flavoured clients. Their `preferredStreamURL` is HLS when there is
 /// one (live), otherwise the muxed file, and YouTube only muxes 360p. The HD streams next to it are
@@ -27,12 +27,18 @@ enum TvStreamResolver {
     /// The filtered VISIONOS HLS stream, or nil when that client has none for this video.
     static func hdItem(for youtubeId: String) async -> AVPlayerItem? {
         do {
-            guard let master = try await api.fetchPlayerInfoVisionOS(videoId: youtubeId).hlsURL,
-                  let asset = TvHLSMasterLoader.asset(for: master) else {
+            guard let master = try await api.fetchPlayerInfoVisionOS(videoId: youtubeId).hlsURL else {
                 Log.player.info("VisionOS client returned no HLS for \(youtubeId)")
                 return nil
             }
             Log.player.info("VisionOS client resolved an HD stream for \(youtubeId)")
+            let asset = HLSMasterLoader.asset(for: master) {
+                filterHLSMasterManifest(
+                    $0,
+                    maximumHeight: InnerTubeClients.VisionOS.maximumHLSHeight,
+                    requiredVideoCodec: "avc1"
+                )
+            }
             return AVPlayerItem(asset: asset)
         } catch {
             Log.player.info("VisionOS client failed for \(youtubeId): \(error.localizedDescription)")

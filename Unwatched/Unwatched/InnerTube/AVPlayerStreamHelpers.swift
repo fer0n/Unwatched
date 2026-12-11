@@ -25,6 +25,20 @@ enum StreamHeaders {
     }
 }
 
+enum HLSAsset {
+    /// On iOS the master gains an audio-only variant for the screen off, except while AirPlaying:
+    /// a receiver can't load the rewritten master.
+    static func make(master: URL, headers: [String: String]) -> AVURLAsset {
+        #if os(iOS)
+        let airPlaying = AVAudioSession.sharedInstance().currentRoute.outputs.contains { $0.portType == .airPlay }
+        if !airPlaying {
+            return HLSMasterLoader.asset(for: master, headers: headers, rewrite: addingAudioOnlyVariant)
+        }
+        #endif
+        return AVURLAsset(url: master, options: ["AVURLAssetHTTPHeaderFieldsKey": headers])
+    }
+}
+
 enum StreamQualityHelper {
     static let bitRateCaps: [Int: Double] = [
         2160: 45_000_000,

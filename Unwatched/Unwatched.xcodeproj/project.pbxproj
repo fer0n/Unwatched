@@ -1053,12 +1053,12 @@
 		C1A0D0012F00000000000002 /* VideoListItemMouseHandling.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1A0D0012F00000000000001 /* VideoListItemMouseHandling.swift */; };
 		C1A0D0012F00000000000003 /* VideoListItemMouseHandling.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1A0D0012F00000000000001 /* VideoListItemMouseHandling.swift */; };
 		C1A0DE5B0000000000000001 /* WelcomeBackCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1A0DE5B0000000000000000 /* WelcomeBackCard.swift */; };
-		C1A0DE5C0000000000000001 /* StoreRecoveryCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1A0DE5C0000000000000000 /* StoreRecoveryCard.swift */; };
 		C1A0DE5B0000000000000002 /* WelcomeBackCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1A0DE5B0000000000000000 /* WelcomeBackCard.swift */; };
-		C1A0DE5C0000000000000002 /* StoreRecoveryCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1A0DE5C0000000000000000 /* StoreRecoveryCard.swift */; };
 		C1A0DE5B0000000000000101 /* SyncRequestAlert.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1A0DE5B0000000000000100 /* SyncRequestAlert.swift */; };
-		C1A0DE5D0000000000000101 /* StoreRecoveryNotice.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1A0DE5D0000000000000100 /* StoreRecoveryNotice.swift */; };
 		C1A0DE5B0000000000000102 /* SyncRequestAlert.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1A0DE5B0000000000000100 /* SyncRequestAlert.swift */; };
+		C1A0DE5C0000000000000001 /* StoreRecoveryCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1A0DE5C0000000000000000 /* StoreRecoveryCard.swift */; };
+		C1A0DE5C0000000000000002 /* StoreRecoveryCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1A0DE5C0000000000000000 /* StoreRecoveryCard.swift */; };
+		C1A0DE5D0000000000000101 /* StoreRecoveryNotice.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1A0DE5D0000000000000100 /* StoreRecoveryNotice.swift */; };
 		C1A0DE5D0000000000000102 /* StoreRecoveryNotice.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1A0DE5D0000000000000100 /* StoreRecoveryNotice.swift */; };
 		C1E893C19F656FE3AB824A72 /* YearReviewCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 397B6332C6AA705FFD50871D /* YearReviewCardView.swift */; };
 		C2913A38E9920BF251498E5C /* SubscriptionAutoSkipSetting.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2E2ABCAAC0887D9028AAAD5 /* SubscriptionAutoSkipSetting.swift */; };
@@ -1923,8 +1923,8 @@
 		C1780AB3DD374EE1B755D3EB /* SearchVM+HomeFeed.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SearchVM+HomeFeed.swift"; sourceTree = "<group>"; };
 		C1A0D0012F00000000000001 /* VideoListItemMouseHandling.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoListItemMouseHandling.swift; sourceTree = "<group>"; };
 		C1A0DE5B0000000000000000 /* WelcomeBackCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WelcomeBackCard.swift; sourceTree = "<group>"; };
-		C1A0DE5C0000000000000000 /* StoreRecoveryCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreRecoveryCard.swift; sourceTree = "<group>"; };
 		C1A0DE5B0000000000000100 /* SyncRequestAlert.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncRequestAlert.swift; sourceTree = "<group>"; };
+		C1A0DE5C0000000000000000 /* StoreRecoveryCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreRecoveryCard.swift; sourceTree = "<group>"; };
 		C1A0DE5D0000000000000100 /* StoreRecoveryNotice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreRecoveryNotice.swift; sourceTree = "<group>"; };
 		C204E951FD14DB13363B6401 /* VideoMerge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoMerge.swift; sourceTree = "<group>"; };
 		C43B892740109ED8000D54F2 /* InboxCardTransform.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InboxCardTransform.swift; sourceTree = "<group>"; };
