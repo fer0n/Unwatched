@@ -43,7 +43,9 @@ extension PlayerManager {
               !QueueFilter.all.isTopOfQueue(order: entry.order, context) else {
             return
         }
-        VideoService.insertQueueEntries(videos: [video], modelContext: context)
+        withAnimation {
+            VideoService.insertQueueEntries(videos: [video], modelContext: context)
+        }
     }
 
     @MainActor
