@@ -332,21 +332,25 @@ extension AVPlayerViewModel {
     /// VP9 is excluded (decode failures on some Apple hardware) and H.264 preferred.
     @MainActor
     func playAdaptiveComposition(videoId: String, info: PlayerInfo, client: String) async -> Bool {
-        let videoURL: URL? = {
-            let candidates = info.formats.filter {
+        let cap = targetQualityHeight
+        let videoFormat: VideoFormat? = {
+            let all = info.formats.filter {
                 $0.mimeType.hasPrefix("video/mp4") &&
                     !$0.mimeType.contains(", ") &&
                     !$0.mimeType.contains("vp09") &&
                     $0.url != nil
             }
+            let withinCap = cap > 0 ? all.filter { $0.height <= cap } : all
+            let candidates = withinCap.isEmpty ? all : withinCap
             return candidates.sorted { lhs, rhs in
                 let lH264 = lhs.mimeType.contains("avc1")
                 let rH264 = rhs.mimeType.contains("avc1")
                 if lH264 != rH264 { return lH264 }
                 return (lhs.bitrate ?? 0) > (rhs.bitrate ?? 0)
-            }.first?.url
+            }.first
         }()
-        guard let videoURL, let audioURL = info.bestAdaptiveAudioURL else { return false }
+        guard let videoFormat, let videoURL = videoFormat.url,
+              let audioURL = info.bestAdaptiveAudioURL else { return false }
 
         Log.player.info("[AVPlayerView] adaptive composition starting: \(videoId)")
         let ua = Self.userAgent(forStreamURL: videoURL)
@@ -409,6 +413,9 @@ extension AVPlayerViewModel {
             currentPlayerInfo = info
             isUsingComposition = true
             player.availableVideoQualities = qualities
+            if !qualityPicked {
+                player.reportVideoQuality(StreamQualityHelper.menuHeight(forCap: videoFormat.height, in: qualities))
+            }
             applyTranscriptUrl(from: info, client: client)
             applyAspectRatioFromFormats(info)
             return await attemptItem(item, videoId: videoId)
@@ -569,6 +576,7 @@ extension AVPlayerViewModel {
         statusObserverTask?.cancel()
         setupSecondaryObservers(item: item, videoId: videoId)
         Log.player.info("[AVPlayerView] attemptItem replaceCurrentItem: \(videoId)")
+        applyQualityPreference(to: item, qualities: player.availableVideoQualities)
         installItem(item)
 
         let played: Bool = await withCheckedContinuation { (cont: CheckedContinuation<Bool, Never>) in
@@ -721,6 +729,7 @@ extension AVPlayerViewModel {
             failPlayback(err ?? item.error)
         case .revertToAuto:
             Log.player.info("[AVPlayerView] quality \(player.selectedVideoQuality)p failed — reverting to Auto and retrying: \(videoId)")
+            qualityPicked = true
             player.reportVideoQuality(0)
             reExhaust(videoId: videoId)
         case .retry403Recovery:

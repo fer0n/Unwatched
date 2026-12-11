@@ -27,10 +27,10 @@ extension PlayerTypeSetting {
         }
     }
 
-    /// Second line in the player's type menu, for the trade-off the name alone doesn't tell.
+    /// Second line in the player's type menu, for what the name alone doesn't tell.
     var menuSubtitle: String? {
         switch self {
-        case .native: return String(localized: "playerTypeNativeSubtitle")
+        case .native: return String(localized: "experimental")
         default: return nil
         }
     }

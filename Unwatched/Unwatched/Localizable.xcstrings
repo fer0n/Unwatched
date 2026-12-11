@@ -15107,6 +15107,40 @@
         }
       }
     },
+    "nativeVideoQualityHelper" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Höchste Qualität für den nativen Player. Mobile Daten gelten auch für persönliche Hotspots. Im Player-Menü lässt sich die Qualität für ein einzelnes Video ändern."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The highest quality the native player uses. Mobile data includes personal hotspots. The player menu changes the quality for a single video."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La calidad máxima que usa el reproductor nativo. Los datos móviles incluyen los puntos de acceso personales. En el menú del reproductor puedes cambiar la calidad de un solo video."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La qualité maximale utilisée par le lecteur natif. Les données cellulaires incluent les partages de connexion. Le menu du lecteur permet de changer la qualité d’une seule vidéo."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Najwyższa jakość używana przez natywny odtwarzacz. Dane komórkowe obejmują też hotspoty osobiste. W menu odtwarzacza można zmienić jakość pojedynczego filmu."
+          }
+        }
+      }
+    },
     "never" : {
       "localizations" : {
         "de" : {
@@ -19160,40 +19194,6 @@
         }
       }
     },
-    "playerComparisonHigherQuality" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Höhere Videoqualität"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Higher video quality"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mayor calidad de vídeo"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Qualité vidéo supérieure"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wyższa jakość wideo"
-          }
-        }
-      }
-    },
     "playerComparisonManualQuality" : {
       "localizations" : {
         "de" : {
@@ -19224,6 +19224,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ręczna kontrola jakości"
+          }
+        }
+      }
+    },
+    "playerComparisonNetworkQuality" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qualität für WLAN und mobile Daten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quality for Wi-Fi and mobile data"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calidad para Wi-Fi y datos móviles"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qualité Wi-Fi et données cellulaires"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jakość dla Wi-Fi i danych komórkowych"
           }
         }
       }
@@ -19734,40 +19768,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Odtwarza filmy za pomocą natywnego odtwarzacza systemu. Ta funkcja może zostać usunięta w przyszłej aktualizacji.\n\nOparte na [SmartTube](https://github.com/milika/SmartTubeIOS)"
-          }
-        }
-      }
-    },
-    "playerTypeNativeSubtitle" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Geringere Qualität, bessere Hintergrundwiedergabe"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lower quality, better background playback"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Menor calidad, mejor en segundo plano"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Qualité réduite, mieux en arrière-plan"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Niższa jakość, lepszy w tle"
           }
         }
       }
@@ -33362,6 +33362,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jakość wideo"
+          }
+        }
+      }
+    },
+    "videoQualityCellular" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mobile Daten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mobile Data"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datos móviles"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Données cellulaires"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dane komórkowe"
+          }
+        }
+      }
+    },
+    "videoQualityWifi" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WLAN"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wi-Fi"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wi-Fi"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wi-Fi"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wi-Fi"
           }
         }
       }

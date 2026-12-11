@@ -1,3 +1,5 @@
+import AVFoundation
+import Network
 import UnwatchedShared
 
 enum StreamHeaders {
@@ -51,5 +53,52 @@ enum StreamQualityHelper {
             return (height: height, label: label)
         }
         return [(height: 0, label: String(localized: "qualityAuto"))] + options
+    }
+
+    /// The choices of the Wi-Fi and mobile data quality settings, 0 for automatic.
+    static let preferenceOptions = [0, 2160, 1440, 1080, 720, 480, 360]
+
+    /// The cap the settings ask for on the network in use, 0 for automatic. The setting names the
+    /// short side; YouTube's heights are a portrait video's long side.
+    static func preferredHeight(aspectRatio: Double) -> Int {
+        let key = NetworkCost.isMetered ? Const.nativeQualityCellular : Const.nativeQualityWifi
+        let cap = UserDefaults.standard.integer(forKey: key)
+        guard cap > 0, aspectRatio > 0, aspectRatio < 1 else { return cap }
+        return Int((Double(cap) / aspectRatio).rounded())
+    }
+
+    /// The menu entry a cap of `height` ends up on: the best variant within it, else the smallest.
+    /// Auto when it doesn't limit anything.
+    static func menuHeight(forCap height: Int, in qualities: [(height: Int, label: String)]) -> Int {
+        let heights = qualities.map(\.height).filter { $0 > 0 }
+        guard height > 0, let highest = heights.max(), height < highest else { return 0 }
+        return heights.filter { $0 <= height }.max() ?? heights.min() ?? 0
+    }
+
+    /// Caps an HLS item's variants.
+    static func apply(height: Int, to item: AVPlayerItem) {
+        if height == 0 {
+            item.preferredMaximumResolution = .zero
+            item.preferredPeakBitRate = 0
+        } else {
+            item.preferredMaximumResolution = CGSize(width: Double(height) * 4, height: Double(height))
+            item.preferredPeakBitRate = peakBitRate(for: height)
+        }
+    }
+}
+
+/// Whether the route in use is metered: cellular, a personal hotspot, or Low Data Mode.
+enum NetworkCost {
+    private static let monitor: NWPathMonitor = {
+        let monitor = NWPathMonitor()
+        monitor.start(queue: DispatchQueue(label: "NetworkCost"))
+        return monitor
+    }()
+
+    static func warmUp() { _ = monitor }
+
+    static var isMetered: Bool {
+        let path = monitor.currentPath
+        return path.isExpensive || path.isConstrained
     }
 }

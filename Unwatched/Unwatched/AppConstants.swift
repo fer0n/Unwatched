@@ -84,6 +84,8 @@ extension Const {
         Const.autoAirplayHD: false,
         Const.suggestVideos: false,
         Const.nativePlayerFallback: true,
+        Const.nativeQualityWifi: 0,
+        Const.nativeQualityCellular: 0,
         Const.playBrowserVideosInApp: true,
         Const.copyAppUrl: false,
         Const.surroundingEffect: true,

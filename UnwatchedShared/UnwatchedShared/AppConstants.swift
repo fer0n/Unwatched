@@ -395,6 +395,9 @@ public struct Const {
     public static let markWatchedOnEnded = "markWatchedOnEnded"
     public static let suggestVideos = "suggestVideos"
     public static let nativePlayerFallback = "nativePlayerFallback"
+    /// Native player quality cap (a height, 0 for automatic) on Wi-Fi and on metered networks.
+    public static let nativeQualityWifi = "nativeQualityWifi"
+    public static let nativeQualityCellular = "nativeQualityCellular"
     public static let enableLogging = "enableLogging"
     public static let originalAudio = "originalAudio"
     public static let trimSilence = "trimSilence"

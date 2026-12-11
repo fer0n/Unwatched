@@ -50,6 +50,8 @@ final class AVPlayerViewModel: PlayerBackend {
     @ObservationIgnored private var liveOwners: Set<UUID> = []
     @ObservationIgnored var hasRetriedPlayback = false
     @ObservationIgnored var hasAppliedH264Cap = false
+    /// The user picked a quality in the menu (or a capped one failed): the settings' cap no longer applies.
+    @ObservationIgnored var qualityPicked = false
     @ObservationIgnored var originalAudioLanguage: String?
     @ObservationIgnored var commandsSetUp = false
     @ObservationIgnored var artworkImage: PlatformImage?
@@ -232,6 +234,8 @@ final class AVPlayerViewModel: PlayerBackend {
         lastObservedTime = player.getStartPosition()
         hasRetriedPlayback = false
         hasAppliedH264Cap = false
+        qualityPicked = false
+        NetworkCost.warmUp()
         loadError = nil
         seekAnchor.time = nil
         originalAudioLanguage = nil
@@ -463,6 +467,7 @@ final class AVPlayerViewModel: PlayerBackend {
         cutShortFallback = nil
         hasRetriedPlayback = false
         hasAppliedH264Cap = false
+        qualityPicked = false
         player.isLoading = Date()
         loadTask?.cancel()
         loadTask = Task { await self.fetchAndPlay(videoId: videoId) }

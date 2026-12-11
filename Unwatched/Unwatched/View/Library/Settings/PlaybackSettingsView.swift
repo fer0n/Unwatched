@@ -20,6 +20,8 @@ struct PlaybackSettingsView: View {
     @AppStorage(Const.playerType) var playerType: PlayerTypeSetting = .youtubeEmbedded
     @AppStorage(Const.preferPlayerType) var preferPlayerType: Bool = false
     @AppStorage(Const.nativePlayerFallback) var nativePlayerFallback: Bool = true
+    @AppStorage(Const.nativeQualityWifi) var nativeQualityWifi: Int = 0
+    @AppStorage(Const.nativeQualityCellular) var nativeQualityCellular: Int = 0
     @Environment(PlayerManager.self) var player
 
     var body: some View {
@@ -55,6 +57,11 @@ struct PlaybackSettingsView: View {
                     MediaSuggestionService.refreshSuggestions()
                 }
                 #endif
+
+                MySection("videoQuality", footer: "nativeVideoQualityHelper") {
+                    qualityPicker("videoQualityWifi", selection: $nativeQualityWifi)
+                    qualityPicker("videoQualityCellular", selection: $nativeQualityCellular)
+                }
 
                 if Device.supportsFullscreenControls {
                     MySection(footer: "showFullscreenControlsHelper") {
@@ -140,6 +147,22 @@ struct PlaybackSettingsView: View {
             }
             .myNavigationTitle("playback")
         }
+    }
+
+    func qualityPicker(_ title: LocalizedStringKey, selection: Binding<Int>) -> some View {
+        Picker(title, selection: selection) {
+            ForEach(StreamQualityHelper.preferenceOptions, id: \.self) { height in
+                Group {
+                    if height == 0 {
+                        Text("qualityAuto")
+                    } else {
+                        Text(verbatim: "\(height)p")
+                    }
+                }
+                .tag(height)
+            }
+        }
+        .pickerStyle(.menu)
     }
 }
 

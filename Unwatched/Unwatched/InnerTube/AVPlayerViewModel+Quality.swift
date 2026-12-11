@@ -27,6 +27,7 @@ extension AVPlayerViewModel {
 
     @MainActor
     func handleQualityChange(height: Int) {
+        qualityPicked = true
         if isUsingComposition, let info = currentPlayerInfo {
             let savedTime = resumePosition
             loadTask?.cancel()
@@ -40,25 +41,33 @@ extension AVPlayerViewModel {
             let asset = AVURLAsset(url: hlsURL,
                                    options: ["AVURLAssetHTTPHeaderFieldsKey": currentHLSHeaders])
             let item = AVPlayerItem(asset: asset)
-            if height == 0 {
-                item.preferredMaximumResolution = .zero
-                item.preferredPeakBitRate = 0
-            } else {
-                item.preferredMaximumResolution = CGSize(width: Double(height) * 4, height: Double(height))
-                item.preferredPeakBitRate = StreamQualityHelper.peakBitRate(for: height)
-            }
+            StreamQualityHelper.apply(height: height, to: item)
             if savedTime > 1 { pendingSeekToTime = savedTime }
             startObservingItem(item, videoId: player.video?.youtubeId ?? "")
             installItem(item)
         } else {
             guard let item = avPlayer.currentItem else { return }
-            if height == 0 {
-                item.preferredMaximumResolution = .zero
-                item.preferredPeakBitRate = 0
-            } else {
-                item.preferredMaximumResolution = CGSize(width: Double(height) * 4, height: Double(height))
-                item.preferredPeakBitRate = StreamQualityHelper.peakBitRate(for: height)
-            }
+            StreamQualityHelper.apply(height: height, to: item)
+        }
+    }
+
+    // MARK: - Quality preference
+
+    @MainActor
+    var targetQualityHeight: Int {
+        qualityPicked
+            ? player.selectedVideoQuality
+            : StreamQualityHelper.preferredHeight(aspectRatio: player.videoAspectRatio)
+    }
+
+    /// Caps a new item at `targetQualityHeight` and shows where that lands in the quality menu.
+    /// A composition plays one fixed stream and reports it itself.
+    @MainActor
+    func applyQualityPreference(to item: AVPlayerItem, qualities: [(height: Int, label: String)]) {
+        let height = targetQualityHeight
+        StreamQualityHelper.apply(height: height, to: item)
+        if !qualityPicked && !isUsingComposition {
+            player.reportVideoQuality(StreamQualityHelper.menuHeight(forCap: height, in: qualities))
         }
     }
 
