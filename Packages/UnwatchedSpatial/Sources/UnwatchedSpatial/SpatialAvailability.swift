@@ -1,5 +1,8 @@
 import Foundation
 import UnwatchedStereoCore
+#if os(visionOS)
+import UnwatchedStereoPipeline
+#endif
 
 /// What a video offers beyond 2D, read from its raw VISIONOS player response.
 public enum SpatialAvailability: Sendable, Equatable {
@@ -31,9 +34,19 @@ public enum SpatialAvailability: Sendable, Equatable {
         }
     }
 
+    /// Only streams this device decodes in real time count: a 3D video it can't play stays 2D,
+    /// rather than offering 3D that falls back at once.
+    private static var budget: StereoDecodeBudget {
+        #if os(visionOS)
+        .leanPipeline
+        #else
+        .unlimited
+        #endif
+    }
+
     private static func offers(_ kind: StereoContentKind, _ catalog: StereoStreamCatalog) -> Bool {
         do {
-            return try !catalog.plans(for: kind).isEmpty
+            return try !catalog.plans(for: kind, budget: budget).isEmpty
         } catch {
             return false
         }

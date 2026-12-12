@@ -55,7 +55,8 @@ public final class StereoPlaybackSession {
                 await self.tryRemainingCandidates(at: position, token: token)
             } catch {
                 guard self.isCurrent(token) else { return }
-                self.failTerminal(String(reflecting: error as? StereoProbeError ?? .noPlayableStereo))
+                // a failed fetch says so, rather than passing for a video without playable 3D
+                self.failTerminal(error is StereoProbeError ? String(reflecting: error) : "\(error)")
             }
         }
         loadTask = task
