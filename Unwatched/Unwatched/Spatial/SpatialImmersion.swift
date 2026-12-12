@@ -85,6 +85,37 @@ private struct SpatialImmersiveContent: View {
     }
 }
 
+extension View {
+    /// The main window's glass, drawn by the app (the window is `.plain`): while the immersive space
+    /// is open, the window disappears with its glass and bar, and stays where it was with all its
+    /// state. visionOS can't hide a window otherwise.
+    func spatialWindowBackground() -> some View {
+        modifier(SpatialWindowBackground())
+    }
+}
+
+private struct SpatialWindowBackground: ViewModifier {
+    @State private var immersion = SpatialImmersion.shared
+
+    func body(content: Content) -> some View {
+        let hidden = immersion.isOpen
+        content
+            .opacity(hidden ? 0 : 1)
+            .allowsHitTesting(!hidden)
+            .glassBackgroundEffect(displayMode: hidden ? .never : .always)
+            .persistentSystemOverlays(hidden ? .hidden : .automatic)
+    }
+}
+
+/// Hides the tab bar while the immersive space is open (`View.spatialHidesTabBar`).
+struct SpatialTabBarVisibility: ViewModifier {
+    @State private var immersion = SpatialImmersion.shared
+
+    func body(content: Content) -> some View {
+        content.toolbarVisibility(immersion.isOpen ? .hidden : .automatic, for: .tabBar)
+    }
+}
+
 /// The player window's controls, in the immersive space: they need what the window gives them.
 private struct ImmersiveControls: View {
     @Environment(\.colorScheme) private var colorScheme

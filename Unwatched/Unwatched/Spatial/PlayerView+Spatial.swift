@@ -28,6 +28,18 @@ extension View {
     }
 }
 
+extension View {
+    /// visionOS: the tab bar, an ornament of its own outside the window's content, disappears with
+    /// the window while the immersive space is open. Only a tab's own content can hide it.
+    func spatialHidesTabBar() -> some View {
+        #if os(visionOS)
+        modifier(SpatialTabBarVisibility())
+        #else
+        self
+        #endif
+    }
+}
+
 #if os(visionOS)
 private struct SpatialVideoSupport: ViewModifier {
     @Environment(PlayerManager.self) var player

@@ -63,10 +63,13 @@ struct UnwatchedApp: App {
             // with the immersive space the app supports several scenes: keep links in this window
             .handlesExternalEvents(preferring: ["*"], allowing: ["*"])
             .frame(minWidth: 900, minHeight: 500)
+            .spatialWindowBackground()
             #endif
         }
         #if os(visionOS)
         .windowResizability(.contentSize)
+        // the window draws its own glass, so that it can disappear in the immersive space
+        .windowStyle(.plain)
         #endif
         .commands {
             PlayerCommands()

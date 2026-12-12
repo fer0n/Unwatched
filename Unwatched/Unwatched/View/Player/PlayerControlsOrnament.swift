@@ -19,7 +19,8 @@ struct PlayerControlsOrnamentModifier: ViewModifier {
         content
             #if os(visionOS)
             .ornament(
-                visibility: showControls ? .visible : .hidden,
+                // in the immersive space the controls are there instead
+                visibility: showControls && !SpatialImmersion.shared.isOpen ? .visible : .hidden,
                 attachmentAnchor: .scene(.bottom)
             ) {
                 PlayerControlsOrnament()

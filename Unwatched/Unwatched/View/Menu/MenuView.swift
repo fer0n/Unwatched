@@ -60,18 +60,21 @@ struct MenuView: View {
             }) {
                 Tab(value: NavigationTab.queue) {
                     QueueTabItemView()
+                        .spatialHidesTabBar()
                 } label: {
                     QueueTabLabel()
                 }
 
                 Tab(value: NavigationTab.inbox) {
                     InboxTabItemView()
+                        .spatialHidesTabBar()
                 } label: {
                     InboxTabLabel()
                 }
 
                 Tab(value: NavigationTab.library) {
                     LibraryView()
+                        .spatialHidesTabBar()
                 } label: {
                     MenuTabLabel(image: Image(systemName: "books.vertical"), tag: .library)
                 }
@@ -79,10 +82,12 @@ struct MenuView: View {
                 if let searchRole {
                     Tab(value: NavigationTab.search, role: searchRole) {
                         SearchView()
+                            .spatialHidesTabBar()
                     }
                 } else {
                     Tab(value: NavigationTab.search) {
                         SearchView()
+                            .spatialHidesTabBar()
                     } label: {
                         MenuTabLabel(image: Image(systemName: "magnifyingglass"), tag: .search)
                     }
