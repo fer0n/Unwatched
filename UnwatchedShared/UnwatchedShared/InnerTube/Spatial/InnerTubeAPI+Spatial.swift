@@ -12,8 +12,23 @@ extension InnerTubeAPI {
     ///
     /// The same request as `fetchPlayerInfoVisionOS`, kept out of `Core/` so that file stays as
     /// upstream has it. The data holds stream URLs that expire after hours: never log it.
+    ///
+    /// The visitor ID from the watch page holds for other videos too: the page (about 2 MB) is
+    /// loaded once, and again only when YouTube turns the request down.
     public func fetchRawPlayerResponseVisionOS(videoId: String) async throws -> Data {
-        await seedVisionOSSession(videoId: videoId)
+        let hadSession = visitorData != nil
+        if !hadSession {
+            await seedVisionOSSession(videoId: videoId)
+        }
+        var response = try await requestVisionOSPlayer(videoId: videoId)
+        if hadSession, Self.playabilityStatus(of: response) != "OK" {
+            await seedVisionOSSession(videoId: videoId)
+            response = try await requestVisionOSPlayer(videoId: videoId)
+        }
+        return try JSONSerialization.data(withJSONObject: response)
+    }
+
+    private func requestVisionOSPlayer(videoId: String) async throws -> [String: Any] {
         try Task.checkCancellation()
         var clientFields = (visionOSClientContext["client"] as? [String: Any]) ?? [:]
         if let visitorData { clientFields["visitorData"] = visitorData }
@@ -26,6 +41,10 @@ extension InnerTubeAPI {
         ]
         let response = try await postVisionOS(body: body)
         try Task.checkCancellation()
-        return try JSONSerialization.data(withJSONObject: response)
+        return response
+    }
+
+    private static func playabilityStatus(of response: [String: Any]) -> String? {
+        (response["playabilityStatus"] as? [String: Any])?["status"] as? String
     }
 }
