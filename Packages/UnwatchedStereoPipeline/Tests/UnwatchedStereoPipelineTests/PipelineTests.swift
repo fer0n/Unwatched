@@ -414,6 +414,22 @@ struct EngineTests {
         #expect(abs((times.first ?? -1) - firstPicture) < 0.001)
     }
 
+    @Test(.timeLimit(.minutes(1)))
+    func playsAtDoubleSpeed() async throws {
+        let engine = try await preparedEngine(.h264)
+        defer { engine.shutdown() }
+        try await engine.start(at: 0)
+        let clock = ContinuousClock()
+        let started = clock.now
+        engine.setRate(2, at: 0)
+        while !engine.statistics.ended || engine.currentTime < engine.statistics.lastEnd - 0.05 {
+            try await Task.sleep(for: .milliseconds(50))
+        }
+        // 3 s of media
+        #expect(started.duration(to: clock.now) < .seconds(2.5))
+        #expect(engine.statistics.frames == 90)
+    }
+
     @Test(.timeLimit(.minutes(1)), arguments: Fixture.playableCodecs)
     func seekingSkipsTheFramesBeforeTheTarget(codec: StereoCodec) async throws {
         let engine = try await preparedEngine(codec)

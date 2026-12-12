@@ -30,6 +30,15 @@ public final class LeanStereoPlayer: ObservableObject {
     @Published public private(set) var layout: ImmersiveLayout?
     public var playbackRequested: Bool { wantsPlayback }
     public private(set) var decoderName = ""
+    /// Speed while playing, pitch kept. Above 1 the decoder has to keep ahead by the same factor;
+    /// where it can't (software AV1 near its budget) frames arrive late, the clock doesn't wait.
+    public var rate: Float = 1 {
+        didSet {
+            guard rate != oldValue, let engine, wantsPlayback, !isOpening, !isInterrupted, !hasEnded,
+                  seekTask == nil, bindings > 0 else { return }
+            engine.setRate(rate)
+        }
+    }
 
     private var engine: LeanStereoEngine?
     private var boundRenderer: AVSampleBufferVideoRenderer?
@@ -97,7 +106,7 @@ public final class LeanStereoPlayer: ObservableObject {
             }
             try await engine.start(at: startAt)
             try checkCurrent(token)
-            engine.setRate(wantsPlayback && !isInterrupted ? 1 : 0, at: startAt)
+            engine.setRate(wantsPlayback && !isInterrupted ? rate : 0, at: startAt)
             isOpening = false
             startMonitor(token: token)
             return true
@@ -115,7 +124,7 @@ public final class LeanStereoPlayer: ObservableObject {
     public func play() {
         wantsPlayback = true
         guard let engine, !isOpening, !isInterrupted, !hasEnded, seekTask == nil else { return }
-        engine.setRate(1)
+        engine.setRate(rate)
     }
 
     public func pause() {
@@ -134,7 +143,7 @@ public final class LeanStereoPlayer: ObservableObject {
             do {
                 try await engine.seek(to: seconds)
                 guard let self, token == self.generation, !Task.isCancelled else { return }
-                engine.setRate(self.wantsPlayback && !self.isInterrupted ? 1 : 0, at: seconds)
+                engine.setRate(self.wantsPlayback && !self.isInterrupted ? self.rate : 0, at: seconds)
                 self.seekTask = nil
             } catch is CancellationError {
             } catch {
@@ -173,7 +182,7 @@ public final class LeanStereoPlayer: ObservableObject {
         let isHandover = boundRenderer === renderer && !isOpening
         bindings += 1
         boundRenderer = renderer
-        if resumes, wantsPlayback, !isOpening, !isInterrupted, !hasEnded, seekTask == nil { engine?.setRate(1) }
+        if resumes, wantsPlayback, !isOpening, !isInterrupted, !hasEnded, seekTask == nil { engine?.setRate(rate) }
         if isHandover { restartVideoAfterHandover() }
     }
 

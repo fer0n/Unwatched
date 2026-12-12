@@ -50,6 +50,8 @@ final class LeanStereoEngine: @unchecked Sendable {
         synchronizer.addRenderer(videoRenderer)
         synchronizer.addRenderer(audioRenderer)
         synchronizer.setRate(0, time: .zero)
+        // Speech at other speeds without a pitch shift, as Unwatched's other engines play it.
+        audioRenderer.audioTimePitchAlgorithm = .timeDomain
     }
 
     var statistics: Statistics {
