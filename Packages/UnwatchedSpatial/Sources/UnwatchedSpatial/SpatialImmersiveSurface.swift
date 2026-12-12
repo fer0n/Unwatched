@@ -106,7 +106,10 @@ private struct SurroundingMesh: View {
     let mesh: ProjectionMesh
     let packing: StereoPacking?
     let onPresentationTimeout: () -> Void
-    @State private var anchor = AnchorEntity(.head, trackingMode: .once)
+    /// In the immersive space's own coordinates: level, and its front is the system's, the one
+    /// the sound is anchored to (`.front`) and that recentering moves. Anchored to the head
+    /// instead, the video's front was wherever the eyes pointed on entering, tilt included.
+    @State private var anchor = Entity()
     @State private var cover = ProjectionMeshEntity.cover(radius: Self.radius * 0.9)
     @State private var controller: VideoPlaybackController?
     @State private var gate = StereoPresentationGate()
@@ -115,13 +118,15 @@ private struct SurroundingMesh: View {
 
     /// Far enough that the room never cuts into it; the picture is at infinity either way.
     private static let radius: Float = 20
+    /// The centre, at about the eyes' height: the space's origin is on the floor. Off by a few
+    /// decimetres at 20 m, the horizon moves by less than a degree.
+    private static let eyeHeight: Float = 1.4
 
     var body: some View {
         RealityView { content in
             // the window's surface had the renderer: a fresh one replaces this view
             guard await player.claimVideoRenderer(renderer) else { return }
-            // centred on the head once, at the start: turning the head looks around, it doesn't
-            // drag the video along
+            anchor.position = [0, Self.eyeHeight, 0]
             if let (entity, controller) = try? ProjectionMeshEntity.make(mesh, renderer: renderer, packing: packing) {
                 entity.scale = SIMD3(repeating: Self.radius)
                 anchor.addChild(entity)

@@ -19,9 +19,11 @@ platform; everything but `SpatialAvailability` is visionOS-only.
   picture flashes in both eyes at the start. The renderer has to be bound before the pipeline
   delivers samples, so the surface is never hidden, only covered. After 30 s it gives up
   (`onPresentationTimeout`).
-- `SpatialImmersiveSurface`: the projection mesh 20 m around the head, for the app's immersive
-  space, with a black sphere inside as the cover. One renderer feeds one surface: the window
-  shows black while the space is open (`SpatialPlaybackSurface(isShownImmersive:)`).
+- `SpatialImmersiveSurface`: the projection mesh 20 m around the viewer, for the app's immersive
+  space, in its own coordinates (level, facing the system's front, which the app anchors the sound
+  to and recentering moves), with a black sphere inside as the cover. One renderer feeds one
+  surface: the window shows black while the space is open
+  (`SpatialPlaybackSurface(isShownImmersive:)`).
   AVFoundation throws when a `VideoMaterial` takes a renderer that has already been fed, so every
   surface claims its renderer first (`LeanStereoPlayer.claimVideoRenderer`): at the switch
   between window and space the pipeline puts in a fresh renderer and feeds it from where it was.
