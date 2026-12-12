@@ -1,0 +1,1350 @@
+{
+ "playabilityStatus": {
+  "status": "OK"
+ },
+ "videoDetails": {
+  "videoId": "sPyAQQklc1s",
+  "title": "Lions 360\u00b0 | National Geographic",
+  "lengthSeconds": "271"
+ },
+ "streamingData": {
+  "adaptiveFormats": [
+   {
+    "itag": 313,
+    "mimeType": "video/webm; codecs=\"vp9\"",
+    "width": 3840,
+    "height": 1920,
+    "fps": 30,
+    "bitrate": 15844845,
+    "projectionType": "MESH",
+    "initRange": {
+     "start": "0",
+     "end": "2730"
+    },
+    "indexRange": {
+     "start": "2731",
+     "end": "3564"
+    },
+    "url": "https://rr1---sn-fixture.googlevideo.com/videoplayback?id=sPyAQQklc1s&itag=313"
+   },
+   {
+    "itag": 401,
+    "mimeType": "video/mp4; codecs=\"av01.0.12M.08\"",
+    "width": 3840,
+    "height": 1920,
+    "fps": 30,
+    "bitrate": 14231431,
+    "projectionType": "MESH",
+    "initRange": {
+     "start": "0",
+     "end": "3264"
+    },
+    "indexRange": {
+     "start": "3265",
+     "end": "3860"
+    },
+    "url": "https://rr1---sn-fixture.googlevideo.com/videoplayback?id=sPyAQQklc1s&itag=401"
+   },
+   {
+    "itag": 271,
+    "mimeType": "video/webm; codecs=\"vp9\"",
+    "width": 2560,
+    "height": 1440,
+    "fps": 30,
+    "bitrate": 9007604,
+    "projectionType": "MESH",
+    "initRange": {
+     "start": "0",
+     "end": "2736"
+    },
+    "indexRange": {
+     "start": "2737",
+     "end": "3568"
+    },
+    "url": "https://rr1---sn-fixture.googlevideo.com/videoplayback?id=sPyAQQklc1s&itag=271"
+   },
+   {
+    "itag": 400,
+    "mimeType": "video/mp4; codecs=\"av01.0.12M.08\"",
+    "width": 2560,
+    "height": 1440,
+    "fps": 30,
+    "bitrate": 8547389,
+    "projectionType": "MESH",
+    "initRange": {
+     "start": "0",
+     "end": "3271"
+    },
+    "indexRange": {
+     "start": "3272",
+     "end": "3867"
+    },
+    "url": "https://rr1---sn-fixture.googlevideo.com/videoplayback?id=sPyAQQklc1s&itag=400"
+   },
+   {
+    "itag": 137,
+    "mimeType": "video/mp4; codecs=\"avc1.640028\"",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "bitrate": 4334395,
+    "projectionType": "MESH",
+    "initRange": {
+     "start": "0",
+     "end": "3305"
+    },
+    "indexRange": {
+     "start": "3306",
+     "end": "3901"
+    },
+    "url": "https://rr1---sn-fixture.googlevideo.com/videoplayback?id=sPyAQQklc1s&itag=137"
+   },
+   {
+    "itag": 248,
+    "mimeType": "video/webm; codecs=\"vp9\"",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "bitrate": 2728625,
+    "projectionType": "MESH",
+    "initRange": {
+     "start": "0",
+     "end": "2730"
+    },
+    "indexRange": {
+     "start": "2731",
+     "end": "3554"
+    },
+    "url": "https://rr1---sn-fixture.googlevideo.com/videoplayback?id=sPyAQQklc1s&itag=248"
+   },
+   {
+    "itag": 399,
+    "mimeType": "video/mp4; codecs=\"av01.0.08M.08\"",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "bitrate": 2688275,
+    "projectionType": "MESH",
+    "initRange": {
+     "start": "0",
+     "end": "3264"
+    },
+    "indexRange": {
+     "start": "3265",
+     "end": "3860"
+    },
+    "url": "https://rr1---sn-fixture.googlevideo.com/videoplayback?id=sPyAQQklc1s&itag=399"
+   },
+   {
+    "itag": 136,
+    "mimeType": "video/mp4; codecs=\"avc1.4D401F\"",
+    "width": 1280,
+    "height": 720,
+    "fps": 30,
+    "bitrate": 1052152,
+    "projectionType": "MESH",
+    "initRange": {
+     "start": "0",
+     "end": "3310"
+    },
+    "indexRange": {
+     "start": "3311",
+     "end": "3906"
+    },
+    "url": "https://rr1---sn-fixture.googlevideo.com/videoplayback?id=sPyAQQklc1s&itag=136"
+   },
+   {
+    "itag": 247,
+    "mimeType": "video/webm; codecs=\"vp9\"",
+    "width": 1280,
+    "height": 720,
+    "fps": 30,
+    "bitrate": 1516205,
+    "projectionType": "MESH",
+    "initRange": {
+     "start": "0",
+     "end": "2737"
+    },
+    "indexRange": {
+     "start": "2738",
+     "end": "3550"
+    },
+    "url": "https://rr1---sn-fixture.googlevideo.com/videoplayback?id=sPyAQQklc1s&itag=247"
+   },
+   {
+    "itag": 398,
+    "mimeType": "video/mp4; codecs=\"av01.0.05M.08\"",
+    "width": 1280,
+    "height": 720,
+    "fps": 30,
+    "bitrate": 1207063,
+    "projectionType": "MESH",
+    "initRange": {
+     "start": "0",
+     "end": "3271"
+    },
+    "indexRange": {
+     "start": "3272",
+     "end": "3867"
+    },
+    "url": "https://rr1---sn-fixture.googlevideo.com/videoplayback?id=sPyAQQklc1s&itag=398"
+   },
+   {
+    "itag": 135,
+    "mimeType": "video/mp4; codecs=\"avc1.4D401F\"",
+    "width": 852,
+    "height": 480,
+    "fps": 30,
+    "bitrate": 553658,
+    "projectionType": "MESH",
+    "initRange": {
+     "start": "0",
+     "end": "3308"
+    },
+    "indexRange": {
+     "start": "3309",
+     "end": "3904"
+    },
+    "url": "https://rr1---sn-fixture.googlevideo.com/videoplayback?id=sPyAQQklc1s&itag=135"
+   },
+   {
+    "itag": 244,
+    "mimeType": "video/webm; codecs=\"vp9\"",
+    "width": 852,
+    "height": 480,
+    "fps": 30,
+    "bitrate": 765503,
+    "projectionType": "MESH",
+    "initRange": {
+     "start": "0",
+     "end": "2735"
+    },
+    "indexRange": {
+     "start": "2736",
+     "end": "3524"
+    },
+    "url": "https://rr1---sn-fixture.googlevideo.com/videoplayback?id=sPyAQQklc1s&itag=244"
+   },
+   {
+    "itag": 397,
+    "mimeType": "video/mp4; codecs=\"av01.0.04M.08\"",
+    "width": 852,
+    "height": 480,
+    "fps": 30,
+    "bitrate": 535030,
+    "projectionType": "MESH",
+    "initRange": {
+     "start": "0",
+     "end": "3269"
+    },
+    "indexRange": {
+     "start": "3270",
+     "end": "3865"
+    },
+    "url": "https://rr1---sn-fixture.googlevideo.com/videoplayback?id=sPyAQQklc1s&itag=397"
+   },
+   {
+    "itag": 134,
+    "mimeType": "video/mp4; codecs=\"avc1.4D401E\"",
+    "width": 640,
+    "height": 360,
+    "fps": 30,
+    "bitrate": 303015,
+    "projectionType": "MESH",
+    "initRange": {
+     "start": "0",
+     "end": "3302"
+    },
+    "indexRange": {
+     "start": "3303",
+     "end": "3898"
+    },
+    "url": "https://rr1---sn-fixture.googlevideo.com/videoplayback?id=sPyAQQklc1s&itag=134"
+   },
+   {
+    "itag": 243,
+    "mimeType": "video/webm; codecs=\"vp9\"",
+    "width": 640,
+    "height": 360,
+    "fps": 30,
+    "bitrate": 400388,
+    "projectionType": "MESH",
+    "initRange": {
+     "start": "0",
+     "end": "2729"
+    },
+    "indexRange": {
+     "start": "2730",
+     "end": "3518"
+    },
+    "url": "https://rr1---sn-fixture.googlevideo.com/videoplayback?id=sPyAQQklc1s&itag=243"
+   },
+   {
+    "itag": 396,
+    "mimeType": "video/mp4; codecs=\"av01.0.01M.08\"",
+    "width": 640,
+    "height": 360,
+    "fps": 30,
+    "bitrate": 290769,
+    "projectionType": "MESH",
+    "initRange": {
+     "start": "0",
+     "end": "3263"
+    },
+    "indexRange": {
+     "start": "3264",
+     "end": "3859"
+    },
+    "url": "https://rr1---sn-fixture.googlevideo.com/videoplayback?id=sPyAQQklc1s&itag=396"
+   },
+   {
+    "itag": 133,
+    "mimeType": "video/mp4; codecs=\"avc1.4D4015\"",
+    "width": 424,
+    "height": 240,
+    "fps": 30,
+    "bitrate": 134492,
+    "projectionType": "MESH",
+    "initRange": {
+     "start": "0",
+     "end": "3295"
+    },
+    "indexRange": {
+     "start": "3296",
+     "end": "3891"
+    },
+    "url": "https://rr1---sn-fixture.googlevideo.com/videoplayback?id=sPyAQQklc1s&itag=133"
+   },
+   {
+    "itag": 242,
+    "mimeType": "video/webm; codecs=\"vp9\"",
+    "width": 424,
+    "height": 240,
+    "fps": 30,
+    "bitrate": 201781,
+    "projectionType": "MESH",
+    "initRange": {
+     "start": "0",
+     "end": "2721"
+    },
+    "indexRange": {
+     "start": "2722",
+     "end": "3509"
+    },
+    "url": "https://rr1---sn-fixture.googlevideo.com/videoplayback?id=sPyAQQklc1s&itag=242"
+   },
+   {
+    "itag": 395,
+    "mimeType": "video/mp4; codecs=\"av01.0.00M.08\"",
+    "width": 424,
+    "height": 240,
+    "fps": 30,
+    "bitrate": 129171,
+    "projectionType": "MESH",
+    "initRange": {
+     "start": "0",
+     "end": "3256"
+    },
+    "indexRange": {
+     "start": "3257",
+     "end": "3852"
+    },
+    "url": "https://rr1---sn-fixture.googlevideo.com/videoplayback?id=sPyAQQklc1s&itag=395"
+   },
+   {
+    "itag": 160,
+    "mimeType": "video/mp4; codecs=\"avc1.4D400C\"",
+    "width": 256,
+    "height": 144,
+    "fps": 30,
+    "bitrate": 63508,
+    "projectionType": "MESH",
+    "initRange": {
+     "start": "0",
+     "end": "3287"
+    },
+    "indexRange": {
+     "start": "3288",
+     "end": "3883"
+    },
+    "url": "https://rr1---sn-fixture.googlevideo.com/videoplayback?id=sPyAQQklc1s&itag=160"
+   },
+   {
+    "itag": 278,
+    "mimeType": "video/webm; codecs=\"vp9\"",
+    "width": 256,
+    "height": 144,
+    "fps": 30,
+    "bitrate": 96668,
+    "projectionType": "MESH",
+    "initRange": {
+     "start": "0",
+     "end": "2713"
+    },
+    "indexRange": {
+     "start": "2714",
+     "end": "3501"
+    },
+    "url": "https://rr1---sn-fixture.googlevideo.com/videoplayback?id=sPyAQQklc1s&itag=278"
+   },
+   {
+    "itag": 394,
+    "mimeType": "video/mp4; codecs=\"av01.0.00M.08\"",
+    "width": 256,
+    "height": 144,
+    "fps": 30,
+    "bitrate": 79398,
+    "projectionType": "MESH",
+    "initRange": {
+     "start": "0",
+     "end": "3249"
+    },
+    "indexRange": {
+     "start": "3250",
+     "end": "3845"
+    },
+    "url": "https://rr1---sn-fixture.googlevideo.com/videoplayback?id=sPyAQQklc1s&itag=394"
+   },
+   {
+    "itag": 139,
+    "mimeType": "audio/mp4; codecs=\"mp4a.40.5\"",
+    "bitrate": 50059,
+    "projectionType": "RECTANGULAR",
+    "initRange": {
+     "start": "0",
+     "end": "731"
+    },
+    "indexRange": {
+     "start": "732",
+     "end": "1099"
+    },
+    "audioTrack": {
+     "displayName": "German (DE)",
+     "id": "de-DE.10",
+     "audioIsDefault": false,
+     "isAutoDubbed": true
+    },
+    "url": "https://rr1---sn-fixture.googlevideo.com/videoplayback?id=sPyAQQklc1s&itag=139"
+   },
+   {
+    "itag": 139,
+    "mimeType": "audio/mp4; codecs=\"mp4a.40.5\"",
+    "bitrate": 50298,
+    "projectionType": "RECTANGULAR",
+    "initRange": {
+     "start": "0",
+     "end": "731"
+    },
+    "indexRange": {
+     "start": "732",
+     "end": "1099"
+    },
+    "audioTrack": {
+     "displayName": "Spanish (US)",
+     "id": "es-US.10",
+     "audioIsDefault": false,
+     "isAutoDubbed": true
+    },
+    "url": "https://rr1---sn-fixture.googlevideo.com/videoplayback?id=sPyAQQklc1s&itag=139"
+   },
+   {
+    "itag": 139,
+    "mimeType": "audio/mp4; codecs=\"mp4a.40.5\"",
+    "bitrate": 50184,
+    "projectionType": "RECTANGULAR",
+    "initRange": {
+     "start": "0",
+     "end": "731"
+    },
+    "indexRange": {
+     "start": "732",
+     "end": "1099"
+    },
+    "audioTrack": {
+     "displayName": "French (FR)",
+     "id": "fr-FR.10",
+     "audioIsDefault": false,
+     "isAutoDubbed": true
+    },
+    "url": "https://rr1---sn-fixture.googlevideo.com/videoplayback?id=sPyAQQklc1s&itag=139"
+   },
+   {
+    "itag": 139,
+    "mimeType": "audio/mp4; codecs=\"mp4a.40.5\"",
+    "bitrate": 50167,
+    "projectionType": "RECTANGULAR",
+    "initRange": {
+     "start": "0",
+     "end": "731"
+    },
+    "indexRange": {
+     "start": "732",
+     "end": "1099"
+    },
+    "audioTrack": {
+     "displayName": "Hindi",
+     "id": "hi.10",
+     "audioIsDefault": false,
+     "isAutoDubbed": true
+    },
+    "url": "https://rr1---sn-fixture.googlevideo.com/videoplayback?id=sPyAQQklc1s&itag=139"
+   },
+   {
+    "itag": 139,
+    "mimeType": "audio/mp4; codecs=\"mp4a.40.5\"",
+    "bitrate": 50096,
+    "projectionType": "RECTANGULAR",
+    "initRange": {
+     "start": "0",
+     "end": "731"
+    },
+    "indexRange": {
+     "start": "732",
+     "end": "1099"
+    },
+    "audioTrack": {
+     "displayName": "Indonesian",
+     "id": "id.10",
+     "audioIsDefault": false,
+     "isAutoDubbed": true
+    },
+    "url": "https://rr1---sn-fixture.googlevideo.com/videoplayback?id=sPyAQQklc1s&itag=139"
+   },
+   {
+    "itag": 139,
+    "mimeType": "audio/mp4; codecs=\"mp4a.40.5\"",
+    "bitrate": 50254,
+    "projectionType": "RECTANGULAR",
+    "initRange": {
+     "start": "0",
+     "end": "731"
+    },
+    "indexRange": {
+     "start": "732",
+     "end": "1099"
+    },
+    "audioTrack": {
+     "displayName": "Italian",
+     "id": "it.10",
+     "audioIsDefault": false,
+     "isAutoDubbed": true
+    },
+    "url": "https://rr1---sn-fixture.googlevideo.com/videoplayback?id=sPyAQQklc1s&itag=139"
+   },
+   {
+    "itag": 139,
+    "mimeType": "audio/mp4; codecs=\"mp4a.40.5\"",
+    "bitrate": 50174,
+    "projectionType": "RECTANGULAR",
+    "initRange": {
+     "start": "0",
+     "end": "731"
+    },
+    "indexRange": {
+     "start": "732",
+     "end": "1099"
+    },
+    "audioTrack": {
+     "displayName": "Japanese",
+     "id": "ja.10",
+     "audioIsDefault": false,
+     "isAutoDubbed": true
+    },
+    "url": "https://rr1---sn-fixture.googlevideo.com/videoplayback?id=sPyAQQklc1s&itag=139"
+   },
+   {
+    "itag": 139,
+    "mimeType": "audio/mp4; codecs=\"mp4a.40.5\"",
+    "bitrate": 50106,
+    "projectionType": "RECTANGULAR",
+    "initRange": {
+     "start": "0",
+     "end": "731"
+    },
+    "indexRange": {
+     "start": "732",
+     "end": "1099"
+    },
+    "audioTrack": {
+     "displayName": "Portuguese (BR)",
+     "id": "pt-BR.10",
+     "audioIsDefault": false,
+     "isAutoDubbed": true
+    },
+    "url": "https://rr1---sn-fixture.googlevideo.com/videoplayback?id=sPyAQQklc1s&itag=139"
+   },
+   {
+    "itag": 139,
+    "mimeType": "audio/mp4; codecs=\"mp4a.40.5\"",
+    "bitrate": 50075,
+    "projectionType": "RECTANGULAR",
+    "initRange": {
+     "start": "0",
+     "end": "731"
+    },
+    "indexRange": {
+     "start": "732",
+     "end": "1099"
+    },
+    "audioTrack": {
+     "displayName": "English (US) original",
+     "id": "en-US.4",
+     "audioIsDefault": true
+    },
+    "url": "https://rr1---sn-fixture.googlevideo.com/videoplayback?id=sPyAQQklc1s&itag=139"
+   },
+   {
+    "itag": 140,
+    "mimeType": "audio/mp4; codecs=\"mp4a.40.2\"",
+    "bitrate": 130602,
+    "projectionType": "RECTANGULAR",
+    "initRange": {
+     "start": "0",
+     "end": "722"
+    },
+    "indexRange": {
+     "start": "723",
+     "end": "1090"
+    },
+    "audioTrack": {
+     "displayName": "German (DE)",
+     "id": "de-DE.10",
+     "audioIsDefault": false,
+     "isAutoDubbed": true
+    },
+    "url": "https://rr1---sn-fixture.googlevideo.com/videoplayback?id=sPyAQQklc1s&itag=140"
+   },
+   {
+    "itag": 140,
+    "mimeType": "audio/mp4; codecs=\"mp4a.40.2\"",
+    "bitrate": 130670,
+    "projectionType": "RECTANGULAR",
+    "initRange": {
+     "start": "0",
+     "end": "722"
+    },
+    "indexRange": {
+     "start": "723",
+     "end": "1090"
+    },
+    "audioTrack": {
+     "displayName": "Spanish (US)",
+     "id": "es-US.10",
+     "audioIsDefault": false,
+     "isAutoDubbed": true
+    },
+    "url": "https://rr1---sn-fixture.googlevideo.com/videoplayback?id=sPyAQQklc1s&itag=140"
+   },
+   {
+    "itag": 140,
+    "mimeType": "audio/mp4; codecs=\"mp4a.40.2\"",
+    "bitrate": 130829,
+    "projectionType": "RECTANGULAR",
+    "initRange": {
+     "start": "0",
+     "end": "722"
+    },
+    "indexRange": {
+     "start": "723",
+     "end": "1090"
+    },
+    "audioTrack": {
+     "displayName": "French (FR)",
+     "id": "fr-FR.10",
+     "audioIsDefault": false,
+     "isAutoDubbed": true
+    },
+    "url": "https://rr1---sn-fixture.googlevideo.com/videoplayback?id=sPyAQQklc1s&itag=140"
+   },
+   {
+    "itag": 140,
+    "mimeType": "audio/mp4; codecs=\"mp4a.40.2\"",
+    "bitrate": 130768,
+    "projectionType": "RECTANGULAR",
+    "initRange": {
+     "start": "0",
+     "end": "722"
+    },
+    "indexRange": {
+     "start": "723",
+     "end": "1090"
+    },
+    "audioTrack": {
+     "displayName": "Hindi",
+     "id": "hi.10",
+     "audioIsDefault": false,
+     "isAutoDubbed": true
+    },
+    "url": "https://rr1---sn-fixture.googlevideo.com/videoplayback?id=sPyAQQklc1s&itag=140"
+   },
+   {
+    "itag": 140,
+    "mimeType": "audio/mp4; codecs=\"mp4a.40.2\"",
+    "bitrate": 130688,
+    "projectionType": "RECTANGULAR",
+    "initRange": {
+     "start": "0",
+     "end": "722"
+    },
+    "indexRange": {
+     "start": "723",
+     "end": "1090"
+    },
+    "audioTrack": {
+     "displayName": "Indonesian",
+     "id": "id.10",
+     "audioIsDefault": false,
+     "isAutoDubbed": true
+    },
+    "url": "https://rr1---sn-fixture.googlevideo.com/videoplayback?id=sPyAQQklc1s&itag=140"
+   },
+   {
+    "itag": 140,
+    "mimeType": "audio/mp4; codecs=\"mp4a.40.2\"",
+    "bitrate": 130817,
+    "projectionType": "RECTANGULAR",
+    "initRange": {
+     "start": "0",
+     "end": "722"
+    },
+    "indexRange": {
+     "start": "723",
+     "end": "1090"
+    },
+    "audioTrack": {
+     "displayName": "Italian",
+     "id": "it.10",
+     "audioIsDefault": false,
+     "isAutoDubbed": true
+    },
+    "url": "https://rr1---sn-fixture.googlevideo.com/videoplayback?id=sPyAQQklc1s&itag=140"
+   },
+   {
+    "itag": 140,
+    "mimeType": "audio/mp4; codecs=\"mp4a.40.2\"",
+    "bitrate": 130617,
+    "projectionType": "RECTANGULAR",
+    "initRange": {
+     "start": "0",
+     "end": "722"
+    },
+    "indexRange": {
+     "start": "723",
+     "end": "1090"
+    },
+    "audioTrack": {
+     "displayName": "Japanese",
+     "id": "ja.10",
+     "audioIsDefault": false,
+     "isAutoDubbed": true
+    },
+    "url": "https://rr1---sn-fixture.googlevideo.com/videoplayback?id=sPyAQQklc1s&itag=140"
+   },
+   {
+    "itag": 140,
+    "mimeType": "audio/mp4; codecs=\"mp4a.40.2\"",
+    "bitrate": 130668,
+    "projectionType": "RECTANGULAR",
+    "initRange": {
+     "start": "0",
+     "end": "722"
+    },
+    "indexRange": {
+     "start": "723",
+     "end": "1090"
+    },
+    "audioTrack": {
+     "displayName": "Portuguese (BR)",
+     "id": "pt-BR.10",
+     "audioIsDefault": false,
+     "isAutoDubbed": true
+    },
+    "url": "https://rr1---sn-fixture.googlevideo.com/videoplayback?id=sPyAQQklc1s&itag=140"
+   },
+   {
+    "itag": 140,
+    "mimeType": "audio/mp4; codecs=\"mp4a.40.2\"",
+    "bitrate": 130568,
+    "projectionType": "RECTANGULAR",
+    "initRange": {
+     "start": "0",
+     "end": "722"
+    },
+    "indexRange": {
+     "start": "723",
+     "end": "1090"
+    },
+    "audioTrack": {
+     "displayName": "English (US) original",
+     "id": "en-US.4",
+     "audioIsDefault": true
+    },
+    "url": "https://rr1---sn-fixture.googlevideo.com/videoplayback?id=sPyAQQklc1s&itag=140"
+   },
+   {
+    "itag": 249,
+    "mimeType": "audio/webm; codecs=\"opus\"",
+    "bitrate": 68688,
+    "projectionType": "RECTANGULAR",
+    "initRange": {
+     "start": "0",
+     "end": "258"
+    },
+    "indexRange": {
+     "start": "259",
+     "end": "731"
+    },
+    "audioTrack": {
+     "displayName": "German (DE)",
+     "id": "de-DE.10",
+     "audioIsDefault": false,
+     "isAutoDubbed": true
+    },
+    "url": "https://rr1---sn-fixture.googlevideo.com/videoplayback?id=sPyAQQklc1s&itag=249"
+   },
+   {
+    "itag": 249,
+    "mimeType": "audio/webm; codecs=\"opus\"",
+    "bitrate": 66259,
+    "projectionType": "RECTANGULAR",
+    "initRange": {
+     "start": "0",
+     "end": "258"
+    },
+    "indexRange": {
+     "start": "259",
+     "end": "731"
+    },
+    "audioTrack": {
+     "displayName": "Spanish (US)",
+     "id": "es-US.10",
+     "audioIsDefault": false,
+     "isAutoDubbed": true
+    },
+    "url": "https://rr1---sn-fixture.googlevideo.com/videoplayback?id=sPyAQQklc1s&itag=249"
+   },
+   {
+    "itag": 249,
+    "mimeType": "audio/webm; codecs=\"opus\"",
+    "bitrate": 69112,
+    "projectionType": "RECTANGULAR",
+    "initRange": {
+     "start": "0",
+     "end": "258"
+    },
+    "indexRange": {
+     "start": "259",
+     "end": "731"
+    },
+    "audioTrack": {
+     "displayName": "French (FR)",
+     "id": "fr-FR.10",
+     "audioIsDefault": false,
+     "isAutoDubbed": true
+    },
+    "url": "https://rr1---sn-fixture.googlevideo.com/videoplayback?id=sPyAQQklc1s&itag=249"
+   },
+   {
+    "itag": 249,
+    "mimeType": "audio/webm; codecs=\"opus\"",
+    "bitrate": 66357,
+    "projectionType": "RECTANGULAR",
+    "initRange": {
+     "start": "0",
+     "end": "258"
+    },
+    "indexRange": {
+     "start": "259",
+     "end": "731"
+    },
+    "audioTrack": {
+     "displayName": "Hindi",
+     "id": "hi.10",
+     "audioIsDefault": false,
+     "isAutoDubbed": true
+    },
+    "url": "https://rr1---sn-fixture.googlevideo.com/videoplayback?id=sPyAQQklc1s&itag=249"
+   },
+   {
+    "itag": 249,
+    "mimeType": "audio/webm; codecs=\"opus\"",
+    "bitrate": 68307,
+    "projectionType": "RECTANGULAR",
+    "initRange": {
+     "start": "0",
+     "end": "258"
+    },
+    "indexRange": {
+     "start": "259",
+     "end": "731"
+    },
+    "audioTrack": {
+     "displayName": "Indonesian",
+     "id": "id.10",
+     "audioIsDefault": false,
+     "isAutoDubbed": true
+    },
+    "url": "https://rr1---sn-fixture.googlevideo.com/videoplayback?id=sPyAQQklc1s&itag=249"
+   },
+   {
+    "itag": 249,
+    "mimeType": "audio/webm; codecs=\"opus\"",
+    "bitrate": 72601,
+    "projectionType": "RECTANGULAR",
+    "initRange": {
+     "start": "0",
+     "end": "258"
+    },
+    "indexRange": {
+     "start": "259",
+     "end": "731"
+    },
+    "audioTrack": {
+     "displayName": "Italian",
+     "id": "it.10",
+     "audioIsDefault": false,
+     "isAutoDubbed": true
+    },
+    "url": "https://rr1---sn-fixture.googlevideo.com/videoplayback?id=sPyAQQklc1s&itag=249"
+   },
+   {
+    "itag": 249,
+    "mimeType": "audio/webm; codecs=\"opus\"",
+    "bitrate": 68512,
+    "projectionType": "RECTANGULAR",
+    "initRange": {
+     "start": "0",
+     "end": "258"
+    },
+    "indexRange": {
+     "start": "259",
+     "end": "731"
+    },
+    "audioTrack": {
+     "displayName": "Japanese",
+     "id": "ja.10",
+     "audioIsDefault": false,
+     "isAutoDubbed": true
+    },
+    "url": "https://rr1---sn-fixture.googlevideo.com/videoplayback?id=sPyAQQklc1s&itag=249"
+   },
+   {
+    "itag": 249,
+    "mimeType": "audio/webm; codecs=\"opus\"",
+    "bitrate": 68439,
+    "projectionType": "RECTANGULAR",
+    "initRange": {
+     "start": "0",
+     "end": "258"
+    },
+    "indexRange": {
+     "start": "259",
+     "end": "731"
+    },
+    "audioTrack": {
+     "displayName": "Portuguese (BR)",
+     "id": "pt-BR.10",
+     "audioIsDefault": false,
+     "isAutoDubbed": true
+    },
+    "url": "https://rr1---sn-fixture.googlevideo.com/videoplayback?id=sPyAQQklc1s&itag=249"
+   },
+   {
+    "itag": 249,
+    "mimeType": "audio/webm; codecs=\"opus\"",
+    "bitrate": 59731,
+    "projectionType": "RECTANGULAR",
+    "initRange": {
+     "start": "0",
+     "end": "265"
+    },
+    "indexRange": {
+     "start": "266",
+     "end": "738"
+    },
+    "audioTrack": {
+     "displayName": "English (US) original",
+     "id": "en-US.4",
+     "audioIsDefault": true
+    },
+    "url": "https://rr1---sn-fixture.googlevideo.com/videoplayback?id=sPyAQQklc1s&itag=249"
+   },
+   {
+    "itag": 250,
+    "mimeType": "audio/webm; codecs=\"opus\"",
+    "bitrate": 85643,
+    "projectionType": "RECTANGULAR",
+    "initRange": {
+     "start": "0",
+     "end": "258"
+    },
+    "indexRange": {
+     "start": "259",
+     "end": "731"
+    },
+    "audioTrack": {
+     "displayName": "German (DE)",
+     "id": "de-DE.10",
+     "audioIsDefault": false,
+     "isAutoDubbed": true
+    },
+    "url": "https://rr1---sn-fixture.googlevideo.com/videoplayback?id=sPyAQQklc1s&itag=250"
+   },
+   {
+    "itag": 250,
+    "mimeType": "audio/webm; codecs=\"opus\"",
+    "bitrate": 83852,
+    "projectionType": "RECTANGULAR",
+    "initRange": {
+     "start": "0",
+     "end": "258"
+    },
+    "indexRange": {
+     "start": "259",
+     "end": "731"
+    },
+    "audioTrack": {
+     "displayName": "Spanish (US)",
+     "id": "es-US.10",
+     "audioIsDefault": false,
+     "isAutoDubbed": true
+    },
+    "url": "https://rr1---sn-fixture.googlevideo.com/videoplayback?id=sPyAQQklc1s&itag=250"
+   },
+   {
+    "itag": 250,
+    "mimeType": "audio/webm; codecs=\"opus\"",
+    "bitrate": 86095,
+    "projectionType": "RECTANGULAR",
+    "initRange": {
+     "start": "0",
+     "end": "258"
+    },
+    "indexRange": {
+     "start": "259",
+     "end": "731"
+    },
+    "audioTrack": {
+     "displayName": "French (FR)",
+     "id": "fr-FR.10",
+     "audioIsDefault": false,
+     "isAutoDubbed": true
+    },
+    "url": "https://rr1---sn-fixture.googlevideo.com/videoplayback?id=sPyAQQklc1s&itag=250"
+   },
+   {
+    "itag": 250,
+    "mimeType": "audio/webm; codecs=\"opus\"",
+    "bitrate": 84002,
+    "projectionType": "RECTANGULAR",
+    "initRange": {
+     "start": "0",
+     "end": "258"
+    },
+    "indexRange": {
+     "start": "259",
+     "end": "731"
+    },
+    "audioTrack": {
+     "displayName": "Hindi",
+     "id": "hi.10",
+     "audioIsDefault": false,
+     "isAutoDubbed": true
+    },
+    "url": "https://rr1---sn-fixture.googlevideo.com/videoplayback?id=sPyAQQklc1s&itag=250"
+   },
+   {
+    "itag": 250,
+    "mimeType": "audio/webm; codecs=\"opus\"",
+    "bitrate": 85101,
+    "projectionType": "RECTANGULAR",
+    "initRange": {
+     "start": "0",
+     "end": "258"
+    },
+    "indexRange": {
+     "start": "259",
+     "end": "731"
+    },
+    "audioTrack": {
+     "displayName": "Indonesian",
+     "id": "id.10",
+     "audioIsDefault": false,
+     "isAutoDubbed": true
+    },
+    "url": "https://rr1---sn-fixture.googlevideo.com/videoplayback?id=sPyAQQklc1s&itag=250"
+   },
+   {
+    "itag": 250,
+    "mimeType": "audio/webm; codecs=\"opus\"",
+    "bitrate": 89872,
+    "projectionType": "RECTANGULAR",
+    "initRange": {
+     "start": "0",
+     "end": "258"
+    },
+    "indexRange": {
+     "start": "259",
+     "end": "731"
+    },
+    "audioTrack": {
+     "displayName": "Italian",
+     "id": "it.10",
+     "audioIsDefault": false,
+     "isAutoDubbed": true
+    },
+    "url": "https://rr1---sn-fixture.googlevideo.com/videoplayback?id=sPyAQQklc1s&itag=250"
+   },
+   {
+    "itag": 250,
+    "mimeType": "audio/webm; codecs=\"opus\"",
+    "bitrate": 85387,
+    "projectionType": "RECTANGULAR",
+    "initRange": {
+     "start": "0",
+     "end": "258"
+    },
+    "indexRange": {
+     "start": "259",
+     "end": "731"
+    },
+    "audioTrack": {
+     "displayName": "Japanese",
+     "id": "ja.10",
+     "audioIsDefault": false,
+     "isAutoDubbed": true
+    },
+    "url": "https://rr1---sn-fixture.googlevideo.com/videoplayback?id=sPyAQQklc1s&itag=250"
+   },
+   {
+    "itag": 250,
+    "mimeType": "audio/webm; codecs=\"opus\"",
+    "bitrate": 85298,
+    "projectionType": "RECTANGULAR",
+    "initRange": {
+     "start": "0",
+     "end": "258"
+    },
+    "indexRange": {
+     "start": "259",
+     "end": "731"
+    },
+    "audioTrack": {
+     "displayName": "Portuguese (BR)",
+     "id": "pt-BR.10",
+     "audioIsDefault": false,
+     "isAutoDubbed": true
+    },
+    "url": "https://rr1---sn-fixture.googlevideo.com/videoplayback?id=sPyAQQklc1s&itag=250"
+   },
+   {
+    "itag": 250,
+    "mimeType": "audio/webm; codecs=\"opus\"",
+    "bitrate": 76394,
+    "projectionType": "RECTANGULAR",
+    "initRange": {
+     "start": "0",
+     "end": "265"
+    },
+    "indexRange": {
+     "start": "266",
+     "end": "738"
+    },
+    "audioTrack": {
+     "displayName": "English (US) original",
+     "id": "en-US.4",
+     "audioIsDefault": true
+    },
+    "url": "https://rr1---sn-fixture.googlevideo.com/videoplayback?id=sPyAQQklc1s&itag=250"
+   },
+   {
+    "itag": 251,
+    "mimeType": "audio/webm; codecs=\"opus\"",
+    "bitrate": 152985,
+    "projectionType": "RECTANGULAR",
+    "initRange": {
+     "start": "0",
+     "end": "258"
+    },
+    "indexRange": {
+     "start": "259",
+     "end": "731"
+    },
+    "audioTrack": {
+     "displayName": "German (DE)",
+     "id": "de-DE.10",
+     "audioIsDefault": false,
+     "isAutoDubbed": true
+    },
+    "url": "https://rr1---sn-fixture.googlevideo.com/videoplayback?id=sPyAQQklc1s&itag=251"
+   },
+   {
+    "itag": 251,
+    "mimeType": "audio/webm; codecs=\"opus\"",
+    "bitrate": 152064,
+    "projectionType": "RECTANGULAR",
+    "initRange": {
+     "start": "0",
+     "end": "258"
+    },
+    "indexRange": {
+     "start": "259",
+     "end": "731"
+    },
+    "audioTrack": {
+     "displayName": "Spanish (US)",
+     "id": "es-US.10",
+     "audioIsDefault": false,
+     "isAutoDubbed": true
+    },
+    "url": "https://rr1---sn-fixture.googlevideo.com/videoplayback?id=sPyAQQklc1s&itag=251"
+   },
+   {
+    "itag": 251,
+    "mimeType": "audio/webm; codecs=\"opus\"",
+    "bitrate": 153084,
+    "projectionType": "RECTANGULAR",
+    "initRange": {
+     "start": "0",
+     "end": "258"
+    },
+    "indexRange": {
+     "start": "259",
+     "end": "731"
+    },
+    "audioTrack": {
+     "displayName": "French (FR)",
+     "id": "fr-FR.10",
+     "audioIsDefault": false,
+     "isAutoDubbed": true
+    },
+    "url": "https://rr1---sn-fixture.googlevideo.com/videoplayback?id=sPyAQQklc1s&itag=251"
+   },
+   {
+    "itag": 251,
+    "mimeType": "audio/webm; codecs=\"opus\"",
+    "bitrate": 151423,
+    "projectionType": "RECTANGULAR",
+    "initRange": {
+     "start": "0",
+     "end": "258"
+    },
+    "indexRange": {
+     "start": "259",
+     "end": "731"
+    },
+    "audioTrack": {
+     "displayName": "Hindi",
+     "id": "hi.10",
+     "audioIsDefault": false,
+     "isAutoDubbed": true
+    },
+    "url": "https://rr1---sn-fixture.googlevideo.com/videoplayback?id=sPyAQQklc1s&itag=251"
+   },
+   {
+    "itag": 251,
+    "mimeType": "audio/webm; codecs=\"opus\"",
+    "bitrate": 152146,
+    "projectionType": "RECTANGULAR",
+    "initRange": {
+     "start": "0",
+     "end": "258"
+    },
+    "indexRange": {
+     "start": "259",
+     "end": "731"
+    },
+    "audioTrack": {
+     "displayName": "Indonesian",
+     "id": "id.10",
+     "audioIsDefault": false,
+     "isAutoDubbed": true
+    },
+    "url": "https://rr1---sn-fixture.googlevideo.com/videoplayback?id=sPyAQQklc1s&itag=251"
+   },
+   {
+    "itag": 251,
+    "mimeType": "audio/webm; codecs=\"opus\"",
+    "bitrate": 158025,
+    "projectionType": "RECTANGULAR",
+    "initRange": {
+     "start": "0",
+     "end": "258"
+    },
+    "indexRange": {
+     "start": "259",
+     "end": "731"
+    },
+    "audioTrack": {
+     "displayName": "Italian",
+     "id": "it.10",
+     "audioIsDefault": false,
+     "isAutoDubbed": true
+    },
+    "url": "https://rr1---sn-fixture.googlevideo.com/videoplayback?id=sPyAQQklc1s&itag=251"
+   },
+   {
+    "itag": 251,
+    "mimeType": "audio/webm; codecs=\"opus\"",
+    "bitrate": 152421,
+    "projectionType": "RECTANGULAR",
+    "initRange": {
+     "start": "0",
+     "end": "258"
+    },
+    "indexRange": {
+     "start": "259",
+     "end": "731"
+    },
+    "audioTrack": {
+     "displayName": "Japanese",
+     "id": "ja.10",
+     "audioIsDefault": false,
+     "isAutoDubbed": true
+    },
+    "url": "https://rr1---sn-fixture.googlevideo.com/videoplayback?id=sPyAQQklc1s&itag=251"
+   },
+   {
+    "itag": 251,
+    "mimeType": "audio/webm; codecs=\"opus\"",
+    "bitrate": 152256,
+    "projectionType": "RECTANGULAR",
+    "initRange": {
+     "start": "0",
+     "end": "258"
+    },
+    "indexRange": {
+     "start": "259",
+     "end": "731"
+    },
+    "audioTrack": {
+     "displayName": "Portuguese (BR)",
+     "id": "pt-BR.10",
+     "audioIsDefault": false,
+     "isAutoDubbed": true
+    },
+    "url": "https://rr1---sn-fixture.googlevideo.com/videoplayback?id=sPyAQQklc1s&itag=251"
+   },
+   {
+    "itag": 251,
+    "mimeType": "audio/webm; codecs=\"opus\"",
+    "bitrate": 143996,
+    "projectionType": "RECTANGULAR",
+    "initRange": {
+     "start": "0",
+     "end": "265"
+    },
+    "indexRange": {
+     "start": "266",
+     "end": "738"
+    },
+    "audioTrack": {
+     "displayName": "English (US) original",
+     "id": "en-US.4",
+     "audioIsDefault": true
+    },
+    "url": "https://rr1---sn-fixture.googlevideo.com/videoplayback?id=sPyAQQklc1s&itag=251"
+   }
+  ]
+ }
+}
