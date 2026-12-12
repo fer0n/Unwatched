@@ -13,7 +13,8 @@ public enum LeanStereoError: Error, Sendable, Equatable {
 }
 
 /// Frame-packed stereo from two YouTube DASH URLs, without FFmpeg:
-/// own fMP4 / WebM parsing; AV1, H.264 and VP9 in hardware (VideoToolbox);
+/// own fMP4 / WebM parsing; H.264, VP9 and (M3 and later) AV1 in hardware (VideoToolbox), AV1 in
+/// software (dav1d) elsewhere;
 /// AAC passed through to AVSampleBufferAudioRenderer; one AVSampleBufferRenderSynchronizer as the clock.
 @MainActor
 public final class LeanStereoPlayer: ObservableObject {
@@ -249,21 +250,23 @@ public final class LeanStereoPlayer: ObservableObject {
         if let error = error as? LeanStereoError { return "lean: \(error)" }
         if let error = error as? ByteRangeError { return "lean: http \(error)" }
         if let error = error as? MP4Error { return "lean: mp4 \(error)" }
+        if let error = error as? AV1DecoderError { return "lean: dav1d \(error)" }
         if let error = error as? VideoToolboxDecoderError { return "lean: videotoolbox \(error)" }
         return "lean: \(String(reflecting: type(of: error))) (\((error as NSError).code))"
     }
 }
 
 extension StereoDecodeBudget {
-    /// What this pipeline decodes in real time on this device. Everything goes through
-    /// VideoToolbox. With an AV1 hardware decoder (M3 and later, e.g. the M5 Vision Pro) AV1 wins
-    /// a tie for its better picture at the same bitrate; without one (M2) AV1 is left out.
+    /// What this pipeline decodes in real time on this device. With an AV1 hardware decoder
+    /// (M3 and later, e.g. the M5 Vision Pro) every codec goes through VideoToolbox: no limit, and
+    /// AV1 wins a tie for its better picture at the same bitrate. Without one (M2) AV1 goes through
+    /// dav1d in software and is capped, and VP9 in hardware wins a tie.
     public static var leanPipeline: StereoDecodeBudget {
         forDevice(hardwareAV1: VideoToolboxDecoder.hasHardwareAV1)
     }
 
     static func forDevice(hardwareAV1: Bool) -> StereoDecodeBudget {
         hardwareAV1 ? StereoDecodeBudget(preference: [.av1, .vp9, .h264])
-            : StereoDecodeBudget(maxPixelRate: [.av1: 0], preference: [.vp9, .h264])
+            : StereoDecodeBudget(maxPixelRate: [.av1: softwareAV1PixelRate], preference: [.vp9, .av1, .h264])
     }
 }

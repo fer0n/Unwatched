@@ -13,6 +13,18 @@ protocol VideoFrameDecoder: AnyObject {
     func finish(output: (CVPixelBuffer, Int64) throws -> Void) throws
 }
 
+extension AV1Decoder: VideoFrameDecoder {
+    var name: String { "libdav1d \(Self.version) (software)" }
+
+    func decode(_ sample: MP4Sample, ticksPerSecond: Int32, output: (CVPixelBuffer, Int64) throws -> Void) throws {
+        try decode(sample.data, timestamp: sample.presentationTime) { try output($0.pixelBuffer, $0.timestamp) }
+    }
+
+    func finish(output: (CVPixelBuffer, Int64) throws -> Void) throws {
+        try finish { (frame: Frame) in try output(frame.pixelBuffer, frame.timestamp) }
+    }
+}
+
 public enum VideoToolboxDecoderError: Error, Sendable, Equatable {
     case hardwareUnavailable(String)
     case format(OSStatus)
@@ -31,7 +43,7 @@ final class VideoToolboxDecoder: VideoFrameDecoder {
         case vp9(width: Int, height: Int)
     }
 
-    /// True where VideoToolbox decodes AV1 in hardware; elsewhere AV1 isn't played.
+    /// True where VideoToolbox decodes AV1 in hardware; elsewhere AV1 goes through dav1d.
     static var hasHardwareAV1: Bool { VTIsHardwareDecodeSupported(kCMVideoCodecType_AV1) }
 
     let name: String

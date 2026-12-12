@@ -32,10 +32,8 @@ enum Fixture {
         return (0...Int64(cues.start - 1), Int64(cues.start)...Int64(try #require(cues.dataEnd) - 1))
     }
 
-    /// The engine plays AV1 only through a hardware decoder (M3 or later).
-    static var playableCodecs: [StereoCodec] {
-        VideoToolboxDecoder.hasHardwareAV1 ? [.av1, .h264, .vp9] : [.h264, .vp9]
-    }
+    /// AV1 plays everywhere: in hardware where the chip has a decoder, otherwise through dav1d.
+    static let playableCodecs: [StereoCodec] = [.av1, .h264, .vp9]
 
     static func video(_ codec: StereoCodec) throws -> (data: Data, initRange: ClosedRange<Int64>, indexRange: ClosedRange<Int64>) {
         switch codec {
@@ -122,11 +120,54 @@ struct MP4ParsingTests {
     }
 }
 
+struct DecodeTests {
+    @Test func dav1dDecodesEveryFrameToNV12() async throws {
+        let data = try Fixture.data("video-av1-tb")
+        let ranges = try Fixture.ranges(data)
+        let track = try await DASHTrack.open(loader: MemoryLoader(data), initRange: ranges.initRange, indexRange: ranges.indexRange)
+        guard case let .av1(_, _, configOBUs) = track.info.media else { Issue.record("not AV1"); return }
+        let decoder = try AV1Decoder(configOBUs: configOBUs)
+        var timestamps: [Int64] = []
+        var expected: [Int64] = []
+        for number in track.index.segments.indices {
+            for sample in try await track.samples(inSegment: number) {
+                expected.append(sample.presentationTime)
+                try decoder.decode(sample.data, timestamp: sample.presentationTime) { frame in
+                    #expect(CVPixelBufferGetWidth(frame.pixelBuffer) == 256)
+                    #expect(CVPixelBufferGetHeight(frame.pixelBuffer) == 288)
+                    #expect(CVPixelBufferGetPixelFormatType(frame.pixelBuffer) == kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange)
+                    timestamps.append(frame.timestamp)
+                }
+            }
+        }
+        try decoder.finish { timestamps.append($0.timestamp) }
+        #expect(timestamps == expected)
+    }
+
+    @Test func decodingResumesAfterAFlushAtAKeyFrame() async throws {
+        let data = try Fixture.data("video-av1-tb")
+        let ranges = try Fixture.ranges(data)
+        let track = try await DASHTrack.open(loader: MemoryLoader(data), initRange: ranges.initRange, indexRange: ranges.indexRange)
+        guard case let .av1(_, _, configOBUs) = track.info.media else { Issue.record("not AV1"); return }
+        let decoder = try AV1Decoder(configOBUs: configOBUs)
+        for sample in try await track.samples(inSegment: 0).prefix(10) {
+            try decoder.decode(sample.data, timestamp: sample.presentationTime) { _ in }
+        }
+        try decoder.flush()
+        var frames = 0
+        for sample in try await track.samples(inSegment: 2) {
+            try decoder.decode(sample.data, timestamp: sample.presentationTime) { _ in frames += 1 }
+        }
+        try decoder.finish { _ in frames += 1 }
+        #expect(frames == 30)
+    }
+}
+
 struct DecodeBudgetTests {
-    @Test func withoutHardwareAV1OnlyVP9AndH264Remain() {
+    @Test func softwareAV1IsCappedAndLosesTiesToHardwareVP9() {
         let budget = StereoDecodeBudget.forDevice(hardwareAV1: false)
-        #expect(budget.maxPixelRate[.av1] == 0)
-        #expect(budget.preference == [.vp9, .h264])
+        #expect(budget.maxPixelRate[.av1] == 3840 * 2160 * 60)
+        #expect(budget.preference.first == .vp9)
     }
 
     @Test func hardwareAV1IsUnlimitedAndWinsTies() {

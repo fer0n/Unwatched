@@ -84,10 +84,11 @@ final class LeanStereoEngine: @unchecked Sendable {
             let track = try await DASHTrack.open(loader: video, initRange: videoRanges.0, indexRange: videoRanges.1)
             switch (codec, track.info.media) {
             case let (.av1, .av1(width, height, configOBUs)):
-                guard let av1C = track.info.av1C else {
-                    throw LeanStereoError.unexpectedTrack("AV1 track without av1C (\(configOBUs.count) config bytes)")
+                if VideoToolboxDecoder.hasHardwareAV1, let av1C = track.info.av1C {
+                    decoder = try VideoToolboxDecoder(.av1(av1C: av1C, width: width, height: height))
+                } else {
+                    decoder = try AV1Decoder(configOBUs: configOBUs)
                 }
-                decoder = try VideoToolboxDecoder(.av1(av1C: av1C, width: width, height: height))
                 size = (width, height)
             case let (.h264, .h264(width, height, avcC)):
                 decoder = try VideoToolboxDecoder(.h264(avcC: avcC, width: width, height: height))
@@ -322,7 +323,7 @@ final class LeanStereoEngine: @unchecked Sendable {
 
 /// Restores presentation order for decoders that emit in decode order (H.264 with B-frames).
 /// A frame leaves once no sample with an earlier presentation time is still undecoded; the
-/// sample times are known per segment before decoding. VP9 passes straight through.
+/// sample times are known per segment before decoding. dav1d and VP9 pass straight through.
 struct PresentationReorder {
     private var pending: [Int64] = [] // presentation times sent to the decoder, not yet out, sorted
     private var ready: [(CVPixelBuffer, Int64)] = [] // decoded, sorted by time
