@@ -23,6 +23,9 @@ final class LeanStereoEngine: @unchecked Sendable {
     private let videoQueue = DispatchQueue(label: "unwatched.stereo.lean.video", qos: .userInitiated)
     private let audioQueue = DispatchQueue(label: "unwatched.stereo.lean.audio", qos: .userInitiated)
     private let workers = DispatchGroup()
+    /// Video keeps two segments ahead in flight: a 4K one is 10–20 MB.
+    private let videoSegments = SegmentFeed(lookahead: 2)
+    private let audioSegments = SegmentFeed(lookahead: 1)
     private let lock = NSLock()
 
     /// Tests only: a video renderer without a display (macOS, no RealityKit) never becomes ready.
@@ -253,7 +256,8 @@ final class LeanStereoEngine: @unchecked Sendable {
             for (ready, readyTicks) in reorder.add(buffer, ticks) { try deliver(ready, readyTicks) }
         }
         do {
-            try forEachSegment(of: track, from: track.index.segmentIndex(containing: target), run: run, lookahead: 2) { samples in
+            try forEachSegment(of: track, feed: videoSegments, from: track.index.segmentIndex(containing: target),
+                               run: run) { samples in
                 reorder.expect(samples.map(\.presentationTime))
                 for sample in samples {
                     guard isCurrent(run) else { throw CancellationError() }
@@ -274,7 +278,8 @@ final class LeanStereoEngine: @unchecked Sendable {
         guard let track = audioTrack, let factory = audioFactory else { return }
         let timescale = CMTimeScale(track.info.timescale)
         do {
-            try forEachSegment(of: track, from: track.index.segmentIndex(containing: target), run: run, lookahead: 1) { samples in
+            try forEachSegment(of: track, feed: audioSegments, from: track.index.segmentIndex(containing: target),
+                               run: run) { samples in
                 for packet in samples {
                     let time = CMTime(value: packet.presentationTime, timescale: timescale)
                     let end = CMTime(value: packet.presentationTime + Int64(packet.duration), timescale: timescale)
@@ -298,18 +303,29 @@ final class LeanStereoEngine: @unchecked Sendable {
         }
     }
 
-    /// Hands each segment's samples to `body` in order, keeping `lookahead` later segments in flight.
-    private func forEachSegment(of track: any SegmentedTrack, from first: Int, run: Int, lookahead: Int,
+    /// Hands each segment's samples to `body` in order, keeping the feed's lookahead in flight.
+    /// The later ones start only once the current one is in: at a start or seek it gets the whole
+    /// connection, which is what the first frame waits for.
+    private func forEachSegment(of track: any SegmentedTrack, feed: SegmentFeed, from first: Int, run: Int,
                                 body: ([MP4Sample]) throws -> Void) throws {
         let count = track.index.segments.count
         var inFlight: [Int: Task<[MP4Sample], any Error>] = [:]
         defer { inFlight.values.forEach { $0.cancel() } }
-        for number in first..<count {
-            for ahead in number...min(count - 1, number + lookahead) where inFlight[ahead] == nil {
-                inFlight[ahead] = Task { try await track.samples(inSegment: ahead) }
+        func fetch(_ number: Int) {
+            guard inFlight[number] == nil else { return }
+            if let kept = feed.kept(number) {
+                inFlight[number] = Task { kept }
+            } else {
+                inFlight[number] = Task { try await track.samples(inSegment: number) }
             }
+        }
+        for number in first..<count {
+            fetch(number)
             guard let task = inFlight.removeValue(forKey: number) else { continue }
-            try body(try blockingValue(of: task, run: run))
+            let samples = try blockingValue(of: task, run: run)
+            feed.keep(samples, number: number)
+            for ahead in stride(from: number + 1, through: min(count - 1, number + feed.lookahead), by: 1) { fetch(ahead) }
+            try body(samples)
         }
     }
 

@@ -21,7 +21,31 @@ public struct HTTPByteRangeLoader: ByteRangeLoading {
         self.session = session
     }
 
+    /// Above this a range is loaded in parallel parts: one connection to googlevideo.com carries
+    /// about half of what several do, and a 4K segment is 10–20 MB.
+    static let partSize: Int64 = 4_000_000
+    static let maxParts = 4
+
     public func load(_ range: ClosedRange<Int64>) async throws -> Data {
+        let length = range.upperBound - range.lowerBound + 1
+        guard length > Self.partSize else { return try await loadRetrying(range) }
+        let parts = Int(min(Int64(Self.maxParts), (length + Self.partSize - 1) / Self.partSize))
+        let partLength = (length + Int64(parts) - 1) / Int64(parts)
+        return try await withThrowingTaskGroup(of: (Int, Data).self) { group in
+            for part in 0..<parts {
+                let start = range.lowerBound + Int64(part) * partLength
+                let end = min(range.upperBound, start + partLength - 1)
+                group.addTask { (part, try await loadRetrying(start...end)) }
+            }
+            var loaded = [Data?](repeating: nil, count: parts)
+            for try await (part, data) in group { loaded[part] = data }
+            var data = Data(capacity: Int(length))
+            for part in loaded { data.append(part ?? Data()) }
+            return data
+        }
+    }
+
+    private func loadRetrying(_ range: ClosedRange<Int64>) async throws -> Data {
         var lastError: (any Error)?
         for attempt in 0..<3 {
             if attempt > 0 { try await Task.sleep(for: .milliseconds(250 * attempt)) }
