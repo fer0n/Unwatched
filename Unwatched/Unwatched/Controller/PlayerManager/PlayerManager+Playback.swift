@@ -21,6 +21,12 @@ extension PlayerManager {
             return backendOverride
         }
         #endif
+        #if os(visionOS)
+        // a 3D video in 3D, whichever player type is set
+        if SpatialVideoManager.shared.plays3D(video?.youtubeId) {
+            return SpatialPlayerBackend.shared
+        }
+        #endif
         return PlayerSwitchManager.shared.activeType == .native
             ? AVPlayerViewModel.shared
             : WebPlayerBackend.shared

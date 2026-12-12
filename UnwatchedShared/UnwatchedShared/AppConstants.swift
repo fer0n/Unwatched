@@ -523,6 +523,8 @@ public struct Const {
     /// the user's own, so it can be put back on the next video.
     public static let nativeFallbackActive = "nativeFallbackActive"
     public static let pipAutoEnable = "pipAutoEnable"
+    /// visionOS: play 3D videos in stereo rather than flat
+    public static let spatialVideo3D = "spatialVideo3D"
 
     /// Hours of unplayed queue kept downloaded ahead: 0 off, -1 unlimited
     public static let podcastDownloadLimitHours = "podcastDownloadLimitHours"

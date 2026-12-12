@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		A5D0C0DE0000000000000002 /* UnwatchedSpatial in Frameworks */ = {isa = PBXBuildFile; productRef = A5D0C0DE0000000000000003 /* UnwatchedSpatial */; };
 		000791E6F3EB6A36567061B3 /* YearReviewRace.swift in Sources */ = {isa = PBXBuildFile; fileRef = D59E9F240FA3EDC05A301468 /* YearReviewRace.swift */; };
 		00C549039F6D4EED1B59E47B /* ChapterAutomation+Notification.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B07B12CB9A84ECC29F6B7C4 /* ChapterAutomation+Notification.swift */; };
 		01401A71CF0AD84D69B8084E /* SubscriptionChapterGenerationSetting.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45461A77E446885F6ED6EB29 /* SubscriptionChapterGenerationSetting.swift */; };
@@ -2059,6 +2060,7 @@
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
+		A5D0C0DE0000000000000001 /* Spatial */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Spatial; sourceTree = "<group>"; };
 		5A4E5E0000000000000000A3 /* UnwatchedShareExtension */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (5A4E5E0000000000000000B3 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = UnwatchedShareExtension; sourceTree = "<group>"; };
 		880A0AA82E6D8AD900264C03 /* UnwatchedWidget */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (880A0ABA2E6D8ADB00264C03 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = UnwatchedWidget; sourceTree = "<group>"; };
 		881931D02E4C9FC400DB3843 /* Icons */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (88F1AA1A2E70D3AE00676C26 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = Icons; sourceTree = "<group>"; };
@@ -2118,6 +2120,7 @@
 			files = (
 				88B7FFA22C99DE9600CD917E /* UnwatchedShared.framework in Frameworks */,
 				88BB6D122D8C069200A90CCF /* CloudKit.framework in Frameworks */,
+				A5D0C0DE0000000000000002 /* UnwatchedSpatial in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -3029,6 +3032,7 @@
 		88DFC0AD2B44843A001895C8 /* Unwatched */ = {
 			isa = PBXGroup;
 			children = (
+				A5D0C0DE0000000000000001 /* Spatial */,
 				881931D02E4C9FC400DB3843 /* Icons */,
 				88DFC0B42B44843C001895C8 /* Assets.xcassets */,
 				887AC8D32B49CECF00512852 /* Localizable.xcstrings */,
@@ -3343,8 +3347,12 @@
 				887051762D2EE11B0000F4AB /* Notification */,
 				88F7D6D92DE4C261001E1F3F /* CloudStorage */,
 				CD00F4902E6B397400DADB96 /* Workaround */,
+				A5D0C0DE0000000000000001 /* Spatial */,
 			);
 			name = Unwatched;
+			packageProductDependencies = (
+				A5D0C0DE0000000000000003 /* UnwatchedSpatial */,
+			);
 			productName = Unwatched;
 			productReference = 88DFC0AB2B44843A001895C8 /* Unwatched.app */;
 			productType = "com.apple.product-type.application";
@@ -3413,6 +3421,7 @@
 			);
 			mainGroup = 88DFC0A22B44843A001895C8;
 			packageReferences = (
+				A5D0C0DE0000000000000004 /* XCLocalSwiftPackageReference "../Packages/UnwatchedSpatial" */,
 			);
 			productRefGroup = 88DFC0AC2B44843A001895C8 /* Products */;
 			projectDirPath = "";
@@ -5543,6 +5552,20 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		A5D0C0DE0000000000000004 /* XCLocalSwiftPackageReference "../Packages/UnwatchedSpatial" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../Packages/UnwatchedSpatial;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		A5D0C0DE0000000000000003 /* UnwatchedSpatial */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = UnwatchedSpatial;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 88DFC0A32B44843A001895C8 /* Project object */;
 }

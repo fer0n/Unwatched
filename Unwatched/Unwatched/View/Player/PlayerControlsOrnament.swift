@@ -117,6 +117,10 @@ struct PlayerControlsOrnament: View {
                 showPadding: false
             )
 
+            #if os(visionOS)
+            SpatialModeButton()
+            #endif
+
             PlayerMoreMenuButton(
                 sleepTimerVM: SleepTimerViewModel(),
                 showClear: true

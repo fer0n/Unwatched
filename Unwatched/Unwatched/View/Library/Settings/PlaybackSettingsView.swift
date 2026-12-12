@@ -23,6 +23,9 @@ struct PlaybackSettingsView: View {
     @AppStorage(Const.nativeQualityWifi) var nativeQualityWifi: Int = 0
     @AppStorage(Const.nativeQualityCellular) var nativeQualityCellular: Int = 0
     @Environment(PlayerManager.self) var player
+    #if os(visionOS)
+    @State private var spatial = SpatialVideoManager.shared
+    #endif
 
     var body: some View {
         ZStack {
@@ -62,6 +65,16 @@ struct PlaybackSettingsView: View {
                     qualityPicker("videoQualityWifi", selection: $nativeQualityWifi)
                     qualityPicker("videoQualityCellular", selection: $nativeQualityCellular)
                 }
+
+                #if os(visionOS)
+                MySection(footer: "spatialVideo3DHelper") {
+                    @Bindable var spatial = spatial
+                    Toggle(isOn: $spatial.prefers3D) {
+                        Text("spatialVideo3D")
+                        Text("experimental")
+                    }
+                }
+                #endif
 
                 if Device.supportsFullscreenControls {
                     MySection(footer: "showFullscreenControlsHelper") {

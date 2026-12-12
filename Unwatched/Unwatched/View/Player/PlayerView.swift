@@ -72,6 +72,12 @@ struct PlayerView: View {
                     }
                 } else if audioOnlySlot != player.isAudioOnly {
                     Color.clear
+                } else if plays3D {
+                    #if os(visionOS)
+                    SpatialPlayerView(handleVideoEnded: handleVideoEnded, handleSwipe: handleSwipe,
+                                      hideMiniPlayer: hideMiniPlayer, handleMiniPlayerTap: handleMiniPlayerTap,
+                                      showOverlay: showFullscreenOverlay, landscapeFullscreen: landscapeFullscreen)
+                    #endif
                 } else if switchManager.activeType == .native {
                     AVPlayerView(
                         handleVideoEnded: handleVideoEnded,
@@ -147,11 +153,12 @@ struct PlayerView: View {
                 switchManager.handleSettingChanged()
             }
             .overlay {
-                if player.video != nil && switchManager.activeType != .native {
+                if player.video != nil && switchManager.activeType != .native && !plays3D {
                     PlayerLoadingTimeout()
                         .opacity(hideMiniPlayer ? 1 : 0)
                 }
             }
+            .spatialVideoSupport()
             .onChange(of: landscapeFullscreen, initial: true) {
                 sheetPos.landscapeFullscreen = landscapeFullscreen
             }
