@@ -26,6 +26,8 @@ final class SpatialPlayerBackend: PlayerBackend {
     @ObservationIgnored private var tickTask: Task<Void, Never>?
     @ObservationIgnored private var endReported = false
     @ObservationIgnored private var failureReported = false
+    /// The video whose refused streams were fetched anew once already.
+    @ObservationIgnored private var renewedVideoId: String?
     /// Set by the view; called when the current video plays to the end.
     @ObservationIgnored var onVideoEnded: () -> Void = {}
 
@@ -134,9 +136,7 @@ final class SpatialPlayerBackend: PlayerBackend {
         case .failed:
             guard !failureReported else { return }
             failureReported = true
-            // what each stream that was tried ran into, not only that none played
-            let reasons = [playback.session.error ?? "no stream played"] + playback.session.attempts
-            manager.playbackFailed(videoId, reason: reasons.joined(separator: "; "))
+            handleFailure(of: playback, videoId: videoId)
         case .ended:
             guard !endReported else { return }
             endReported = true
@@ -151,6 +151,33 @@ final class SpatialPlayerBackend: PlayerBackend {
             }
             guard fullSecond else { return }
             reportPosition(playback.position, videoId: videoId, elapsedSeconds: count / Self.ticksPerSecond)
+        }
+    }
+
+    private func handleFailure(of playback: SpatialPlayback, videoId: String) {
+        // what each stream that was tried ran into, not only that none played
+        let reasons = [playback.session.error ?? "no stream played"] + playback.session.attempts
+        let reason = reasons.joined(separator: "; ")
+        if reason.contains("status(403)"), renewedVideoId != videoId {
+            renewStreams(videoId, reason: reason)
+        } else {
+            manager.playbackFailed(videoId, reason: reason)
+        }
+    }
+
+    /// Refused streams (403) can come with the visitor ID of the response: once per video, a new
+    /// response with a new one, from where it was, before falling back to 2D.
+    private func renewStreams(_ videoId: String, reason: String) {
+        Log.player.info("spatial: \(videoId) streams refused, fetching them anew: \(reason)")
+        renewedVideoId = videoId
+        unload()
+        player.isLoading = Date()
+        let manager = manager
+        Task {
+            await manager.renewStreams(videoId)
+            guard player.video?.youtubeId == videoId, manager.plays3D(videoId) else { return }
+            player.isLoading = nil
+            cueVideo()
         }
     }
 

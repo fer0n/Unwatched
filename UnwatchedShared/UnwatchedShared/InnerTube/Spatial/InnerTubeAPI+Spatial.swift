@@ -28,6 +28,12 @@ extension InnerTubeAPI {
         return try JSONSerialization.data(withJSONObject: response)
     }
 
+    /// Forgets the visitor ID: the next request loads the watch page for a new one. For when the
+    /// streams of a response are refused (403), which a visitor ID can bring with it.
+    public func resetVisionOSSession() {
+        visitorData = nil
+    }
+
     private func requestVisionOSPlayer(videoId: String) async throws -> [String: Any] {
         try Task.checkCancellation()
         var clientFields = (visionOSClientContext["client"] as? [String: Any]) ?? [:]

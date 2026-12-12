@@ -129,6 +129,12 @@ final class SpatialVideoManager {
         return data
     }
 
+    /// googlevideo.com refused the streams: the next response comes with a new visitor ID.
+    func renewStreams(_ videoId: String) async {
+        responses[videoId] = nil
+        await api.resetVisionOSSession()
+    }
+
     private func fetch(_ videoId: String) async -> Data? {
         defer { probes[videoId] = nil }
         do {
