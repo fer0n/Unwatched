@@ -134,7 +134,9 @@ final class SpatialPlayerBackend: PlayerBackend {
         case .failed:
             guard !failureReported else { return }
             failureReported = true
-            manager.playbackFailed(videoId, reason: playback.session.error ?? "no stream played")
+            // what each stream that was tried ran into, not only that none played
+            let reasons = [playback.session.error ?? "no stream played"] + playback.session.attempts
+            manager.playbackFailed(videoId, reason: reasons.joined(separator: "; "))
         case .ended:
             guard !endReported else { return }
             endReported = true

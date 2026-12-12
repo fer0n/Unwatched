@@ -107,7 +107,7 @@ public final class StereoPlaybackSession {
             } catch {
                 guard isCurrent(token) else { return }
                 backend.stop()
-                attempts.append("\(candidate.codec.rawValue): \(String(reflecting: type(of: error))) (\((error as NSError).code))")
+                attempts.append("\(candidate.codec.rawValue) \(candidate.video.width)x\(candidate.video.height): \(error)")
             }
         }
         guard isCurrent(token) else { return }
