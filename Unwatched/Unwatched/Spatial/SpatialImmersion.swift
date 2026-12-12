@@ -76,7 +76,8 @@ struct SpatialImmersiveSpace: SwiftUI.Scene {
 
 /// The current video's projection, as long as one plays in 3D; closes the space when it stops
 /// (another video, 2D, the player gone).
-/// Also closes it on leaving fullscreen: back to the window, which leaves fullscreen with it.
+/// Entering it puts the player in fullscreen; leaving fullscreen closes it: back to the window,
+/// which leaves fullscreen with it.
 /// A pinch on the sphere shows or hides the controls' window.
 private struct SpatialImmersiveContent: View {
     @State private var backend = SpatialPlayerBackend.shared
@@ -98,6 +99,8 @@ private struct SpatialImmersiveContent: View {
         }
         .onAppear {
             immersion.isOpen = true
+            // the window, hidden meanwhile, is back in fullscreen as the video was all around
+            hideControlsFullscreen = true
             showControls(true)
         }
         .onDisappear {
