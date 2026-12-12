@@ -18,8 +18,15 @@ import UnwatchedSpatial
 final class SpatialImmersion {
     static let shared = SpatialImmersion()
     static let spaceID = "spatialVideo"
+    /// The controls' own window in the immersive space: a window gets the system's bar to move it.
+    static let controlsWindowID = "spatialVideoControls"
+    /// The one controls window: `openWindow` with the same value brings it back rather than a new one.
+    static let controlsWindowValue = "controls"
 
     /// The immersive space is up; kept by the space itself, which the system can also close.
+    /// The controls' window is up; kept by the window, which can also be closed by hand.
+    fileprivate(set) var showsControls = false
+
     fileprivate(set) var isOpen = false {
         didSet {
             guard isOpen != oldValue else { return }
@@ -47,41 +54,94 @@ final class SpatialImmersion {
     }
 }
 
-/// The app's immersive space for VR180 and 360° videos.
+/// The app's immersive space for VR180 and 360° videos, and the window with the controls in it.
 struct SpatialImmersiveSpace: SwiftUI.Scene {
     var body: some SwiftUI.Scene {
         ImmersiveSpace(id: SpatialImmersion.spaceID) {
             SpatialImmersiveContent()
         }
         .immersionStyle(selection: .constant(.full), in: .full)
+
+        WindowGroup(id: SpatialImmersion.controlsWindowID, for: String.self) { _ in
+            SpatialControlsWindow()
+        }
+        .windowStyle(.plain)
+        .windowResizability(.contentSize)
+        // near the body, below the eyes, as visionOS places such panels
+        .defaultWindowPlacement { _, _ in WindowPlacement(.utilityPanel) }
+        .defaultLaunchBehavior(.suppressed)
+        .restorationBehavior(.disabled)
     }
 }
 
 /// The current video's projection, as long as one plays in 3D; closes the space when it stops
 /// (another video, 2D, the player gone).
+/// Also closes it on leaving fullscreen: back to the window, which leaves fullscreen with it.
+/// A pinch on the sphere shows or hides the controls' window.
 private struct SpatialImmersiveContent: View {
     @State private var backend = SpatialPlayerBackend.shared
     @State private var immersion = SpatialImmersion.shared
+    @AppStorage(Const.hideControlsFullscreen) private var hideControlsFullscreen = false
     @Environment(\.dismissImmersiveSpace) private var dismissImmersiveSpace
+    @Environment(\.openWindow) private var openWindow
+    @Environment(\.dismissWindow) private var dismissWindow
 
     var body: some View {
         Group {
             if let playback = backend.playback, playback.isImmersive {
-                SpatialImmersiveSurface(playback: playback, onPresentationTimeout: backend.presentationTimedOut) {
-                    ImmersiveControls()
-                }
-                .id(ObjectIdentifier(playback))
+                SpatialImmersiveSurface(playback: playback, onPinch: toggleControls,
+                                        onPresentationTimeout: backend.presentationTimedOut)
+                    .id(ObjectIdentifier(playback))
             } else {
                 RealityView { _ in }
             }
         }
-        .onAppear { immersion.isOpen = true }
-        .onDisappear { immersion.isOpen = false }
+        .onAppear {
+            immersion.isOpen = true
+            showControls(true)
+        }
+        .onDisappear {
+            immersion.isOpen = false
+            showControls(false)
+        }
         .onChange(of: backend.playback?.isImmersive == true, initial: true) { _, isImmersive in
             if !isImmersive {
                 Task { await dismissImmersiveSpace() }
             }
         }
+        .onChange(of: hideControlsFullscreen) { _, fullscreen in
+            if !fullscreen {
+                Task { await dismissImmersiveSpace() }
+            }
+        }
+    }
+
+    private func toggleControls() {
+        showControls(!immersion.showsControls)
+    }
+
+    private func showControls(_ show: Bool) {
+        if show {
+            openWindow(id: SpatialImmersion.controlsWindowID, value: SpatialImmersion.controlsWindowValue)
+        } else {
+            dismissWindow(id: SpatialImmersion.controlsWindowID, value: SpatialImmersion.controlsWindowValue)
+        }
+    }
+}
+
+/// The player's controls in their own window, while the immersive space is open: the system's bar
+/// below it moves it. Closes with the space.
+private struct SpatialControlsWindow: View {
+    @State private var immersion = SpatialImmersion.shared
+    @Environment(\.dismissWindow) private var dismissWindow
+
+    var body: some View {
+        ImmersiveControls()
+            .onAppear { immersion.showsControls = true }
+            .onDisappear { immersion.showsControls = false }
+            .onChange(of: immersion.isOpen, initial: true) { _, isOpen in
+                if !isOpen { dismissWindow() }
+            }
     }
 }
 

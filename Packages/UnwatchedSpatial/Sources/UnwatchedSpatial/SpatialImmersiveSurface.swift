@@ -5,22 +5,22 @@ import SwiftUI
 import UnwatchedStereoCore
 import UnwatchedStereoPipeline
 
-/// The projection of a `SpatialPlayback` (VR180, 360°) all around, for an immersive space, with the
-/// player's controls in front: a pinch anywhere on the sphere shows or hides them. Shows nothing
+/// The projection of a `SpatialPlayback` (VR180, 360°) all around, for an immersive space. A pinch
+/// anywhere on it is reported (`onPinch`), for the app to show or hide its controls. Shows nothing
 /// for a flat 3D video.
 @MainActor
-public struct SpatialImmersiveSurface<Controls: View>: View {
+public struct SpatialImmersiveSurface: View {
     private let playback: SpatialPlayback
-    private let controls: Controls
+    private let onPinch: () -> Void
     private let onPresentationTimeout: () -> Void
 
     /// - Parameters:
-    ///   - controls: shown on a panel in front of and below the eyes, where they were on entering.
+    ///   - onPinch: a pinch anywhere on the sphere, outside other content.
     ///   - onPresentationTimeout: the picture never showed up as it should, within 30 seconds.
-    public init(playback: SpatialPlayback, onPresentationTimeout: @escaping () -> Void,
-                @ViewBuilder controls: () -> Controls) {
+    public init(playback: SpatialPlayback, onPinch: @escaping () -> Void,
+                onPresentationTimeout: @escaping () -> Void) {
         self.playback = playback
-        self.controls = controls()
+        self.onPinch = onPinch
         self.onPresentationTimeout = onPresentationTimeout
     }
 
@@ -28,97 +28,37 @@ public struct SpatialImmersiveSurface<Controls: View>: View {
         ZStack {
             ImmersiveRendererSwitch(player: playback.player, kind: playback.kind,
                                     onPresentationTimeout: onPresentationTimeout)
-            ImmersiveControls(controls: controls)
+            PinchShell(onPinch: onPinch)
         }
     }
 }
 
-/// The controls on a panel with a bar to move it by, and a shell just inside the video that takes
-/// the pinches. Apart from the video, so that a new renderer doesn't move them.
+/// A shell just inside the video that takes the pinches. Apart from the video, so that a new
+/// renderer doesn't replace it.
 @MainActor
-private struct ImmersiveControls<Controls: View>: View {
-    let controls: Controls
-    @State private var anchor = AnchorEntity(.head, trackingMode: .once)
-    /// The panel and its bar, turned towards the eyes wherever it is.
-    @State private var panel = Entity()
-    @State private var grabber = ControlsParts.grabber()
-    @State private var tapTarget = Entity()
-    @State private var showsControls = true
-    /// From where the bar was taken to the panel's centre, while it's dragged.
-    @State private var dragOffset: SIMD3<Float>?
+private struct PinchShell: View {
+    let onPinch: () -> Void
+    @State private var shell = Entity()
 
-    private static var controlsID: String { "controls" }
-    /// Where the panel is, from the eyes on entering, in metres: low enough to look over.
-    private static var startPosition: SIMD3<Float> { [0, -0.45, -1.1] }
     /// Inside the video's sphere (20 m) and its cover (18 m), around everything else.
-    private static var tapRadius: Float { 17 }
+    private static let radius: Float = 17
 
     var body: some View {
-        RealityView { content, attachments in
+        RealityView { content in
             // Hollow: a solid sphere around the head would be the first thing every look hits,
-            // the controls included.
-            if let shell = try? await ControlsParts.shell(radius: Self.tapRadius) {
-                tapTarget.components.set(CollisionComponent(shapes: [shell], isStatic: true))
-                tapTarget.components.set(InputTargetComponent())
+            // the app's own windows included.
+            if let shape = try? await Self.makeShape(radius: Self.radius) {
+                shell.components.set(CollisionComponent(shapes: [shape], isStatic: true))
+                shell.components.set(InputTargetComponent())
             }
-            anchor.addChild(tapTarget)
-            if let controls = attachments.entity(for: Self.controlsID) {
-                panel.addChild(controls)
-                let bounds = controls.visualBounds(relativeTo: panel)
-                grabber.position = [0, bounds.min.y - 0.03, 0]
-            }
-            panel.addChild(grabber)
-            place(at: Self.startPosition)
-            anchor.addChild(panel)
-            content.add(anchor)
-        } update: { _, _ in
-            panel.isEnabled = showsControls
-        } attachments: {
-            Attachment(id: Self.controlsID) {
-                controls
-            }
+            content.add(shell)
         }
-        .gesture(SpatialTapGesture().targetedToEntity(tapTarget).onEnded { _ in
-            withAnimation { showsControls.toggle() }
-        })
-        .gesture(DragGesture().targetedToEntity(grabber).onChanged { value in
-            let location = value.convert(value.location3D, from: .local, to: anchor)
-            let offset = dragOffset ?? panel.position - location
-            dragOffset = offset
-            place(at: location + offset)
-        }.onEnded { _ in
-            dragOffset = nil
-        })
-        .onDisappear {
-            anchor.children.removeAll()
-            anchor.removeFromParent()
-        }
-    }
-
-    /// At `position`, facing where the eyes were on entering.
-    private func place(at position: SIMD3<Float>) {
-        panel.look(at: .zero, from: position, relativeTo: anchor, forward: .positiveZ)
-    }
-}
-
-/// The controls' entities, apart from the generic view.
-@MainActor
-private enum ControlsParts {
-    /// A bar like a window's, to move the panel by.
-    static func grabber() -> ModelEntity {
-        var material = UnlitMaterial(color: .white)
-        material.blending = .transparent(opacity: 0.6)
-        let grabber = ModelEntity(mesh: .generateBox(width: 0.1, height: 0.012, depth: 0.004, cornerRadius: 0.006),
-                                  materials: [material])
-        // larger than the bar, so that it's easy to catch
-        grabber.components.set(CollisionComponent(shapes: [.generateBox(width: 0.16, height: 0.05, depth: 0.02)]))
-        grabber.components.set(InputTargetComponent())
-        grabber.components.set(HoverEffectComponent())
-        return grabber
+        .gesture(SpatialTapGesture().targetedToEntity(shell).onEnded { _ in onPinch() })
+        .onDisappear { shell.removeFromParent() }
     }
 
     /// A sphere's surface, its triangles facing both ways, so that a look from inside hits it.
-    static func shell(radius: Float) async throws -> ShapeResource {
+    private static func makeShape(radius: Float) async throws -> ShapeResource {
         let rings = 16, segments = 32
         var positions: [SIMD3<Float>] = []
         for ring in 0...rings {
