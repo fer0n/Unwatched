@@ -25,17 +25,24 @@ public final class StereoPlaybackSession {
     private var generation = 0
     private var candidates: [StereoPlaybackPlan] = []
     private var nextCandidate = 0
+    /// What the caller last asked for; while loading it decides whether the loaded stream plays.
+    private var wantsPlayback = false
 
     public init(backend: any StereoPlaybackBackend) {
         self.backend = backend
     }
 
+    /// - Parameters:
+    ///   - startAt: where playback begins, in seconds.
+    ///   - shouldPlay: whether it plays once loaded; `play()` and `pause()` while loading change it.
     @discardableResult
     public func start(videoID: String, codec: StereoCodec? = nil, kind: StereoContentKind = .frameCompatible,
-                      budget: StereoDecodeBudget = .unlimited,
+                      budget: StereoDecodeBudget = .unlimited, startAt: Double = 0, shouldPlay: Bool = true,
                       response: @escaping @Sendable () async throws -> Data) -> Task<Void, Never> {
         stop()
         let token = generation
+        wantsPlayback = shouldPlay
+        let position = startAt.isFinite ? max(0, startAt) : 0
         phase = .loading
         attempts = []
         error = nil
@@ -45,7 +52,7 @@ public final class StereoPlaybackSession {
                 let data = try await response()
                 guard self.isCurrent(token) else { return }
                 self.candidates = try StereoStreamCatalog.parse(data, expectedVideoID: videoID).plans(for: kind, codec: codec, budget: budget)
-                await self.tryRemainingCandidates(at: 0, shouldPlay: true, token: token)
+                await self.tryRemainingCandidates(at: position, token: token)
             } catch {
                 guard self.isCurrent(token) else { return }
                 self.failTerminal(String(reflecting: error as? StereoProbeError ?? .noPlayableStereo))
@@ -64,7 +71,7 @@ public final class StereoPlaybackSession {
             failTerminal(message)
             return nil
         }
-        let shouldPlay = phase == .playing
+        if phase != .loading { wantsPlayback = phase == .playing }
         generation += 1
         let token = generation
         loadTask?.cancel()
@@ -75,13 +82,13 @@ public final class StereoPlaybackSession {
         let target = position.isFinite ? max(0, position) : 0
         let task = Task { [weak self] in
             guard let self else { return }
-            await self.tryRemainingCandidates(at: target, shouldPlay: shouldPlay, token: token)
+            await self.tryRemainingCandidates(at: target, token: token)
         }
         loadTask = task
         return task
     }
 
-    private func tryRemainingCandidates(at position: Double, shouldPlay: Bool, token: Int) async {
+    private func tryRemainingCandidates(at position: Double, token: Int) async {
         while nextCandidate < candidates.count {
             guard isCurrent(token) else { return }
             let candidate = candidates[nextCandidate]
@@ -89,9 +96,11 @@ public final class StereoPlaybackSession {
             do {
                 plan = candidate
                 let target = min(position, max(0, candidate.duration - 0.1))
-                let playbackPermitted = try await backend.open(candidate, startAt: target, shouldPlay: shouldPlay)
+                let openedPlaying = wantsPlayback
+                let playbackPermitted = try await backend.open(candidate, startAt: target, shouldPlay: openedPlaying)
                 guard isCurrent(token) else { return }
-                if shouldPlay && playbackPermitted { backend.play(); phase = .playing }
+                // a play asked for during the load was never put to the backend, so it can't have refused it
+                if wantsPlayback && (playbackPermitted || !openedPlaying) { backend.play(); phase = .playing }
                 else { backend.pause(); phase = .paused }
                 return
             } catch {
@@ -118,17 +127,33 @@ public final class StereoPlaybackSession {
         phase = .ended
     }
 
+    public func play() {
+        wantsPlayback = true
+        guard phase == .paused else { return }
+        backend.play()
+        phase = .playing
+    }
+
+    public func pause() {
+        wantsPlayback = false
+        guard phase == .playing else { return }
+        backend.pause()
+        phase = .paused
+    }
+
     public func togglePlayback() {
         switch phase {
-        case .playing: backend.pause(); phase = .paused
-        case .paused: backend.play(); phase = .playing
+        case .playing: pause()
+        case .paused: play()
         default: break
         }
     }
 
+    /// From the end, too: the stream is still loaded, and seeking back leaves it paused there.
     public func seek(to seconds: Double) {
-        guard (phase == .playing || phase == .paused), seconds.isFinite, let plan else { return }
+        guard phase == .playing || phase == .paused || phase == .ended, seconds.isFinite, let plan else { return }
         backend.seek(to: min(max(0, seconds), max(0, plan.duration - 0.1)))
+        if phase == .ended { phase = .paused }
     }
 
     public func stop() {

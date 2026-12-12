@@ -159,7 +159,7 @@ struct StereoPlaybackSessionTests {
         #expect(backend.plays == 1)
     }
 
-    @Test func eofIsTerminalUntilTheUserReloads() async throws {
+    @Test func atTheEndOnlyASeekBringsItBack() async throws {
         let backend = FakeBackend()
         let session = StereoPlaybackSession(backend: backend)
         let data = try data()
@@ -167,9 +167,12 @@ struct StereoPlaybackSessionTests {
         session.reportPlaybackEnded()
         #expect(session.phase == .ended)
         session.togglePlayback()
-        session.seek(to: 20)
+        session.play()
         #expect(backend.plays == 1)
-        #expect(backend.seeks.isEmpty)
+        #expect(session.phase == .ended)
+        session.seek(to: 20)
+        #expect(backend.seeks == [20])
+        #expect(session.phase == .paused)
     }
 
     @Test func aDeniedStartupResumeRemainsPausedWithoutConsumingVP9() async throws {
@@ -181,6 +184,45 @@ struct StereoPlaybackSessionTests {
         #expect(session.phase == .paused)
         #expect(backend.loaded == [.av1])
         #expect(backend.plays == 0)
+    }
+
+    @Test func startsPausedAtTheRequestedPosition() async throws {
+        let backend = FakeBackend()
+        let session = StereoPlaybackSession(backend: backend)
+        let data = try data()
+        await session.start(videoID: "3HTk3t3tyAo", startAt: 42, shouldPlay: false, response: { data }).value
+        #expect(backend.starts == [42])
+        #expect(session.phase == .paused)
+        #expect(backend.plays == 0)
+    }
+
+    @Test func aPlayDuringTheLoadStartsTheLoadedStream() async throws {
+        let backend = FakeBackend()
+        backend.blocks = true
+        let session = StereoPlaybackSession(backend: backend)
+        let data = try data()
+        let task = session.start(videoID: "3HTk3t3tyAo", shouldPlay: false, response: { data })
+        await backend.waitUntilOpening()
+        session.play()
+        #expect(session.phase == .loading)
+        backend.resumeOpen()
+        await task.value
+        #expect(session.phase == .playing)
+        #expect(backend.plays == 1)
+    }
+
+    @Test func playAndPauseAreIdempotent() async throws {
+        let backend = FakeBackend()
+        let session = StereoPlaybackSession(backend: backend)
+        let data = try data()
+        await session.start(videoID: "3HTk3t3tyAo", response: { data }).value
+        let plays = backend.plays
+        session.play()
+        #expect(backend.plays == plays)
+        session.pause()
+        session.pause()
+        #expect(backend.pauses == 1)
+        #expect(session.phase == .paused)
     }
 
     private final class FakeBackend: StereoPlaybackBackend {
