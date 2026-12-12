@@ -9,8 +9,8 @@ import OSLog
 import UnwatchedShared
 import UnwatchedSpatial
 
-/// Decides whether a video plays in 3D: it has to be 3D, 3D has to be on in the settings, and it
-/// must not have been switched to 2D (by hand, or because 3D failed).
+/// Decides whether a video plays in 3D: it has to be 3D (frame-packed, VR180 or 360°), 3D has to
+/// be on in the settings, and it must not have been switched to 2D (by hand, or because 3D failed).
 ///
 /// Whether a video is 3D is only known from its raw VISIONOS player response, which this fetches
 /// when the video comes up. Until it's back the regular player loads; if the video is 3D, the 3D
@@ -26,7 +26,7 @@ final class SpatialVideoManager {
         set {
             guard newValue != storedPrefers3D else { return }
             let current = PlayerManager.shared.video?.youtubeId
-            handOver(current, playing3D: newValue && isStereo(current) && !isFlat(current)) {
+            handOver(current, playing3D: newValue && offers3D(current) && !isFlat(current)) {
                 storedPrefers3D = newValue
             }
             UserDefaults.standard.set(newValue, forKey: Const.spatialVideo3D)
@@ -34,7 +34,7 @@ final class SpatialVideoManager {
     }
     private var storedPrefers3D: Bool
 
-    private var availability: [String: SpatialAvailability] = [:]
+    private var availabilities: [String: SpatialAvailability] = [:]
     /// Switched to 2D by hand or after a failure, until the app quits.
     private var flatVideos: Set<String> = []
 
@@ -52,14 +52,18 @@ final class SpatialVideoManager {
     }
 
     /// The video offers 3D, whether or not it plays in 3D right now.
-    func isStereo(_ videoId: String?) -> Bool {
-        guard let videoId else { return false }
-        return availability[videoId] == .stereo
+    func offers3D(_ videoId: String?) -> Bool {
+        availability(videoId).map { $0 != .none } ?? false
+    }
+
+    /// Flat 3D or a projection (VR180, 360°); nil while not known.
+    func availability(_ videoId: String?) -> SpatialAvailability? {
+        videoId.flatMap { availabilities[$0] }
     }
 
     func plays3D(_ videoId: String?) -> Bool {
         guard let videoId else { return false }
-        return prefers3D && isStereo(videoId) && !flatVideos.contains(videoId)
+        return prefers3D && offers3D(videoId) && !flatVideos.contains(videoId)
     }
 
     func show2D(_ videoId: String) {
@@ -67,7 +71,7 @@ final class SpatialVideoManager {
     }
 
     func show3D(_ videoId: String) {
-        handOver(videoId, playing3D: prefers3D && isStereo(videoId)) { flatVideos.remove(videoId) }
+        handOver(videoId, playing3D: prefers3D && offers3D(videoId)) { flatVideos.remove(videoId) }
     }
 
     /// 3D playback didn't work out; the regular player takes the video back.
@@ -108,7 +112,7 @@ final class SpatialVideoManager {
 
     /// Finds out whether a video is 3D, once per video.
     func probe(_ videoId: String) {
-        guard availability[videoId] == nil, probes[videoId] == nil else { return }
+        guard availabilities[videoId] == nil, probes[videoId] == nil else { return }
         probes[videoId] = Task { await fetch(videoId) }
     }
 
@@ -130,13 +134,13 @@ final class SpatialVideoManager {
         do {
             let data = try await api.fetchRawPlayerResponseVisionOS(videoId: videoId)
             let found = try SpatialAvailability(response: data, videoID: videoId)
-            if found == .stereo {
-                Log.player.info("spatial: \(videoId) is 3D")
+            if found != .none {
+                Log.player.info("spatial: \(videoId) is 3D (\(String(describing: found)))")
                 keep(data, for: videoId)
                 // the regular player may already be playing it
-                handOver(videoId, playing3D: prefers3D && !isFlat(videoId)) { availability[videoId] = found }
+                handOver(videoId, playing3D: prefers3D && !isFlat(videoId)) { availabilities[videoId] = found }
             } else {
-                availability[videoId] = found
+                availabilities[videoId] = found
             }
             return data
         } catch {

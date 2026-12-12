@@ -21,6 +21,7 @@ struct SpatialPlayerView: View {
     var landscapeFullscreen: Bool
 
     @State private var backend = SpatialPlayerBackend.shared
+    @State private var immersion = SpatialImmersion.shared
     @State private var overlayVM = OverlayFullscreenVM.shared
     @State private var scrubberVM = PlayerScrubberOverlayVM()
     @AppStorage(Const.hideControlsFullscreen) private var hideControlsFullscreen = false
@@ -79,7 +80,14 @@ struct SpatialPlayerView: View {
         Group {
             if let playback = backend.playback {
                 SpatialPlaybackSurface(playback: playback, cornerRadius: cornerRadius,
+                                       isShownImmersive: immersion.isOpen,
                                        onPresentationTimeout: backend.presentationTimedOut)
+                    .overlay {
+                        if immersion.isOpen, playback.isImmersive {
+                            Text("spatialPlayingImmersive")
+                                .foregroundStyle(.secondary)
+                        }
+                    }
             } else {
                 Color.black
                     .clipShape(surfaceShape)
@@ -114,14 +122,14 @@ struct SpatialPlayerView: View {
     }
 }
 
-/// Switches a 3D video between 3D and 2D, in the player's controls ornament. Only there for
-/// videos that offer 3D.
+/// Switches a 3D video between 3D and 2D, and a VR video into the immersive space and back, in the
+/// player's controls ornament. Only there for videos that offer 3D.
 struct SpatialModeButton: View {
     @Environment(PlayerManager.self) var player
     @State private var manager = SpatialVideoManager.shared
 
     var body: some View {
-        if manager.prefers3D, let videoId = player.video?.youtubeId, manager.isStereo(videoId) {
+        if manager.prefers3D, let videoId = player.video?.youtubeId, manager.offers3D(videoId) {
             let is3D = manager.plays3D(videoId)
             Button(is3D ? "spatialShow2D" : "spatialShow3D", systemImage: is3D ? "view.2d" : "view.3d") {
                 if is3D {
@@ -131,6 +139,9 @@ struct SpatialModeButton: View {
                 }
             }
             .help(is3D ? "spatialShow2DHelp" : "spatialShow3DHelp")
+            if is3D {
+                SpatialImmersiveButton()
+            }
         }
     }
 }

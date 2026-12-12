@@ -60,6 +60,8 @@ struct UnwatchedApp: App {
                     idealHeight: isFakePip ? 100 : 700
                 )
             #elseif os(visionOS)
+            // with the immersive space the app supports several scenes: keep links in this window
+            .handlesExternalEvents(preferring: ["*"], allowing: ["*"])
             .frame(minWidth: 900, minHeight: 500)
             #endif
         }
@@ -70,6 +72,10 @@ struct UnwatchedApp: App {
             PlayerCommands()
             AppCommands()
         }
+
+        #if os(visionOS)
+        SpatialImmersiveSpace()
+        #endif
 
         #if os(macOS)
         Settings {

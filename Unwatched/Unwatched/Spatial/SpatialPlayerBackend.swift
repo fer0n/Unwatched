@@ -46,7 +46,7 @@ final class SpatialPlayerBackend: PlayerBackend {
         let startAt = player.isLoading != nil
             ? player.getStartPosition()
             : player.precisePosition?() ?? player.currentTime ?? player.getStartPosition()
-        let playback = SpatialPlayback()
+        let playback = SpatialPlayback(for: manager.availability(videoId) ?? .stereo)
         playback.rate = Float(player.playbackSpeed)
         loadedVideoId = videoId
         endReported = false
@@ -155,6 +155,7 @@ final class SpatialPlayerBackend: PlayerBackend {
     /// Loaded: the same steps the native player takes once its item is ready.
     private func handOverToPlayback(_ playback: SpatialPlayback) {
         Log.player.info("spatial: playing \(playback.summary)")
+        // a projection keeps the player's shape: the window looks into it
         if let ratio = playback.eyeAspectRatio {
             player.handleAspectRatio(ratio)
         }
