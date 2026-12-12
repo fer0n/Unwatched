@@ -2,9 +2,19 @@
 import AVFoundation
 import RealityKit
 import SwiftUI
+import UnwatchedStereoCore
 import UnwatchedStereoPipeline
 
-/// The video of a `LeanStereoPlayer` in stereo, seen through a portal the size of the view.
+/// What the video is shown on, behind the portal.
+public enum SurfaceProjection: Equatable, Sendable {
+    /// A flat screen with the eye's shape, just behind the window.
+    case flat(eyeAspectRatio: Double)
+    /// The stream's projection mesh (VR180, 360°) around the window, as if the window looked out
+    /// into it.
+    case mesh(ProjectionMesh, packing: StereoPacking?)
+}
+
+/// The video of a `LeanStereoPlayer`, seen through a portal the size of the view.
 ///
 /// Nothing of it shares a depth with the window: in the window's plane it z-fought with what the
 /// window draws there (the player's black background, the size of the video) and flickered. The
@@ -13,13 +23,13 @@ import UnwatchedStereoPipeline
 /// reach RealityKit content.
 ///
 /// Stays covered in black until visionOS really shows it in stereo: before that `VideoMaterial`
-/// shows the packed double picture to both eyes.
+/// shows the packed double picture to both eyes. A mono projection only waits for its picture.
 @MainActor
 public struct StereoVideoSurface: View {
     @ObservedObject private var player: LeanStereoPlayer
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private let renderer: AVSampleBufferVideoRenderer
-    private let eyeAspectRatio: Double
+    private let projection: SurfaceProjection
     private let cornerRadius: CGFloat
     private let onPresentationTimeout: () -> Void
     @State private var portal = Entity()
@@ -41,17 +51,33 @@ public struct StereoVideoSurface: View {
     /// The video is this much larger than the portal, so looking in at an angle doesn't show its
     /// edge; what's left over is cut off by the portal.
     private static let overscan: Float = 1.01
+    /// Radius of a projection mesh around the window, in metres: far enough to look out into.
+    private static let meshRadius: Float = 3
 
     /// - Parameters:
     ///   - cornerRadius: of the portal, in points, as the player's other surfaces have.
     ///   - onPresentationTimeout: stereo never showed up within 30 seconds.
-    public init(player: LeanStereoPlayer, renderer: AVSampleBufferVideoRenderer, eyeAspectRatio: Double,
+    public init(player: LeanStereoPlayer, renderer: AVSampleBufferVideoRenderer, projection: SurfaceProjection,
                 cornerRadius: CGFloat = 0, onPresentationTimeout: @escaping () -> Void) {
         self.player = player
         self.renderer = renderer
-        self.eyeAspectRatio = eyeAspectRatio
+        self.projection = projection
         self.cornerRadius = cornerRadius
         self.onPresentationTimeout = onPresentationTimeout
+    }
+
+    private var needsStereo: Bool {
+        switch projection {
+        case .flat: true
+        case let .mesh(_, packing): packing != nil
+        }
+    }
+
+    private var eyeAspectRatio: Double? {
+        switch projection {
+        case let .flat(eyeAspectRatio): eyeAspectRatio
+        case .mesh: nil
+        }
     }
 
     private var isCovered: Bool { gate.state != .revealed || player.isOpening }
@@ -59,19 +85,14 @@ public struct StereoVideoSurface: View {
     public var body: some View {
         GeometryReader3D { geometry in
             RealityView { content in
-                var material = VideoMaterial(videoRenderer: renderer)
-                material.controller.preferredViewingMode = .stereo
-                material.faceCulling = .none
-                controller = material.controller
-                screen.components.set(ModelComponent(mesh: .generatePlane(width: 1, height: 1), materials: [material]))
-                // seen through the gap a steep angle opens between the video and the portal's edge
-                let backdrop = ModelEntity(mesh: .generatePlane(width: 1, height: 1),
-                                           materials: [UnlitMaterial(color: .black)])
-                backdrop.position.z = -0.001
-                backdrop.scale = SIMD3(repeating: 1.5)
-                screen.addChild(backdrop)
+                // back from the immersive space, which had the renderer: a fresh one replaces this view
+                guard await player.claimVideoRenderer(renderer) else { return }
                 world.components.set(WorldComponent())
                 world.addChild(screen)
+                switch projection {
+                case .flat: makeScreen()
+                case let .mesh(mesh, packing): makeMesh(mesh, packing: packing)
+                }
                 portal.components.set(PortalComponent(target: world))
                 content.add(world)
                 content.add(portal)
@@ -84,9 +105,7 @@ public struct StereoVideoSurface: View {
                     }
                 }
                 layout(content, geometry: geometry)
-                player.bindVideoTarget(renderer)
-                bindingStartedAt = ContinuousClock.now
-                bindingToken = gate.begin()
+                bind()
             } update: { content in
                 layout(content, geometry: geometry)
             }
@@ -126,10 +145,42 @@ public struct StereoVideoSurface: View {
             controller = nil
             screen.components.remove(ModelComponent.self)
             screen.children.removeAll()
+            world.children.removeAll()
             world.removeFromParent()
             portal.components.remove(PortalComponent.self)
             portal.removeFromParent()
         }
+    }
+
+    /// The video on a plane the size of the portal, which follows it (`build`).
+    private func makeScreen() {
+        var material = VideoMaterial(videoRenderer: renderer)
+        material.controller.preferredViewingMode = .stereo
+        material.faceCulling = .none
+        controller = material.controller
+        screen.components.set(ModelComponent(mesh: .generatePlane(width: 1, height: 1), materials: [material]))
+        // seen through the gap a steep angle opens between the video and the portal's edge
+        let backdrop = ModelEntity(mesh: .generatePlane(width: 1, height: 1),
+                                   materials: [UnlitMaterial(color: .black)])
+        backdrop.position.z = -0.001
+        backdrop.scale = SIMD3(repeating: 1.5)
+        screen.addChild(backdrop)
+    }
+
+    /// The video on the projection mesh, centred on the window and the same size whatever the
+    /// window's: a larger window shows more of it.
+    private func makeMesh(_ mesh: ProjectionMesh, packing: StereoPacking?) {
+        guard let (entity, controller) = try? ProjectionMeshEntity.make(mesh, renderer: renderer, packing: packing)
+        else { return }
+        entity.scale = SIMD3(repeating: Self.meshRadius)
+        world.addChild(entity)
+        self.controller = controller
+    }
+
+    private func bind() {
+        player.bindVideoTarget(renderer)
+        bindingStartedAt = ContinuousClock.now
+        bindingToken = gate.begin()
     }
 
     private func watchReadiness() async {
@@ -141,7 +192,7 @@ public struct StereoVideoSurface: View {
             let readiness = StereoPresentationGate.Readiness(
                 // `open` returns only once audio and video have their first samples
                 initialSamplesReady: !player.isOpening && !player.isInterrupted,
-                isStereo: controller?.currentViewingMode == .stereo,
+                isStereo: !needsStereo || controller?.currentViewingMode == .stereo,
                 imageWidth: imageSize.width, imageHeight: imageSize.height,
                 surfaceWidth: surfaceSize.width, surfaceHeight: surfaceSize.height,
                 eyeAspectRatio: eyeAspectRatio

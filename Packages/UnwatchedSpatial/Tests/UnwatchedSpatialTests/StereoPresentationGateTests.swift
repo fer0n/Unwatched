@@ -47,6 +47,20 @@ struct StereoPresentationGateTests {
         #expect(gate.state == .covered)
     }
 
+    /// A projection mesh has no flat shape to match; the picture still has to be there, and in stereo.
+    @Test func meshNeedsNoSurfaceShape() {
+        var mesh = StereoPresentationGate.Readiness(initialSamplesReady: true, isStereo: false,
+                                                    imageWidth: 7680, imageHeight: 4096)
+        var gate = StereoPresentationGate()
+        let token = gate.begin()
+        #expect(gate.update(mesh, elapsed: .zero, token: token) == .none)
+        mesh.imageWidth = 0
+        mesh.isStereo = true
+        #expect(gate.update(mesh, elapsed: .zero, token: token) == .none)
+        mesh.imageWidth = 7680
+        #expect(gate.update(mesh, elapsed: .zero, token: token) == .reveal)
+    }
+
     @Test func readyVideoRevealsImmediatelyAndOnlyOnce() {
         var gate = StereoPresentationGate()
         let token = gate.begin()

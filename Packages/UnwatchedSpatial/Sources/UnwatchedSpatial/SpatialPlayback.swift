@@ -4,21 +4,32 @@ import SwiftUI
 import UnwatchedStereoCore
 import UnwatchedStereoPipeline
 
-/// One 3D video's playback: the best stream this device decodes in real time, and the next codec
-/// at the same position when one fails. The app drives it like any other engine.
+/// One 3D or VR video's playback: the best stream this device decodes in real time, and the next
+/// codec at the same position when one fails. The app drives it like any other engine.
 @MainActor
 public final class SpatialPlayback {
     public let player = LeanStereoPlayer()
     public let session: StereoPlaybackSession
+    /// Frame-packed 3D on a flat surface, or a projection (VR180, 360°) to look into.
+    public let kind: StereoContentKind
 
-    public init() {
+    public init(kind: StereoContentKind = .frameCompatible) {
+        self.kind = kind
         session = StereoPlaybackSession(backend: PipelineBackend(player: player))
     }
+
+    /// Plays what the video offers: `.immersive` as a projection, anything else as flat 3D.
+    public convenience init(for availability: SpatialAvailability) {
+        self.init(kind: availability == .immersive ? .immersive : .frameCompatible)
+    }
+
+    /// A projection (VR180, 360°), which can also be shown all around (`SpatialImmersiveSurface`).
+    public var isImmersive: Bool { kind == .immersive }
 
     /// - Parameter response: the raw VISIONOS player response; its stream URLs expire after hours.
     public func start(videoID: String, startAt: Double, shouldPlay: Bool,
                       response: @escaping @Sendable () async throws -> Data) {
-        session.start(videoID: videoID, budget: .leanPipeline, startAt: startAt, shouldPlay: shouldPlay,
+        session.start(videoID: videoID, kind: kind, budget: .leanPipeline, startAt: startAt, shouldPlay: shouldPlay,
                       response: response)
     }
 
@@ -36,8 +47,9 @@ public final class SpatialPlayback {
 
     public var phase: StereoPlaybackSession.Phase { session.phase }
 
-    /// Width over height of one eye's picture, once a stream is chosen.
-    public var eyeAspectRatio: Double? { session.plan?.aspectRatio }
+    /// Width over height of one eye's picture on the flat surface, once a stream is chosen; nil for
+    /// a projection, which has no flat shape.
+    public var eyeAspectRatio: Double? { kind == .frameCompatible ? session.plan?.aspectRatio : nil }
 
     /// The audio session was interrupted (a call, Siri): the pipeline paused and won't resume itself.
     public var isInterrupted: Bool { player.isInterrupted }
@@ -61,43 +73,62 @@ public final class SpatialPlayback {
     }
 }
 
-/// The video of a `SpatialPlayback`: black until a stream is open, then the stereo surface.
+/// The video of a `SpatialPlayback` in the window: black until a stream is open, then the 3D
+/// surface, or the projection seen through the window.
 @MainActor
 public struct SpatialPlaybackSurface: View {
     private let playback: SpatialPlayback
     private let cornerRadius: CGFloat
+    private let isShownImmersive: Bool
     private let onPresentationTimeout: () -> Void
 
     /// - Parameters:
     ///   - cornerRadius: in points.
+    ///   - isShownImmersive: the immersive space shows the projection (`SpatialImmersiveSurface`);
+    ///     the window stays black meanwhile, a renderer feeds one surface at a time.
     ///   - onPresentationTimeout: stereo never showed up; see `StereoVideoSurface`.
-    public init(playback: SpatialPlayback, cornerRadius: CGFloat = 0, onPresentationTimeout: @escaping () -> Void) {
+    public init(playback: SpatialPlayback, cornerRadius: CGFloat = 0, isShownImmersive: Bool = false,
+                onPresentationTimeout: @escaping () -> Void) {
         self.playback = playback
         self.cornerRadius = cornerRadius
+        self.isShownImmersive = isShownImmersive
         self.onPresentationTimeout = onPresentationTimeout
     }
 
     public var body: some View {
-        RendererSwitch(player: playback.player, eyeAspectRatio: playback.eyeAspectRatio,
-                       cornerRadius: cornerRadius, onPresentationTimeout: onPresentationTimeout)
+        RendererSwitch(player: playback.player, kind: playback.kind, eyeAspectRatio: playback.eyeAspectRatio,
+                       cornerRadius: cornerRadius, isShownImmersive: isShownImmersive,
+                       onPresentationTimeout: onPresentationTimeout)
     }
 }
 
-/// Observes the pipeline, which publishes a new renderer for every stream it opens.
+/// Observes the pipeline, which publishes a new renderer for every stream it opens, and the
+/// projection once it has read it.
 @MainActor
 private struct RendererSwitch: View {
     @ObservedObject var player: LeanStereoPlayer
+    let kind: StereoContentKind
     let eyeAspectRatio: Double?
     let cornerRadius: CGFloat
+    let isShownImmersive: Bool
     let onPresentationTimeout: () -> Void
 
     var body: some View {
-        if let renderer = player.videoRenderer, let eyeAspectRatio {
-            StereoVideoSurface(player: player, renderer: renderer, eyeAspectRatio: eyeAspectRatio,
+        if let renderer = player.videoRenderer, let projection, !isShownImmersive {
+            StereoVideoSurface(player: player, renderer: renderer, projection: projection,
                                cornerRadius: cornerRadius, onPresentationTimeout: onPresentationTimeout)
                 .id(ObjectIdentifier(renderer))
         } else {
             Color.black
+        }
+    }
+
+    private var projection: SurfaceProjection? {
+        switch kind {
+        case .frameCompatible:
+            eyeAspectRatio.map { .flat(eyeAspectRatio: $0) }
+        case .immersive:
+            player.layout?.mesh.map { .mesh($0, packing: player.layout?.packing) }
         }
     }
 }

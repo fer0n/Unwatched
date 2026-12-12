@@ -15,7 +15,8 @@ final class LeanStereoEngine: @unchecked Sendable {
         var failure: String?
     }
 
-    let videoRenderer = AVSampleBufferVideoRenderer()
+    /// Replaced only while the workers are stopped (`replaceVideoRenderer`).
+    private(set) var videoRenderer = AVSampleBufferVideoRenderer()
     let audioRenderer = AVSampleBufferAudioRenderer()
     private let synchronizer = AVSampleBufferRenderSynchronizer()
     private let frameDuration: CMTime
@@ -141,6 +142,20 @@ final class LeanStereoEngine: @unchecked Sendable {
         synchronizer.setRate(0, time: CMTime(seconds: seconds, preferredTimescale: 90_000))
         launchWorkers(at: seconds)
         try await waitForFirstSamples()
+    }
+
+    /// Stops feeding and puts a new video renderer in the old one's place, under the same clock:
+    /// AVFoundation takes no new video target on a renderer that has been fed. `seek` feeds the
+    /// new one.
+    func replaceVideoRenderer() async -> AVSampleBufferVideoRenderer {
+        await stopWorkers()
+        let old = videoRenderer
+        old.stopRequestingMediaData()
+        synchronizer.removeRenderer(old, at: synchronizer.currentTime(), completionHandler: nil)
+        let fresh = AVSampleBufferVideoRenderer()
+        synchronizer.addRenderer(fresh)
+        videoRenderer = fresh
+        return fresh
     }
 
     func shutdown() {

@@ -43,6 +43,11 @@ public final class LeanStereoPlayer: ObservableObject {
     private var engine: LeanStereoEngine?
     private var boundRenderer: AVSampleBufferVideoRenderer?
     private var bindings = 0
+    /// Samples have gone to the current renderer since it was made: it takes no new target.
+    private var rendererFed = false
+    /// A fresh renderer waits for its first target before the feed resumes.
+    private var resumesOnBind = false
+    private var renewal: Task<Void, Never>?
     private var wantsPlayback = false
     private var generation = 0
     private var monitorTask: Task<Void, Never>?
@@ -104,6 +109,7 @@ public final class LeanStereoPlayer: ObservableObject {
                 try checkCurrent(token)
                 try await Task.sleep(for: .milliseconds(20))
             }
+            rendererFed = true
             try await engine.start(at: startAt)
             try checkCurrent(token)
             engine.setRate(wantsPlayback && !isInterrupted ? rate : 0, at: startAt)
@@ -139,6 +145,7 @@ public final class LeanStereoPlayer: ObservableObject {
         hasEnded = false
         position = seconds
         engine.setRate(0)
+        rendererFed = true
         seekTask = Task { [weak self] in
             do {
                 try await engine.seek(to: seconds)
@@ -167,6 +174,10 @@ public final class LeanStereoPlayer: ObservableObject {
         videoRenderer = nil
         boundRenderer = nil
         bindings = 0
+        rendererFed = false
+        resumesOnBind = false
+        renewal?.cancel()
+        renewal = nil
         layout = nil
         isOpening = false
         isInterrupted = false
@@ -179,17 +190,52 @@ public final class LeanStereoPlayer: ObservableObject {
     public func bindVideoTarget(_ renderer: AVSampleBufferVideoRenderer) {
         guard renderer === engine?.videoRenderer else { return }
         let resumes = bindings == 0 && boundRenderer === renderer
-        let isHandover = boundRenderer === renderer && !isOpening
         bindings += 1
         boundRenderer = renderer
-        if resumes, wantsPlayback, !isOpening, !isInterrupted, !hasEnded, seekTask == nil { engine?.setRate(rate) }
-        if isHandover { restartVideoAfterHandover() }
+        if resumesOnBind {
+            resumesOnBind = false
+            restartVideoAfterHandover()
+        } else if resumes, wantsPlayback, !isOpening, !isInterrupted, !hasEnded, seekTask == nil {
+            engine?.setRate(rate)
+        }
     }
 
-    /// A video material in another scene (portal window → immersive space and back) receives
-    /// nothing from the renderer's queue as it was: the renderer stops taking samples (seen in the
-    /// simulator: frames stalled at the switch, renderer not ready, no flush requested). Restarting
-    /// at the current position, as a seek does, feeds the new material.
+    /// Call before a new `VideoMaterial` takes `renderer` (the window's portal → the immersive
+    /// space and back). AVFoundation throws when a video target is added to a renderer that has
+    /// been fed samples; then this puts a fresh renderer in its place, published through
+    /// `videoRenderer` (surfaces are keyed by it, so a new one replaces the asking surface), and
+    /// returns false. The feed resumes where it was once the fresh renderer is bound.
+    public func claimVideoRenderer(_ renderer: AVSampleBufferVideoRenderer) async -> Bool {
+        guard renderer === engine?.videoRenderer else { return false }
+        guard rendererFed, !isOpening else { return true }
+        if let renewal {
+            await renewal.value
+            return false
+        }
+        let task = Task { await renewRenderer() }
+        renewal = task
+        await task.value
+        renewal = nil
+        return false
+    }
+
+    private func renewRenderer() async {
+        guard let engine else { return }
+        let token = generation
+        seekTask?.cancel()
+        seekTask = nil
+        engine.setRate(0)
+        let fresh = await engine.replaceVideoRenderer()
+        guard token == generation, self.engine === engine else { return }
+        rendererFed = false
+        resumesOnBind = true
+        boundRenderer = nil
+        bindings = 0
+        videoRenderer = fresh
+    }
+
+    /// Feeds a fresh renderer from the current position, as a seek does. Waits a moment, so that
+    /// a second surface appearing at the same time can still take the renderer before it's fed.
     private func restartVideoAfterHandover() {
         let token = generation
         Task { [weak self] in

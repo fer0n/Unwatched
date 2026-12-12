@@ -5,17 +5,22 @@ struct StereoPresentationGate {
 
     struct Readiness: Sendable {
         var initialSamplesReady: Bool
+        /// Shown as the stream needs it: in stereo when it is frame-packed.
         var isStereo: Bool
         var imageWidth: Double
         var imageHeight: Double
-        var surfaceWidth: Double
-        var surfaceHeight: Double
-        var eyeAspectRatio: Double
+        var surfaceWidth: Double = 0
+        var surfaceHeight: Double = 0
+        /// The flat surface must have the eye's shape; nil for a projection mesh, which has none.
+        var eyeAspectRatio: Double?
 
         var isReady: Bool {
             guard initialSamplesReady, isStereo,
-                  [imageWidth, imageHeight, surfaceWidth, surfaceHeight, eyeAspectRatio]
-                    .allSatisfy({ $0.isFinite && $0 > 0 }) else { return false }
+                  [imageWidth, imageHeight].allSatisfy({ $0.isFinite && $0 > 0 }) else { return false }
+            guard let eyeAspectRatio else { return true }
+            guard [surfaceWidth, surfaceHeight, eyeAspectRatio].allSatisfy({ $0.isFinite && $0 > 0 }) else {
+                return false
+            }
             // Coordinate conversion may introduce rounding, but not a different eye layout.
             return abs(surfaceWidth / surfaceHeight - eyeAspectRatio) <= eyeAspectRatio * 0.01
         }

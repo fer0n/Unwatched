@@ -12,9 +12,8 @@ struct SpatialAvailabilityTests {
         #expect(try SpatialAvailability(response: fixture("visionos-stereo"), videoID: "3HTk3t3tyAo") == .stereo)
     }
 
-    /// Until the portal lands, VR180 plays flat.
-    @Test func vr180IsNotStereoYet() throws {
-        #expect(try SpatialAvailability(response: fixture("visionos-vr180"), videoID: "4SuahQ5YRhg") == .none)
+    @Test func vr180IsImmersive() throws {
+        #expect(try SpatialAvailability(response: fixture("visionos-vr180"), videoID: "4SuahQ5YRhg") == .immersive)
     }
 
     @Test func aResponseForAnotherVideoIsRejected() throws {
