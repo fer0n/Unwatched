@@ -4,6 +4,7 @@
 //
 
 #if os(visionOS)
+import AVFoundation
 import OSLog
 import RealityKit
 import SwiftUI
@@ -19,9 +20,31 @@ final class SpatialImmersion {
     static let spaceID = "spatialVideo"
 
     /// The immersive space is up; kept by the space itself, which the system can also close.
-    fileprivate(set) var isOpen = false
+    fileprivate(set) var isOpen = false {
+        didSet {
+            guard isOpen != oldValue else { return }
+            Self.anchorSound(inFront: isOpen)
+        }
+    }
 
     private init() {}
+
+    /// The window is where the sound comes from by default: around the viewer, the video comes
+    /// from all sides, so the sound stays where the front of it was on entering, as the video does.
+    private static func anchorSound(inFront: Bool) {
+        let session = AVAudioSession.sharedInstance()
+        do {
+            if inFront {
+                try session.setIntendedSpatialExperience(.headTracked(soundStageSize: .large,
+                                                                      anchoringStrategy: .front))
+            } else {
+                try session.setIntendedSpatialExperience(.headTracked(soundStageSize: .automatic,
+                                                                      anchoringStrategy: .automatic))
+            }
+        } catch {
+            Log.player.warning("spatial: sound stage not set: \(error.localizedDescription)")
+        }
+    }
 }
 
 /// The app's immersive space for VR180 and 360° videos.
@@ -44,8 +67,10 @@ private struct SpatialImmersiveContent: View {
     var body: some View {
         Group {
             if let playback = backend.playback, playback.isImmersive {
-                SpatialImmersiveSurface(playback: playback, onPresentationTimeout: backend.presentationTimedOut)
-                    .id(ObjectIdentifier(playback))
+                SpatialImmersiveSurface(playback: playback, onPresentationTimeout: backend.presentationTimedOut) {
+                    ImmersiveControls()
+                }
+                .id(ObjectIdentifier(playback))
             } else {
                 RealityView { _ in }
             }
@@ -57,6 +82,20 @@ private struct SpatialImmersiveContent: View {
                 Task { await dismissImmersiveSpace() }
             }
         }
+    }
+}
+
+/// The player window's controls, in the immersive space: they need what the window gives them.
+private struct ImmersiveControls: View {
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        PlayerControlsOrnament()
+            .environment(PlayerManager.shared)
+            .environment(NavigationManager.shared)
+            .environment(ImageCacheManager.shared)
+            .environment(\.originalColorScheme, colorScheme)
+            .modelContainer(DataProvider.shared.container)
     }
 }
 
