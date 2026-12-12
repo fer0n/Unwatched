@@ -1,0 +1,363 @@
+import AVFoundation
+import CoreMedia
+import Foundation
+import UnwatchedStereoCore
+
+/// The non-UI half of `LeanStereoPlayer`: two blocking worker loops (video, audio) on their
+/// own queues feed the renderers. Network fetches run ahead as tasks; the loops wait on them.
+/// `run` invalidates the loops of a previous start, seek or shutdown.
+final class LeanStereoEngine: @unchecked Sendable {
+    struct Statistics {
+        var frames = 0
+        var late = 0
+        var ended = false
+        var lastEnd: Double = 0
+        var failure: String?
+    }
+
+    let videoRenderer = AVSampleBufferVideoRenderer()
+    let audioRenderer = AVSampleBufferAudioRenderer()
+    private let synchronizer = AVSampleBufferRenderSynchronizer()
+    private let frameDuration: CMTime
+    private let videoQueue = DispatchQueue(label: "unwatched.stereo.lean.video", qos: .userInitiated)
+    private let audioQueue = DispatchQueue(label: "unwatched.stereo.lean.audio", qos: .userInitiated)
+    private let workers = DispatchGroup()
+    private let lock = NSLock()
+
+    /// Tests only: a video renderer without a display (macOS, no RealityKit) never becomes ready.
+    var videoSampleSinkForTesting: (@Sendable (CMSampleBuffer) -> Void)?
+
+    // Set once in prepare, read by the workers afterwards.
+    private var videoTrack: (any SegmentedTrack)?
+    private var audioTrack: DASHTrack?
+    private var decoder: (any VideoFrameDecoder)?
+    private(set) var decoderName = ""
+    private var videoFactory: StereoVideoSampleFactory
+    private var audioFactory: AACSampleFactory?
+
+    // Guarded by lock.
+    private var run = 0
+    private var isShutDown = false
+    private var stats = Statistics()
+    private var videoEnded = false
+    private var audioEnded = false
+    private var firstVideo = false
+    private var firstAudio = false
+
+    init(packing: StereoPacking?, fps: Int) {
+        frameDuration = CMTime(value: 1, timescale: CMTimeScale(max(1, min(fps, 120))))
+        videoFactory = StereoVideoSampleFactory(packing: packing)
+        synchronizer.addRenderer(videoRenderer)
+        synchronizer.addRenderer(audioRenderer)
+        synchronizer.setRate(0, time: .zero)
+    }
+
+    var statistics: Statistics {
+        lock.withLock {
+            var copy = stats
+            copy.ended = videoEnded && audioEnded
+            return copy
+        }
+    }
+
+    var currentTime: Double { max(0, synchronizer.currentTime().seconds) }
+
+    func setRate(_ rate: Float, at seconds: Double? = nil) {
+        if let seconds {
+            synchronizer.setRate(rate, time: CMTime(seconds: seconds, preferredTimescale: 90_000))
+        } else {
+            synchronizer.rate = rate
+        }
+    }
+
+    /// AV1 and H.264 come as fMP4, VP9 as WebM; audio is always AAC in fMP4.
+    func prepare(codec: StereoCodec,
+                 video: any ByteRangeLoading, videoRanges: (ClosedRange<Int64>, ClosedRange<Int64>),
+                 audio: any ByteRangeLoading, audioRanges: (ClosedRange<Int64>, ClosedRange<Int64>),
+                 expectedSize: (width: Int, height: Int)) async throws {
+        async let audioTrack = DASHTrack.open(loader: audio, initRange: audioRanges.0, indexRange: audioRanges.1)
+        let videoOpened: any SegmentedTrack
+        let decoder: any VideoFrameDecoder
+        let size: (width: Int, height: Int)
+        switch codec {
+        case .av1, .h264:
+            let track = try await DASHTrack.open(loader: video, initRange: videoRanges.0, indexRange: videoRanges.1)
+            switch (codec, track.info.media) {
+            case let (.av1, .av1(width, height, configOBUs)):
+                guard let av1C = track.info.av1C else {
+                    throw LeanStereoError.unexpectedTrack("AV1 track without av1C (\(configOBUs.count) config bytes)")
+                }
+                decoder = try VideoToolboxDecoder(.av1(av1C: av1C, width: width, height: height))
+                size = (width, height)
+            case let (.h264, .h264(width, height, avcC)):
+                decoder = try VideoToolboxDecoder(.h264(avcC: avcC, width: width, height: height))
+                size = (width, height)
+            default:
+                throw LeanStereoError.unexpectedTrack("video track is not \(codec.rawValue)")
+            }
+            videoOpened = track
+        case .vp9:
+            let track = try await WebMTrack.open(loader: video, initRange: videoRanges.0, indexRange: videoRanges.1)
+            guard track.info.codecID == "V_VP9" else { throw LeanStereoError.unexpectedTrack("video track is \(track.info.codecID)") }
+            size = (track.info.width, track.info.height)
+            decoder = try VideoToolboxDecoder(.vp9(width: size.width, height: size.height))
+            videoOpened = track
+        }
+        guard size == expectedSize else {
+            throw LeanStereoError.dimensionsMismatch(expected: "\(expectedSize.width)x\(expectedSize.height)",
+                                                     actual: "\(size.width)x\(size.height)")
+        }
+        let audioOpened = try await audioTrack
+        guard case let .aac(sampleRate, channels, objectType, cookie) = audioOpened.info.media else {
+            throw LeanStereoError.unexpectedTrack("audio track is not AAC")
+        }
+        let audioFactory = try AACSampleFactory(sampleRate: sampleRate, channels: channels,
+                                                objectType: objectType, esDescriptor: cookie)
+        lock.withLock {
+            self.videoTrack = videoOpened
+            self.audioTrack = audioOpened
+            self.decoder = decoder
+            self.decoderName = decoder.name
+            self.audioFactory = audioFactory
+        }
+    }
+
+    /// Starts both loops at `seconds` and returns once each renderer holds its first sample.
+    func start(at seconds: Double) async throws {
+        launchWorkers(at: seconds)
+        try await waitForFirstSamples()
+    }
+
+    func seek(to seconds: Double) async throws {
+        await stopWorkers()
+        try Task.checkCancellation()
+        // Keep the last picture up while the new position decodes; a removed image flashes empty.
+        videoRenderer.flush(removingDisplayedImage: false, completionHandler: nil)
+        audioRenderer.flush()
+        try decoder?.flush()
+        synchronizer.setRate(0, time: CMTime(seconds: seconds, preferredTimescale: 90_000))
+        launchWorkers(at: seconds)
+        try await waitForFirstSamples()
+    }
+
+    func shutdown() {
+        lock.withLock {
+            isShutDown = true
+            run += 1
+        }
+        synchronizer.setRate(0, time: .invalid)
+        // The loops notice within one wait interval and leave; the renderers are dropped with us.
+        videoRenderer.stopRequestingMediaData()
+        audioRenderer.stopRequestingMediaData()
+    }
+
+    // MARK: - Workers
+
+    private func launchWorkers(at seconds: Double) {
+        let current: Int = lock.withLock {
+            run += 1
+            stats = Statistics()
+            videoEnded = false
+            audioEnded = false
+            firstVideo = false
+            firstAudio = false
+            return run
+        }
+        workers.enter()
+        videoQueue.async { [self] in
+            defer { workers.leave() }
+            runVideo(run: current, from: seconds)
+        }
+        workers.enter()
+        audioQueue.async { [self] in
+            defer { workers.leave() }
+            runAudio(run: current, from: seconds)
+        }
+    }
+
+    private func stopWorkers() async {
+        lock.withLock { run += 1 }
+        await withCheckedContinuation { continuation in
+            DispatchQueue.global(qos: .userInitiated).async { [workers] in
+                workers.wait()
+                continuation.resume()
+            }
+        }
+    }
+
+    private func isCurrent(_ run: Int) -> Bool {
+        lock.withLock { self.run == run && !isShutDown }
+    }
+
+    private func waitForFirstSamples() async throws {
+        let deadline = ContinuousClock.now + .seconds(30)
+        while true {
+            try Task.checkCancellation()
+            let (ready, failure): (Bool, String?) = lock.withLock { (firstVideo && firstAudio, stats.failure) }
+            if let failure { throw LeanStereoError.renderer(failure) }
+            if ready { return }
+            guard ContinuousClock.now < deadline else { throw LeanStereoError.startTimeout }
+            try await Task.sleep(for: .milliseconds(10))
+        }
+    }
+
+    private func fail(_ error: any Error, run: Int) {
+        guard isCurrent(run) else { return }
+        lock.withLock { if stats.failure == nil { stats.failure = LeanStereoPlayer.describe(error) } }
+    }
+
+    private func runVideo(run: Int, from target: Double) {
+        guard let track = videoTrack, let decoder else { return }
+        let timescale = track.ticksPerSecond
+        var reorder = PresentationReorder()
+        func deliver(_ buffer: CVPixelBuffer, _ ticks: Int64) throws {
+            let time = CMTime(value: ticks, timescale: timescale)
+            guard (time + frameDuration).seconds > target else { return } // decoded only to reach the target
+            let sample = try videoFactory.sample(buffer, presentationTime: time, duration: frameDuration)
+            if let videoSampleSinkForTesting {
+                videoSampleSinkForTesting(sample)
+            } else {
+                guard waitUntilReady({ self.videoRenderer.isReadyForMoreMediaData }, run: run) else { throw CancellationError() }
+                videoRenderer.enqueue(sample)
+            }
+            if videoRenderer.status == .failed {
+                throw LeanStereoError.renderer(videoRenderer.error.map { "\(($0 as NSError).code)" } ?? "video renderer failed")
+            }
+            let now = synchronizer.currentTime().seconds, rate = synchronizer.rate
+            lock.withLock {
+                stats.frames += 1
+                if rate > 0, time.seconds < now - 0.1 { stats.late += 1 }
+                stats.lastEnd = max(stats.lastEnd, (time + frameDuration).seconds)
+                firstVideo = true
+            }
+        }
+        func receive(_ buffer: CVPixelBuffer, _ ticks: Int64) throws {
+            for (ready, readyTicks) in reorder.add(buffer, ticks) { try deliver(ready, readyTicks) }
+        }
+        do {
+            try forEachSegment(of: track, from: track.index.segmentIndex(containing: target), run: run, lookahead: 2) { samples in
+                reorder.expect(samples.map(\.presentationTime))
+                for sample in samples {
+                    guard isCurrent(run) else { throw CancellationError() }
+                    try decoder.decode(sample, ticksPerSecond: timescale, output: receive)
+                }
+            }
+            try decoder.finish(output: receive)
+            for (ready, readyTicks) in reorder.drain() { try deliver(ready, readyTicks) }
+            let hadFrames = lock.withLock { videoEnded = true; return firstVideo }
+            if !hadFrames { throw LeanStereoError.noVideoFrames }
+        } catch is CancellationError {
+        } catch {
+            fail(error, run: run)
+        }
+    }
+
+    private func runAudio(run: Int, from target: Double) {
+        guard let track = audioTrack, let factory = audioFactory else { return }
+        let timescale = CMTimeScale(track.info.timescale)
+        do {
+            try forEachSegment(of: track, from: track.index.segmentIndex(containing: target), run: run, lookahead: 1) { samples in
+                for packet in samples {
+                    let time = CMTime(value: packet.presentationTime, timescale: timescale)
+                    let end = CMTime(value: packet.presentationTime + Int64(packet.duration), timescale: timescale)
+                    guard end.seconds > target else { continue }
+                    let sample = try factory.sample(packet.data, presentationTime: time)
+                    guard waitUntilReady({ self.audioRenderer.isReadyForMoreMediaData }, run: run) else { throw CancellationError() }
+                    audioRenderer.enqueue(sample)
+                    if audioRenderer.status == .failed {
+                        throw LeanStereoError.renderer(audioRenderer.error.map { "audio \(($0 as NSError).code)" } ?? "audio renderer failed")
+                    }
+                    lock.withLock {
+                        stats.lastEnd = max(stats.lastEnd, end.seconds)
+                        firstAudio = true
+                    }
+                }
+            }
+            lock.withLock { audioEnded = true }
+        } catch is CancellationError {
+        } catch {
+            fail(error, run: run)
+        }
+    }
+
+    /// Hands each segment's samples to `body` in order, keeping `lookahead` later segments in flight.
+    private func forEachSegment(of track: any SegmentedTrack, from first: Int, run: Int, lookahead: Int,
+                                body: ([MP4Sample]) throws -> Void) throws {
+        let count = track.index.segments.count
+        var inFlight: [Int: Task<[MP4Sample], any Error>] = [:]
+        defer { inFlight.values.forEach { $0.cancel() } }
+        for number in first..<count {
+            for ahead in number...min(count - 1, number + lookahead) where inFlight[ahead] == nil {
+                inFlight[ahead] = Task { try await track.samples(inSegment: ahead) }
+            }
+            guard let task = inFlight.removeValue(forKey: number) else { continue }
+            try body(try blockingValue(of: task, run: run))
+        }
+    }
+
+    private func blockingValue<T: Sendable>(of task: Task<T, any Error>, run: Int) throws -> T {
+        let box = ResultBox<T>()
+        let done = DispatchSemaphore(value: 0)
+        Task {
+            box.set(await task.result)
+            done.signal()
+        }
+        while done.wait(timeout: .now() + .milliseconds(50)) == .timedOut {
+            guard isCurrent(run) else {
+                task.cancel()
+                throw CancellationError()
+            }
+        }
+        return try box.get()
+    }
+
+    private func waitUntilReady(_ isReady: () -> Bool, run: Int) -> Bool {
+        while !isReady() {
+            guard isCurrent(run) else { return false }
+            Thread.sleep(forTimeInterval: 0.004)
+        }
+        return isCurrent(run)
+    }
+}
+
+/// Restores presentation order for decoders that emit in decode order (H.264 with B-frames).
+/// A frame leaves once no sample with an earlier presentation time is still undecoded; the
+/// sample times are known per segment before decoding. VP9 passes straight through.
+struct PresentationReorder {
+    private var pending: [Int64] = [] // presentation times sent to the decoder, not yet out, sorted
+    private var ready: [(CVPixelBuffer, Int64)] = [] // decoded, sorted by time
+    /// Bounds the wait if a decoder drops a frame whose time would otherwise be awaited forever.
+    static let limit = 16
+
+    mutating func expect(_ times: [Int64]) {
+        pending.append(contentsOf: times)
+        pending.sort()
+    }
+
+    mutating func add(_ buffer: CVPixelBuffer, _ time: Int64) -> [(CVPixelBuffer, Int64)] {
+        if let index = pending.firstIndex(of: time) { pending.remove(at: index) }
+        let position = ready.firstIndex { $0.1 > time } ?? ready.endIndex
+        ready.insert((buffer, time), at: position)
+        var out: [(CVPixelBuffer, Int64)] = []
+        while let first = ready.first, pending.first.map({ first.1 <= $0 }) ?? true || ready.count > Self.limit {
+            out.append(ready.removeFirst())
+            pending.removeAll { $0 < first.1 } // skipped over: dropped by the decoder
+        }
+        return out
+    }
+
+    mutating func drain() -> [(CVPixelBuffer, Int64)] {
+        defer { ready = []; pending = [] }
+        return ready
+    }
+}
+
+private final class ResultBox<T: Sendable>: @unchecked Sendable {
+    private let lock = NSLock()
+    private var result: Result<T, any Error>?
+    func set(_ value: Result<T, any Error>) { lock.withLock { result = value } }
+    func get() throws -> T {
+        guard let result = lock.withLock({ result }) else { throw CancellationError() }
+        return try result.get()
+    }
+}

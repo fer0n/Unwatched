@@ -1,0 +1,269 @@
+import AVFoundation
+import CoreMedia
+import Foundation
+import UnwatchedStereoCore
+
+public enum LeanStereoError: Error, Sendable, Equatable {
+    case missingByteRanges
+    case unexpectedTrack(String)
+    case dimensionsMismatch(expected: String, actual: String)
+    case noVideoFrames
+    case renderer(String)
+    case startTimeout
+}
+
+/// Frame-packed stereo from two YouTube DASH URLs, without FFmpeg:
+/// own fMP4 / WebM parsing; AV1, H.264 and VP9 in hardware (VideoToolbox);
+/// AAC passed through to AVSampleBufferAudioRenderer; one AVSampleBufferRenderSynchronizer as the clock.
+@MainActor
+public final class LeanStereoPlayer: ObservableObject {
+    @Published public private(set) var videoRenderer: AVSampleBufferVideoRenderer?
+    @Published public private(set) var isOpening = false
+    @Published public private(set) var position: Double = 0
+    @Published public private(set) var deliveredFrames = 0
+    @Published public private(set) var lateFrames = 0
+    @Published public private(set) var failure: String?
+    @Published public private(set) var isInterrupted = false
+    @Published public private(set) var hasEnded = false
+    /// Known once `open` has read the stream's projection; nil before and after a session.
+    @Published public private(set) var layout: ImmersiveLayout?
+    public var playbackRequested: Bool { wantsPlayback }
+    public private(set) var decoderName = ""
+
+    private var engine: LeanStereoEngine?
+    private var boundRenderer: AVSampleBufferVideoRenderer?
+    private var bindings = 0
+    private var wantsPlayback = false
+    private var generation = 0
+    private var monitorTask: Task<Void, Never>?
+    private var seekTask: Task<Void, Never>?
+    private var interruptionObserver: (any NSObjectProtocol)?
+
+    public init() {}
+
+    /// Loads both tracks, waits for the bound RealityKit target and the first audio and video samples.
+    public func open(plan: StereoPlaybackPlan, headers: [String: String],
+                     startAt: Double = 0, shouldPlay: Bool = false) async throws -> Bool {
+        stop()
+        generation += 1
+        let token = generation
+        guard let videoURL = plan.video.url, let audioURL = plan.audio.url,
+              let videoInit = plan.video.initialization, let videoIndex = plan.video.index,
+              let audioInit = plan.audio.initialization, let audioIndex = plan.audio.index else {
+            throw LeanStereoError.missingByteRanges
+        }
+        #if os(visionOS) || os(iOS)
+        let audioSession = AVAudioSession.sharedInstance()
+        if audioSession.category != .playback { try audioSession.setCategory(.playback, mode: .moviePlayback) }
+        #endif
+
+        isOpening = true
+        hasEnded = false
+        failure = nil
+        deliveredFrames = 0
+        lateFrames = 0
+        position = startAt
+        wantsPlayback = shouldPlay
+        layout = nil
+        let resolved: ImmersiveLayout
+        do {
+            resolved = try await ImmersiveLayout.resolve(plan, headers: headers)
+            try checkCurrent(token)
+        } catch {
+            if token == generation { isOpening = false }
+            throw error
+        }
+        layout = resolved
+        let engine = LeanStereoEngine(packing: resolved.packing, fps: plan.video.fps)
+        self.engine = engine
+        videoRenderer = engine.videoRenderer
+        observeInterruptions()
+
+        do {
+            try await engine.prepare(
+                codec: plan.codec,
+                video: HTTPByteRangeLoader(url: videoURL, headers: headers),
+                videoRanges: (videoInit.start...videoInit.end, videoIndex.start...videoIndex.end),
+                audio: HTTPByteRangeLoader(url: audioURL, headers: headers),
+                audioRanges: (audioInit.start...audioInit.end, audioIndex.start...audioIndex.end),
+                expectedSize: (plan.video.width, plan.video.height))
+            try checkCurrent(token)
+            decoderName = engine.decoderName + " · lean pipeline"
+            // Samples may only flow once the renderer is attached to RealityKit.
+            while boundRenderer !== engine.videoRenderer || bindings == 0 {
+                try checkCurrent(token)
+                try await Task.sleep(for: .milliseconds(20))
+            }
+            try await engine.start(at: startAt)
+            try checkCurrent(token)
+            engine.setRate(wantsPlayback && !isInterrupted ? 1 : 0, at: startAt)
+            isOpening = false
+            startMonitor(token: token)
+            return true
+        } catch {
+            if token == generation {
+                engine.shutdown()
+                self.engine = nil
+                videoRenderer = nil
+                isOpening = false
+            }
+            throw error
+        }
+    }
+
+    public func play() {
+        wantsPlayback = true
+        guard let engine, !isOpening, !isInterrupted, !hasEnded, seekTask == nil else { return }
+        engine.setRate(1)
+    }
+
+    public func pause() {
+        wantsPlayback = false
+        engine?.setRate(0)
+    }
+
+    public func seek(to seconds: Double) {
+        guard let engine, !isOpening else { return }
+        let token = generation
+        seekTask?.cancel()
+        hasEnded = false
+        position = seconds
+        engine.setRate(0)
+        seekTask = Task { [weak self] in
+            do {
+                try await engine.seek(to: seconds)
+                guard let self, token == self.generation, !Task.isCancelled else { return }
+                engine.setRate(self.wantsPlayback && !self.isInterrupted ? 1 : 0, at: seconds)
+                self.seekTask = nil
+            } catch is CancellationError {
+            } catch {
+                guard let self, token == self.generation else { return }
+                self.seekTask = nil
+                self.failure = Self.describe(error)
+            }
+        }
+    }
+
+    public func stop() {
+        generation += 1
+        monitorTask?.cancel()
+        monitorTask = nil
+        seekTask?.cancel()
+        seekTask = nil
+        if let interruptionObserver { NotificationCenter.default.removeObserver(interruptionObserver) }
+        interruptionObserver = nil
+        engine?.shutdown()
+        engine = nil
+        videoRenderer = nil
+        boundRenderer = nil
+        bindings = 0
+        layout = nil
+        isOpening = false
+        isInterrupted = false
+        wantsPlayback = false
+    }
+
+    /// Call after attaching this exact renderer to RealityKit. This opens the enqueue gate.
+    /// Bindings are counted, so a target can move between scenes (portal window → immersive
+    /// space) without a gap: the new one binds before or after the old one releases.
+    public func bindVideoTarget(_ renderer: AVSampleBufferVideoRenderer) {
+        guard renderer === engine?.videoRenderer else { return }
+        let resumes = bindings == 0 && boundRenderer === renderer
+        let isHandover = boundRenderer === renderer && !isOpening
+        bindings += 1
+        boundRenderer = renderer
+        if resumes, wantsPlayback, !isOpening, !isInterrupted, !hasEnded, seekTask == nil { engine?.setRate(1) }
+        if isHandover { restartVideoAfterHandover() }
+    }
+
+    /// A video material in another scene (portal window → immersive space and back) receives
+    /// nothing from the renderer's queue as it was: the renderer stops taking samples (seen in the
+    /// simulator: frames stalled at the switch, renderer not ready, no flush requested). Restarting
+    /// at the current position, as a seek does, feeds the new material.
+    private func restartVideoAfterHandover() {
+        let token = generation
+        Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(100))
+            guard let self, token == self.generation, let engine = self.engine, !self.isOpening else { return }
+            self.seek(to: engine.currentTime)
+        }
+    }
+
+    public func releaseVideoTarget(_ renderer: AVSampleBufferVideoRenderer) {
+        guard boundRenderer === renderer, bindings > 0 else { return }
+        bindings -= 1
+        guard bindings == 0 else { return }
+        // Stay bound for the gate: a target may follow right away (scene handover). Without one, hold.
+        engine?.setRate(0)
+    }
+
+    private func checkCurrent(_ token: Int) throws {
+        guard token == generation, !Task.isCancelled else { throw CancellationError() }
+    }
+
+    private func startMonitor(token: Int) {
+        monitorTask = Task { [weak self] in
+            while !Task.isCancelled {
+                guard let self, token == self.generation, let engine = self.engine else { return }
+                let stats = engine.statistics
+                if self.seekTask == nil { self.position = engine.currentTime }
+                self.deliveredFrames = stats.frames
+                self.lateFrames = stats.late
+                if let failure = stats.failure, self.failure == nil {
+                    engine.setRate(0)
+                    self.failure = failure
+                }
+                if stats.ended, !self.hasEnded, self.seekTask == nil, engine.currentTime >= stats.lastEnd - 0.05 {
+                    engine.setRate(0)
+                    self.hasEnded = true
+                }
+                try? await Task.sleep(for: .milliseconds(250))
+            }
+        }
+    }
+
+    private func observeInterruptions() {
+        #if os(visionOS) || os(iOS)
+        interruptionObserver = NotificationCenter.default.addObserver(
+            forName: AVAudioSession.interruptionNotification, object: nil, queue: .main
+        ) { [weak self] notification in
+            let raw = notification.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt
+            MainActor.assumeIsolated {
+                guard let self, let raw, let type = AVAudioSession.InterruptionType(rawValue: raw) else { return }
+                switch type {
+                case .began:
+                    self.isInterrupted = true
+                    self.wantsPlayback = false
+                    self.engine?.setRate(0)
+                case .ended:
+                    // Never resume on our own; the view decides.
+                    self.isInterrupted = false
+                @unknown default: break
+                }
+            }
+        }
+        #endif
+    }
+
+    nonisolated static func describe(_ error: any Error) -> String {
+        if let error = error as? LeanStereoError { return "lean: \(error)" }
+        if let error = error as? ByteRangeError { return "lean: http \(error)" }
+        if let error = error as? MP4Error { return "lean: mp4 \(error)" }
+        if let error = error as? VideoToolboxDecoderError { return "lean: videotoolbox \(error)" }
+        return "lean: \(String(reflecting: type(of: error))) (\((error as NSError).code))"
+    }
+}
+
+extension StereoDecodeBudget {
+    /// What this pipeline decodes in real time on this device. Everything goes through
+    /// VideoToolbox. With an AV1 hardware decoder (M3 and later, e.g. the M5 Vision Pro) AV1 wins
+    /// a tie for its better picture at the same bitrate; without one (M2) AV1 is left out.
+    public static var leanPipeline: StereoDecodeBudget {
+        forDevice(hardwareAV1: VideoToolboxDecoder.hasHardwareAV1)
+    }
+
+    static func forDevice(hardwareAV1: Bool) -> StereoDecodeBudget {
+        hardwareAV1 ? StereoDecodeBudget(preference: [.av1, .vp9, .h264])
+            : StereoDecodeBudget(maxPixelRate: [.av1: 0], preference: [.vp9, .h264])
+    }
+}
