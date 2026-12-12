@@ -81,6 +81,7 @@ struct SpatialPlayerView: View {
             if let playback = backend.playback {
                 SpatialPlaybackSurface(playback: playback, cornerRadius: cornerRadius,
                                        isShownImmersive: immersion.isOpen,
+                                       caption: AnyView(SpatialCaptionText(fontSize: 26)),
                                        onPresentationTimeout: backend.presentationTimedOut)
                     .overlay {
                         if immersion.isOpen, playback.isImmersive {

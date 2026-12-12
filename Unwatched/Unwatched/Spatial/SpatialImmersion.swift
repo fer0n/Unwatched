@@ -90,9 +90,12 @@ private struct SpatialImmersiveContent: View {
     var body: some View {
         Group {
             if let playback = backend.playback, playback.isImmersive {
-                SpatialImmersiveSurface(playback: playback, onPinch: toggleControls,
-                                        onPresentationTimeout: backend.presentationTimedOut)
-                    .id(ObjectIdentifier(playback))
+                ZStack {
+                    SpatialImmersiveSurface(playback: playback, onPinch: toggleControls,
+                                            onPresentationTimeout: backend.presentationTimedOut)
+                        .id(ObjectIdentifier(playback))
+                    SpatialImmersiveCaptions()
+                }
             } else {
                 RealityView { _ in }
             }

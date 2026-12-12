@@ -43,6 +43,7 @@ final class SpatialPlayerBackend: PlayerBackend {
         }
         unload()
         Log.player.info("spatial: loading \(videoId)")
+        SpatialCaptions.shared.load(videoId)
         // Taking over from the regular player mid-video starts where that one was; a new video
         // where it was left.
         let startAt = player.isLoading != nil

@@ -182,7 +182,7 @@ struct PlayerMoreMenuContent: View {
         SleepTimer(viewModel: $sleepTimerVM)
         #endif
         if player.showsCaptionControls {
-            if let captions = player.captions, captions.tracks.count > 1 {
+            if let captions = player.captionLanguages, captions.tracks.count > 1 {
                 captionLanguageMenu(captions)
             } else {
                 captionsToggle

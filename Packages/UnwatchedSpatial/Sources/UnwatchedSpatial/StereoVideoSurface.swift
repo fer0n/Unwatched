@@ -31,6 +31,7 @@ public struct StereoVideoSurface: View {
     private let renderer: AVSampleBufferVideoRenderer
     private let projection: SurfaceProjection
     private let cornerRadius: CGFloat
+    private let caption: AnyView?
     private let onPresentationTimeout: () -> Void
     @State private var portal = Entity()
     @State private var world = Entity()
@@ -54,15 +55,26 @@ public struct StereoVideoSurface: View {
     /// Radius of a projection mesh around the window, in metres: far enough to look out into.
     private static let meshRadius: Float = 3
 
+    private static let captionID = "caption"
+    /// The caption's box, in points: as wide as the surface less the margins, tall enough for a few
+    /// lines, the text at its bottom. One size whatever the text, so nothing ever cuts it off.
+    private static let captionMargin: CGFloat = 40
+    private static let captionBottom: CGFloat = 28
+    private static let captionHeight: CGFloat = 240
+    /// In front of the portal, in metres.
+    private static let captionLift: Float = 0.001
+
     /// - Parameters:
     ///   - cornerRadius: of the portal, in points, as the player's other surfaces have.
+    ///   - caption: subtitles, at the bottom just in front of the portal.
     ///   - onPresentationTimeout: stereo never showed up within 30 seconds.
     public init(player: LeanStereoPlayer, renderer: AVSampleBufferVideoRenderer, projection: SurfaceProjection,
-                cornerRadius: CGFloat = 0, onPresentationTimeout: @escaping () -> Void) {
+                cornerRadius: CGFloat = 0, caption: AnyView? = nil, onPresentationTimeout: @escaping () -> Void) {
         self.player = player
         self.renderer = renderer
         self.projection = projection
         self.cornerRadius = cornerRadius
+        self.caption = caption
         self.onPresentationTimeout = onPresentationTimeout
     }
 
@@ -84,7 +96,7 @@ public struct StereoVideoSurface: View {
 
     public var body: some View {
         GeometryReader3D { geometry in
-            RealityView { content in
+            RealityView { content, attachments in
                 // back from the immersive space, which had the renderer: a fresh one replaces this view
                 guard await player.claimVideoRenderer(renderer) else { return }
                 world.components.set(WorldComponent())
@@ -105,9 +117,20 @@ public struct StereoVideoSurface: View {
                     }
                 }
                 layout(content, geometry: geometry)
+                placeCaption(content, attachments: attachments, geometry: geometry)
                 bind()
-            } update: { content in
+            } update: { content, attachments in
                 layout(content, geometry: geometry)
+                placeCaption(content, attachments: attachments, geometry: geometry)
+            } attachments: {
+                if let caption {
+                    Attachment(id: Self.captionID) {
+                        caption
+                            .frame(width: max(0, geometry.size.width - 2 * Self.captionMargin),
+                                   height: Self.captionHeight, alignment: .bottom)
+                            .allowsHitTesting(false)
+                    }
+                }
             }
             .accessibilityHidden(true)
         }
@@ -229,6 +252,19 @@ public struct StereoVideoSurface: View {
         if let shape = portalShape.retarget(SIMD3(width, height, corner), animated: !reduceMotion) {
             Self.build(shape, portal: portal, screen: screen)
         }
+    }
+
+    /// The caption's box at the bottom of the surface, just in front of the portal.
+    private func placeCaption(_ content: RealityViewContent, attachments: RealityViewAttachments,
+                              geometry: GeometryProxy3D) {
+        guard let entity = attachments.entity(for: Self.captionID) else { return }
+        if entity.parent == nil { content.add(entity) }
+        let bounds = content.convert(geometry.frame(in: .local), from: .local, to: .scene)
+        let height = bounds.extents.y
+        guard height.isFinite, height > 0, geometry.size.height > 0 else { return }
+        let metresPerPoint = height / Float(geometry.size.height)
+        let centreFromBottom = Float(Self.captionBottom + Self.captionHeight / 2) * metresPerPoint
+        entity.position = SIMD3(0, -height / 2 + centreFromBottom, Self.portalLift + Self.captionLift)
     }
 
     /// The plane at the given size, so its rounded corners stay round, and the video behind it.

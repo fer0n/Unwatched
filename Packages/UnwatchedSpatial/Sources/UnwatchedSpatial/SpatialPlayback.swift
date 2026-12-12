@@ -80,24 +80,27 @@ public struct SpatialPlaybackSurface: View {
     private let playback: SpatialPlayback
     private let cornerRadius: CGFloat
     private let isShownImmersive: Bool
+    private let caption: AnyView?
     private let onPresentationTimeout: () -> Void
 
     /// - Parameters:
     ///   - cornerRadius: in points.
+    ///   - caption: subtitles, at the bottom of the surface just in front of it.
     ///   - isShownImmersive: the immersive space shows the projection (`SpatialImmersiveSurface`);
     ///     the window stays black meanwhile, a renderer feeds one surface at a time.
     ///   - onPresentationTimeout: stereo never showed up; see `StereoVideoSurface`.
     public init(playback: SpatialPlayback, cornerRadius: CGFloat = 0, isShownImmersive: Bool = false,
-                onPresentationTimeout: @escaping () -> Void) {
+                caption: AnyView? = nil, onPresentationTimeout: @escaping () -> Void) {
         self.playback = playback
         self.cornerRadius = cornerRadius
         self.isShownImmersive = isShownImmersive
+        self.caption = caption
         self.onPresentationTimeout = onPresentationTimeout
     }
 
     public var body: some View {
         RendererSwitch(player: playback.player, kind: playback.kind, eyeAspectRatio: playback.eyeAspectRatio,
-                       cornerRadius: cornerRadius, isShownImmersive: isShownImmersive,
+                       cornerRadius: cornerRadius, isShownImmersive: isShownImmersive, caption: caption,
                        onPresentationTimeout: onPresentationTimeout)
     }
 }
@@ -111,12 +114,14 @@ private struct RendererSwitch: View {
     let eyeAspectRatio: Double?
     let cornerRadius: CGFloat
     let isShownImmersive: Bool
+    let caption: AnyView?
     let onPresentationTimeout: () -> Void
 
     var body: some View {
         if let renderer = player.videoRenderer, let projection, !isShownImmersive {
             StereoVideoSurface(player: player, renderer: renderer, projection: projection,
-                               cornerRadius: cornerRadius, onPresentationTimeout: onPresentationTimeout)
+                               cornerRadius: cornerRadius, caption: caption,
+                               onPresentationTimeout: onPresentationTimeout)
                 .id(ObjectIdentifier(renderer))
         } else {
             Color.black
