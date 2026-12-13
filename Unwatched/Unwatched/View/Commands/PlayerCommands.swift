@@ -49,6 +49,7 @@ struct PlayerCommands: Commands {
             PlayerShortcut.markWatched.render()
             PlayerShortcut.clearVideo.render()
             PlayerShortcut.nextVideo.render()
+            PlayerShortcut.toggleLike.render()
 
             Section {
                 PlayerShortcut.openInAppBrowser.render()
