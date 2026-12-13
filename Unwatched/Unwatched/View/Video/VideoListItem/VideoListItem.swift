@@ -22,6 +22,11 @@ struct VideoListItem: View, Equatable {
     let config: VideoListItemConfig
     let onChange: ((_ reason: VideoChangeReason?, _ order: Int?) -> Void)?
 
+    #if !os(macOS)
+    @State private var tapped = false
+    @State private var flashTask: Task<Void, Never>?
+    #endif
+
     init(
         _ videoData: any VideoData,
         _ youtubeId: String,
@@ -50,6 +55,14 @@ struct VideoListItem: View, Equatable {
             #if os(macOS)
             .videoListItemMouseArea(.play)
             #endif
+            #if !os(macOS)
+            .overlay {
+                if tapped {
+                    TappedFlash()
+                        .transition(.opacity)
+                }
+            }
+            #endif
             .padding(layout.thumbnailInsets, 5)
             .overlay(alignment: .topLeading) {
                 VideoListItemStatus(
@@ -64,7 +77,15 @@ struct VideoListItem: View, Equatable {
                 .limitDynamicType()
             }
             #if !os(macOS)
-            .handleVideoListItemTap(videoData, .play)
+            .handleVideoListItemTap(videoData, .play) {
+                flashTask?.cancel()
+                tapped = true
+                flashTask = Task {
+                    try? await Task.sleep(for: .milliseconds(80))
+                    guard !Task.isCancelled else { return }
+                    withAnimation(.easeOut(duration: 0.15)) { tapped = false }
+                }
+            }
             #endif
 
             VideoListItemDetails(
@@ -86,6 +107,22 @@ struct VideoListItem: View, Equatable {
         .handleVideoListItemTap(videoData, .openDetail)
     }
 }
+
+#if !os(macOS)
+private struct TappedFlash: View {
+    var body: some View {
+        RoundedRectangle(cornerRadius: Const.videoCornerRadius)
+            .fill(.black.opacity(0.4))
+            .overlay {
+                Image(systemName: "play.fill")
+                    .font(.title2)
+                    .foregroundStyle(.white)
+            }
+            .accessibilityHidden(true)
+            .allowsHitTesting(false)
+    }
+}
+#endif
 
 private struct VideoListItemLayout {
     let format: VideoListFormat

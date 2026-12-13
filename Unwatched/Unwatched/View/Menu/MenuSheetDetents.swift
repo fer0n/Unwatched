@@ -69,11 +69,10 @@ struct MenuSheetDetents: ViewModifier {
                     && player.video != nil)
             )
             .sensoryFeedback(Const.sensoryFeedback, trigger: sheetPos.selectedDetent) { old, new in
-                ![old, new].contains(.height(sheetPos.maxSheetHeight))
-                    && sheetPos.allowMinSheet
+                sheetPos.detentChangeHasFeedback(from: old, to: new)
             }
             .sensoryFeedback(Const.sensoryFeedback, trigger: sheetPos.swipedBelow) { _, _ in
-                !landscapeFullscreen
+                sheetPos.swipedBelowChangeHasFeedback(landscapeFullscreen: landscapeFullscreen)
             }
     }
 }

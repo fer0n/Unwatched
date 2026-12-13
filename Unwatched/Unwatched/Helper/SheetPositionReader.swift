@@ -213,6 +213,22 @@ import UnwatchedShared
             swipedBelow = value
         }
     }
+
+    func detentChangeHasFeedback(from old: PresentationDetent, to new: PresentationDetent) -> Bool {
+        ![old, new].contains(.height(maxSheetHeight)) && allowMinSheet
+    }
+
+    func swipedBelowChangeHasFeedback(landscapeFullscreen: Bool) -> Bool {
+        !landscapeFullscreen
+    }
+
+    func sheetPlaysHaptic(during change: () -> Void) -> Bool {
+        let detent = selectedDetent
+        let below = swipedBelow
+        change()
+        return (detent != selectedDetent && detentChangeHasFeedback(from: detent, to: selectedDetent))
+            || (below != swipedBelow && swipedBelowChangeHasFeedback(landscapeFullscreen: landscapeFullscreen))
+    }
 }
 
 struct MenuState {
