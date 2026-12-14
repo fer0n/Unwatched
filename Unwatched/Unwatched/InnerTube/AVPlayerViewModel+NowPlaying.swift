@@ -59,22 +59,20 @@ extension AVPlayerViewModel {
         let thePlayer = player
         let center = MPRemoteCommandCenter.shared()
 
-        center.playCommand.isEnabled = true
-        center.playCommand.addTarget { _ in
-            Task { @MainActor in thePlayer.play() }
-            return .success
+        func addPlaybackTarget(_ command: MPRemoteCommand, _ name: String, _ action: @escaping @MainActor () -> Void) {
+            command.isEnabled = true
+            command.addTarget { _ in
+                Task { @MainActor in
+                    Log.player.info("[AVPlayerView] remote \(name), isPlaying: \(thePlayer.isPlaying)")
+                    action()
+                }
+                return .success
+            }
         }
-
-        center.pauseCommand.isEnabled = true
-        center.pauseCommand.addTarget { _ in
-            Task { @MainActor in thePlayer.pause() }
-            return .success
-        }
-
-        center.togglePlayPauseCommand.isEnabled = true
-        center.togglePlayPauseCommand.addTarget { _ in
-            Task { @MainActor in thePlayer.isPlaying ? thePlayer.pause() : thePlayer.play() }
-            return .success
+        addPlaybackTarget(center.playCommand, "play") { thePlayer.play() }
+        addPlaybackTarget(center.pauseCommand, "pause") { thePlayer.pause() }
+        addPlaybackTarget(center.togglePlayPauseCommand, "toggle") {
+            thePlayer.isPlaying ? thePlayer.pause() : thePlayer.play()
         }
 
         center.skipForwardCommand.isEnabled = true

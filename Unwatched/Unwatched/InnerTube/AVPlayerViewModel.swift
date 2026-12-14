@@ -322,6 +322,10 @@ final class AVPlayerViewModel: PlayerBackend {
                     // AVPlayer telling us what it did; commanding it back would be an echo. A rate we didn't ask
                     // for (PiP's transport, an auto-resume after a stall) skipped `syncPlayPause`, so nothing
                     // claimed the session it is playing on.
+                    Log.player.info(
+                        "[AVPlayerView] rate observer reports \(isNowPlaying ? "playing" : "paused") (\(reason)), "
+                            + "timeControlStatus: \(avPlayer.timeControlStatus.rawValue)"
+                    )
                     if isNowPlaying {
                         PlayerAudioSession.activateForReportedPlayback()
                         player.reportPlaying()

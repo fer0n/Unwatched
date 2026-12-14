@@ -194,8 +194,8 @@ extension PlayerManager {
     }
 
     @MainActor
-    func pause() {
-        stoppedPlaying()
+    func pause(file: String = #fileID, line: Int = #line) {
+        stoppedPlaying("pause", file: file, line: line)
         cancelPendingAutoStart()
         backend.pause()
     }
@@ -224,8 +224,8 @@ extension PlayerManager {
     }
 
     @MainActor
-    func reportPaused() {
-        stoppedPlaying()
+    func reportPaused(file: String = #fileID, line: Int = #line) {
+        stoppedPlaying("reportPaused", file: file, line: line)
     }
 
     @MainActor
@@ -248,8 +248,9 @@ extension PlayerManager {
     }
 
     @MainActor
-    private func stoppedPlaying() {
+    private func stoppedPlaying(_ action: String, file: String, line: Int) {
         if self.isPlaying {
+            Log.player.info("isPlaying → false: \(action) from \(file):\(line)")
             self.isPlaying = false
             publishPosition()
         }

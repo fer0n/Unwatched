@@ -161,6 +161,7 @@ import UnwatchedShared
             currentTime = newTime
         }
         if isPlaying != false {
+            Log.player.info("isPlaying → false: new video set")
             isPlaying = false
         }
         if currentChapter != nil {
