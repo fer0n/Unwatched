@@ -30,7 +30,7 @@ enum PlayerEdgeSwipe {
     /// Side the controls sit on, when `startX` falls into their edge zone. Nil when the
     /// controls are turned off: their description button is the popover's anchor.
     @MainActor
-    static func edgeZoneSide(startX: CGFloat, width: CGFloat) -> Side? {
+    static func edgeZoneSide(startX: CGFloat, width: CGFloat, overhang: EdgeInsets) -> Side? {
         #if os(iOS)
         let setting = FullscreenControls(
             rawValue: UserDefaults.standard.integer(forKey: Const.fullscreenControlsSetting)
@@ -41,8 +41,8 @@ enum PlayerEdgeSwipe {
 
         let side = Side(showLeft: OrientationManager.shared.hasLeftEmpty)
         switch side {
-        case .left: return startX <= videoInset ? side : nil
-        case .right: return startX >= width - videoInset ? side : nil
+        case .left: return startX <= videoInset + overhang.leading ? side : nil
+        case .right: return startX >= width - videoInset - overhang.trailing ? side : nil
         }
         #else
         return nil

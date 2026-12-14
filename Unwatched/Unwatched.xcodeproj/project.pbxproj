@@ -226,7 +226,9 @@
 		88274F06301E47320033352A /* ShowFullscreenControlsViewModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88274F05301E47320033352A /* ShowFullscreenControlsViewModifier.swift */; };
 		88274F07301E47320033352A /* ShowFullscreenControlsViewModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88274F05301E47320033352A /* ShowFullscreenControlsViewModifier.swift */; };
 		88274F09301E47800033352A /* GestureTrackingState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88274F08301E47800033352A /* GestureTrackingState.swift */; };
+		88274F09301E47800033352B /* EarlyTouchGesture.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88274F08301E47800033352B /* EarlyTouchGesture.swift */; };
 		88274F0A301E47800033352A /* GestureTrackingState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88274F08301E47800033352A /* GestureTrackingState.swift */; };
+		88274F0A301E47800033352B /* EarlyTouchGesture.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88274F08301E47800033352B /* EarlyTouchGesture.swift */; };
 		88275571301E4BB90033352A /* InboxAppearance.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88275570301E4BB90033352A /* InboxAppearance.swift */; };
 		88275572301E4BB90033352A /* InboxAppearance.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88275570301E4BB90033352A /* InboxAppearance.swift */; };
 		88275575301E4BCE0033352A /* InboxCardAction.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88275574301E4BCE0033352A /* InboxCardAction.swift */; };
@@ -1503,6 +1505,7 @@
 		88274F02301E472E0033352A /* FullscreenEdgeSwipeArea.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FullscreenEdgeSwipeArea.swift; sourceTree = "<group>"; };
 		88274F05301E47320033352A /* ShowFullscreenControlsViewModifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShowFullscreenControlsViewModifier.swift; sourceTree = "<group>"; };
 		88274F08301E47800033352A /* GestureTrackingState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GestureTrackingState.swift; sourceTree = "<group>"; };
+		88274F08301E47800033352B /* EarlyTouchGesture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EarlyTouchGesture.swift; sourceTree = "<group>"; };
 		88275570301E4BB90033352A /* InboxAppearance.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InboxAppearance.swift; sourceTree = "<group>"; };
 		88275574301E4BCE0033352A /* InboxCardAction.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InboxCardAction.swift; sourceTree = "<group>"; };
 		88275577301E4BE40033352A /* InboxCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InboxCard.swift; sourceTree = "<group>"; };
@@ -2396,6 +2399,7 @@
 				880E87032F656315001DAAE8 /* PlayerPageControl.swift */,
 				880E87042F656315001DAAE8 /* PlayerShadow.swift */,
 				88274F08301E47800033352A /* GestureTrackingState.swift */,
+				88274F08301E47800033352B /* EarlyTouchGesture.swift */,
 			);
 			path = Player;
 			sourceTree = "<group>";
@@ -3711,6 +3715,7 @@
 				886817882D77379800E06A0D /* AppCommands.swift in Sources */,
 				88C1A1E52FF5D9D4001ED1DD /* AnalyticsQueue.swift in Sources */,
 				88274F0A301E47800033352A /* GestureTrackingState.swift in Sources */,
+				88274F0A301E47800033352B /* EarlyTouchGesture.swift in Sources */,
 				889AF95D2C50ED05001CEDE6 /* SubscriptionActor.swift in Sources */,
 				889AF95E2C50ED05001CEDE6 /* VideoListItemSwipeActionsModifier.swift in Sources */,
 				C4F6D49B498CE3B59B8D71F6 /* VideoListItemSwipeActionsModifier+Actions.swift in Sources */,
@@ -4229,6 +4234,7 @@
 				88DFC0C02B4489C2001895C8 /* VideoListItem.swift in Sources */,
 				88339AB52E5BA94800B295B7 /* PremiumOfferSheetModifer.swift in Sources */,
 				88274F09301E47800033352A /* GestureTrackingState.swift in Sources */,
+				88274F09301E47800033352B /* EarlyTouchGesture.swift in Sources */,
 				883327FF2B8DB286001B3895 /* AsyncButton.swift in Sources */,
 				884777312D2150060044E812 /* UserDataServiceError.swift in Sources */,
 				88BDC3A32B76A9BF00656D63 /* SetupView.swift in Sources */,
@@ -5188,7 +5194,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 375;
+				CURRENT_PROJECT_VERSION = 376;
 				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -5210,7 +5216,7 @@
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 2.1.2;
+				MARKETING_VERSION = 2.1.3;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -5258,7 +5264,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 375;
+				CURRENT_PROJECT_VERSION = 376;
 				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
@@ -5274,7 +5280,7 @@
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 2.1.2;
+				MARKETING_VERSION = 2.1.3;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				SWIFT_COMPILATION_MODE = wholemodule;

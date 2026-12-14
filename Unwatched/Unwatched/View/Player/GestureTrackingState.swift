@@ -24,11 +24,13 @@ class GestureTrackingState {
     @ObservationIgnored var isPinching = false
     @ObservationIgnored var lockedSwipeAxis: SwipeAxis?
     @ObservationIgnored private var edgeZoneSide: PlayerEdgeSwipe.Side?
+    @ObservationIgnored private var longPressEndSent = false
 
     @MainActor
     func handleTouchStart(
         startLocation: CGPoint,
         in size: CGSize,
+        edgeOverhang: EdgeInsets,
         gestureHandler: @escaping @MainActor (PlayerGestureOverlay.GestureType) -> Void
     ) {
         if touchStartLocation == nil {
@@ -36,6 +38,7 @@ class GestureTrackingState {
             touchStartLocation = startLocation
             isSwiping = false
             longTouchSent = false
+            longPressEndSent = false
             centerTouch = false
             let maxTouchSize = min(100, size.width * 0.15)
             let midX = size.width / 2
@@ -48,7 +51,8 @@ class GestureTrackingState {
             let isLeft = startLocation.x < midX
             edgeZoneSide = PlayerEdgeSwipe.edgeZoneSide(
                 startX: startLocation.x,
-                width: size.width
+                width: size.width,
+                overhang: edgeOverhang
             )
             longPressTask?.cancel()
             longPressTask = Task { @MainActor in
@@ -85,7 +89,7 @@ class GestureTrackingState {
         let deltaX = end.x - start.x
         let deltaY = end.y - start.y
         if longTouchSent {
-            gestureHandler(.longPressEnd)
+            endLongPress(gestureHandler)
             resetTouch()
             return
         }
@@ -173,10 +177,23 @@ class GestureTrackingState {
     @MainActor
     func cancelTouch(gestureHandler: @MainActor (PlayerGestureOverlay.GestureType) -> Void) {
         guard touchStartLocation != nil else { return }
-        if longTouchSent {
-            gestureHandler(.longPressEnd)
-        }
+        endLongPress(gestureHandler)
         resetTouch()
+    }
+
+    @MainActor
+    func handleTouchRelease(gestureHandler: @MainActor (PlayerGestureOverlay.GestureType) -> Void) {
+        guard touchStartLocation != nil else { return }
+        longPressTask?.cancel()
+        longPressTask = nil
+        endLongPress(gestureHandler)
+    }
+
+    @MainActor
+    private func endLongPress(_ gestureHandler: @MainActor (PlayerGestureOverlay.GestureType) -> Void) {
+        guard longTouchSent, !longPressEndSent else { return }
+        longPressEndSent = true
+        gestureHandler(.longPressEnd)
     }
 
     func resetTouch() {
@@ -186,6 +203,7 @@ class GestureTrackingState {
         touchStartTime = nil
         isSwiping = false
         longTouchSent = false
+        longPressEndSent = false
         centerTouch = false
         lockedSwipeAxis = nil
         edgeZoneSide = nil
