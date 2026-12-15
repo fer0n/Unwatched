@@ -209,7 +209,12 @@ struct PlayerGestureOverlay: ViewModifier {
             OverlayFullscreenVM.shared.show(isPlaying ? .pause : .play)
             player.handlePlayButton()
         case .tap:
+            #if os(visionOS)
+            // the controls are the ornament; the in-video scrubber `onTap` shows isn't used here
+            AutoHideVM.shared.handlePlayerInteraction()
+            #else
             if let onTap { onTap() } else { AutoHideVM.shared.handlePlayerInteraction() }
+            #endif
         case .doubleTapLeft:  seekBackward()
         case .doubleTapRight: seekForward()
         case .swipeRight:     handleSwipeRight()
