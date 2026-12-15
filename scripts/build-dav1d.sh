@@ -5,8 +5,8 @@
 #   scripts/build-dav1d.sh
 #
 # Output: Packages/UnwatchedStereoPipeline/dav1d.xcframework, committed to the repo so that
-# builds don't download anything. To update dav1d, bump DAV1D_VERSION, run this and commit
-# the result.
+# builds don't download anything. To update dav1d, bump DAV1D_VERSION, run this, copy
+# COPYING into Unwatched/Unwatched/Spatial/Dav1dLicense.swift and commit the result.
 #
 # Needs Xcode with the visionOS SDKs and python3. Meson and Ninja are installed at
 # pinned versions into a virtualenv inside the build folder, not system-wide.

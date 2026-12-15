@@ -17,9 +17,10 @@ which is what makes visionOS show it in stereo.
 - `AV1Decoder`: dav1d in software for AV1 on an M2 Vision Pro, converting to NV12 in bands on
   all cores. Capped at 4K60 by `StereoDecodeBudget.leanPipeline` (measured on the device:
   51 fps for YouTube's 8K VR180 with the copy), and VP9 wins a tie there. dav1d is built
-  from VideoLAN's sources by `scripts/build-dav1d.sh` into a static xcframework, served as a
-  GitHub release asset (see `Package.swift` for updating it). dav1d is BSD-2-Clause: shipping
-  it requires showing its licence (the zip's `COPYING`) somewhere in the app.
+  from VideoLAN's sources by `scripts/build-dav1d.sh` into a static xcframework that
+  is committed next to `Package.swift`. dav1d is BSD-2-Clause: shipping it requires showing
+  its licence (`dav1d.xcframework/COPYING`), which the app does in the footer of the 3D
+  setting (visionOS only).
 - `LeanStereoEngine`: decode and audio workers, presentation reordering (H.264 B-frames),
   seeking. `LeanStereoPlayer`: the `@MainActor` face the UI uses.
 - `ImmersiveLayout` / `ProjectionMesh`: for VR180/360 the geometry comes from the WebM init

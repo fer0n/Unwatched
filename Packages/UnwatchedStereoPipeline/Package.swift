@@ -5,7 +5,8 @@ import PackageDescription
 // where the chip has no AV1 decoder, AVFoundation renderers.
 //
 // dav1d is VideoLAN's AV1 decoder, built from its sources by scripts/build-dav1d.sh into
-// dav1d.xcframework next to this file. To update it: bump DAV1D_VERSION there and run it.
+// dav1d.xcframework next to this file. To update it: bump DAV1D_VERSION there, run it and
+// copy its COPYING into Unwatched/Spatial/Dav1dLicense.swift.
 let package = Package(
     name: "UnwatchedStereoPipeline",
     platforms: [.macOS(.v15), .iOS(.v18), .visionOS("26.0")],
