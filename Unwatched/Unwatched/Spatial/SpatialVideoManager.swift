@@ -112,7 +112,7 @@ final class SpatialVideoManager {
 
     /// Finds out whether a video is 3D, once per video.
     func probe(_ videoId: String) {
-        guard availabilities[videoId] == nil, probes[videoId] == nil else { return }
+        guard prefers3D, availabilities[videoId] == nil, probes[videoId] == nil else { return }
         probes[videoId] = Task { await fetch(videoId) }
     }
 

@@ -43,12 +43,13 @@ extension View {
 #if os(visionOS)
 private struct SpatialVideoSupport: ViewModifier {
     @Environment(PlayerManager.self) var player
+    @State private var manager = SpatialVideoManager.shared
 
     func body(content: Content) -> some View {
         content
-            .task(id: player.video?.youtubeId) {
+            .task(id: manager.prefers3D ? player.video?.youtubeId : nil) {
                 if let videoId = player.video?.youtubeId, player.video?.isAudioOnly != true {
-                    SpatialVideoManager.shared.probe(videoId)
+                    manager.probe(videoId)
                 }
             }
     }
