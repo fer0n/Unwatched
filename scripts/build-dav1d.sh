@@ -1,12 +1,12 @@
 #!/bin/zsh
 # Builds dav1d (VideoLAN's AV1 decoder) from its upstream sources into a static
-# dav1d.xcframework for UnwatchedStereoPipeline, and zips it for a GitHub release.
+# dav1d.xcframework for UnwatchedStereoPipeline.
 #
 #   scripts/build-dav1d.sh
 #
-# Output: build/dav1d/dav1d.xcframework.zip and its SwiftPM checksum. Upload the zip as
-# the asset of a release tagged dav1d-<version>, then put the URL and checksum into
-# Packages/UnwatchedStereoPipeline/Package.swift.
+# Output: Packages/UnwatchedStereoPipeline/dav1d.xcframework, committed to the repo so that
+# builds don't download anything. To update dav1d, bump DAV1D_VERSION, run this and commit
+# the result.
 #
 # Needs Xcode with the visionOS SDKs and python3. Meson and Ninja are installed at
 # pinned versions into a virtualenv inside the build folder, not system-wide.
@@ -28,9 +28,9 @@ SLICES=(
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 BUILD="${ROOT}/build/dav1d"
 SRC="${BUILD}/src"
-OUT="${BUILD}/dav1d.xcframework"
+OUT="${ROOT}/Packages/UnwatchedStereoPipeline/dav1d.xcframework"
 
-rm -rf "${BUILD}/slices" "${OUT}" "${OUT}.zip"
+rm -rf "${BUILD}/slices" "${OUT}"
 mkdir -p "${BUILD}"
 
 if [[ ! -x "${BUILD}/venv/bin/meson" ]]; then
@@ -86,8 +86,7 @@ done
 
 xcodebuild -create-xcframework "${LIBRARIES[@]}" -output "${OUT}" > /dev/null
 cp "${SRC}/COPYING" "${OUT}/COPYING"
-# Same sources, same zip, same checksum: xcodebuild lists the slices in a random order, and
-# the zip records timestamps.
+# Same sources, same files: xcodebuild lists the slices in a random order.
 python3 - "${OUT}/Info.plist" <<'PY'
 import plistlib, sys
 with open(sys.argv[1], "rb") as file:
@@ -96,9 +95,5 @@ info["AvailableLibraries"].sort(key=lambda library: library["LibraryIdentifier"]
 with open(sys.argv[1], "wb") as file:
     plistlib.dump(info, file)
 PY
-find "${OUT}" -exec env TZ=UTC touch -h -t 200001010000 {} +
-(cd "${BUILD}" && ditto -c -k --norsrc --keepParent dav1d.xcframework dav1d.xcframework.zip)
 
-echo "dav1d ${DAV1D_VERSION} (${COMMIT})"
-echo "zip:      ${OUT}.zip"
-echo "checksum: $(shasum -a 256 "${OUT}.zip" | cut -d" " -f1)"
+echo "dav1d ${DAV1D_VERSION} (${COMMIT}) in ${OUT}"
