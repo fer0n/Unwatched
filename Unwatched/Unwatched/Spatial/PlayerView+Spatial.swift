@@ -5,11 +5,12 @@
 
 import SwiftUI
 
-extension PlayerView {
+extension PlayerManager {
     /// A 3D video playing in 3D, which takes the player's place whatever the player type.
+    @MainActor
     var plays3D: Bool {
         #if os(visionOS)
-        SpatialVideoManager.shared.plays3D(player.video?.youtubeId)
+        SpatialVideoManager.shared.plays3D(video?.youtubeId)
         #else
         false
         #endif

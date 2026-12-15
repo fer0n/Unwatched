@@ -10,8 +10,7 @@ extension PlayerManager {
     @MainActor
     var showsCaptionControls: Bool {
         #if os(visionOS)
-        // the 3D player shows its own (SpatialCaptions)
-        if SpatialVideoManager.shared.plays3D(video?.youtubeId) { return SpatialCaptions.shared.isAvailable }
+        if plays3D { return SpatialCaptions.shared.isAvailable }
         #endif
         guard captions != nil, PlayerSwitchManager.shared.activeType.usesWebPlayer, let video else { return false }
         return TranscriptDescriptionSelection.canHaveTranscript(
@@ -22,7 +21,7 @@ extension PlayerManager {
     @MainActor
     var captionsOn: Bool {
         #if os(visionOS)
-        if SpatialVideoManager.shared.plays3D(video?.youtubeId) { return SpatialCaptions.shared.isOn }
+        if plays3D { return SpatialCaptions.shared.isOn }
         #endif
         return captions?.selected != nil
     }
@@ -31,7 +30,7 @@ extension PlayerManager {
     @MainActor
     var captionLanguages: CaptionReport? {
         #if os(visionOS)
-        if SpatialVideoManager.shared.plays3D(video?.youtubeId) { return nil }
+        if plays3D { return nil }
         #endif
         return captions
     }
@@ -46,7 +45,7 @@ extension PlayerManager {
     @discardableResult
     func toggleCaptions() -> Bool {
         #if os(visionOS)
-        if SpatialVideoManager.shared.plays3D(video?.youtubeId) {
+        if plays3D {
             SpatialCaptions.shared.isOn.toggle()
             return SpatialCaptions.shared.isOn
         }

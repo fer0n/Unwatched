@@ -22,8 +22,7 @@ extension PlayerManager {
         }
         #endif
         #if os(visionOS)
-        // a 3D video in 3D, whichever player type is set
-        if SpatialVideoManager.shared.plays3D(video?.youtubeId) {
+        if plays3D {
             return SpatialPlayerBackend.shared
         }
         #endif

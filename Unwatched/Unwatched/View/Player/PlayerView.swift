@@ -72,7 +72,7 @@ struct PlayerView: View {
                     }
                 } else if audioOnlySlot != player.isAudioOnly {
                     Color.clear
-                } else if plays3D {
+                } else if player.plays3D {
                     #if os(visionOS)
                     SpatialPlayerView(handleVideoEnded: handleVideoEnded, handleSwipe: handleSwipe,
                                       hideMiniPlayer: hideMiniPlayer, handleMiniPlayerTap: handleMiniPlayerTap,
@@ -153,7 +153,7 @@ struct PlayerView: View {
                 switchManager.handleSettingChanged()
             }
             .overlay {
-                if player.video != nil && switchManager.activeType != .native && !plays3D {
+                if player.video != nil && switchManager.activeType != .native && !player.plays3D {
                     PlayerLoadingTimeout()
                         .opacity(hideMiniPlayer ? 1 : 0)
                 }
