@@ -44,7 +44,10 @@ final class SpatialVideoManager {
     @ObservationIgnored private var probes: [String: Task<Data?, Never>] = [:]
     @ObservationIgnored private let api = InnerTubeAPI()
 
+    @ObservationIgnored private var lastSessionRenewal: Date?
+
     private static let responseLifetime: TimeInterval = 60 * 60
+    private static let sessionRenewalInterval: TimeInterval = 5 * 60
     private static let keptResponses = 4
 
     private init() {
@@ -124,7 +127,7 @@ final class SpatialVideoManager {
         if let probe = probes[videoId], let data = await probe.value {
             return data
         }
-        let data = try await api.fetchRawPlayerResponseVisionOS(videoId: videoId)
+        let data = try await fetchResponse(videoId)
         keep(data, for: videoId)
         return data
     }
@@ -138,7 +141,7 @@ final class SpatialVideoManager {
     private func fetch(_ videoId: String) async -> Data? {
         defer { probes[videoId] = nil }
         do {
-            let data = try await api.fetchRawPlayerResponseVisionOS(videoId: videoId)
+            let data = try await fetchResponse(videoId)
             let found = try SpatialAvailability(response: data, videoID: videoId)
             if found != .none {
                 Log.player.info("spatial: \(videoId) is 3D (\(String(describing: found)))")
@@ -154,6 +157,15 @@ final class SpatialVideoManager {
             Log.player.info("spatial: probe for \(videoId) failed: \(error.localizedDescription)")
             return nil
         }
+    }
+
+    /// Unplayable videos (age-gated, members-only, upcoming) are refused for good reasons too, so a
+    /// refusal renews the session at most every few minutes.
+    private func fetchResponse(_ videoId: String) async throws -> Data {
+        let mayRenew = lastSessionRenewal.map { -$0.timeIntervalSinceNow > Self.sessionRenewalInterval } ?? true
+        let result = try await api.fetchRawPlayerResponseVisionOS(videoId: videoId, mayRenewSession: mayRenew)
+        if result.renewedSession { lastSessionRenewal = Date() }
+        return result.data
     }
 
     private func keep(_ data: Data, for videoId: String) {

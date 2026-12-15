@@ -48,8 +48,8 @@ private struct SpatialVideoSupport: ViewModifier {
     func body(content: Content) -> some View {
         content
             .task(id: manager.prefers3D ? player.video?.youtubeId : nil) {
-                if let videoId = player.video?.youtubeId, player.video?.isAudioOnly != true {
-                    manager.probe(videoId)
+                if let video = player.video, video.isAudioOnly != true, !video.isPodcast {
+                    manager.probe(video.youtubeId)
                 }
             }
     }

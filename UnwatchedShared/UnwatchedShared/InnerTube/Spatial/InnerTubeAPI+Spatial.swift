@@ -14,18 +14,21 @@ extension InnerTubeAPI {
     /// upstream has it. The data holds stream URLs that expire after hours: never log it.
     ///
     /// The visitor ID from the watch page holds for other videos too: the page (about 2 MB) is
-    /// loaded once, and again only when YouTube turns the request down.
-    public func fetchRawPlayerResponseVisionOS(videoId: String) async throws -> Data {
+    /// loaded once, and again when YouTube turns the request down and `mayRenewSession` allows it.
+    public func fetchRawPlayerResponseVisionOS(
+        videoId: String, mayRenewSession: Bool
+    ) async throws -> (data: Data, renewedSession: Bool) {
         let hadSession = visitorData != nil
         if !hadSession {
             await seedVisionOSSession(videoId: videoId)
         }
         var response = try await requestVisionOSPlayer(videoId: videoId)
-        if hadSession, Self.playabilityStatus(of: response) != "OK" {
+        let renews = hadSession && mayRenewSession && Self.playabilityStatus(of: response) != "OK"
+        if renews {
             await seedVisionOSSession(videoId: videoId)
             response = try await requestVisionOSPlayer(videoId: videoId)
         }
-        return try JSONSerialization.data(withJSONObject: response)
+        return (try JSONSerialization.data(withJSONObject: response), renews)
     }
 
     /// Forgets the visitor ID: the next request loads the watch page for a new one. For when the
