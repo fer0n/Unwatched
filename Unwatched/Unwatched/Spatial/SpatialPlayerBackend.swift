@@ -26,6 +26,7 @@ final class SpatialPlayerBackend: PlayerBackend {
     @ObservationIgnored private var tickTask: Task<Void, Never>?
     @ObservationIgnored private var endReported = false
     @ObservationIgnored private var failureReported = false
+    @ObservationIgnored private var hasOpened = false
     /// The video whose refused streams were fetched anew once already.
     @ObservationIgnored private var renewedVideoId: String?
     /// Set by the view; called when the current video plays to the end.
@@ -54,6 +55,7 @@ final class SpatialPlayerBackend: PlayerBackend {
         loadedVideoId = videoId
         endReported = false
         failureReported = false
+        hasOpened = false
         self.playback = playback
         player.isLoading = Date()
         player.precisePosition = { [weak playback] in playback?.position }
@@ -185,6 +187,7 @@ final class SpatialPlayerBackend: PlayerBackend {
     /// Loaded: the same steps the native player takes once its item is ready.
     private func handOverToPlayback(_ playback: SpatialPlayback) {
         Log.player.info("spatial: playing \(playback.summary)")
+        hasOpened = true
         // a projection keeps the player's shape: the window looks into it
         if let ratio = playback.eyeAspectRatio {
             player.handleAspectRatio(ratio)
@@ -212,7 +215,7 @@ final class SpatialPlayerBackend: PlayerBackend {
     }
 
     private func persistPosition() {
-        guard let playback, let videoId = loadedVideoId, playback.phase != .loading else { return }
+        guard let playback, let videoId = loadedVideoId, hasOpened else { return }
         let seconds = playback.position
         player.updateElapsedTime(seconds, videoId: videoId)
         StatsService.shared.handleVideoTimeUpdate(videoId: videoId, time: seconds, isPause: true)
