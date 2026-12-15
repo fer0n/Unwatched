@@ -74,6 +74,10 @@ struct UnwatchedApp: App {
         .commands {
             PlayerCommands()
             AppCommands()
+            #if os(visionOS)
+            // one main window: the player's state is shared
+            CommandGroup(replacing: .newItem) {}
+            #endif
         }
 
         #if os(visionOS)

@@ -23,10 +23,10 @@ final class SpatialImmersion {
     /// The one controls window: `openWindow` with the same value brings it back rather than a new one.
     static let controlsWindowValue = "controls"
 
-    /// The immersive space is up; kept by the space itself, which the system can also close.
-    /// The controls' window is up; kept by the window, which can also be closed by hand.
+    /// Kept by the window, which can also be closed by hand.
     fileprivate(set) var showsControls = false
 
+    /// Kept by the space itself, which the system can also close.
     fileprivate(set) var isOpen = false {
         didSet {
             guard isOpen != oldValue else { return }
