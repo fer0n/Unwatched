@@ -63,6 +63,7 @@ final class PlayerSwitchManager {
 
         let player = PlayerManager.shared
         guard type.usesWebPlayer != selectedType.usesWebPlayer,
+              !player.plays3D,
               player.video?.isPodcast == false,
               player.isPlaying,
               player.isLoading == nil else {
