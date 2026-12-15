@@ -173,13 +173,14 @@ private struct SurroundingMesh: View {
                 imageWidth: imageSize.width, imageHeight: imageSize.height
             )
             switch gate.update(readiness, elapsed: bindingStartedAt.duration(to: clock.now), token: bindingToken) {
-            case .none, .reveal: break
+            case .none: break
+            case .reveal: return
             case .timeout:
                 onPresentationTimeout()
                 return
             }
             do {
-                try await clock.sleep(for: gate.state == .revealed ? .milliseconds(300) : .milliseconds(50))
+                try await clock.sleep(for: .milliseconds(50))
             } catch { return }
         }
     }

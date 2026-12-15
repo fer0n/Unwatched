@@ -94,7 +94,7 @@ struct SpatialCaptionText: View {
     @State private var backend = SpatialPlayerBackend.shared
 
     var body: some View {
-        if captions.isOn, let playback = backend.playback {
+        if captions.isOn, captions.isAvailable, let playback = backend.playback {
             TimelineView(.periodic(from: .now, by: 0.2)) { _ in
                 if let text = captions.text(at: playback.position) {
                     Text(text)

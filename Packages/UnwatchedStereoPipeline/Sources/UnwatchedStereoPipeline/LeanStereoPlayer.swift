@@ -20,9 +20,10 @@ public enum LeanStereoError: Error, Sendable, Equatable {
 public final class LeanStereoPlayer: ObservableObject {
     @Published public private(set) var videoRenderer: AVSampleBufferVideoRenderer?
     @Published public private(set) var isOpening = false
-    @Published public private(set) var position: Double = 0
-    @Published public private(set) var deliveredFrames = 0
-    @Published public private(set) var lateFrames = 0
+    /// Polled, not published: it changes 4 times a second.
+    public private(set) var position: Double = 0
+    public private(set) var deliveredFrames = 0
+    public private(set) var lateFrames = 0
     @Published public private(set) var failure: String?
     @Published public private(set) var isInterrupted = false
     @Published public private(set) var hasEnded = false

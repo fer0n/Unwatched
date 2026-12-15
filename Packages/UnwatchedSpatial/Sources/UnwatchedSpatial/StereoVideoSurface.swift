@@ -225,13 +225,14 @@ public struct StereoVideoSurface: View {
             case .none: break
             case .reveal:
                 withAnimation(reduceMotion ? nil : .easeOut(duration: 0.15)) { gate = nextGate }
+                return
             case .timeout:
                 gate = nextGate
                 onPresentationTimeout()
                 return
             }
             do {
-                try await clock.sleep(for: gate.state == .revealed ? .milliseconds(300) : .milliseconds(50))
+                try await clock.sleep(for: .milliseconds(50))
             } catch { return }
         }
     }
