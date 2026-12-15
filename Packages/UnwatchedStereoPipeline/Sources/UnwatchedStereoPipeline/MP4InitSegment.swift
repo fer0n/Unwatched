@@ -190,7 +190,8 @@ public struct MP4SegmentIndex: Sendable, Equatable {
         try reader.skip(2)
         let count = Int(try reader.u16())
 
-        var offset = fileOffset + Int64(sidx.start + sidx.size) + Int64(firstOffset)
+        guard let firstOffset = Int64(exactly: firstOffset) else { throw MP4Error.invalid("sidx offset") }
+        var offset = fileOffset + Int64(sidx.start + sidx.size) + firstOffset
         var time = earliest
         var segments: [Segment] = []
         segments.reserveCapacity(count)

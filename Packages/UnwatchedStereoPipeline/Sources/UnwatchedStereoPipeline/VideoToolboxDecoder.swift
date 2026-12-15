@@ -101,25 +101,16 @@ final class VideoToolboxDecoder: VideoFrameDecoder {
         }
         guard let session, let format else { throw VideoToolboxDecoderError.session(kVTInvalidSessionErr) }
 
-        var block: CMBlockBuffer?
-        var status = CMBlockBufferCreateWithMemoryBlock(allocator: nil, memoryBlock: nil, blockLength: sample.data.count,
-                                                        blockAllocator: nil, customBlockSource: nil, offsetToData: 0,
-                                                        dataLength: sample.data.count, flags: kCMBlockBufferAssureMemoryNowFlag,
-                                                        blockBufferOut: &block)
-        guard status == noErr, let block else { throw VideoToolboxDecoderError.decode(status) }
-        status = sample.data.withUnsafeBytes { raw in
-            CMBlockBufferReplaceDataBytes(with: raw.baseAddress!, blockBuffer: block, offsetIntoDestination: 0,
-                                          dataLength: sample.data.count)
-        }
-        guard status == noErr else { throw VideoToolboxDecoderError.decode(status) }
+        let (copied, copyStatus) = BlockBuffer.copying(sample.data)
+        guard let block = copied else { throw VideoToolboxDecoderError.decode(copyStatus) }
         var timing = CMSampleTimingInfo(duration: CMTime(value: Int64(sample.duration), timescale: ticksPerSecond),
                                         presentationTimeStamp: CMTime(value: sample.presentationTime, timescale: ticksPerSecond),
                                         decodeTimeStamp: CMTime(value: sample.decodeTime, timescale: ticksPerSecond))
         var size = sample.data.count
         var buffer: CMSampleBuffer?
-        status = CMSampleBufferCreateReady(allocator: nil, dataBuffer: block, formatDescription: format, sampleCount: 1,
-                                           sampleTimingEntryCount: 1, sampleTimingArray: &timing,
-                                           sampleSizeEntryCount: 1, sampleSizeArray: &size, sampleBufferOut: &buffer)
+        var status = CMSampleBufferCreateReady(allocator: nil, dataBuffer: block, formatDescription: format, sampleCount: 1,
+                                               sampleTimingEntryCount: 1, sampleTimingArray: &timing,
+                                               sampleSizeEntryCount: 1, sampleSizeArray: &size, sampleBufferOut: &buffer)
         guard status == noErr, let buffer else { throw VideoToolboxDecoderError.decode(status) }
 
         // Synchronous decode: the handler runs before DecodeFrame returns.

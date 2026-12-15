@@ -80,7 +80,7 @@ public struct ProjectionMesh: Sendable, Equatable {
             _ = try bits.read(1)
             let count = Int(try bits.read(31))
             var list: [UInt32] = []
-            list.reserveCapacity(count)
+            list.reserveCapacity(min(count, vertexCount * 6))
             var current = 0
             for _ in 0..<count {
                 current += zigzag(try bits.read(vertexBits))

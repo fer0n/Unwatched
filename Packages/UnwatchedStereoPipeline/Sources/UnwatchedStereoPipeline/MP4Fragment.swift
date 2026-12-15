@@ -33,7 +33,10 @@ enum MP4Fragment {
         let tfhdFlags = try tfhd.fullBoxHeader().flags
         guard try tfhd.u32() == track.trackID else { return }
         var base = Int64(moofStart)
-        if tfhdFlags & 0x01 != 0 { base = Int64(try tfhd.u64()) - fileOffset }
+        if tfhdFlags & 0x01 != 0 {
+            guard let dataOffset = Int64(exactly: try tfhd.u64()) else { throw MP4Error.invalid("base data offset") }
+            base = dataOffset - fileOffset
+        }
         if tfhdFlags & 0x02 != 0 { _ = try tfhd.u32() } // sample_description_index
         var defaults = track.defaults
         if tfhdFlags & 0x08 != 0 { defaults.duration = try tfhd.u32() }

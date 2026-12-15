@@ -53,7 +53,8 @@ enum EBML {
         let (value, length) = try readVInt(data, at: offset, keepMarker: false)
         let unknown = (UInt64(1) << (7 * UInt64(length))) - 1
         guard value != unknown else { return (nil, length) }
-        guard value <= UInt64(Int.max) else { throw MP4Error.invalid("EBML size") }
+        // halved, so that offset + size can't overflow
+        guard value <= UInt64(Int.max / 2) else { throw MP4Error.invalid("EBML size") }
         return (Int(value), length)
     }
 
@@ -205,7 +206,10 @@ public struct WebMTrackInfo: Sendable, Equatable {
                     if field.id == EBML.cueTrack { track = try EBML.uint(data, field) }
                     if field.id == EBML.cueClusterPosition { position = try EBML.uint(data, field) }
                 }
-                if track == trackNumber, let position { points.append((time, Int64(position))) }
+                if track == trackNumber, let position {
+                    guard let position = Int64(exactly: position) else { throw MP4Error.invalid("cue position") }
+                    points.append((time, position))
+                }
             }
         }
         points.sort { $0.position < $1.position }
@@ -232,7 +236,10 @@ public struct WebMTrackInfo: Sendable, Equatable {
             for element in try EBML.children(of: cluster, in: data) {
                 switch element.id {
                 case EBML.clusterTimecode:
-                    clusterTime = Int64(try EBML.uint(data, element))
+                    guard let time = Int64(exactly: try EBML.uint(data, element)), time < Int64.max / 2 else {
+                        throw MP4Error.invalid("cluster time")
+                    }
+                    clusterTime = time
                 case EBML.simpleBlock:
                     if let frame = try block(element, in: data, clusterTime: clusterTime, simple: true) { frames.append(frame) }
                 case EBML.blockGroup:
@@ -261,6 +268,7 @@ public struct WebMTrackInfo: Sendable, Equatable {
         guard track == trackNumber else { return nil }
         let header = element.dataStart + trackLength
         guard header + 3 <= end else { throw MP4Error.truncated }
+        guard header + 3 < end else { return nil }
         let relative = Int16(bitPattern: UInt16(data[data.startIndex + header]) << 8 | UInt16(data[data.startIndex + header + 1]))
         let flags = data[data.startIndex + header + 2]
         guard flags & 0x06 == 0 else { throw MP4Error.unsupported("laced video block") }

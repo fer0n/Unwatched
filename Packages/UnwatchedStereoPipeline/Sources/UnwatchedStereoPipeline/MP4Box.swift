@@ -79,7 +79,7 @@ struct MP4Box {
             } else if size == 0 {
                 size = data.count - start
             }
-            guard size >= header, start + size <= data.count else { throw MP4Error.truncated }
+            guard size >= header, size <= data.count - start else { throw MP4Error.truncated }
             let payload = try reader.bytes(size - header)
             boxes.append(MP4Box(type: type, start: start, size: size, payload: payload))
         }

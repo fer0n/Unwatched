@@ -71,21 +71,13 @@ final class AACSampleFactory {
     }
 
     func sample(_ bytes: Data, presentationTime: CMTime) throws -> CMSampleBuffer {
-        var block: CMBlockBuffer?
-        var status = CMBlockBufferCreateWithMemoryBlock(allocator: nil, memoryBlock: nil, blockLength: bytes.count,
-                                                        blockAllocator: nil, customBlockSource: nil, offsetToData: 0,
-                                                        dataLength: bytes.count, flags: kCMBlockBufferAssureMemoryNowFlag,
-                                                        blockBufferOut: &block)
-        guard status == noErr, let block else { throw StereoSampleError.sample(status) }
-        status = bytes.withUnsafeBytes { raw in
-            CMBlockBufferReplaceDataBytes(with: raw.baseAddress!, blockBuffer: block, offsetIntoDestination: 0, dataLength: bytes.count)
-        }
-        guard status == noErr else { throw StereoSampleError.sample(status) }
+        let (copied, copyStatus) = BlockBuffer.copying(bytes)
+        guard let block = copied else { throw StereoSampleError.sample(copyStatus) }
         var packet = AudioStreamPacketDescription(mStartOffset: 0, mVariableFramesInPacket: 0, mDataByteSize: UInt32(bytes.count))
         var sample: CMSampleBuffer?
-        status = CMAudioSampleBufferCreateReadyWithPacketDescriptions(allocator: nil, dataBuffer: block, formatDescription: format,
-                                                                      sampleCount: 1, presentationTimeStamp: presentationTime,
-                                                                      packetDescriptions: &packet, sampleBufferOut: &sample)
+        let status = CMAudioSampleBufferCreateReadyWithPacketDescriptions(allocator: nil, dataBuffer: block, formatDescription: format,
+                                                                          sampleCount: 1, presentationTimeStamp: presentationTime,
+                                                                          packetDescriptions: &packet, sampleBufferOut: &sample)
         guard status == noErr, let sample else { throw StereoSampleError.sample(status) }
         return sample
     }
