@@ -54,6 +54,9 @@ final class AVPlayerViewModel: PlayerBackend {
     @ObservationIgnored var qualityPicked = false
     @ObservationIgnored var appliedQualityHeight: Int?
     @ObservationIgnored var networkReloadTask: Task<Void, Never>?
+    @ObservationIgnored var refusedStreamCheckTask: Task<Void, Never>?
+    @ObservationIgnored var lastStreamRefetchAt: ContinuousClock.Instant?
+    @ObservationIgnored var streamsExpireAt: Date?
     @ObservationIgnored var originalAudioLanguage: String?
     @ObservationIgnored var commandsSetUp = false
     @ObservationIgnored var artworkImage: PlatformImage?
@@ -63,6 +66,8 @@ final class AVPlayerViewModel: PlayerBackend {
     @ObservationIgnored var currentPlayerInfo: PlayerInfo? {
         didSet {
             if let length = currentPlayerInfo?.video.duration, length > 0 { reportedLength = length }
+            // an expiry already past means the device clock is off: leave it to the refused-stream check
+            streamsExpireAt = currentPlayerInfo?.streamExpiry.flatMap { $0 > .now ? $0 : nil }
         }
     }
     /// YouTube's length for the video. Outlives `currentPlayerInfo`.
@@ -257,6 +262,9 @@ final class AVPlayerViewModel: PlayerBackend {
         backgroundQualityUpgradeTask?.cancel()
         interruptionObserverTask?.cancel()
         rateObserverTask?.cancel()
+        refusedStreamCheckTask?.cancel()
+        refusedStreamCheckTask = nil
+        lastStreamRefetchAt = nil
         startTimeObserver()
 
         #if !os(visionOS)
@@ -326,7 +334,7 @@ final class AVPlayerViewModel: PlayerBackend {
             }
         }
 
-        timeControlStatusObserver = timeControlStatusObserver ?? avPlayer.observe(\.timeControlStatus) { avPlayer, _ in
+        timeControlStatusObserver = timeControlStatusObserver ?? avPlayer.observe(\.timeControlStatus) { [weak self] avPlayer, _ in
             let status = switch avPlayer.timeControlStatus {
             case .paused: "paused"
             case .waitingToPlayAtSpecifiedRate:
@@ -335,6 +343,7 @@ final class AVPlayerViewModel: PlayerBackend {
             @unknown default: "unknown"
             }
             Log.player.info("[AVPlayerView] timeControlStatus: \(status)")
+            Task { @MainActor [weak self] in self?.checkForRefusedStream() }
         }
 
         player.isLoading = Date()
@@ -364,8 +373,8 @@ final class AVPlayerViewModel: PlayerBackend {
         keepAwakeWhileStarting(videoId: videoId)
         #endif
 
-        // Use a pre-built item if the prefetch completed for this video.
-        if let pre = prefetchManager.consumeResult(for: videoId) {
+        // Use a pre-built item if the prefetch completed for this video and its URLs haven't expired.
+        if let pre = prefetchManager.consumeResult(for: videoId), pre.playerInfo?.streamsExpired != true {
             loadTask = Task { await self.applyPrefetchResult(pre, videoId: videoId) }
             return
         }

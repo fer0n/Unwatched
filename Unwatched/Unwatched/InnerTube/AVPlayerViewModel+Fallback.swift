@@ -183,3 +183,103 @@ extension AVPlayerViewModel {
         startAtCurrentSpeed()
     }
 }
+
+// MARK: - Expired streams
+
+extension PlayerInfo {
+    /// `/expire/<ts>/` in an HLS manifest's path, `expire=` in a format URL's query.
+    var streamExpiry: Date? {
+        guard let url = hlsURL ?? formats.lazy.compactMap(\.url).first else { return nil }
+        let path = url.pathComponents
+        let raw = path.firstIndex(of: "expire").flatMap { path.indices.contains($0 + 1) ? path[$0 + 1] : nil }
+            ?? URLComponents(url: url, resolvingAgainstBaseURL: false)?
+                .queryItems?.first(where: { $0.name == "expire" })?.value
+        return raw.flatMap(TimeInterval.init).map(Date.init(timeIntervalSince1970:))
+    }
+
+    var streamsExpired: Bool {
+        streamExpiry.map { $0.timeIntervalSinceNow < AVPlayerViewModel.streamExpiryMargin } ?? false
+    }
+}
+
+/// YouTube's stream URLs expire after about six hours and are bound to one IP address. AVPlayer
+/// neither fails nor recovers on refused ones: it waits for data that never comes.
+extension AVPlayerViewModel {
+    static let streamExpiryMargin: TimeInterval = 120
+    static let refusedStreamCheckInterval: Duration = .seconds(10)
+    static let minStreamRefetchInterval: Duration = .seconds(60)
+
+    /// Fresh URLs that are still refused mustn't refetch in a loop.
+    @MainActor
+    var canRefetchStreams: Bool {
+        lastStreamRefetchAt.map { $0.duration(to: .now) > Self.minStreamRefetchInterval } ?? true
+    }
+
+    @MainActor
+    func refreshIfStreamExpired() -> Bool {
+        guard isStream, canRefetchStreams, let videoId = loadedVideoId,
+              let expiry = streamsExpireAt, expiry.timeIntervalSinceNow < Self.streamExpiryMargin else { return false }
+        Log.player.info("[AVPlayerView] stream URLs expired, re-fetching: \(videoId)")
+        refetchStreams(videoId: videoId)
+        return true
+    }
+
+    @MainActor
+    func refetchStreams(videoId: String, exhaustive: Bool = false) {
+        let position = resumePosition
+        lastStreamRefetchAt = .now
+        hasRetriedPlayback = false
+        player.isLoading = Date()
+        // a position the failed item lost falls back to the saved one in `installItem`
+        pendingSeekToTime = position > Self.minResumePosition && position.isFinite ? position : nil
+        statusObserverTask?.cancel()
+        backgroundQualityUpgradeTask?.cancel()
+        refusedStreamCheckTask?.cancel()
+        refusedStreamCheckTask = nil
+        avPlayer.pause()
+        loadTask?.cancel()
+        loadTask = Task {
+            if exhaustive {
+                await self.exhaustiveRetry(videoId: videoId)
+            } else {
+                await self.fetchAndPlay(videoId: videoId)
+            }
+        }
+    }
+
+    /// Covers URLs refused before they expire (a new IP address) and playback running past the expiry.
+    @MainActor
+    func checkForRefusedStream() {
+        guard avPlayer.timeControlStatus == .waitingToPlayAtSpecifiedRate else {
+            refusedStreamCheckTask?.cancel()
+            refusedStreamCheckTask = nil
+            return
+        }
+        guard refusedStreamCheckTask == nil, isStream, let item = avPlayer.currentItem else { return }
+        // refusals AVPlayer already recovered from by switching variants don't count
+        let seenEvents = item.errorLog()?.events.count ?? 0
+        refusedStreamCheckTask = Task { @MainActor [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: Self.refusedStreamCheckInterval)
+                guard let self, !Task.isCancelled else { return }
+                guard avPlayer.currentItem === item, avPlayer.timeControlStatus == .waitingToPlayAtSpecifiedRate else {
+                    refusedStreamCheckTask = nil
+                    return
+                }
+                if refetchIfRefused(item, ignoringFirst: seenEvents) { return }
+            }
+        }
+    }
+
+    @MainActor
+    private func refetchIfRefused(_ item: AVPlayerItem, ignoringFirst seenEvents: Int) -> Bool {
+        guard player.isLoading == nil, isOnCurrentVideo else { return false }
+        if refreshIfStreamExpired() { return true }
+        guard canRefetchStreams, let videoId = loadedVideoId,
+              let status = item.errorLog()?.events.dropFirst(seenEvents)
+                .last(where: { [403, 410].contains($0.errorStatusCode) })?.errorStatusCode else { return false }
+        Log.player.info("[AVPlayerView] stream refused (\(status)) while waiting, re-fetching: \(videoId)")
+        refetchStreams(videoId: videoId)
+        return true
+    }
+}

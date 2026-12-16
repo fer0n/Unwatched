@@ -747,10 +747,8 @@ extension AVPlayerViewModel {
 
     @MainActor
     private func reExhaust(videoId: String) {
+        refetchStreams(videoId: videoId, exhaustive: true)
         hasRetriedPlayback = true
-        player.isLoading = Date()
-        loadTask?.cancel()
-        loadTask = Task { await self.exhaustiveRetry(videoId: videoId) }
     }
 
     // MARK: - Observation
@@ -932,6 +930,7 @@ extension AVPlayerViewModel {
             // until the new item is installed the player still holds the previous video, and
             // starting here would resume that behind the one being loaded
             guard player.isLoading == nil, isOnCurrentVideo else { return }
+            if refreshIfStreamExpired() { return }
             PlayerAudioSession.activate()
             if isUsingPodcastEngine {
                 podcastEngine.play(rate: player.playbackSpeed)
