@@ -5,6 +5,7 @@
 
 import Foundation
 import OSLog
+import SwiftData
 import UnwatchedShared
 
 enum IssueReportService {
@@ -91,12 +92,21 @@ enum IssueReportService {
             let resolution = try? await webView.evaluateJavaScript(videoResolutionScript) as? String
             lines.append("view: \(Int(webView.bounds.width))x\(Int(webView.bounds.height)), video: \(resolution ?? "?")")
         }
+        let context = DataProvider.mainContext
+        func count<Model: PersistentModel>(_: Model.Type) -> String {
+            (try? context.fetchCount(FetchDescriptor<Model>())).map(String.init) ?? "?"
+        }
+        let library = "inbox: \(count(InboxEntry.self)), queue: \(count(QueueEntry.self)), "
+            + "videos and episodes: \(count(Video.self)), subscriptions: \(count(Subscription.self))"
         let settings = UserDataService.getNonDefaultSettings(prefixValue: nil)
             .sorted { $0.key < $1.key }
             .map { "\($0.key): \($0.value)" }
         return """
             === Player ===
             \(lines.joined(separator: "\n"))
+
+            === Library ===
+            \(library)
 
             === Changed settings ===
             \(settings.joined(separator: "\n"))
@@ -132,6 +142,9 @@ enum IssueReportService {
             text += "=== This launch ===\n\(Device.versionInfo)\n\n\(lines.joined(separator: "\n"))\n"
         } catch {
             Log.error("collectLogs: \(error)")
+        }
+        if let diagnostics = DiagnosticReports.reportText() {
+            text += "\n=== MetricKit diagnostics ===\n\(diagnostics)"
         }
         return Data(text.utf8)
     }
