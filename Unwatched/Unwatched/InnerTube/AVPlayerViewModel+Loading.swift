@@ -710,7 +710,7 @@ extension AVPlayerViewModel {
     @MainActor
     func handleItemFailure(item: AVPlayerItem, videoId: String) {
         // nothing to recover to: the enclosure URL is the only stream a podcast episode has
-        guard player.video?.mediaUrl == nil else {
+        guard isStream else {
             player.isLoading = nil
             loadError = item.error
             clearPendingReposition()
@@ -788,18 +788,19 @@ extension AVPlayerViewModel {
 
     // MARK: - Playback sync
 
-    /// Assigning `rate` starts playback on whatever is buffered, overriding `automaticallyWaitsToMinimizeStalling`; a
-    /// progressive podcast enclosure then plays for a few seconds, runs dry and goes quiet.
+    @MainActor
+    var isStream: Bool { player.video?.mediaUrl == nil }
+
     @MainActor
     func startAtCurrentSpeed() {
         updateSpeedCap()
         let rate = Float(effectivePlaybackSpeed)
-        if avPlayer.automaticallyWaitsToMinimizeStalling {
-            // `defaultRate` also changes the rate of playback already running
-            avPlayer.defaultRate = rate
-            avPlayer.play()
+        avPlayer.defaultRate = rate
+        // YouTube streams start on whatever has arrived; AVPlayer still waits out later stalls
+        if isStream, avPlayer.timeControlStatus == .paused {
+            avPlayer.playImmediately(atRate: rate)
         } else {
-            avPlayer.rate = rate
+            avPlayer.play()
         }
     }
 
@@ -815,7 +816,7 @@ extension AVPlayerViewModel {
 
     @MainActor
     func updateSpeedCap() {
-        let noFastForward = player.video?.mediaUrl == nil && avPlayer.currentItem?.canPlayFastForward == false
+        let noFastForward = isStream && avPlayer.currentItem?.canPlayFastForward == false
         let cap = noFastForward ? Self.maxRateWithoutFastForward : nil
         if player.speedCap != cap { player.speedCap = cap }
     }

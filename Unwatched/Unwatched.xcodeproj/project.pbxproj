@@ -988,8 +988,6 @@
 		9A4891BABBEFDA9F37CF8E6E /* ChapterAutomationIssue+Warning.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7402294B6DB52A57EE068F8C /* ChapterAutomationIssue+Warning.swift */; };
 		9AA2B3734D54D737ED21A1B0 /* YouTubePremiumConfirmation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 894C52BAFD53F5EE623DCB50 /* YouTubePremiumConfirmation.swift */; };
 		9BA66AA46231D5F9E0F34EB1 /* SeekButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3151EAB19A67AA784903E44 /* SeekButton.swift */; };
-		9C11AA3D2B0F4E1D8A77C002 /* AVPlayerViewModel+Stall.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C11AA3D2B0F4E1D8A77C001 /* AVPlayerViewModel+Stall.swift */; };
-		9C11AA3D2B0F4E1D8A77C003 /* AVPlayerViewModel+Stall.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C11AA3D2B0F4E1D8A77C001 /* AVPlayerViewModel+Stall.swift */; };
 		9CC6C0F36FE5E202772412EC /* WebPlayerBackend.swift in Sources */ = {isa = PBXBuildFile; fileRef = EFCCDA9D5303A1477280830C /* WebPlayerBackend.swift */; };
 		9DCBA3B9E4FF97132608AE81 /* SubscriptionChapterGenerationSetting.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45461A77E446885F6ED6EB29 /* SubscriptionChapterGenerationSetting.swift */; };
 		9DE044574C4E97B9FEA99AB0 /* SubscriptionTintSetting.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F12011198AA27C57ECE651E /* SubscriptionTintSetting.swift */; };
@@ -1899,7 +1897,6 @@
 		96788AA439F0D955B88A288F /* InboxCardLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InboxCardLayout.swift; sourceTree = "<group>"; };
 		967BA74E83FCF892E693F4DB /* InboxCardDrag.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InboxCardDrag.swift; sourceTree = "<group>"; };
 		969D5DB45310986D74FF772E /* PodcastSegmentSkipTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PodcastSegmentSkipTests.swift; sourceTree = "<group>"; };
-		9C11AA3D2B0F4E1D8A77C001 /* AVPlayerViewModel+Stall.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AVPlayerViewModel+Stall.swift"; sourceTree = "<group>"; };
 		9D0DAF158D4F4B8963ED8E91 /* InboxSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InboxSettingsView.swift; sourceTree = "<group>"; };
 		A0C99D870F964FB8714AE40E /* SubscribeErrorPopover.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubscribeErrorPopover.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F6071829304A01 /* SearchSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchSettingsView.swift; sourceTree = "<group>"; };
@@ -3165,7 +3162,6 @@
 				8821534B2FC03C3000167AEE /* AVPlayerViewModel.swift */,
 				2E0DD1B9C0A34CB595032683 /* AVPlayerViewModel+Loading.swift */,
 				2E0DD1B9C0A34CB595032684 /* AVPlayerViewModel+Fallback.swift */,
-				9C11AA3D2B0F4E1D8A77C001 /* AVPlayerViewModel+Stall.swift */,
 				39205759BFC648CB9CBED597 /* AVPlayerViewModel+Quality.swift */,
 				33B84E7EB3A54818B366B25D /* AVPlayerViewModel+Audio.swift */,
 				C53E75E887118FE304C3E70C /* AVPlayerViewModel+AppState.swift */,
@@ -3590,7 +3586,6 @@
 				FE7A00000000000000000004 /* PodcastArtwork.swift in Sources */,
 				FE7A00000000000000000005 /* AVPlayerViewModel+Loading.swift in Sources */,
 				FE7A00000000000000000105 /* AVPlayerViewModel+Fallback.swift in Sources */,
-				9C11AA3D2B0F4E1D8A77C003 /* AVPlayerViewModel+Stall.swift in Sources */,
 				FE7A00000000000000000006 /* AVPlayerViewModel+NowPlaying.swift in Sources */,
 				FE7A00000000000000000007 /* AVPlayerViewModel+Quality.swift in Sources */,
 				0E7619C55150E9A8B3C92160 /* AVPlayerViewModel+Audio.swift in Sources */,
@@ -4348,7 +4343,6 @@
 				8821534D2FC03C3000167AEE /* AVPlayerViewModel.swift in Sources */,
 				606225489AAD4B75802D5FFD /* AVPlayerViewModel+Loading.swift in Sources */,
 				606225489AAD4B75802D5FFE /* AVPlayerViewModel+Fallback.swift in Sources */,
-				9C11AA3D2B0F4E1D8A77C002 /* AVPlayerViewModel+Stall.swift in Sources */,
 				88274F07301E47320033352A /* ShowFullscreenControlsViewModifier.swift in Sources */,
 				B92022971A644D18ACED9BF8 /* AVPlayerViewModel+Quality.swift in Sources */,
 				69B60AD8CEDC575B0157B01F /* AVPlayerViewModel+Audio.swift in Sources */,

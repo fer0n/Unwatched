@@ -33,11 +33,6 @@ final class AVPlayerViewModel: PlayerBackend {
     @ObservationIgnored var rateObserverTask: Task<Void, Never>?
     @ObservationIgnored var timeControlStatusObserver: NSKeyValueObservation?
     @ObservationIgnored var backgroundStartTask: Task<Void, Never>?
-    @ObservationIgnored var stallRecoveryTask: Task<Void, Never>?
-    @ObservationIgnored var stallCheckTask: Task<Void, Never>?
-    @ObservationIgnored var stallObserverTask: Task<Void, Never>?
-    /// When the current item last reported a stall; see `isRecentStall`.
-    @ObservationIgnored var lastStalledAt: Date?
     @ObservationIgnored var timeObserverToken: Any?
     @ObservationIgnored private var engineTickTask: Task<Void, Never>?
     @ObservationIgnored var timeObserverTickCount = 0
@@ -262,7 +257,6 @@ final class AVPlayerViewModel: PlayerBackend {
         backgroundQualityUpgradeTask?.cancel()
         interruptionObserverTask?.cancel()
         rateObserverTask?.cancel()
-        cancelStallHandling()
         startTimeObserver()
 
         #if !os(visionOS)
@@ -311,16 +305,12 @@ final class AVPlayerViewModel: PlayerBackend {
                     guard !isUsingPodcastEngine, isOnCurrentVideo else { return }
                     // the pause `installItem` makes to reposition isn't the user's
                     guard player.isLoading == nil else { return }
-                    // the engine running out of data isn't the user pausing — and it happens while a seek
-                    // out of the buffered range is still outstanding, so this comes before the anchor guard
-                    if !isNowPlaying, player.isPlaying, isRecentStall {
-                        recoverFromStall()
-                        return
-                    }
+                    // the item ending at a live edge isn't a pause
+                    if !isNowPlaying, isAtLiveEdge { return }
                     guard seekAnchor.time == nil,
                           player.isPlaying != isNowPlaying else { return }
                     // AVPlayer telling us what it did; commanding it back would be an echo. A rate we didn't ask
-                    // for (PiP's transport, an auto-resume after a stall) skipped `syncPlayPause`, so nothing
+                    // for (PiP's transport) skipped `syncPlayPause`, so nothing
                     // claimed the session it is playing on.
                     Log.player.info(
                         "[AVPlayerView] rate observer reports \(isNowPlaying ? "playing" : "paused") (\(reason)), "
@@ -347,8 +337,6 @@ final class AVPlayerViewModel: PlayerBackend {
             Log.player.info("[AVPlayerView] timeControlStatus: \(status)")
         }
 
-        startStallObserver()
-
         player.isLoading = Date()
         // `embeddingDisabled` is a YouTube-web concept; clear any stale `true` carried over from a
         // previous non-embed YouTube session so the native player uses the full controls layout.
@@ -361,9 +349,6 @@ final class AVPlayerViewModel: PlayerBackend {
         avPlayer.replaceCurrentItem(with: nil)
         podcastEngine.unload()
         setUsingPodcastEngine(false)
-        // Only podcasts wait: a YouTube stream is raced, prefetched and swapped between qualities, and starting those
-        // on whatever has arrived is what makes the switches feel instant.
-        avPlayer.automaticallyWaitsToMinimizeStalling = player.video?.mediaUrl != nil
 
         // before the commands and the now playing info below, which a non-playback session gets ignored for
         PlayerAudioSession.configure()
@@ -458,7 +443,6 @@ final class AVPlayerViewModel: PlayerBackend {
                 guard finished else { return }
                 Task { @MainActor [weak self] in self?.restoreSpeedAfterLiveSeek() }
             }
-            checkForStallAfterSeek()
         }
         // Keep the scrubber in sync immediately (see applyRelativeSeek).
         player.currentTime = time
@@ -545,7 +529,6 @@ final class AVPlayerViewModel: PlayerBackend {
         rateObserverTask?.cancel()
         backgroundStartTask?.cancel()
         backgroundStartTask = nil
-        cancelStallHandling()
         player.speedCap = nil
         avPlayer.pause()
         podcastEngine.unload()
