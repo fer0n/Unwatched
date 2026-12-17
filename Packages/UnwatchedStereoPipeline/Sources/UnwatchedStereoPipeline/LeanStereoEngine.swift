@@ -22,6 +22,7 @@ final class LeanStereoEngine: @unchecked Sendable {
     private let frameDuration: CMTime
     private let videoQueue = DispatchQueue(label: "unwatched.stereo.lean.video", qos: .userInitiated)
     private let audioQueue = DispatchQueue(label: "unwatched.stereo.lean.audio", qos: .userInitiated)
+    private let readyQueue = DispatchQueue(label: "unwatched.stereo.lean.ready", qos: .userInitiated)
     private let workers = DispatchGroup()
     /// Video keeps two segments ahead in flight: a 4K one is 10–20 MB.
     private let videoSegments = SegmentFeed(lookahead: 2)
@@ -47,6 +48,8 @@ final class LeanStereoEngine: @unchecked Sendable {
     private var audioEnded = false
     private var firstVideo = false
     private var firstAudio = false
+    /// Workers waiting for a renderer to take more; a new run wakes them.
+    private var readyWaits: [DispatchSemaphore] = []
 
     init(packing: StereoPacking?, fps: Int) {
         frameDuration = CMTime(value: 1, timescale: CMTimeScale(max(1, min(fps, 120))))
@@ -166,8 +169,8 @@ final class LeanStereoEngine: @unchecked Sendable {
             isShutDown = true
             run += 1
         }
+        wakeWaitingWorkers()
         synchronizer.setRate(0, time: .invalid)
-        // The loops notice within one wait interval and leave; the renderers are dropped with us.
         videoRenderer.stopRequestingMediaData()
         audioRenderer.stopRequestingMediaData()
     }
@@ -184,6 +187,7 @@ final class LeanStereoEngine: @unchecked Sendable {
             firstAudio = false
             return run
         }
+        wakeWaitingWorkers()
         workers.enter()
         videoQueue.async { [self] in
             defer { workers.leave() }
@@ -198,6 +202,7 @@ final class LeanStereoEngine: @unchecked Sendable {
 
     private func stopWorkers() async {
         lock.withLock { run += 1 }
+        wakeWaitingWorkers()
         await withCheckedContinuation { continuation in
             DispatchQueue.global(qos: .userInitiated).async { [workers] in
                 workers.wait()
@@ -238,7 +243,7 @@ final class LeanStereoEngine: @unchecked Sendable {
             if let videoSampleSinkForTesting {
                 videoSampleSinkForTesting(sample)
             } else {
-                guard waitUntilReady({ self.videoRenderer.isReadyForMoreMediaData }, run: run) else { throw CancellationError() }
+                guard waitUntilReady(videoRenderer, run: run) else { throw CancellationError() }
                 videoRenderer.enqueue(sample)
             }
             if videoRenderer.status == .failed {
@@ -285,7 +290,7 @@ final class LeanStereoEngine: @unchecked Sendable {
                     let end = CMTime(value: packet.presentationTime + Int64(packet.duration), timescale: timescale)
                     guard end.seconds > target else { continue }
                     let sample = try factory.sample(packet.data, presentationTime: time)
-                    guard waitUntilReady({ self.audioRenderer.isReadyForMoreMediaData }, run: run) else { throw CancellationError() }
+                    guard waitUntilReady(audioRenderer, run: run) else { throw CancellationError() }
                     audioRenderer.enqueue(sample)
                     if audioRenderer.status == .failed {
                         throw LeanStereoError.renderer(audioRenderer.error.map { "audio \(($0 as NSError).code)" } ?? "audio renderer failed")
@@ -345,12 +350,26 @@ final class LeanStereoEngine: @unchecked Sendable {
         return try box.get()
     }
 
-    private func waitUntilReady(_ isReady: () -> Bool, run: Int) -> Bool {
-        while !isReady() {
-            guard isCurrent(run) else { return false }
-            Thread.sleep(forTimeInterval: 0.004)
+    /// Sleeps until `renderer` takes more (while paused, until playback resumes) or the run ends.
+    private func waitUntilReady(_ renderer: any AVQueuedSampleBufferRendering, run: Int) -> Bool {
+        while !renderer.isReadyForMoreMediaData {
+            let ready = DispatchSemaphore(value: 0)
+            let isCurrent = lock.withLock {
+                guard self.run == run, !isShutDown else { return false }
+                readyWaits.append(ready)
+                return true
+            }
+            guard isCurrent else { return false }
+            renderer.requestMediaDataWhenReady(on: readyQueue) { ready.signal() }
+            _ = ready.wait(timeout: .now() + .seconds(1))
+            renderer.stopRequestingMediaData()
+            lock.withLock { readyWaits.removeAll { $0 === ready } }
         }
         return isCurrent(run)
+    }
+
+    private func wakeWaitingWorkers() {
+        lock.withLock { readyWaits }.forEach { $0.signal() }
     }
 }
 
