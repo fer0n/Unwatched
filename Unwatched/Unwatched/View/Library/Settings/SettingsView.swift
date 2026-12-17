@@ -153,6 +153,14 @@ struct SettingsView: View {
                 .listRowBackground(theme.color.mix(with: .black, by: 0.4))
                 .foregroundStyle(theme.darkContrastColor)
 
+                #if os(visionOS)
+                NavigationLink(value: LibraryDestination.licenses) {
+                    Label("licenses", systemImage: "doc.text")
+                        .fontWeight(.listRow)
+                }
+                .myListInsetBackground()
+                #endif
+
                 NavigationLink(value: LibraryDestination.debug) {
                     Label("debug", systemImage: Const.debugSettingsSF)
                         .fontWeight(.listRow)

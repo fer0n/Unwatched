@@ -54,6 +54,7 @@ public final class LeanStereoPlayer: ObservableObject {
     private var monitorTask: Task<Void, Never>?
     private var seekTask: Task<Void, Never>?
     private var interruptionObserver: (any NSObjectProtocol)?
+    private var wasInterrupted = false
 
     public init() {}
 
@@ -128,10 +129,23 @@ public final class LeanStereoPlayer: ObservableObject {
         }
     }
 
+    /// Also ends an interruption: another app taking the audio never sends its end.
     public func play() {
+        let refeeds = needsRefeed
         wantsPlayback = true
-        guard let engine, !isOpening, !isInterrupted, !hasEnded, seekTask == nil else { return }
-        engine.setRate(rate)
+        isInterrupted = false
+        guard let engine, !isOpening, !hasEnded, seekTask == nil else { return }
+        if refeeds {
+            seek(to: position)
+        } else {
+            engine.setRate(rate)
+        }
+    }
+
+    /// The renderer stopped decoding while another app was in front: `play()` feeds it anew from the
+    /// position, or only the sound would go on.
+    public var needsRefeed: Bool {
+        wasInterrupted || engine?.videoRenderer.requiresFlushToResumeDecoding == true
     }
 
     public func pause() {
@@ -142,6 +156,7 @@ public final class LeanStereoPlayer: ObservableObject {
     public func seek(to seconds: Double) {
         guard let engine, !isOpening else { return }
         let token = generation
+        wasInterrupted = false
         seekTask?.cancel()
         hasEnded = false
         position = seconds
@@ -182,6 +197,7 @@ public final class LeanStereoPlayer: ObservableObject {
         layout = nil
         isOpening = false
         isInterrupted = false
+        wasInterrupted = false
         wantsPlayback = false
     }
 
@@ -290,6 +306,7 @@ public final class LeanStereoPlayer: ObservableObject {
                 switch type {
                 case .began:
                     self.isInterrupted = true
+                    self.wasInterrupted = true
                     self.wantsPlayback = false
                     self.engine?.setRate(0)
                 case .ended:

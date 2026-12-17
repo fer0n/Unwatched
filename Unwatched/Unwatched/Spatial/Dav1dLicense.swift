@@ -7,14 +7,21 @@
 import SwiftUI
 
 struct Dav1dLicense: View {
+    static let name = "dav1d"
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(verbatim: "dav1d")
-                .fontWeight(.semibold)
-            Text(verbatim: Self.text)
+        ZStack {
+            MyBackgroundColor()
+
+            ScrollView {
+                Text(verbatim: Self.text)
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding()
+            }
+            .myNavigationTitle(LocalizedStringKey(Self.name))
         }
-        .font(.caption2)
-        .foregroundStyle(.secondary)
     }
 
     /// dav1d.xcframework/COPYING

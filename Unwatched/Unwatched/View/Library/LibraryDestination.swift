@@ -60,6 +60,14 @@ extension View {
                         ChapterFilterView()
                     case .privacy:
                         PrivacySettingsView()
+                    case .licenses:
+                        #if os(visionOS)
+                        LicensesView()
+                        #endif
+                    case .dav1dLicense:
+                        #if os(visionOS)
+                        Dav1dLicense()
+                        #endif
                     case .stats:
                         StatsView()
                     case .tag(let name):
@@ -98,6 +106,8 @@ enum LibraryDestination: Codable, Hashable {
          chapterFilter,
          settingsInbox,
          settingsQueue,
+         licenses,
+         dav1dLicense,
          tag(String)
 }
 

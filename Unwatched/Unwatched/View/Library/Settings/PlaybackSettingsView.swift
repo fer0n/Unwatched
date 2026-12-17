@@ -67,16 +67,11 @@ struct PlaybackSettingsView: View {
                 }
 
                 #if os(visionOS)
-                Section {
+                MySection(footer: "spatialVideo3DHelper") {
                     @Bindable var spatial = spatial
                     Toggle(isOn: $spatial.prefers3D) {
                         Text("spatialVideo3D")
                         Text("experimental")
-                    }
-                } footer: {
-                    VStack(alignment: .leading, spacing: 12) {
-                        Text("spatialVideo3DHelper")
-                        Dav1dLicense()
                     }
                 }
                 #endif

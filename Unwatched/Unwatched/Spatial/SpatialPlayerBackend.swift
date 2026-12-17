@@ -68,6 +68,9 @@ final class SpatialPlayerBackend: PlayerBackend {
 
     func play() {
         guard let playback, playback.phase != .loading else { return }
+        if playback.player.needsRefeed {
+            Log.player.info("spatial: play feeds the video anew after an interruption")
+        }
         PlayerAudioSession.activate()
         playback.play()
     }
@@ -150,6 +153,8 @@ final class SpatialPlayerBackend: PlayerBackend {
                 handOverToPlayback(playback)
             }
             if playback.isInterrupted, player.isPlaying {
+                playback.pause()
+                PlayerAudioSession.noteDeactivatedBySystem()
                 player.reportPaused()
             }
             guard fullSecond else { return }

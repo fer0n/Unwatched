@@ -141,8 +141,7 @@ public struct StereoVideoSurface: View {
             Color.black
                 .overlay { ProgressView().tint(.white) }
                 .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
-                // in front of the portal
-                .offset(z: 2)
+                .inFrontOfStereoSurface()
                 .opacity(isCovered ? 1 : 0)
                 .transaction { transaction in
                     if isCovered { transaction.disablesAnimations = true }
@@ -278,6 +277,14 @@ public struct StereoVideoSurface: View {
             portal.components.set(ModelComponent(mesh: mesh, materials: [PortalMaterial()]))
         }
         screen.scale = SIMD3(shape.x * overscan, shape.y * overscan, 1)
+    }
+}
+
+extension View {
+    /// The portal stands just in front of the window, so what the window draws over the surface
+    /// has to stand further out.
+    public func inFrontOfStereoSurface() -> some View {
+        offset(z: 2)
     }
 }
 #endif

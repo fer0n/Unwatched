@@ -47,6 +47,7 @@ struct SpatialPlayerView: View {
                             enabled: hideMiniPlayer,
                             show: showOverlay
                         )
+                        .inFrontOfStereoSurface()
                     }
                     .overlay {
                         PlayerLoadingTimeout(spinnerDelay: 1, reloadOnTimeout: false)
@@ -132,12 +133,8 @@ struct SpatialModeButton: View {
     var body: some View {
         if manager.prefers3D, let videoId = player.video?.youtubeId, manager.offers3D(videoId) {
             let is3D = manager.plays3D(videoId)
-            Button(is3D ? "spatialShow2D" : "spatialShow3D", systemImage: is3D ? "view.2d" : "view.3d") {
-                if is3D {
-                    manager.show2D(videoId)
-                } else {
-                    manager.show3D(videoId)
-                }
+            Button(is3D ? "spatialShow3D" : "spatialShow2D", systemImage: is3D ? "view.3d" : "view.2d") {
+                is3D ? manager.show2D(videoId) : manager.show3D(videoId)
             }
             .help(is3D ? "spatialShow2DHelp" : "spatialShow3DHelp")
             if is3D {
