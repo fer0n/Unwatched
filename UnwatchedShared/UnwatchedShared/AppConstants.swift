@@ -25,6 +25,7 @@ public struct Const {
     public static let allowOnMatch = "allowOnMatch"
     public static let nowPlayingVideo = "nowPlayingVideo"
     public static let playbackPositionRecord = "playbackPositionRecord"
+    public static let playbackPositionRecords = "playbackPositionRecords"
     public static let syncTotals = "syncTotals"
     public static let syncTotalsCaughtUp = "syncTotalsCaughtUp"
     public static let localPlaybackInteractions = "localPlaybackInteractions"
