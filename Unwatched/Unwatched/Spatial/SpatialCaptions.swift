@@ -112,7 +112,8 @@ struct SpatialCaptionText: View {
 }
 
 /// Captions in the immersive space: 2 m away and 30° below the eyes, out of the middle of the view,
-/// facing where the eyes were on entering.
+/// facing where the eyes were on entering, and again after each recentering (holding the Digital
+/// Crown), which turns the video too. A head anchor is placed once and stays put in the room.
 struct SpatialImmersiveCaptions: View {
     @State private var anchor = AnchorEntity(.head, trackingMode: .once)
 
@@ -131,11 +132,27 @@ struct SpatialImmersiveCaptions: View {
                 anchor.addChild(captions)
             }
             content.add(anchor)
+        } update: { content, _ in
+            // after a recentering: the fresh anchor in place of the old one
+            for stale in Array(content.entities) where stale !== anchor {
+                content.remove(stale)
+            }
+            if !content.entities.contains(where: { $0 === anchor }) {
+                content.add(anchor)
+            }
         } attachments: {
             Attachment(id: Self.attachmentID) {
                 SpatialCaptionText(fontSize: 56)
                     .frame(width: 2000)
             }
+        }
+        .onWorldRecenter { phase in
+            guard phase == .ended else { return }
+            let fresh = AnchorEntity(.head, trackingMode: .once)
+            for child in Array(anchor.children) {
+                fresh.addChild(child)
+            }
+            anchor = fresh
         }
         .onDisappear {
             anchor.children.removeAll()
