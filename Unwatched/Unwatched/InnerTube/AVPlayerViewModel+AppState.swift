@@ -116,6 +116,12 @@ extension AVPlayerViewModel {
         guard let item = avPlayer.currentItem, HLSMasterLoader.isRewritten(item.asset) || isPodcastVideo(item) else {
             return
         }
+        // an item that started audio-only stays black when the cap is lifted
+        if !hidden, item.presentationSize == .zero, player.isLoading == nil {
+            Log.player.info("[AVPlayerView] no picture yet, reloading for the video")
+            reloadHLSItem(height: targetQualityHeight)
+            return
+        }
         applyQuality(height: targetQualityHeight, to: item)
         if !hidden { handleNetworkCostChange(keepBuffer: false) }
     }
