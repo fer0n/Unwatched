@@ -26,8 +26,10 @@ struct PlayerControlsOrnamentModifier: ViewModifier {
                 PlayerControlsOrnament()
             }
             .animation(.default, value: showControls)
-            .onChange(of: player.isPlaying) {
-                handleAutoHide()
+            .onChange(of: player.isPlaying) { wasPlaying, isPlaying in
+                if !wasPlaying, isPlaying, hideControlsFullscreen {
+                    autoHideVM.keepShownUntilDismissed()
+                }
             }
             .onChange(of: hideControlsFullscreen) {
                 handleAutoHide()

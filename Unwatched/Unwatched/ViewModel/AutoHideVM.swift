@@ -66,11 +66,21 @@ import UnwatchedShared
         descriptionPopoverRequest += 1
     }
 
+    #if os(visionOS)
+    private static let visionOSInteraction = "visionOSInteraction"
+
+    /// The controls shown while paused stay once playback starts, until a tap dismisses them.
+    @MainActor
+    func keepShownUntilDismissed() {
+        setKeepVisible(true, Self.visionOSInteraction)
+    }
+    #endif
+
     @MainActor
     func handlePlayerInteraction() {
         #if os(visionOS)
-        let value = getValue("visionOSInteraction")
-        setKeepVisible(!value, "visionOSInteraction")
+        let value = getValue(Self.visionOSInteraction)
+        setKeepVisible(!value, Self.visionOSInteraction)
         #else
         setShowControls()
         #endif

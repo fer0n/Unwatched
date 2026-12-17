@@ -22,6 +22,7 @@ enum PlayerShortcut: String, CaseIterable {
     case markWatched
     case clearVideo
     case nextVideo
+    case toggleLike
     case speedUp
     case slowDown
     case reloadPlayer
@@ -52,6 +53,7 @@ enum PlayerShortcut: String, CaseIterable {
         case .markWatched: return "markWatched"
         case .clearVideo: return "clearVideo"
         case .nextVideo: return "nextVideo"
+        case .toggleLike: return "like"
         case .speedUp: return "speedUp"
         case .slowDown: return "slowDown"
         case .reloadPlayer: return "reloadPlayer"
@@ -86,6 +88,7 @@ enum PlayerShortcut: String, CaseIterable {
         case .markWatched: return [KeyboardShortcut("w", modifiers: .shift)]
         case .clearVideo: return [KeyboardShortcut("c", modifiers: .shift)]
         case .nextVideo: return [KeyboardShortcut("n", modifiers: .shift)]
+        case .toggleLike: return [KeyboardShortcut("l", modifiers: .shift)]
         case .speedUp: return [KeyboardShortcut(.upArrow, modifiers: []), KeyboardShortcut(">", modifiers: [])]
         case .slowDown: return [KeyboardShortcut(.downArrow, modifiers: []), KeyboardShortcut("<", modifiers: [])]
         case .reloadPlayer: return [KeyboardShortcut("r", modifiers: [.command, .shift])]
@@ -190,6 +193,8 @@ enum PlayerShortcut: String, CaseIterable {
         case .nextVideo:
             markVideoWatched(playNext: true)
             OverlayFullscreenVM.shared.show(.nextVideo)
+        case .toggleLike:
+            toggleLike()
         case .speedUp:
             AutoHideVM.shared.setShowControls()
             player.debouncedSpeedUp()
@@ -269,6 +274,38 @@ enum PlayerShortcut: String, CaseIterable {
 }
 
 extension PlayerShortcut {
+    @MainActor
+    func toggleLike() {
+        guard let video = PlayerManager.shared.video, !video.isPodcast else { return }
+        let youtubeId = video.youtubeId
+        let likes = YoutubeLikeManager.shared
+        guard !likes.isPending(youtubeId) else { return }
+        let like = !likes.isLiked(youtubeId)
+        Signal.interaction("Player.Shortcut", like ? "youtubeLike" : "youtubeRemoveLike")
+        Task { @MainActor in
+            guard await BrowserManager.shared.isLoggedIntoYoutube() else {
+                openYoutubeLogin()
+                return
+            }
+            OverlayFullscreenVM.shared.show(like ? .liked : .unliked)
+            do {
+                try await likes.setLiked(like, youtubeId: youtubeId)
+                BrowserManager.shared.reloadIfShowing(youtubeId: youtubeId)
+            } catch HomeFeedService.HomeFeedError.signedOut {
+                openYoutubeLogin()
+            } catch {
+                Log.error("youtube like failed: \(error)")
+                Signal.error("youtubeLikeFailed")
+            }
+        }
+    }
+
+    @MainActor
+    private func openYoutubeLogin() {
+        NavigationManager.shared.showMenu = true
+        NavigationManager.shared.openUrlInApp(.url(UrlService.youtubeLoginUrl.absoluteString))
+    }
+
     var primary: KeyboardShortcut? {
         keyboardShortcuts.first
     }

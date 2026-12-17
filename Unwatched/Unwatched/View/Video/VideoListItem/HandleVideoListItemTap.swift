@@ -16,16 +16,19 @@ struct HandleVideoListItemTap: ViewModifier {
 
     let videoData: VideoData
     let action: VideoListItemTapAction
+    var onTap: (() -> Void)?
 
     #if os(macOS)
     @Environment(\.videoListShowsUploader) private var showsUploader
     #endif
+    @State private var playHaptic = 0
 
     func body(content: Content) -> some View {
         #if os(iOS) || os(visionOS)
         let tappable = content
             .contentShape(Rectangle())
             .onTapGesture(perform: handleTap)
+            .sensoryFeedback(Const.sensoryFeedback, trigger: playHaptic)
         if action == .openDetail {
             tappable
                 .accessibilityAction(.default, openDetail)
@@ -40,6 +43,7 @@ struct HandleVideoListItemTap: ViewModifier {
     }
 
     private func handleTap() {
+        onTap?()
         switch action {
         case .play: play()
         case .openDetail: openDetail()
@@ -80,8 +84,15 @@ struct HandleVideoListItemTap: ViewModifier {
         Task {
             VideoService.insertQueueEntries(videos: [video], modelContext: modelContext)
         }
-        player.playVideo(video)
-        navManager.handlePlay()
+        let sheetPos = SheetPositionReader.shared
+        let sheetPlayedHaptic = sheetPos.sheetPlaysHaptic {
+            player.playVideo(video)
+            navManager.handlePlay()
+        }
+        let sheetShown = navManager.showMenu && !sheetPos.bigScreen
+        if !(sheetPlayedHaptic && sheetShown) {
+            playHaptic += 1
+        }
     }
 }
 
@@ -90,7 +101,11 @@ enum VideoListItemTapAction {
 }
 
 extension View {
-    func handleVideoListItemTap(_ videoData: VideoData, _ action: VideoListItemTapAction) -> some View {
-        self.modifier(HandleVideoListItemTap(videoData: videoData, action: action))
+    func handleVideoListItemTap(
+        _ videoData: VideoData,
+        _ action: VideoListItemTapAction,
+        onTap: (() -> Void)? = nil
+    ) -> some View {
+        self.modifier(HandleVideoListItemTap(videoData: videoData, action: action, onTap: onTap))
     }
 }

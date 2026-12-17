@@ -78,7 +78,7 @@ struct ZoomPanModifier: ViewModifier {
     }
 
     private func pinToFill(_ pin: FillPin) {
-        if canFillScreen, let layout {
+        if let layout {
             let visibleZoom = pin.canFill ? zoom : 1
             let visibleOffset = pin.canFill ? offset : .zero
             if layout.zoom != visibleZoom { layout.zoom = visibleZoom }

@@ -114,7 +114,6 @@ extension AVPlayerViewModel {
         Log.player.info("[AVPlayerView] played to end at \(Int(item.currentTime().seconds))s of \(Int(item.duration.seconds))s, rate \(avPlayer.rate), peak cap \(peak) kbps")
         if let window = liveWindow(of: item), hasLiveEdgeMoved(item, to: window.end.seconds) {
             Log.player.info("[AVPlayerView] caught up with the live stream: \(videoId)")
-            lastStalledAt = Date()
             let recommended = item.recommendedTimeOffsetFromLive.seconds
             let offset = recommended.isFinite ? max(recommended, Self.minLiveEdgeOffset) : Self.minLiveEdgeOffset
             seek(to: max(window.start.seconds, window.end.seconds - offset))
@@ -180,7 +179,7 @@ extension AVPlayerViewModel {
 
     @MainActor
     func restoreSpeedAfterLiveSeek() {
-        guard liveWindow(of: avPlayer.currentItem) != nil, player.isPlaying, avPlayer.rate != 0 else { return }
+        guard liveWindow(of: avPlayer.currentItem) != nil, player.isPlaying, player.isLoading == nil else { return }
         startAtCurrentSpeed()
     }
 }

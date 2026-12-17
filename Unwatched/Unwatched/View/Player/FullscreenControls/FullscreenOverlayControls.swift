@@ -120,6 +120,8 @@ enum OverlayIcon: Equatable {
     case regularSpeed
     case captionsOn
     case captionsOff
+    case liked
+    case unliked
 
     var systemName: String {
         switch self {
@@ -138,6 +140,8 @@ enum OverlayIcon: Equatable {
         case .regularSpeed: return "slash.circle.fill"
         case .captionsOn: return "captions.bubble.fill"
         case .captionsOff: return "captions.bubble"
+        case .liked: return "hand.thumbsup.circle.fill"
+        case .unliked: return "hand.thumbsup.circle"
         }
     }
 
