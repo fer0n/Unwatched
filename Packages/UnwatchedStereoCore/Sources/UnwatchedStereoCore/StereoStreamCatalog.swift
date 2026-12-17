@@ -89,6 +89,16 @@ public struct StereoStreamFormat: Sendable, Equatable {
         packing ?? (projection == "EQUIRECTANGULAR_THREED_TOP_BOTTOM" ? .topBottom : nil)
     }
 
+    /// The height the quality setting compares, as for 2D: one eye's short side, so that
+    /// 3840 × 4320 top-bottom counts as 2160p.
+    public var qualityHeight: Int {
+        switch impliedPacking {
+        case .topBottom: min(width, height / 2)
+        case .sideBySide: min(width / 2, height)
+        case nil: min(width, height)
+        }
+    }
+
     public var codec: StereoCodec? {
         if mimeType.contains("av01.") { return .av1 }
         if mimeType.contains("vp09.") || mimeType.contains("vp9") { return .vp9 }

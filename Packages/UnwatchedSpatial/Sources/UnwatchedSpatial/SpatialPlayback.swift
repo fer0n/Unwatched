@@ -26,11 +26,13 @@ public final class SpatialPlayback {
     /// A projection (VR180, 360°), which can also be shown all around (`SpatialImmersiveSurface`).
     public var isImmersive: Bool { kind == .immersive }
 
-    /// - Parameter response: the raw VISIONOS player response; its stream URLs expire after hours.
-    public func start(videoID: String, startAt: Double, shouldPlay: Bool,
+    /// - Parameters:
+    ///   - maxHeight: the quality setting's cap on one eye's short side, 0 for none.
+    ///   - response: the raw VISIONOS player response; its stream URLs expire after hours.
+    public func start(videoID: String, startAt: Double, shouldPlay: Bool, maxHeight: Int = 0,
                       response: @escaping @Sendable () async throws -> Data) {
-        session.start(videoID: videoID, kind: kind, budget: .leanPipeline, startAt: startAt, shouldPlay: shouldPlay,
-                      response: response)
+        session.start(videoID: videoID, kind: kind, budget: .leanPipeline.capped(at: maxHeight), startAt: startAt,
+                      shouldPlay: shouldPlay, response: response)
     }
 
     public func play() { session.play() }

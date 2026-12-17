@@ -20,6 +20,8 @@ public final class StereoPlaybackSession {
     public private(set) var plan: StereoPlaybackPlan?
     public private(set) var attempts: [String] = []
     public private(set) var error: String?
+    /// The loaded video's qualities within the device's limits, highest first (see `qualities`).
+    public private(set) var qualities: [(height: Int, fps: Int)] = []
     private let backend: any StereoPlaybackBackend
     @ObservationIgnored private var loadTask: Task<Void, Never>?
     private var generation = 0
@@ -51,7 +53,9 @@ public final class StereoPlaybackSession {
             do {
                 let data = try await response()
                 guard self.isCurrent(token) else { return }
-                self.candidates = try StereoStreamCatalog.parse(data, expectedVideoID: videoID).plans(for: kind, codec: codec, budget: budget)
+                let catalog = try StereoStreamCatalog.parse(data, expectedVideoID: videoID)
+                self.qualities = catalog.qualities(for: kind, codec: codec, budget: budget)
+                self.candidates = try catalog.plans(for: kind, codec: codec, budget: budget)
                 await self.tryRemainingCandidates(at: position, token: token)
             } catch {
                 guard self.isCurrent(token) else { return }

@@ -80,4 +80,42 @@ struct DecodeBudgetTests {
         let first = try #require(try catalog("visionos-equi360-3d", "G6-hgdatqFc").immersivePlans(budget: m2).first)
         #expect(first.video.width * first.video.height <= 3840 * 2160)
     }
+
+    @Test func aQualityCapOf1080pPlaysTheStereoVideoInHardwareVP9() throws {
+        let plans = try catalog("visionos-stereo", "3HTk3t3tyAo").playbackPlans(budget: m2.capped(at: 1080))
+        let first = try #require(plans.first)
+        #expect(first.codec == .vp9)
+        #expect(first.video.qualityHeight == 1080)
+    }
+
+    @Test func aCapAt2160pStillAllowsTheStereoVideosAV1() throws {
+        let first = try #require(try catalog("visionos-stereo", "3HTk3t3tyAo").playbackPlans(budget: m2.capped(at: 2160)).first)
+        #expect(first.codec == .av1)
+    }
+
+    @Test func aCapAppliesWithinEachCodec() throws {
+        let plans = try catalog("visionos-vr180", "4SuahQ5YRhg").immersivePlans(budget: m2.capped(at: 1440))
+        #expect(plans.map(\.codec) == [.vp9, .av1])
+        #expect(plans.allSatisfy { $0.video.height == 1440 })
+    }
+
+    @Test func aCapBelowEveryStreamPlaysTheSmallest() throws {
+        // H.264 (540p per eye) is never picked automatically, so the smallest is VP9's
+        let plans = try catalog("visionos-stereo", "3HTk3t3tyAo").playbackPlans(budget: m2.capped(at: 360))
+        #expect(plans.map(\.codec) == [.vp9])
+        #expect(plans.map(\.video.qualityHeight) == [1080])
+    }
+
+    @Test func qualitiesListWhatACapCanPickPerEye() throws {
+        let qualities = try catalog("visionos-stereo", "3HTk3t3tyAo").qualities(for: .frameCompatible, budget: m2)
+        #expect(qualities.map(\.height) == [2160, 1080])
+    }
+
+    @Test func qualitiesLeaveOutWhatTheDeviceCannotDecode() throws {
+        let catalog = try catalog("visionos-vr180", "4SuahQ5YRhg")
+        #expect(catalog.qualities(for: .immersive).first?.height == 4096)
+        let onM2 = catalog.qualities(for: .immersive, budget: m2.capped(at: 720))
+        #expect(onM2.first?.height == 2160)
+        #expect(onM2.first?.fps == 60)
+    }
 }

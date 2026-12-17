@@ -34,10 +34,21 @@ public struct StereoDecodeBudget: Sendable, Equatable {
     public var maxPixelRate: [StereoCodec: Int]
     /// Tie-break between codecs offering the same resolution, e.g. hardware before software.
     public var preference: [StereoCodec]
+    /// The quality setting's cap on `StereoStreamFormat.qualityHeight`, 0 for none. Unlike the
+    /// device limits it gives way: with nothing within it, the smallest stream plays.
+    public var maxHeight: Int
 
-    public init(maxPixelRate: [StereoCodec: Int] = [:], preference: [StereoCodec] = [.av1, .vp9, .h264]) {
+    public init(maxPixelRate: [StereoCodec: Int] = [:], preference: [StereoCodec] = [.av1, .vp9, .h264],
+                maxHeight: Int = 0) {
         self.maxPixelRate = maxPixelRate
         self.preference = preference
+        self.maxHeight = maxHeight
+    }
+
+    public func capped(at height: Int) -> StereoDecodeBudget {
+        var budget = self
+        budget.maxHeight = height
+        return budget
     }
 
     public static let unlimited = StereoDecodeBudget()
@@ -77,10 +88,7 @@ extension StereoStreamCatalog {
         guard formats.contains(where: { $0.mimeType.hasPrefix("video/") && $0.packing != nil }) else {
             throw StereoProbeError.noStereo
         }
-        let videos = candidates(codec: picked, budget: budget) { format in
-            guard format.packing != nil, format.projection == "RECTANGULAR" else { return false }
-            return (format.packing == .topBottom ? format.height : format.width).isMultiple(of: 4)
-        }
+        let videos = candidates(codec: picked, budget: budget, where: Self.acceptsFlat)
         guard !videos.isEmpty else {
             if let picked, (try? playbackPlans())?.isEmpty == false { throw StereoProbeError.codecUnavailable(picked) }
             throw StereoProbeError.noPlayableStereo
@@ -95,18 +103,8 @@ extension StereoStreamCatalog {
     /// Same codec order as `playbackPlans`. Mesh plans carry the WebM source of the mesh.
     public func immersivePlans(codec picked: StereoCodec? = nil,
                                budget: StereoDecodeBudget = .unlimited) throws -> [StereoPlaybackPlan] {
-        let immersive: (StereoStreamFormat) -> Bool = { format in
-            format.mimeType.hasPrefix("video/")
-                && (format.projectionKind == .equirectangular || format.projectionKind == .mesh)
-        }
-        guard formats.contains(where: immersive) else { throw StereoProbeError.noStereo }
-        let videos = candidates(codec: picked, budget: budget) { format in
-            guard immersive(format) else { return false }
-            if let packing = format.impliedPacking {
-                return (packing == .topBottom ? format.height : format.width).isMultiple(of: 4)
-            }
-            return true
-        }
+        guard formats.contains(where: Self.isImmersive) else { throw StereoProbeError.noStereo }
+        let videos = candidates(codec: picked, budget: budget, where: Self.acceptsImmersive)
         guard !videos.isEmpty else {
             if let picked, (try? immersivePlans())?.isEmpty == false { throw StereoProbeError.codecUnavailable(picked) }
             throw StereoProbeError.noPlayableStereo
@@ -126,10 +124,40 @@ extension StereoStreamCatalog {
         }
     }
 
+    /// The qualities `budget` allows before its cap, highest first, each with its highest frame
+    /// rate: what a cap can pick from.
+    public func qualities(for kind: StereoContentKind, codec picked: StereoCodec? = nil,
+                          budget: StereoDecodeBudget = .unlimited) -> [(height: Int, fps: Int)] {
+        let accepts = kind == .immersive ? Self.acceptsImmersive : Self.acceptsFlat
+        var best: [Int: Int] = [:]
+        for format in candidates(codec: picked, budget: budget.capped(at: 0), where: accepts) {
+            best[format.qualityHeight] = max(best[format.qualityHeight] ?? 0, format.fps)
+        }
+        return best.sorted { $0.key > $1.key }.map { (height: $0.key, fps: $0.value) }
+    }
+
+    private static func acceptsFlat(_ format: StereoStreamFormat) -> Bool {
+        guard format.packing != nil, format.projection == "RECTANGULAR" else { return false }
+        return (format.packing == .topBottom ? format.height : format.width).isMultiple(of: 4)
+    }
+
+    private static func isImmersive(_ format: StereoStreamFormat) -> Bool {
+        format.mimeType.hasPrefix("video/")
+            && (format.projectionKind == .equirectangular || format.projectionKind == .mesh)
+    }
+
+    private static func acceptsImmersive(_ format: StereoStreamFormat) -> Bool {
+        guard isImmersive(format) else { return false }
+        if let packing = format.impliedPacking {
+            return (packing == .topBottom ? format.height : format.width).isMultiple(of: 4)
+        }
+        return true
+    }
+
     private func candidates(codec picked: StereoCodec?, budget: StereoDecodeBudget,
                             where accepts: (StereoStreamFormat) -> Bool) -> [StereoStreamFormat] {
         let allowedCodecs: [StereoCodec] = picked.map { [$0] } ?? [.av1, .vp9]
-        return formats.filter { format in
+        let playable = formats.filter { format in
             guard format.mimeType.hasPrefix("video/"), format.url != nil,
                   let codec = format.codec, allowedCodecs.contains(codec),
                   format.width > 0, format.height > 0,
@@ -137,7 +165,15 @@ extension StereoStreamCatalog {
                   format.width.isMultiple(of: 2), format.height.isMultiple(of: 2),
                   budget.allows(format) else { return false }
             return accepts(format)
-        }.sorted { left, right in
+        }
+        var capped = playable
+        if budget.maxHeight > 0 {
+            capped = playable.filter { $0.qualityHeight <= budget.maxHeight }
+            if capped.isEmpty, let smallest = playable.map(\.qualityHeight).min() {
+                capped = playable.filter { $0.qualityHeight == smallest }
+            }
+        }
+        return capped.sorted { left, right in
             if left.codec != right.codec { return left.codec == .av1 }
             let leftPixels = left.width * left.height, rightPixels = right.width * right.height
             if leftPixels != rightPixels { return leftPixels > rightPixels }

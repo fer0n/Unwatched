@@ -60,11 +60,14 @@ enum StreamQualityHelper {
             if muxedOnly && !fmt.mimeType.contains(", ") { continue }
             best[fmt.height] = max(best[fmt.height] ?? 0, fmt.fps)
         }
-        let sorted = best.sorted { $0.key > $1.key }
-        guard sorted.count > 1 else { return [] }
-        let options = sorted.map { height, fps -> (height: Int, label: String) in
-            let label = fps > 30 ? "\(height)p\(fps)" : "\(height)p"
-            return (height: height, label: label)
+        return menuOptions(best.sorted { $0.key > $1.key }.map { (height: $0.key, fps: $0.value) })
+    }
+
+    /// Auto, then each quality, highest first; none with less than two to pick from.
+    static func menuOptions(_ qualities: [(height: Int, fps: Int)]) -> [(height: Int, label: String)] {
+        guard qualities.count > 1 else { return [] }
+        let options = qualities.map { quality -> (height: Int, label: String) in
+            (quality.height, quality.fps > 30 ? "\(quality.height)p\(quality.fps)" : "\(quality.height)p")
         }
         return [(height: 0, label: String(localized: "qualityAuto"))] + options
     }
@@ -75,10 +78,15 @@ enum StreamQualityHelper {
     /// The cap the settings ask for on the network in use, 0 for automatic. The setting names the
     /// short side; YouTube's heights are a portrait video's long side.
     static func preferredHeight(aspectRatio: Double) -> Int {
-        let key = NetworkCost.isMetered ? Const.nativeQualityCellular : Const.nativeQualityWifi
-        let cap = UserDefaults.standard.integer(forKey: key)
+        let cap = preferredCap
         guard cap > 0, aspectRatio > 0, aspectRatio < 1 else { return cap }
         return Int((Double(cap) / aspectRatio).rounded())
+    }
+
+    /// The quality setting for the network in use, 0 for automatic.
+    static var preferredCap: Int {
+        let key = NetworkCost.isMetered ? Const.nativeQualityCellular : Const.nativeQualityWifi
+        return UserDefaults.standard.integer(forKey: key)
     }
 
     /// The menu entry a cap of `height` ends up on: the best variant within it, else the smallest.

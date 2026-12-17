@@ -206,7 +206,7 @@ struct PlayerMoreMenuContent: View {
                 Label("audioLanguage", systemImage: "globe")
             }
         }
-        if playerType == .native && player.availableVideoQualities.count > 1 {
+        if (playerType == .native || player.plays3D) && player.availableVideoQualities.count > 1 {
             Menu {
                 ForEach(player.availableVideoQualities, id: \.height) { quality in
                     Button {

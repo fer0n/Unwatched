@@ -29,6 +29,8 @@ final class SpatialPlayerBackend: PlayerBackend {
     @ObservationIgnored private var hasOpened = false
     /// The video whose refused streams were fetched anew once already.
     @ObservationIgnored private var renewedVideoId: String?
+    /// A quality picked in the player menu, for that video only; else the setting's.
+    @ObservationIgnored private var pickedQuality: (videoId: String, height: Int)?
     /// Set by the view; called when the current video plays to the end.
     @ObservationIgnored var onVideoEnded: () -> Void = {}
 
@@ -57,13 +59,25 @@ final class SpatialPlayerBackend: PlayerBackend {
         failureReported = false
         hasOpened = false
         self.playback = playback
+        player.availableVideoQualities = []
         player.isLoading = Date()
         player.precisePosition = { [weak playback] in playback?.position }
+        start(playback, videoId: videoId, at: startAt, shouldPlay: false)
+        startTicking(videoId: videoId)
+    }
+
+    private func start(_ playback: SpatialPlayback, videoId: String, at position: Double, shouldPlay: Bool) {
         let manager = manager
-        playback.start(videoID: videoId, startAt: startAt, shouldPlay: false) {
+        playback.start(videoID: videoId, startAt: position, shouldPlay: shouldPlay, maxHeight: maxHeight(videoId)) {
             try await manager.response(for: videoId)
         }
-        startTicking(videoId: videoId)
+    }
+
+    private func maxHeight(_ videoId: String) -> Int {
+        if let pickedQuality, pickedQuality.videoId == videoId {
+            return pickedQuality.height
+        }
+        return StreamQualityHelper.preferredCap
     }
 
     func play() {
@@ -86,7 +100,7 @@ final class SpatialPlayerBackend: PlayerBackend {
     }
 
     func seek(to time: Double) {
-        guard let playback else { return }
+        guard let playback, playback.phase != .loading else { return }
         endReported = false
         playback.seek(to: time)
         player.currentTime = time
@@ -98,6 +112,18 @@ final class SpatialPlayerBackend: PlayerBackend {
 
     /// RealityKit's surface has no picture in picture.
     func setPip(_ enabled: Bool) {}
+
+    /// The stream at `height` (0 for automatic) from where it is, in place of the current one.
+    func setVideoQuality(_ height: Int) {
+        guard let playback, let videoId = loadedVideoId, playback.phase != .loading else { return }
+        Log.player.info("spatial: \(videoId) quality \(height)p picked")
+        pickedQuality = (videoId, height)
+        persistPosition()
+        endReported = false
+        failureReported = false
+        player.isLoading = Date()
+        start(playback, videoId: videoId, at: playback.position, shouldPlay: false)
+    }
 
     // MARK: - Lifecycle
 
@@ -189,20 +215,32 @@ final class SpatialPlayerBackend: PlayerBackend {
         }
     }
 
-    /// Loaded: the same steps the native player takes once its item is ready.
+    /// Loaded: the same steps the native player takes once its item is ready. A quality pick's
+    /// reload only resumes.
     private func handOverToPlayback(_ playback: SpatialPlayback) {
         Log.player.info("spatial: playing \(playback.summary)")
+        let isReload = hasOpened
         hasOpened = true
-        // a projection keeps the player's shape: the window looks into it
-        if let ratio = playback.eyeAspectRatio {
-            player.handleAspectRatio(ratio)
-        }
+        reportQualities(of: playback)
         player.isLoading = nil
-        withAnimation { player.unstarted = false }
-        player.handleAutoStart(nil)
+        if !isReload {
+            // a projection keeps the player's shape: the window looks into it
+            if let ratio = playback.eyeAspectRatio {
+                player.handleAspectRatio(ratio)
+            }
+            withAnimation { player.unstarted = false }
+            player.handleAutoStart(nil)
+        }
         if player.isPlaying {
             play()
         }
+    }
+
+    /// For the player menu, like the native player's: Auto, then each quality the device plays.
+    private func reportQualities(of playback: SpatialPlayback) {
+        player.availableVideoQualities = StreamQualityHelper.menuOptions(playback.session.qualities)
+        let height = loadedVideoId.map(maxHeight) ?? 0
+        player.reportVideoQuality(StreamQualityHelper.menuHeight(forCap: height, in: player.availableVideoQualities))
     }
 
     private func reportPosition(_ time: Double, videoId: String, elapsedSeconds: Int) {
