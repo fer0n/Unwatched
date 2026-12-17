@@ -20,12 +20,7 @@ extension AVPlayerViewModel {
         Log.player.info("[AVPlayerView] fetchAndPlay: \(videoId)")
 
         if let video = player.video, let audioUrl = PodcastDownloadStore.audioUrl(for: video) {
-            if let hlsUrl = video.hlsUrl {
-                if !audioUrl.isFileURL, await playPodcastVideo(hlsUrl, videoId: videoId) { return }
-                guard !Task.isCancelled, player.video?.youtubeId == videoId else { return }
-                player.setPlaysPodcastVideo(false, youtubeId: videoId)
-            }
-            await playDirectMedia(url: audioUrl, videoId: videoId)
+            await playPodcast(video, audioUrl: audioUrl, videoId: videoId)
             return
         }
 
@@ -33,61 +28,6 @@ extension AVPlayerViewModel {
         if Task.isCancelled { return }
 
         await exhaustiveRetry(videoId: videoId)
-    }
-
-    // MARK: - Direct media (podcast episodes)
-
-    @MainActor
-    func playPodcastVideo(_ url: URL, videoId: String) async -> Bool {
-        Log.player.info("[AVPlayerView] podcast video: \(videoId)")
-        guard await attemptItem(AVPlayerItem(url: url), videoId: videoId) else {
-            Log.player.warning("[AVPlayerView] podcast video failed, playing the audio: \(videoId)")
-            return false
-        }
-        player.setPlaysPodcastVideo(true, youtubeId: videoId)
-        return true
-    }
-
-    @MainActor
-    func isPodcastVideo(_ item: AVPlayerItem?) -> Bool {
-        guard let hlsUrl = player.video?.hlsUrl else { return false }
-        return (item?.asset as? AVURLAsset)?.url == hlsUrl
-    }
-
-    @MainActor
-    func tryFallingBackToPodcastAudio(videoId: String) -> Bool {
-        guard isPodcastVideo(avPlayer.currentItem), let video = player.video,
-              let audioUrl = PodcastDownloadStore.audioUrl(for: video) else { return false }
-        Log.player.warning("[AVPlayerView] podcast video failed mid-episode, playing the audio: \(videoId)")
-        player.setPlaysPodcastVideo(false, youtubeId: videoId)
-        pendingSeekToTime = resumePosition
-        player.isLoading = Date()
-        loadError = nil
-        loadTask?.cancel()
-        loadTask = Task { await self.playDirectMedia(url: audioUrl, videoId: videoId) }
-        return true
-    }
-
-    /// Podcast episodes ship with a stream URL, so there's nothing to resolve and nothing to fall back to: the
-    /// enclosure either plays or the episode is unavailable.
-    @MainActor
-    func playDirectMedia(url: URL, videoId: String) async {
-        guard !Task.isCancelled, player.video?.youtubeId == videoId else { return }
-        Log.player.info("[AVPlayerView] direct media: \(videoId)")
-        if canTrimSilence(url: url),
-           startTrimmedPlayback(url: url, videoId: videoId, startAt: pendingSeekToTime ?? player.getStartPosition()) {
-            return
-        }
-
-        let item = AVPlayerItem(url: url)
-        if await playPodcastItem(item, videoId: videoId) {
-            return
-        }
-
-        guard !Task.isCancelled, player.video?.youtubeId == videoId else { return }
-        player.isLoading = nil
-        loadError = item.error ?? VideoError.noVideoUrl
-        clearPendingReposition()
     }
 
     // MARK: - Primary fetch
@@ -853,78 +793,6 @@ extension AVPlayerViewModel {
         let noFastForward = (isStream || isPodcastVideo(item)) && item?.canPlayFastForward == false
         let cap = noFastForward ? Self.maxRateWithoutFastForward : nil
         if player.speedCap != cap { player.speedCap = cap }
-    }
-
-    // MARK: - Trim silence
-
-    /// A stream can't be trimmed: the pauses are found by decoding ahead of the playhead.
-    @MainActor
-    func canTrimSilence(url: URL) -> Bool {
-        UserDefaults.standard.bool(forKey: Const.trimSilence) && url.isFileURL
-    }
-
-    /// False means the file wouldn't decode, which sends it back to `avPlayer` untrimmed.
-    @MainActor
-    @discardableResult
-    func startTrimmedPlayback(url: URL, videoId: String, startAt: Double) -> Bool {
-        avPlayer.pause()
-        avPlayer.replaceCurrentItem(with: nil)
-        do {
-            try podcastEngine.load(url: url, startAt: startAt)
-        } catch {
-            Log.player.warning("[AVPlayerView] trim silence: \(videoId) wouldn't decode — \(error.localizedDescription)")
-            podcastEngine.unload()
-            setUsingPodcastEngine(false)
-            return false
-        }
-        podcastEngine.onEnded = { [weak self] in
-            Task { @MainActor in
-                guard let self, self.isUsingPodcastEngine,
-                      self.player.video?.youtubeId == videoId else { return }
-                self.onVideoEnded()
-            }
-        }
-        setUsingPodcastEngine(true)
-        clearPendingReposition()
-        lastObservedTime = startAt
-        handOverToPlayback(elapsed: startAt, duration: podcastEngine.duration)
-        return true
-    }
-
-    /// Applies a setting change without sending the episode back to the start.
-    @MainActor
-    func applyTrimSilence() {
-        // banked against the setting as it stands, before `setTrimSilence` zeroes the totals
-        stopCountingSecondsSaved()
-        Task { await handleTrimSilenceChange() }
-    }
-
-    func handleTrimSilenceChange() async {
-        guard let video = player.video, let url = PodcastDownloadStore.audioUrl(for: video),
-              !isPodcastVideo(avPlayer.currentItem),
-              avPlayer.currentItem != nil || isUsingPodcastEngine else {
-            return
-        }
-        let videoId = video.youtubeId
-        let position = resumePosition
-
-        if canTrimSilence(url: url), startTrimmedPlayback(url: url, videoId: videoId, startAt: position) {
-            return
-        }
-        guard isUsingPodcastEngine else { return }
-
-        podcastEngine.unload()
-        setUsingPodcastEngine(false)
-        pendingSeekToTime = position
-        _ = await playPodcastItem(AVPlayerItem(url: url), videoId: videoId)
-    }
-
-    @MainActor
-    private func playPodcastItem(_ item: AVPlayerItem, videoId: String) async -> Bool {
-        guard await attemptItem(item, videoId: videoId, timeout: 30) else { return false }
-        // only once playing: asking for the same buffer up front would hold the start back
-        item.preferredForwardBufferDuration = Self.podcastForwardBuffer
-        return true
     }
 
     /// Turns a loaded player into a playing one, whichever engine loaded it.

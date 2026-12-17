@@ -225,7 +225,11 @@ struct PlayerMoreMenuContent: View {
             }
         }
         // a podcast episode plays natively whatever the setting says
-        if !preferPlayerType, player.video?.isPodcast != true {
+        if player.video?.isPodcast == true {
+            if player.offersPodcastVideo && !preferPlayerType {
+                podcastVideoToggle
+            }
+        } else if !preferPlayerType {
             Menu {
                 PlayerTypeMenuContent()
             } label: {
@@ -287,6 +291,14 @@ struct PlayerMoreMenuContent: View {
         .disabled(!player.airplayHDApplies)
     }
     #endif
+
+    var podcastVideoToggle: some View {
+        CheckmarkToggle("playPodcastVideo", systemImage: "film", isOn: player.playsPodcastVideo) {
+            player.togglePodcastVideo()
+            hapticToggle.toggle()
+            Signal.interaction("Player.MoreMenu", "podcastVideo")
+        }
+    }
 
     var captionsToggle: some View {
         CheckmarkToggle("captions", systemImage: "captions.bubble", isOn: player.captionsOn) {

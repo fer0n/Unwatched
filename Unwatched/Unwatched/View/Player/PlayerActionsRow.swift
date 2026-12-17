@@ -31,15 +31,18 @@ struct PlayerActionsRow: View {
 
             if player.isAudioOnly {
                 airPlayButton
-                ShareUrlButton()
             } else {
                 PipButton()
+            }
 
-                if preferPlayerType {
-                    playerTypeButton
-                } else {
-                    airPlayButton
-                }
+            if preferPlayerType && player.offersPodcastVideo {
+                podcastVideoButton
+            } else if player.isAudioOnly {
+                ShareUrlButton()
+            } else if preferPlayerType {
+                playerTypeButton
+            } else {
+                airPlayButton
             }
 
             // podcasts show the notes beside the art
@@ -80,6 +83,12 @@ struct PlayerActionsRow: View {
 
     private var playerTypeButton: some View {
         PlayerTypeButton { image in
+            image.playerToggleModifier(isOn: false, isSmall: true)
+        }
+    }
+
+    private var podcastVideoButton: some View {
+        PodcastVideoButton { image in
             image.playerToggleModifier(isOn: false, isSmall: true)
         }
     }

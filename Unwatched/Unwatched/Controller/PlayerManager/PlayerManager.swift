@@ -254,7 +254,9 @@ import UnwatchedShared
 
     @MainActor
     func setPlaysPodcastVideo(_ playsVideo: Bool, youtubeId: String) {
-        PodcastVideoStream.shared.setPlaysVideo(playsVideo, youtubeId: youtubeId)
+        withAnimation {
+            PodcastVideoStream.shared.setPlaysVideo(playsVideo, youtubeId: youtubeId)
+        }
         orientationLockCheck()
     }
 
@@ -471,6 +473,29 @@ extension PlayerManager {
 }
 
 extension PlayerManager {
+    @MainActor
+    var offersPodcastVideo: Bool {
+        guard let video, video.isPodcast else { return false }
+        return video.isAudioOnly == true && video.hlsUrl != nil
+    }
+
+    @MainActor
+    var playsPodcastVideo: Bool {
+        video.map(PodcastVideoStream.shared.chosenOrPlayingVideo) ?? false
+    }
+
+    @MainActor
+    func togglePodcastVideo() {
+        choosePodcastVideo(!playsPodcastVideo)
+    }
+
+    @MainActor
+    func choosePodcastVideo(_ playsVideo: Bool) {
+        guard let youtubeId = video?.youtubeId else { return }
+        PodcastVideoStream.shared.setChosen(playsVideo, youtubeId: youtubeId)
+        AVPlayerViewModel.shared.switchPodcastStream()
+    }
+
     @MainActor
     func autoSetNextVideo(_ source: VideoSource, _ modelContext: ModelContext) {
         let filter = queueFilter(modelContext)
