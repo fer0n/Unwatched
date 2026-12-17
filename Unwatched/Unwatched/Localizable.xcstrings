@@ -19568,6 +19568,74 @@
         }
       }
     },
+    "playerTypeAudio" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Audio"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Audio"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Audio"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Audio"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Audio"
+          }
+        }
+      }
+    },
+    "playerTypeAudioHelper" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spielt nur den Ton ab, mit dem Vorschaubild statt des Bildes. Nutzt den nativen Player und lädt, wo möglich, nur die Tonspur. Podcast-Folgen mit Video spielen ihr Audio ab."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plays only the sound, with the thumbnail in place of the picture. Uses the native player and loads just the audio where it can. Podcast episodes with a video play their audio."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reproduce solo el sonido, con la miniatura en lugar de la imagen. Usa el reproductor nativo y, cuando puede, carga solo el audio. Los episodios de pódcast con vídeo reproducen su audio."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ne lit que le son, avec la miniature à la place de l’image. Utilise le lecteur natif et ne charge que l’audio quand c’est possible. Les épisodes de podcast avec vidéo lisent leur audio."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odtwarza tylko dźwięk, z miniaturą zamiast obrazu. Używa natywnego odtwarzacza i tam, gdzie się da, wczytuje tylko dźwięk. Odcinki podcastów z wideo odtwarzają swój dźwięk."
+          }
+        }
+      }
+    },
     "playerTypeCustomUI" : {
       "localizations" : {
         "de" : {

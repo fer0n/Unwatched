@@ -188,7 +188,7 @@ struct PlayerMoreMenuContent: View {
                 captionsToggle
             }
         }
-        if playerType == .native && player.availableAudioLanguages.count > 1 {
+        if playerType.playsNatively && player.availableAudioLanguages.count > 1 {
             Menu {
                 ForEach(player.availableAudioLanguages, id: \.code) { lang in
                     Button {

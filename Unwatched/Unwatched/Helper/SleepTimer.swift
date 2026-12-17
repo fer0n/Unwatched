@@ -26,7 +26,7 @@ struct SleepTimer: View {
             if player.video?.duration != nil || viewModel.endMode == .video {
                 endToggle(
                     .video,
-                    player.isAudioOnly ? "sleepTimerEndOfEpisode" : "sleepTimerEndOfVideo",
+                    player.video?.isPodcast == true ? "sleepTimerEndOfEpisode" : "sleepTimerEndOfVideo",
                     systemImage: "forward.end"
                 )
             }

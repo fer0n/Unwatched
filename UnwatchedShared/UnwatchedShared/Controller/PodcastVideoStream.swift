@@ -11,37 +11,34 @@ import Foundation
 public final class PodcastVideoStream {
     public static let shared = PodcastVideoStream()
 
-    /// What each episode's last load settled on.
-    private var playsVideo = [String: Bool]()
-    private var chosen = [String: Bool]()
+    /// What the loaded episode settled on.
+    private var settled: (youtubeId: String, playsVideo: Bool)?
+    /// Play their audio until the video is picked again.
+    private var videoFailed = Set<String>()
 
     private init() {}
 
     /// The cover art stands in for the picture.
-    public func isAudioOnly(_ video: Video) -> Bool {
+    public func isAudioOnly(_ video: Video, audioMode: Bool) -> Bool {
         guard video.isAudioOnly == true else { return false }
-        guard video.hlsUrl != nil else { return true }
-        if let playsVideo = playsVideo[video.youtubeId] { return !playsVideo }
-        return !wantsVideo(video, isDownloaded: PodcastDownloadManager.shared.downloadedIds.contains(video.youtubeId))
+        if let settled, settled.youtubeId == video.youtubeId { return !settled.playsVideo }
+        return !wantsVideo(video, audioMode: audioMode)
     }
 
-    public func wantsVideo(_ video: Video, isDownloaded: Bool) -> Bool {
-        chosen[video.youtubeId] ?? !isDownloaded
+    public func wantsVideo(_ video: Video, audioMode: Bool) -> Bool {
+        video.hlsUrl != nil && !audioMode && !videoFailed.contains(video.youtubeId)
     }
 
-    public func setChosen(_ video: Bool, youtubeId: String) {
-        chosen[youtubeId] = video
-    }
-
-    public func chosenOrPlayingVideo(_ video: Video) -> Bool {
-        chosen[video.youtubeId] ?? !isAudioOnly(video)
+    public func setVideoFailed(_ failed: Bool, youtubeId: String) {
+        if failed {
+            videoFailed.insert(youtubeId)
+        } else {
+            videoFailed.remove(youtubeId)
+        }
     }
 
     public func setPlaysVideo(_ playsVideo: Bool, youtubeId: String) {
-        if chosen[youtubeId] != nil {
-            chosen[youtubeId] = playsVideo
-        }
-        guard self.playsVideo[youtubeId] != playsVideo else { return }
-        self.playsVideo[youtubeId] = playsVideo
+        guard settled?.youtubeId != youtubeId || settled?.playsVideo != playsVideo else { return }
+        settled = (youtubeId, playsVideo)
     }
 }

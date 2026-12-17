@@ -86,7 +86,7 @@ enum IssueReportService {
             "video: \(player.video?.youtubeId ?? "none"), playing: \(player.isPlaying), speed: \(player.playbackSpeed)",
             "aspectRatio: \(player.videoAspectRatio)"
         ]
-        if activeType == .native {
+        if activeType.playsNatively {
             lines.append("quality: \(player.selectedVideoQuality == 0 ? "auto" : "\(player.selectedVideoQuality)p")")
         } else if let webView = WebPlayerBackend.shared.webView {
             let resolution = try? await webView.evaluateJavaScript(videoResolutionScript) as? String

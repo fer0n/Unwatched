@@ -245,21 +245,6 @@ import UnwatchedShared
         tallFullscreenOverlay && isTallAspectRatio
     }
 
-    /// An episode with no picture: the cover art stands in for the video, so anything that sizes itself to the video
-    /// is sizing to a placeholder, unless its HLS video plays.
-    @MainActor
-    var isAudioOnly: Bool {
-        video.map(PodcastVideoStream.shared.isAudioOnly) ?? false
-    }
-
-    @MainActor
-    func setPlaysPodcastVideo(_ playsVideo: Bool, youtubeId: String) {
-        withAnimation {
-            PodcastVideoStream.shared.setPlaysVideo(playsVideo, youtubeId: youtubeId)
-        }
-        orientationLockCheck()
-    }
-
     /// The player doesn't size itself to a video: the sheet goes to the mini player rather than resting under it, and
     /// the detent that sizes itself to the player is dropped.
     @MainActor
@@ -465,7 +450,7 @@ extension PlayerManager {
     }
 
     @MainActor
-    private func orientationLockCheck() {
+    func orientationLockCheck() {
         #if os(iOS)
         OrientationManager.updatePodcastOrientationLock()
         #endif
@@ -473,29 +458,6 @@ extension PlayerManager {
 }
 
 extension PlayerManager {
-    @MainActor
-    var offersPodcastVideo: Bool {
-        guard let video, video.isPodcast else { return false }
-        return video.isAudioOnly == true && video.hlsUrl != nil
-    }
-
-    @MainActor
-    var playsPodcastVideo: Bool {
-        video.map(PodcastVideoStream.shared.chosenOrPlayingVideo) ?? false
-    }
-
-    @MainActor
-    func togglePodcastVideo() {
-        choosePodcastVideo(!playsPodcastVideo)
-    }
-
-    @MainActor
-    func choosePodcastVideo(_ playsVideo: Bool) {
-        guard let youtubeId = video?.youtubeId else { return }
-        PodcastVideoStream.shared.setChosen(playsVideo, youtubeId: youtubeId)
-        AVPlayerViewModel.shared.switchPodcastStream()
-    }
-
     @MainActor
     func autoSetNextVideo(_ source: VideoSource, _ modelContext: ModelContext) {
         let filter = queueFilter(modelContext)

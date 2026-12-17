@@ -178,7 +178,7 @@ import UnwatchedShared
             setDetentVideoPlayer()
             return
         }
-        let incomingLimits = PodcastVideoStream.shared.isAudioOnly(video) || video.isYtShort == true
+        let incomingLimits = player.isAudioOnly(video) || video.isYtShort == true
         restorePlayerControlHeight = !incomingLimits && player.limitHeight && layout?.isDuoOuterScreen != true
         if incomingLimits || restorePlayerControlHeight {
             setDetentMiniPlayer()

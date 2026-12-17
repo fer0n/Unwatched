@@ -17,7 +17,8 @@ struct PlayerTypeSettingsView: View {
                 optionSection(.youtubeEmbeddedMinimal, footer: "playerTypeMinimalHelper")
                 optionSection(.youtubeCustomUI, footer: "playerTypeCustomUIHelper")
 
-                nativeSection
+                optionSection(.native, footer: "playerTypeNativeHelper")
+                optionSection(.audio, footer: "playerTypeAudioHelper")
 
                 PlayerTypeComparisonTable()
             }
@@ -29,33 +30,21 @@ struct PlayerTypeSettingsView: View {
         MySection(footer: footer) {
             HStack {
                 Label(type.description, systemImage: type.systemImage)
+                if let subtitle = type.menuSubtitle {
+                    Text(subtitle)
+                        .font(.caption)
+                        .foregroundStyle(.orange)
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 2)
+                        .background(.orange.opacity(0.15), in: Capsule())
+                }
                 Spacer()
                 if playerType == type {
                     Image(systemName: "checkmark")
                 }
             }
             .contentShape(Rectangle())
-            .onTapGesture { playerType = type }
-        }
-    }
-
-    var nativeSection: some View {
-        MySection(footer: "playerTypeNativeHelper") {
-            HStack {
-                Label(PlayerTypeSetting.native.description, systemImage: PlayerTypeSetting.native.systemImage)
-                Text("experimental")
-                    .font(.caption)
-                    .foregroundStyle(.orange)
-                    .padding(.horizontal, 6)
-                    .padding(.vertical, 2)
-                    .background(.orange.opacity(0.15), in: Capsule())
-                Spacer()
-                if playerType == .native {
-                    Image(systemName: "checkmark")
-                }
-            }
-            .contentShape(Rectangle())
-            .onTapGesture { playerType = .native }
+            .onTapGesture { PlayerTypeSetting.select(type) }
         }
     }
 }

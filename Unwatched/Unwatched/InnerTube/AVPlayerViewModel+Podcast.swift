@@ -10,9 +10,12 @@ extension AVPlayerViewModel {
     @MainActor
     func playPodcast(_ video: Video, audioUrl: URL, videoId: String, warmed asset: AVURLAsset? = nil) async {
         if let hlsUrl = video.hlsUrl {
-            if PodcastVideoStream.shared.wantsVideo(video, isDownloaded: audioUrl.isFileURL),
-               await playPodcastVideo(hlsUrl, videoId: videoId, warmed: asset?.url == hlsUrl ? asset : nil) {
-                return
+            if PodcastVideoStream.shared.wantsVideo(video, audioMode: player.audioMode) {
+                if await playPodcastVideo(hlsUrl, videoId: videoId, warmed: asset?.url == hlsUrl ? asset : nil) {
+                    return
+                }
+                guard !Task.isCancelled, player.video?.youtubeId == videoId else { return }
+                PodcastVideoStream.shared.setVideoFailed(true, youtubeId: videoId)
             }
             guard !Task.isCancelled, player.video?.youtubeId == videoId else { return }
             player.setPlaysPodcastVideo(false, youtubeId: videoId)
@@ -42,6 +45,7 @@ extension AVPlayerViewModel {
         guard isPodcastVideo(avPlayer.currentItem), let video = player.video,
               let audioUrl = PodcastDownloadStore.audioUrl(for: video) else { return false }
         Log.player.warning("[AVPlayerView] podcast video failed mid-episode, playing the audio: \(videoId)")
+        PodcastVideoStream.shared.setVideoFailed(true, youtubeId: videoId)
         player.setPlaysPodcastVideo(false, youtubeId: videoId)
         pendingSeekToTime = resumePosition
         player.isLoading = Date()
@@ -57,8 +61,7 @@ extension AVPlayerViewModel {
         guard let video = player.video, video.youtubeId == loadedVideoId,
               let audioUrl = PodcastDownloadStore.audioUrl(for: video) else { return }
         let videoId = video.youtubeId
-        let toVideo = video.hlsUrl != nil
-            && PodcastVideoStream.shared.wantsVideo(video, isDownloaded: audioUrl.isFileURL)
+        let toVideo = PodcastVideoStream.shared.wantsVideo(video, audioMode: player.audioMode)
         loadError = nil
         loadTask?.cancel()
         let settled = player.isLoading == nil && pendingSeekToTime == nil
@@ -70,8 +73,8 @@ extension AVPlayerViewModel {
         Log.player.info("[AVPlayerView] podcast stream switch to \(toVideo ? "video" : "audio"): \(videoId)")
         loadTask = Task {
             if let asset, !(await self.warmPodcastStream(asset, at: self.resumePosition)) {
-                guard !Task.isCancelled else { return }
-                PodcastVideoStream.shared.setChosen(!toVideo, youtubeId: videoId)
+                guard !Task.isCancelled, toVideo else { return }
+                PodcastVideoStream.shared.setVideoFailed(true, youtubeId: videoId)
                 return
             }
             guard !Task.isCancelled, self.player.video?.youtubeId == videoId else { return }

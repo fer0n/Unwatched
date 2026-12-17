@@ -18,19 +18,40 @@ extension PlayerTypeSetting {
         return PlayerTypeSetting(rawValue: raw) ?? .youtubeEmbedded
     }
 
+    static var storedBeforeAudio: PlayerTypeSetting {
+        let raw = UserDefaults.standard.string(forKey: Const.playerTypeBeforeAudio) ?? ""
+        return PlayerTypeSetting(rawValue: raw) ?? storedPrevious
+    }
+
+    /// Stores `type`, remembering what it replaces for `toggled`.
+    static func select(_ type: PlayerTypeSetting) {
+        let current = stored
+        guard type != current else { return }
+        let defaults = UserDefaults.standard
+        if current.usesWebPlayer {
+            defaults.set(current.rawValue, forKey: Const.previousPlayerType)
+        }
+        if current != .audio {
+            let standIn = current == .native && defaults.bool(forKey: Const.nativeFallbackActive)
+            defaults.set((standIn ? storedPrevious : current).rawValue, forKey: Const.playerTypeBeforeAudio)
+        }
+        defaults.set(type.rawValue, forKey: Const.playerType)
+    }
+
     var description: String {
         switch self {
         case .youtubeEmbedded: return String(localized: "playerTypeEmbedded")
         case .youtubeEmbeddedMinimal: return String(localized: "playerTypeMinimal")
         case .youtubeCustomUI: return String(localized: "playerTypeCustomUI")
         case .native: return String(localized: "playerTypeNative")
+        case .audio: return String(localized: "playerTypeAudio")
         }
     }
 
     /// Second line in the player's type menu, for what the name alone doesn't tell.
     var menuSubtitle: String? {
         switch self {
-        case .native: return String(localized: "experimental")
+        case .native, .audio: return String(localized: "experimental")
         default: return nil
         }
     }
@@ -50,11 +71,16 @@ extension PlayerTypeSetting {
     /// The web variants share one view and switch via `PlayerWebView.UIMode`, so this is the only
     /// difference that needs a rebuild.
     var usesWebPlayer: Bool {
-        self != .native
+        !playsNatively
     }
 
-    func toggled(previous: PlayerTypeSetting) -> PlayerTypeSetting {
-        self == .native ? previous : .native
+    /// Where a tap on the player type button goes: back from the native player or the audio, else to the native player.
+    var toggled: PlayerTypeSetting {
+        switch self {
+        case .native: return Self.storedPrevious
+        case .audio: return Self.storedBeforeAudio
+        default: return .native
+        }
     }
 
     var systemImage: String {
@@ -63,6 +89,7 @@ extension PlayerTypeSetting {
         case .youtubeEmbeddedMinimal: return "play.tv.fill"
         case .youtubeCustomUI: return "tv"
         case .native: return "sparkles.tv.fill"
+        case .audio: return "headphones"
         }
     }
 

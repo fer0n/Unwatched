@@ -105,9 +105,10 @@ extension AVPlayerViewModel {
         let onScreen = UIApplication.shared.connectedScenes.contains {
             $0 is UIWindowScene && [.foregroundActive, .foregroundInactive].contains($0.activationState)
         }
-        let hidden = (inBackground ?? !onScreen) && !player.pipEnabled && !avPlayer.isExternalPlaybackActive
+        let hidden = player.audioMode
+            || (inBackground ?? !onScreen) && !player.pipEnabled && !avPlayer.isExternalPlaybackActive
         #else
-        let hidden = false
+        let hidden = player.audioMode
         #endif
         guard hidden != isVideoHidden else { return }
         isVideoHidden = hidden

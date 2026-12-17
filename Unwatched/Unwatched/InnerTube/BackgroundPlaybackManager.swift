@@ -88,7 +88,7 @@ final class BackgroundPlaybackManager {
     }
 
     func canStart(_ video: Video) -> Bool {
-        video.isPodcast || PlayerTypeSetting.stored == .native || PlayerManager.nativeFallbackEnabled
+        video.isPodcast || PlayerTypeSetting.stored.playsNatively || PlayerManager.nativeFallbackEnabled
     }
 
     /// The top of the latched slice. Not `loadTopmostVideoFromQueue`: its fade defers the swap past the
@@ -113,15 +113,14 @@ final class BackgroundPlaybackManager {
     }
 
     private func enableNativePlayer() throws {
-        guard let video = player.video, PlayerTypeSetting.stored != .native, !video.isPodcast else {
+        guard let video = player.video, !PlayerTypeSetting.stored.playsNatively, !video.isPodcast else {
             return
         }
         guard canStart(video) else {
             throw BackgroundPlaybackError.nativePlayerRequired
         }
         Log.player.info("backgroundPlayback: switching to the native player")
-        UserDefaults.standard.set(PlayerTypeSetting.stored.rawValue, forKey: Const.previousPlayerType)
-        UserDefaults.standard.set(PlayerTypeSetting.native.rawValue, forKey: Const.playerType)
+        PlayerTypeSetting.select(.native)
         player.nativeFallbackActive = true
         PlayerSwitchManager.shared.handleSettingChanged()
     }

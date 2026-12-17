@@ -72,7 +72,7 @@ struct PlayerView: View {
                     }
                 } else if audioOnlySlot != player.isAudioOnly {
                     Color.clear
-                } else if switchManager.activeType == .native {
+                } else if switchManager.activeType.playsNatively {
                     AVPlayerView(
                         handleVideoEnded: handleVideoEnded,
                         handleSwipe: handleSwipe,
@@ -147,7 +147,7 @@ struct PlayerView: View {
                 switchManager.handleSettingChanged()
             }
             .overlay {
-                if player.video != nil && switchManager.activeType != .native {
+                if player.video != nil && !switchManager.activeType.playsNatively {
                     PlayerLoadingTimeout()
                         .opacity(hideMiniPlayer ? 1 : 0)
                 }
@@ -251,7 +251,7 @@ struct PlayerView: View {
 
     var showSideControlsInLayout: Bool {
         layoutMode == .landscapeFullscreen && showSideControls
-            && player.embeddingDisabled && switchManager.activeType != .native
+            && player.embeddingDisabled && !switchManager.activeType.playsNatively
     }
 
     var showSideControlsFloating: Bool {

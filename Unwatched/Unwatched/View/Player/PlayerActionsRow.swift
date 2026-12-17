@@ -37,10 +37,10 @@ struct PlayerActionsRow: View {
 
             if preferPlayerType && player.offersPodcastVideo {
                 podcastVideoButton
+            } else if preferPlayerType && player.video?.isPodcast == false {
+                playerTypeButton
             } else if player.isAudioOnly {
                 ShareUrlButton()
-            } else if preferPlayerType {
-                playerTypeButton
             } else {
                 airPlayButton
             }

@@ -50,7 +50,7 @@ enum MediaSuggestionService {
     /// A tap in Control Center starts playback with no screen to draw into, which only the native player can do (see
     /// `BackgroundPlaybackManager`).
     static func isSuggestable(_ video: Video) -> Bool {
-        video.isPodcast || PlayerTypeSetting.stored == .native || canForceNativePlayer(for: video)
+        video.isPodcast || PlayerTypeSetting.stored.playsNatively || canForceNativePlayer(for: video)
     }
 
     /// Whether a suggestion for this video may switch the player to the native one: the video has to be offered on

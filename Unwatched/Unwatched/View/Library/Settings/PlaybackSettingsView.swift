@@ -141,7 +141,7 @@ struct PlaybackSettingsView: View {
                     Toggle(isOn: $autoAirplayHD) {
                         Text("autoAirplayHD")
                     }
-                    .disabled(playerType == .native && !player.nativeFallbackActive)
+                    .disabled(playerType.playsNatively && !player.nativeFallbackActive)
                 }
                 #endif
             }
