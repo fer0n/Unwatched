@@ -64,6 +64,8 @@ final class SpatialPlayerBackend: PlayerBackend {
         player.precisePosition = { [weak playback] in playback?.position }
         start(playback, videoId: videoId, at: startAt, shouldPlay: false)
         startTicking(videoId: videoId)
+        PlayerAudioSession.configure()
+        NowPlayingCenter.shared.activate(self)
     }
 
     private func start(_ playback: SpatialPlayback, videoId: String, at position: Double, shouldPlay: Bool) {
@@ -87,12 +89,14 @@ final class SpatialPlayerBackend: PlayerBackend {
         }
         PlayerAudioSession.activate()
         playback.play()
+        NowPlayingCenter.shared.update(for: self)
     }
 
     func pause() {
         guard let playback else { return }
         playback.pause()
         persistPosition()
+        NowPlayingCenter.shared.update(for: self)
     }
 
     func stop() {
@@ -104,10 +108,16 @@ final class SpatialPlayerBackend: PlayerBackend {
         endReported = false
         playback.seek(to: time)
         player.currentTime = time
+        NowPlayingCenter.shared.update(for: self, elapsed: time)
     }
 
     func setRate(_ rate: Double) {
         playback?.rate = Float(player.playbackSpeed)
+        NowPlayingCenter.shared.update(for: self)
+    }
+
+    func handleChapterChanged() {
+        NowPlayingCenter.shared.handleChapterChanged(for: self)
     }
 
     /// RealityKit's surface has no picture in picture.
@@ -131,6 +141,7 @@ final class SpatialPlayerBackend: PlayerBackend {
     func unload() {
         tickTask?.cancel()
         tickTask = nil
+        NowPlayingCenter.shared.deactivate(self)
         guard let playback else { return }
         persistPosition()
         playback.stop()
@@ -182,6 +193,7 @@ final class SpatialPlayerBackend: PlayerBackend {
                 playback.pause()
                 PlayerAudioSession.noteDeactivatedBySystem()
                 player.reportPaused()
+                NowPlayingCenter.shared.update(for: self)
             }
             guard fullSecond else { return }
             reportPosition(playback.position, videoId: videoId, elapsedSeconds: count / Self.ticksPerSecond)
@@ -233,6 +245,8 @@ final class SpatialPlayerBackend: PlayerBackend {
         }
         if player.isPlaying {
             play()
+        } else {
+            NowPlayingCenter.shared.update(for: self)
         }
     }
 
@@ -262,6 +276,19 @@ final class SpatialPlayerBackend: PlayerBackend {
         let seconds = playback.position
         player.updateElapsedTime(seconds, videoId: videoId)
         StatsService.shared.handleVideoTimeUpdate(videoId: videoId, time: seconds, isPause: true)
+    }
+}
+
+// MARK: - Now Playing
+
+extension SpatialPlayerBackend: NowPlayingSource {
+    var nowPlayingElapsed: Double { nowPlayingPlayhead }
+    var nowPlayingPlayhead: Double { playback?.position ?? player.currentTime ?? 0 }
+    var nowPlayingSpeed: Double { player.playbackSpeed }
+
+    func remoteSeek(to time: Double) {
+        Log.player.info("spatial: remote seek to \(Int(time))s")
+        seek(to: time)
     }
 }
 #endif

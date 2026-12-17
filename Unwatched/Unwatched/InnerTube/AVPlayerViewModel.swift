@@ -55,10 +55,6 @@ final class AVPlayerViewModel: PlayerBackend {
     @ObservationIgnored var appliedQualityHeight: Int?
     @ObservationIgnored var networkReloadTask: Task<Void, Never>?
     @ObservationIgnored var originalAudioLanguage: String?
-    @ObservationIgnored var commandsSetUp = false
-    @ObservationIgnored var artworkImage: PlatformImage?
-    /// What `artworkImage` was loaded for, so a chapter change only refetches on a real change.
-    @ObservationIgnored var fetchedArtworkUrls: [URL] = []
     @ObservationIgnored var seekAnchor = SeekAnchor()
     @ObservationIgnored var currentPlayerInfo: PlayerInfo? {
         didSet {
@@ -352,13 +348,7 @@ final class AVPlayerViewModel: PlayerBackend {
 
         // before the commands and the now playing info below, which a non-playback session gets ignored for
         PlayerAudioSession.configure()
-        setupRemoteCommandsIfNeeded()
-        artworkImage = nil
-        fetchedArtworkUrls = []
-        if player.video != nil {
-            updateNowPlayingInfo()
-            fetchArtwork()
-        }
+        NowPlayingCenter.shared.activate(self)
 
         #if os(iOS)
         keepAwakeWhileStarting(videoId: videoId)
@@ -533,7 +523,7 @@ final class AVPlayerViewModel: PlayerBackend {
         avPlayer.pause()
         podcastEngine.unload()
         setUsingPodcastEngine(false)
-        teardownRemoteCommands()
+        NowPlayingCenter.shared.deactivate(self)
         clearPendingReposition()
         player.precisePosition = nil
         loadedVideoId = nil

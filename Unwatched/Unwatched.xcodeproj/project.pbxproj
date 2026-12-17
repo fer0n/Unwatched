@@ -1079,6 +1079,8 @@
 		CA4B0C0D2F3000000000A003 /* CarPlaySceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA4B0C0D2F3000000000A001 /* CarPlaySceneDelegate.swift */; };
 		CA4B0C0D2F3000000000A005 /* CarPlayNowPlaying.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA4B0C0D2F3000000000A004 /* CarPlayNowPlaying.swift */; };
 		CA4B0C0D2F3000000000A006 /* CarPlayNowPlaying.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA4B0C0D2F3000000000A004 /* CarPlayNowPlaying.swift */; };
+		CA4B0C0D2F3000000000B002 /* NowPlayingCenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA4B0C0D2F3000000000B001 /* NowPlayingCenter.swift */; };
+		CA4B0C0D2F3000000000B003 /* NowPlayingCenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA4B0C0D2F3000000000B001 /* NowPlayingCenter.swift */; };
 		CA4B0C0D2F3000000000A008 /* CarPlayArtwork.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA4B0C0D2F3000000000A007 /* CarPlayArtwork.swift */; };
 		CA4B0C0D2F3000000000A009 /* CarPlayArtwork.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA4B0C0D2F3000000000A007 /* CarPlayArtwork.swift */; };
 		CA4B0C0D2F3000000000A018 /* CarPlayQueueList.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA4B0C0D2F3000000000A017 /* CarPlayQueueList.swift */; };
@@ -1941,6 +1943,7 @@
 		C8AAF8786D51EB1394C900D7 /* ChapterFilterView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChapterFilterView.swift; sourceTree = "<group>"; };
 		CA4B0C0D2F3000000000A001 /* CarPlaySceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CarPlaySceneDelegate.swift; sourceTree = "<group>"; };
 		CA4B0C0D2F3000000000A004 /* CarPlayNowPlaying.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CarPlayNowPlaying.swift; sourceTree = "<group>"; };
+		CA4B0C0D2F3000000000B001 /* NowPlayingCenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NowPlayingCenter.swift; sourceTree = "<group>"; };
 		CA4B0C0D2F3000000000A007 /* CarPlayArtwork.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CarPlayArtwork.swift; sourceTree = "<group>"; };
 		CA4B0C0D2F3000000000A017 /* CarPlayQueueList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CarPlayQueueList.swift; sourceTree = "<group>"; };
 		CA4B0C0D2F3000000000A027 /* CarPlayLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CarPlayLibrary.swift; sourceTree = "<group>"; };
@@ -2531,6 +2534,7 @@
 				638975864C32E936DDD65C51 /* WatchRemoteBridge.swift */,
 				CA4B0C0D2F3000000000A001 /* CarPlaySceneDelegate.swift */,
 				CA4B0C0D2F3000000000A004 /* CarPlayNowPlaying.swift */,
+				CA4B0C0D2F3000000000B001 /* NowPlayingCenter.swift */,
 				CA4B0C0D2F3000000000A007 /* CarPlayArtwork.swift */,
 				CA4B0C0D2F3000000000A017 /* CarPlayQueueList.swift */,
 				CA4B0C0D2F3000000000A027 /* CarPlayLibrary.swift */,
@@ -4036,6 +4040,7 @@
 				8B0BD6D1BC93593D616DC8EA /* WatchRemoteBridge.swift in Sources */,
 				CA4B0C0D2F3000000000A003 /* CarPlaySceneDelegate.swift in Sources */,
 				CA4B0C0D2F3000000000A006 /* CarPlayNowPlaying.swift in Sources */,
+				CA4B0C0D2F3000000000B003 /* NowPlayingCenter.swift in Sources */,
 				CA4B0C0D2F3000000000A009 /* CarPlayArtwork.swift in Sources */,
 				CA4B0C0D2F3000000000A019 /* CarPlayQueueList.swift in Sources */,
 				CA4B0C0D2F3000000000A029 /* CarPlayLibrary.swift in Sources */,
@@ -4268,6 +4273,7 @@
 				3C744253D9CDC09571E4C36C /* WatchRemoteBridge.swift in Sources */,
 				CA4B0C0D2F3000000000A002 /* CarPlaySceneDelegate.swift in Sources */,
 				CA4B0C0D2F3000000000A005 /* CarPlayNowPlaying.swift in Sources */,
+				CA4B0C0D2F3000000000B002 /* NowPlayingCenter.swift in Sources */,
 				CA4B0C0D2F3000000000A008 /* CarPlayArtwork.swift in Sources */,
 				CA4B0C0D2F3000000000A018 /* CarPlayQueueList.swift in Sources */,
 				CA4B0C0D2F3000000000A028 /* CarPlayLibrary.swift in Sources */,
