@@ -31,10 +31,40 @@ final class SpatialImmersion {
         didSet {
             guard isOpen != oldValue else { return }
             Self.anchorSound(inFront: isOpen)
+            if !isOpen { resumeLeaving() }
         }
     }
 
+    @ObservationIgnored private var leaving: [CheckedContinuation<Void, Never>] = []
+
     private init() {}
+
+    /// Closes the space, if open, and returns once it's gone and the main window is back: for what
+    /// shows in that window or outside the app, like the browser or YouTube's sign-in, which would
+    /// otherwise come up in the hidden window, or behind the space.
+    func leave() async {
+        guard isOpen else { return }
+        await withCheckedContinuation { continuation in
+            leaving.append(continuation)
+            guard leaving.count == 1 else { return }
+            // leaving fullscreen closes the space (`SpatialImmersiveContent`)
+            UserDefaults.standard.set(false, forKey: Const.hideControlsFullscreen)
+            Task {
+                // the system may keep it open: go on regardless
+                try? await Task.sleep(for: .seconds(3))
+                if !leaving.isEmpty {
+                    Log.player.warning("spatial: the immersive space didn't close")
+                    resumeLeaving()
+                }
+            }
+        }
+    }
+
+    private func resumeLeaving() {
+        let waiting = leaving
+        leaving.removeAll()
+        waiting.forEach { $0.resume() }
+    }
 
     /// The window is where the sound comes from by default: around the viewer, the video comes
     /// from all sides, so the sound stays where the front of it was on entering, as the video does.
