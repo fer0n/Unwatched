@@ -27,17 +27,18 @@ SLICES=(
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 BUILD="${ROOT}/build/dav1d"
-SRC="${BUILD}/src"
+SRC="${BUILD}/src-${DAV1D_VERSION}"
+VENV="${BUILD}/venv-${MESON_VERSION}-${NINJA_VERSION}"
 OUT="${ROOT}/Packages/UnwatchedStereoPipeline/dav1d.xcframework"
 
-rm -rf "${BUILD}/slices" "${OUT}"
+rm -rf "${BUILD}/slices"
 mkdir -p "${BUILD}"
 
-if [[ ! -x "${BUILD}/venv/bin/meson" ]]; then
-    python3 -m venv "${BUILD}/venv"
-    "${BUILD}/venv/bin/pip" install --quiet "meson==${MESON_VERSION}" "ninja==${NINJA_VERSION}"
+if [[ ! -x "${VENV}/bin/meson" ]]; then
+    python3 -m venv "${VENV}"
+    "${VENV}/bin/pip" install --quiet "meson==${MESON_VERSION}" "ninja==${NINJA_VERSION}"
 fi
-export PATH="${BUILD}/venv/bin:${PATH}"
+export PATH="${VENV}/bin:${PATH}"
 
 if [[ ! -d "${SRC}" ]]; then
     git -c advice.detachedHead=false clone --quiet --depth 1 --branch "${DAV1D_VERSION}" "${DAV1D_REPO}" "${SRC}"
@@ -84,6 +85,7 @@ EOF
     LIBRARIES+=(-library "${WORK}/install/lib/libdav1d.a" -headers "${WORK}/install/include")
 done
 
+rm -rf "${OUT}"
 xcodebuild -create-xcframework "${LIBRARIES[@]}" -output "${OUT}" > /dev/null
 cp "${SRC}/COPYING" "${OUT}/COPYING"
 # Same sources, same files: xcodebuild lists the slices in a random order.
