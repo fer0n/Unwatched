@@ -15,6 +15,15 @@ extension PlayerManager {
         false
         #endif
     }
+
+    @MainActor
+    var wants3D: Bool {
+        #if os(visionOS)
+        SpatialVideoManager.shared.wants3D(video?.youtubeId)
+        #else
+        false
+        #endif
+    }
 }
 
 extension View {
@@ -48,8 +57,8 @@ private struct SpatialVideoSupport: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .task(id: manager.prefers3D ? player.video?.youtubeId : nil) {
-                if let video = player.video, video.isAudioOnly != true, !video.isPodcast {
+            .task(id: manager.prefers3D && !player.audioMode ? player.video?.youtubeId : nil) {
+                if !player.audioMode, let video = player.video, video.isAudioOnly != true, !video.isPodcast {
                     manager.probe(video.youtubeId)
                 }
             }

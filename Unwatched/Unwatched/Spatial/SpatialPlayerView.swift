@@ -24,6 +24,7 @@ struct SpatialPlayerView: View {
     @State private var immersion = SpatialImmersion.shared
     @State private var overlayVM = OverlayFullscreenVM.shared
     @State private var scrubberVM = PlayerScrubberOverlayVM()
+    @State private var ownerToken = UUID()
     @AppStorage(Const.hideControlsFullscreen) private var hideControlsFullscreen = false
 
     var body: some View {
@@ -69,11 +70,12 @@ struct SpatialPlayerView: View {
         }
         .task { backend.onVideoEnded = handleVideoEnded }
         .onChange(of: player.video?.youtubeId, initial: true) {
+            backend.takeOwnership(ownerToken)
             backend.cueVideo()
         }
         .playerScrubberSync(scrubberVM, landscapeFullscreen: landscapeFullscreen)
         .onDisappear {
-            backend.unload()
+            backend.releaseOwnership(ownerToken)
         }
     }
 
@@ -131,7 +133,7 @@ struct SpatialModeButton: View {
     @State private var manager = SpatialVideoManager.shared
 
     var body: some View {
-        if manager.prefers3D, let videoId = player.video?.youtubeId, manager.offers3D(videoId) {
+        if manager.prefers3D, !player.audioMode, let videoId = player.video?.youtubeId, manager.offers3D(videoId) {
             let is3D = manager.plays3D(videoId)
             Button(is3D ? "spatialShow3D" : "spatialShow2D", systemImage: is3D ? "view.3d" : "view.2d") {
                 is3D ? manager.show2D(videoId) : manager.show3D(videoId)

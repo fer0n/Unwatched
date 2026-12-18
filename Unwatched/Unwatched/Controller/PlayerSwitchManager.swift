@@ -64,7 +64,7 @@ final class PlayerSwitchManager {
 
         let player = PlayerManager.shared
         guard type.usesWebPlayer != selectedType.usesWebPlayer,
-              !player.plays3D,
+              !player.wants3D,
               player.video?.isPodcast == false,
               player.isPlaying,
               player.isLoading == nil else {
@@ -138,6 +138,11 @@ final class PlayerSwitchManager {
     }
 
     private func commit(_ type: PlayerTypeSetting) {
+        if PlayerManager.shared.wants3D {
+            stopWarmup()
+            settle(on: type)
+            return
+        }
         warmupTask = nil
         target = nil
         if type.usesWebPlayer {
@@ -163,7 +168,13 @@ final class PlayerSwitchManager {
     /// switch that lands *after* the video was set gets — the incoming player's `onChange` already
     /// fired and was skipped for not being current. Both engines drop it if they're on the video.
     private func settle(on type: PlayerTypeSetting) {
+        #if os(visionOS)
+        let manager = SpatialVideoManager.shared
+        let videoId = PlayerManager.shared.video?.youtubeId
+        manager.handOver(videoId, playing3D: manager.wants3D(videoId), audioMode: type == .audio) { setSelected(type) }
+        #else
         setSelected(type)
+        #endif
         PlayerManager.shared.backend.cueVideo()
     }
 

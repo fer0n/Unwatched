@@ -504,6 +504,7 @@ final class AVPlayerViewModel: PlayerBackend {
         // only be given up while the native player is still the engine that plays.
         let handingOver = PlayerSwitchManager.shared.isTakingOver
             || !PlayerSwitchManager.shared.nativeIsCurrent
+            || player.plays3D
         if player.video == nil || !handingOver {
             PlayerAudioSession.deactivate()
         } else {
@@ -534,7 +535,9 @@ final class AVPlayerViewModel: PlayerBackend {
         setUsingPodcastEngine(false)
         NowPlayingCenter.shared.deactivate(self)
         clearPendingReposition()
-        player.precisePosition = nil
+        if !player.plays3D {
+            player.precisePosition = nil
+        }
         loadedVideoId = nil
     }
 

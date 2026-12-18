@@ -508,7 +508,7 @@ extension PlayerManager {
     /// (see `AVPlayerView.videoPlayerView`) and `PipButton` hides itself.
     @MainActor
     var hasPipSurface: Bool {
-        !isAudioOnly
+        !isAudioOnly && !plays3D
     }
 
     /// Where the player currently is, for analytics context. Shared by `Player.setPlaybackSpeed`

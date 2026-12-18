@@ -42,12 +42,16 @@ final class SpatialCaptions {
         loading?.cancel()
         loading = Task {
             guard let data = try? await SpatialVideoManager.shared.response(for: videoId),
-                  let url = Self.trackURL(in: data) else { return }
+                  let url = Self.trackURL(in: data) else {
+                if !Task.isCancelled, loadedVideoId == videoId { loadedVideoId = nil }
+                return
+            }
             do {
                 let loaded = try await TranscriptService.getTranscript(from: url, youtubeId: videoId)
                 guard !Task.isCancelled, loadedVideoId == videoId else { return }
                 entries = loaded.sorted { $0.start < $1.start }
             } catch {
+                if !Task.isCancelled, loadedVideoId == videoId { loadedVideoId = nil }
                 Log.player.info("spatial: no captions for \(videoId): \(error.localizedDescription)")
             }
         }

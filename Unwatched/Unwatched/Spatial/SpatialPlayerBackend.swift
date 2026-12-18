@@ -27,6 +27,9 @@ final class SpatialPlayerBackend: PlayerBackend {
     @ObservationIgnored private var endReported = false
     @ObservationIgnored private var failureReported = false
     @ObservationIgnored private var hasOpened = false
+    @ObservationIgnored private var pendingSeek: Double?
+    /// The incoming view of a rebuilt player appears before the outgoing one goes.
+    @ObservationIgnored private var liveOwners: Set<UUID> = []
     /// The video whose refused streams were fetched anew once already.
     @ObservationIgnored private var renewedVideoId: String?
     /// A quality picked in the player menu, for that video only; else the setting's.
@@ -60,6 +63,7 @@ final class SpatialPlayerBackend: PlayerBackend {
         hasOpened = false
         self.playback = playback
         player.availableVideoQualities = []
+        player.availableAudioLanguages = []
         player.isLoading = Date()
         player.precisePosition = { [weak playback] in playback?.position }
         start(playback, videoId: videoId, at: startAt, shouldPlay: false)
@@ -100,11 +104,18 @@ final class SpatialPlayerBackend: PlayerBackend {
     }
 
     func stop() {
-        playback?.pause()
+        guard let playback else { return }
+        player.currentTime = playback.position
+        unload()
     }
 
     func seek(to time: Double) {
-        guard let playback, playback.phase != .loading else { return }
+        guard let playback else { return }
+        if playback.phase == .loading {
+            pendingSeek = time
+            player.currentTime = time
+            return
+        }
         endReported = false
         playback.seek(to: time)
         player.currentTime = time
@@ -131,23 +142,45 @@ final class SpatialPlayerBackend: PlayerBackend {
         persistPosition()
         endReported = false
         failureReported = false
+        resumeAfterReload()
         player.isLoading = Date()
         start(playback, videoId: videoId, at: playback.position, shouldPlay: false)
     }
 
     // MARK: - Lifecycle
 
-    /// The view is gone: the 3D video stops here, whoever plays next loads on their own.
-    func unload() {
+    func takeOwnership(_ token: UUID) {
+        liveOwners.insert(token)
+    }
+
+    func releaseOwnership(_ token: UUID) {
+        guard liveOwners.remove(token) != nil, liveOwners.isEmpty else { return }
+        unload()
+        if player.video == nil {
+            PlayerAudioSession.deactivate()
+        }
+    }
+
+    private func unload() {
         tickTask?.cancel()
         tickTask = nil
+        pendingSeek = nil
         NowPlayingCenter.shared.deactivate(self)
         guard let playback else { return }
         persistPosition()
         playback.stop()
         self.playback = nil
         loadedVideoId = nil
-        player.precisePosition = nil
+        if player.backend !== AVPlayerViewModel.shared {
+            player.precisePosition = nil
+        }
+    }
+
+    /// A handover during the reload picks up the play state from here.
+    private func resumeAfterReload() {
+        guard player.isLoading == nil else { return }
+        player.previousIsPlaying = player.isPlaying
+        player.videoSource = .hotSwap
     }
 
     /// RealityKit never showed the picture in stereo.
@@ -186,8 +219,15 @@ final class SpatialPlayerBackend: PlayerBackend {
             persistPosition()
             onVideoEnded()
         case .playing, .paused:
+            if let time = pendingSeek {
+                pendingSeek = nil
+                seek(to: time)
+            }
             if player.isLoading != nil {
                 handOverToPlayback(playback)
+            }
+            if player.isPlaying, playback.phase == .paused, !playback.isInterrupted {
+                play()
             }
             if playback.isInterrupted, player.isPlaying {
                 playback.pause()
@@ -216,6 +256,7 @@ final class SpatialPlayerBackend: PlayerBackend {
     private func renewStreams(_ videoId: String, reason: String) {
         Log.player.info("spatial: \(videoId) streams refused, fetching them anew: \(reason)")
         renewedVideoId = videoId
+        resumeAfterReload()
         unload()
         player.isLoading = Date()
         let manager = manager
@@ -235,7 +276,9 @@ final class SpatialPlayerBackend: PlayerBackend {
         hasOpened = true
         reportQualities(of: playback)
         player.isLoading = nil
-        if !isReload {
+        if isReload {
+            player.videoSource = nil
+        } else {
             // a projection keeps the player's shape: the window looks into it
             if let ratio = playback.eyeAspectRatio {
                 player.handleAspectRatio(ratio)

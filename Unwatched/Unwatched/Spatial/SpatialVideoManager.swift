@@ -65,8 +65,12 @@ final class SpatialVideoManager {
     }
 
     func plays3D(_ videoId: String?) -> Bool {
-        guard let videoId else { return false }
-        return prefers3D && offers3D(videoId) && !flatVideos.contains(videoId)
+        wants3D(videoId) && !PlayerManager.shared.audioMode
+    }
+
+    /// Whether it plays in 3D unless the player type is Audio.
+    func wants3D(_ videoId: String?) -> Bool {
+        prefers3D && offers3D(videoId) && !isFlat(videoId)
     }
 
     func show2D(_ videoId: String) {
@@ -90,11 +94,12 @@ final class SpatialVideoManager {
     /// Changes which player plays the current video, so that the incoming one picks up where the
     /// outgoing one was and plays on if it was playing: it loads the video afresh and starts only
     /// when told to (`PlayerManager.handleHotSwap`).
-    /// - Parameter playing3D: whether the video plays in 3D after `change`.
-    private func handOver(_ videoId: String?, playing3D: Bool, _ change: () -> Void) {
+    /// - Parameter playing3D: whether the video wants 3D after `change`; `audioMode` still rules it out.
+    func handOver(_ videoId: String?, playing3D: Bool, audioMode: Bool = PlayerManager.shared.audioMode,
+                  _ change: () -> Void) {
         let player = PlayerManager.shared
         // another video, or the same player either way
-        guard let videoId, player.video?.youtubeId == videoId, plays3D(videoId) != playing3D else {
+        guard let videoId, player.video?.youtubeId == videoId, plays3D(videoId) != (playing3D && !audioMode) else {
             change()
             return
         }
