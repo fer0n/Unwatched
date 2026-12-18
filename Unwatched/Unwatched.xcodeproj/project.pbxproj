@@ -7,7 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		A5D0C0DE0000000000000002 /* UnwatchedSpatial in Frameworks */ = {isa = PBXBuildFile; productRef = A5D0C0DE0000000000000003 /* UnwatchedSpatial */; };
+		A5D0C0DE0000000000000002 /* UnwatchedSpatial in Frameworks */ = {isa = PBXBuildFile; platformFilters = (xros, ); productRef = A5D0C0DE0000000000000003 /* UnwatchedSpatial */; };
 		000791E6F3EB6A36567061B3 /* YearReviewRace.swift in Sources */ = {isa = PBXBuildFile; fileRef = D59E9F240FA3EDC05A301468 /* YearReviewRace.swift */; };
 		00C549039F6D4EED1B59E47B /* ChapterAutomation+Notification.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B07B12CB9A84ECC29F6B7C4 /* ChapterAutomation+Notification.swift */; };
 		01401A71CF0AD84D69B8084E /* SubscriptionChapterGenerationSetting.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45461A77E446885F6ED6EB29 /* SubscriptionChapterGenerationSetting.swift */; };
@@ -3287,6 +3287,7 @@
 				882FBA842B905F2500213CEF /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
+				A5D0C0DE0000000000000001 /* Spatial */,
 				8847772B2D214FAE0044E812 /* UserDataService */,
 				887051762D2EE11B0000F4AB /* Notification */,
 				88F7D6D92DE4C261001E1F3F /* CloudStorage */,
