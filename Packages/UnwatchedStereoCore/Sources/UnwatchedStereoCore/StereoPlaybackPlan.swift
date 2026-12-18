@@ -158,7 +158,7 @@ extension StereoStreamCatalog {
                             where accepts: (StereoStreamFormat) -> Bool) -> [StereoStreamFormat] {
         let allowedCodecs: [StereoCodec] = picked.map { [$0] } ?? [.av1, .vp9]
         let playable = formats.filter { format in
-            guard format.mimeType.hasPrefix("video/"), format.url != nil,
+            guard format.mimeType.hasPrefix("video/"), format.isLoadable,
                   let codec = format.codec, allowedCodecs.contains(codec),
                   format.width > 0, format.height > 0,
                   format.width <= 16384, format.height <= 16384,
@@ -200,7 +200,7 @@ extension StereoStreamCatalog {
 
     private func bestAudio() throws -> StereoStreamFormat {
         let audio = formats.filter {
-            $0.mimeType.hasPrefix("audio/mp4") && $0.mimeType.contains("mp4a.") && $0.url != nil
+            $0.mimeType.hasPrefix("audio/mp4") && $0.mimeType.contains("mp4a.") && $0.isLoadable
         }.sorted { left, right in
             if left.defaultAudio != right.defaultAudio { return left.defaultAudio }
             return left.bitrate > right.bitrate

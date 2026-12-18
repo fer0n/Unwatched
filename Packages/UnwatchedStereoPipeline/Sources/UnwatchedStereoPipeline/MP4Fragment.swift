@@ -34,8 +34,9 @@ enum MP4Fragment {
         guard try tfhd.u32() == track.trackID else { return }
         var base = Int64(moofStart)
         if tfhdFlags & 0x01 != 0 {
-            guard let dataOffset = Int64(exactly: try tfhd.u64()) else { throw MP4Error.invalid("base data offset") }
-            base = dataOffset - fileOffset
+            let dataOffset = try tfhd.u64()
+            guard dataOffset < Int64.max / 2 else { throw MP4Error.invalid("base data offset") }
+            base = Int64(dataOffset) - fileOffset
         }
         if tfhdFlags & 0x02 != 0 { _ = try tfhd.u32() } // sample_description_index
         var defaults = track.defaults
@@ -47,7 +48,9 @@ enum MP4Fragment {
         if let tfdt = children.first(where: { $0.type == "tfdt" }) {
             var reader = MP4Reader(tfdt.payload)
             let version = try reader.fullBoxHeader().version
-            decodeTime = version == 1 ? Int64(bitPattern: try reader.u64()) : Int64(try reader.u32())
+            let time = version == 1 ? try reader.u64() : UInt64(try reader.u32())
+            guard time < Int64.max / 2 else { throw MP4Error.invalid("decode time") }
+            decodeTime = Int64(time)
         }
 
         var dataOffset = base

@@ -75,6 +75,8 @@ public struct StereoStreamFormat: Sendable, Equatable {
     public let index: StereoByteRange?
     public let defaultAudio: Bool
 
+    var isLoadable: Bool { url != nil && initialization != nil && index != nil }
+
     public var projectionKind: StereoProjection? {
         switch projection {
         case "RECTANGULAR", nil: .rectangular

@@ -166,8 +166,8 @@ public struct WebMTrackInfo: Sendable, Equatable {
                 case EBML.codecID: codec = try EBML.string(data, element)
                 case EBML.video:
                     for field in try EBML.children(of: element, in: data) {
-                        if field.id == EBML.pixelWidth { width = Int(try EBML.uint(data, field)) }
-                        if field.id == EBML.pixelHeight { height = Int(try EBML.uint(data, field)) }
+                        if field.id == EBML.pixelWidth { width = Int(clamping: try EBML.uint(data, field)) }
+                        if field.id == EBML.pixelHeight { height = Int(clamping: try EBML.uint(data, field)) }
                         if field.id == EBML.stereoMode { stereoMode = try EBML.uint(data, field) }
                         if field.id == EBML.projection {
                             for part in try EBML.children(of: field, in: data) {
@@ -207,8 +207,8 @@ public struct WebMTrackInfo: Sendable, Equatable {
                     if field.id == EBML.cueClusterPosition { position = try EBML.uint(data, field) }
                 }
                 if track == trackNumber, let position {
-                    guard let position = Int64(exactly: position) else { throw MP4Error.invalid("cue position") }
-                    points.append((time, position))
+                    guard position < Int64.max / 2 else { throw MP4Error.invalid("cue position") }
+                    points.append((time, Int64(position)))
                 }
             }
         }

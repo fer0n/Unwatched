@@ -15,8 +15,7 @@ final class LeanStereoEngine: @unchecked Sendable {
         var failure: String?
     }
 
-    /// Replaced only while the workers are stopped (`replaceVideoRenderer`).
-    private(set) var videoRenderer = AVSampleBufferVideoRenderer()
+    var videoRenderer: AVSampleBufferVideoRenderer { lock.withLock { currentVideoRenderer } }
     let audioRenderer = AVSampleBufferAudioRenderer()
     private let synchronizer = AVSampleBufferRenderSynchronizer()
     private let frameDuration: CMTime
@@ -41,6 +40,7 @@ final class LeanStereoEngine: @unchecked Sendable {
     private var audioFactory: AACSampleFactory?
 
     // Guarded by lock.
+    private var currentVideoRenderer = AVSampleBufferVideoRenderer()
     private var run = 0
     private var isShutDown = false
     private var stats = Statistics()
@@ -132,13 +132,19 @@ final class LeanStereoEngine: @unchecked Sendable {
         }
     }
 
-    /// Starts both loops at `seconds` and returns once each renderer holds its first sample.
-    func start(at seconds: Double) async throws {
+    /// Starts both loops and returns once each renderer holds its first sample, with the time they start at.
+    @discardableResult
+    func start(at seconds: Double) async throws -> Double {
+        let seconds = playableTime(seconds)
         launchWorkers(at: seconds)
         try await waitForFirstSamples()
+        return seconds
     }
 
-    func seek(to seconds: Double) async throws {
+    /// Calls must not overlap: the decoder isn't thread-safe.
+    @discardableResult
+    func seek(to seconds: Double) async throws -> Double {
+        let seconds = playableTime(seconds)
         await stopWorkers()
         try Task.checkCancellation()
         // Keep the last picture up while the new position decodes; a removed image flashes empty.
@@ -148,6 +154,13 @@ final class LeanStereoEngine: @unchecked Sendable {
         synchronizer.setRate(0, time: CMTime(seconds: seconds, preferredTimescale: 90_000))
         launchWorkers(at: seconds)
         try await waitForFirstSamples()
+        return seconds
+    }
+
+    /// The reported length is rounded, so it can lie past the end of the shorter track.
+    private func playableTime(_ seconds: Double) -> Double {
+        guard let end = [videoTrack?.index.endTime, audioTrack?.index.endTime].compactMap({ $0 }).min() else { return seconds }
+        return min(seconds, max(0, end - 0.25))
     }
 
     /// Stops feeding and puts a new video renderer in the old one's place, under the same clock:
@@ -160,7 +173,7 @@ final class LeanStereoEngine: @unchecked Sendable {
         synchronizer.removeRenderer(old, at: synchronizer.currentTime(), completionHandler: nil)
         let fresh = AVSampleBufferVideoRenderer()
         synchronizer.addRenderer(fresh)
-        videoRenderer = fresh
+        lock.withLock { currentVideoRenderer = fresh }
         return fresh
     }
 
@@ -219,7 +232,9 @@ final class LeanStereoEngine: @unchecked Sendable {
         let deadline = ContinuousClock.now + .seconds(30)
         while true {
             try Task.checkCancellation()
-            let (ready, failure): (Bool, String?) = lock.withLock { (firstVideo && firstAudio, stats.failure) }
+            let (ready, failure): (Bool, String?) = lock.withLock {
+                ((firstVideo || videoEnded) && (firstAudio || audioEnded), stats.failure)
+            }
             if let failure { throw LeanStereoError.renderer(failure) }
             if ready { return }
             guard ContinuousClock.now < deadline else { throw LeanStereoError.startTimeout }
@@ -281,7 +296,7 @@ final class LeanStereoEngine: @unchecked Sendable {
 
     private func runAudio(run: Int, from target: Double) {
         guard let track = audioTrack, let factory = audioFactory else { return }
-        let timescale = CMTimeScale(track.info.timescale)
+        let timescale = track.ticksPerSecond
         do {
             try forEachSegment(of: track, feed: audioSegments, from: track.index.segmentIndex(containing: target),
                                run: run) { samples in

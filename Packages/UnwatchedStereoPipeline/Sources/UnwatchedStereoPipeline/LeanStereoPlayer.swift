@@ -35,8 +35,7 @@ public final class LeanStereoPlayer: ObservableObject {
     /// where it can't (software AV1 near its budget) frames arrive late, the clock doesn't wait.
     public var rate: Float = 1 {
         didSet {
-            guard rate != oldValue, let engine, wantsPlayback, !isOpening, !isInterrupted, !hasEnded,
-                  seekTask == nil, bindings > 0 else { return }
+            guard rate != oldValue, let engine, wantsPlayback, isSettled, !isInterrupted, bindings > 0 else { return }
             engine.setRate(rate)
         }
     }
@@ -46,8 +45,8 @@ public final class LeanStereoPlayer: ObservableObject {
     private var bindings = 0
     /// Samples have gone to the current renderer since it was made: it takes no new target.
     private var rendererFed = false
-    /// A fresh renderer waits for its first target before the feed resumes.
-    private var resumesOnBind = false
+    /// Where the feed resumes once a fresh renderer has its first target.
+    private var resumeAt: Double?
     private var renewal: Task<Void, Never>?
     private var wantsPlayback = false
     private var generation = 0
@@ -55,6 +54,8 @@ public final class LeanStereoPlayer: ObservableObject {
     private var seekTask: Task<Void, Never>?
     private var interruptionObserver: (any NSObjectProtocol)?
     private var wasInterrupted = false
+    private var isRenewing: Bool { renewal != nil || resumeAt != nil }
+    private var isSettled: Bool { !isOpening && !hasEnded && seekTask == nil && !isRenewing }
 
     public init() {}
 
@@ -112,9 +113,9 @@ public final class LeanStereoPlayer: ObservableObject {
                 try await Task.sleep(for: .milliseconds(20))
             }
             rendererFed = true
-            try await engine.start(at: startAt)
+            let start = try await engine.start(at: startAt)
             try checkCurrent(token)
-            engine.setRate(wantsPlayback && !isInterrupted ? rate : 0, at: startAt)
+            engine.setRate(wantsPlayback && !isInterrupted ? rate : 0, at: start)
             isOpening = false
             startMonitor(token: token)
             return true
@@ -134,7 +135,7 @@ public final class LeanStereoPlayer: ObservableObject {
         let refeeds = needsRefeed
         wantsPlayback = true
         isInterrupted = false
-        guard let engine, !isOpening, !hasEnded, seekTask == nil else { return }
+        guard let engine, isSettled else { return }
         if refeeds {
             seek(to: position)
         } else {
@@ -155,22 +156,30 @@ public final class LeanStereoPlayer: ObservableObject {
 
     public func seek(to seconds: Double) {
         guard let engine, !isOpening else { return }
-        let token = generation
         wasInterrupted = false
-        seekTask?.cancel()
         hasEnded = false
+        failure = nil
         position = seconds
+        if isRenewing {
+            resumeAt = seconds
+            return
+        }
+        let token = generation
+        let previous = seekTask
+        previous?.cancel()
         engine.setRate(0)
         rendererFed = true
         seekTask = Task { [weak self] in
+            await previous?.value
             do {
-                try await engine.seek(to: seconds)
+                try Task.checkCancellation()
+                let start = try await engine.seek(to: seconds)
                 guard let self, token == self.generation, !Task.isCancelled else { return }
-                engine.setRate(self.wantsPlayback && !self.isInterrupted ? self.rate : 0, at: seconds)
+                engine.setRate(self.wantsPlayback && !self.isInterrupted ? self.rate : 0, at: start)
                 self.seekTask = nil
             } catch is CancellationError {
             } catch {
-                guard let self, token == self.generation else { return }
+                guard let self, token == self.generation, !Task.isCancelled else { return }
                 self.seekTask = nil
                 self.failure = Self.describe(error)
             }
@@ -191,7 +200,7 @@ public final class LeanStereoPlayer: ObservableObject {
         boundRenderer = nil
         bindings = 0
         rendererFed = false
-        resumesOnBind = false
+        resumeAt = nil
         renewal?.cancel()
         renewal = nil
         layout = nil
@@ -209,10 +218,9 @@ public final class LeanStereoPlayer: ObservableObject {
         let resumes = bindings == 0 && boundRenderer === renderer
         bindings += 1
         boundRenderer = renderer
-        if resumesOnBind {
-            resumesOnBind = false
+        if resumeAt != nil {
             restartVideoAfterHandover()
-        } else if resumes, wantsPlayback, !isOpening, !isInterrupted, !hasEnded, seekTask == nil {
+        } else if resumes, wantsPlayback, isSettled, !isInterrupted {
             engine?.setRate(rate)
         }
     }
@@ -223,8 +231,11 @@ public final class LeanStereoPlayer: ObservableObject {
     /// `videoRenderer` (surfaces are keyed by it, so a new one replaces the asking surface), and
     /// returns false. The feed resumes where it was once the fresh renderer is bound.
     public func claimVideoRenderer(_ renderer: AVSampleBufferVideoRenderer) async -> Bool {
+        while isOpening, rendererFed, renderer === engine?.videoRenderer {
+            do { try await Task.sleep(for: .milliseconds(20)) } catch { return false }
+        }
         guard renderer === engine?.videoRenderer else { return false }
-        guard rendererFed, !isOpening else { return true }
+        guard rendererFed else { return true }
         if let renewal {
             await renewal.value
             return false
@@ -232,20 +243,23 @@ public final class LeanStereoPlayer: ObservableObject {
         let task = Task { await renewRenderer() }
         renewal = task
         await task.value
-        renewal = nil
+        if renewal == task { renewal = nil }
         return false
     }
 
     private func renewRenderer() async {
         guard let engine else { return }
         let token = generation
-        seekTask?.cancel()
+        let interrupted = seekTask
+        resumeAt = resumeAt ?? (interrupted == nil ? engine.currentTime : position)
+        interrupted?.cancel()
         seekTask = nil
         engine.setRate(0)
+        await interrupted?.value
+        guard token == generation else { return }
         let fresh = await engine.replaceVideoRenderer()
         guard token == generation, self.engine === engine else { return }
         rendererFed = false
-        resumesOnBind = true
         boundRenderer = nil
         bindings = 0
         videoRenderer = fresh
@@ -257,8 +271,9 @@ public final class LeanStereoPlayer: ObservableObject {
         let token = generation
         Task { [weak self] in
             try? await Task.sleep(for: .milliseconds(100))
-            guard let self, token == self.generation, let engine = self.engine, !self.isOpening else { return }
-            self.seek(to: engine.currentTime)
+            guard let self, token == self.generation, self.renewal == nil, let time = self.resumeAt else { return }
+            self.resumeAt = nil
+            self.seek(to: time)
         }
     }
 
@@ -279,14 +294,15 @@ public final class LeanStereoPlayer: ObservableObject {
             while !Task.isCancelled {
                 guard let self, token == self.generation, let engine = self.engine else { return }
                 let stats = engine.statistics
-                if self.seekTask == nil { self.position = engine.currentTime }
+                let isPositioned = self.seekTask == nil && !self.isRenewing
+                if isPositioned { self.position = engine.currentTime }
                 self.deliveredFrames = stats.frames
                 self.lateFrames = stats.late
-                if let failure = stats.failure, self.failure == nil {
+                if isPositioned, let failure = stats.failure, self.failure == nil {
                     engine.setRate(0)
                     self.failure = failure
                 }
-                if stats.ended, !self.hasEnded, self.seekTask == nil, engine.currentTime >= stats.lastEnd - 0.05 {
+                if stats.ended, !self.hasEnded, isPositioned, engine.currentTime >= stats.lastEnd - 0.05 {
                     engine.setRate(0)
                     self.hasEnded = true
                 }

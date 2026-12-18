@@ -57,6 +57,14 @@
         "projectionType": "RECTANGULAR",
         "stereoLayout": "STEREO_LAYOUT_TOP_BOTTOM",
         "url": "https://r1.googlevideo.com/videoplayback?itag=137",
+        "initRange": {
+          "start": "0",
+          "end": "700"
+        },
+        "indexRange": {
+          "start": "701",
+          "end": "1800"
+        },
         "bitrate": 1500000
       },
       {

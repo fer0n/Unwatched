@@ -16,11 +16,7 @@ public enum SurfaceProjection: Equatable, Sendable {
 
 /// The video of a `LeanStereoPlayer`, seen through a portal the size of the view.
 ///
-/// Nothing of it shares a depth with the window: in the window's plane it z-fought with what the
-/// window draws there (the player's black background, the size of the video) and flickered. The
-/// portal sits just in front of the window, the video just behind it, in the portal's world. The
-/// portal also cuts the video's edges, with rounded corners: the window's own rounding doesn't
-/// reach RealityKit content.
+/// The portal sits just in front of the window and the video just behind it: at the window's own depth they flicker.
 ///
 /// Stays covered in black until visionOS really shows it in stereo: before that `VideoMaterial`
 /// shows the packed double picture to both eyes. A mono projection only waits for its picture.

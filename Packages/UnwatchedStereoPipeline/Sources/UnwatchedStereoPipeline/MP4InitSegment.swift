@@ -177,6 +177,8 @@ public struct MP4SegmentIndex: Sendable, Equatable {
 
     public let segments: [Segment]
 
+    var endTime: Double { segments.last.map { $0.startTime + $0.duration } ?? 0 }
+
     /// `fileOffset` is the absolute offset of the sidx box itself (YouTube's indexRange start).
     public static func parse(_ data: Data, fileOffset: Int64) throws -> MP4SegmentIndex {
         let sidx = try MP4Box.parse(data).first("sidx")
@@ -190,8 +192,8 @@ public struct MP4SegmentIndex: Sendable, Equatable {
         try reader.skip(2)
         let count = Int(try reader.u16())
 
-        guard let firstOffset = Int64(exactly: firstOffset) else { throw MP4Error.invalid("sidx offset") }
-        var offset = fileOffset + Int64(sidx.start + sidx.size) + firstOffset
+        guard firstOffset < Int64.max / 2, earliest < Int64.max / 2 else { throw MP4Error.invalid("sidx offset") }
+        var offset = fileOffset + Int64(sidx.start + sidx.size) + Int64(firstOffset)
         var time = earliest
         var segments: [Segment] = []
         segments.reserveCapacity(count)

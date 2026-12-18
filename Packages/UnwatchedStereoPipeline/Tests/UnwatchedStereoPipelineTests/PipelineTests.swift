@@ -309,7 +309,7 @@ struct WebMAndH264Tests {
         #expect(decodeOrder != decodeOrder.sorted())
     }
 
-    @Test(arguments: [StereoCodec.h264, .vp9, .av1])
+    @Test(arguments: [StereoCodec.h264, .vp9] + (VideoToolboxDecoder.hasHardwareAV1 ? [.av1] : []))
     func videoToolboxDecodesEveryFrame(codec: StereoCodec) async throws {
         let video = try Fixture.video(codec)
         let track: any SegmentedTrack
@@ -320,7 +320,6 @@ struct WebMAndH264Tests {
             try #require(VTIsHardwareDecodeSupported(kCMVideoCodecType_VP9), "VP9 hardware decoding needed for this test")
             decoder = try VideoToolboxDecoder(.vp9(width: 256, height: 288))
         } else if codec == .av1 {
-            try #require(VideoToolboxDecoder.hasHardwareAV1, "AV1 hardware decoding (M3 or later) needed for this test")
             let mp4 = try await DASHTrack.open(loader: MemoryLoader(video.data), initRange: video.initRange, indexRange: video.indexRange)
             track = mp4
             decoder = try VideoToolboxDecoder(.av1(av1C: try #require(mp4.info.av1C), width: 256, height: 288))
@@ -443,6 +442,38 @@ struct EngineTests {
         let afterSeek = enqueuedVideoTimes.all.suffix(engine.statistics.frames)
         #expect(afterSeek.allSatisfy { $0 + 1.0 / 30 > 2.5 })
         #expect(engine.statistics.failure == nil)
+    }
+
+    @Test(.timeLimit(.minutes(1)), arguments: Fixture.playableCodecs, [3.05, 60])
+    func startingPastTheEndPlaysTheLastFrames(codec: StereoCodec, time: Double) async throws {
+        let engine = try await preparedEngine(codec)
+        defer { engine.shutdown() }
+        #expect(try await engine.start(at: time) < 3)
+        #expect(try await engine.seek(to: time) < 3)
+        #expect(engine.statistics.failure == nil)
+        #expect(engine.statistics.frames > 0)
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func supersededSeeksNeverOverlapInTheDecoder() async throws {
+        let engine = try await preparedEngine(.av1)
+        defer { engine.shutdown() }
+        try await engine.start(at: 0)
+        for _ in 0..<40 {
+            var seek: Task<Void, any Error>?
+            for step in 0..<6 {
+                let previous = seek
+                previous?.cancel()
+                seek = Task {
+                    _ = await previous?.result
+                    try Task.checkCancellation()
+                    try await engine.seek(to: Double(step) * 0.4)
+                }
+                try await Task.sleep(for: .milliseconds(step % 3))
+            }
+            try await seek?.value
+            #expect(engine.statistics.failure == nil)
+        }
     }
 
     @Test func rejectsAMismatchedVideoSize() async throws {
