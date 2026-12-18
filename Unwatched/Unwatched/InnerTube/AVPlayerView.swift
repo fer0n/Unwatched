@@ -104,7 +104,7 @@ struct AVPlayerView: View {
     }
 
     private var isAudioOnly: Bool {
-        player.video?.isAudioOnly == true
+        player.isAudioOnly
     }
 
     /// The shape the player surface draws in.

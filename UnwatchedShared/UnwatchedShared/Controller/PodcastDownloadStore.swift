@@ -47,6 +47,10 @@ public enum PodcastDownloadStore {
         return url
     }
 
+    public static func audioUrl(for video: VideoData) -> URL? {
+        playbackUrl(for: video) ?? video.mediaUrl
+    }
+
     /// The downloaded file for an episode, found by name — for the callers that have the id but not the `Video` the
     /// enclosure's extension would come from.
     public static func downloadedFile(for youtubeId: String) -> URL? {

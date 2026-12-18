@@ -26,7 +26,7 @@ extension PlayerManager {
             return SpatialPlayerBackend.shared
         }
         #endif
-        return PlayerSwitchManager.shared.activeType == .native
+        return PlayerSwitchManager.shared.activeType.playsNatively
             ? AVPlayerViewModel.shared
             : WebPlayerBackend.shared
     }

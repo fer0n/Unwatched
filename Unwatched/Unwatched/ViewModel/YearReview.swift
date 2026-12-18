@@ -43,6 +43,13 @@ struct YearReviewSource {
     var tags: [TagChannels] = []
 }
 
+struct FinishedCounts {
+    let videos: Int
+    let episodes: Int
+
+    var total: Int { videos + episodes }
+}
+
 struct YearReview {
     let year: Int
     let totalTime: TimeInterval
@@ -73,6 +80,7 @@ struct YearReview {
     let startedLate: Bool
     /// When stats tracking began, if that falls in this year; days before it can't have entries.
     let statsSince: Date?
+    let finished: FinishedCounts?
 
     var longestStreak: Int { streakDays.count }
 
@@ -84,6 +92,7 @@ struct YearReview {
         if channelRace[.all]?.isEmpty == false { cards.append(.topChannels) }
         if !tagRace.isEmpty { cards.append(.tags) }
         if hasBothMedia { cards.append(.mediaSplit) }
+        if finished != nil { cards.append(.finished) }
         cards += [.busiestMonth, .topDays]
         if longestStreak > 1 { cards.append(.streak) }
         return cards + [.daysWatched, .outro]
@@ -107,7 +116,8 @@ struct YearReview {
         today: Date
     ) -> YearReview {
         let calendar = YearReviewVM.calendar
-        let yearEntries = source.entries.filter { calendar.component(.year, from: $0.date) == year }
+        let allYearEntries = source.entries.filter { calendar.component(.year, from: $0.date) == year }
+        let yearEntries = allYearEntries.filter(\.hasWatchTime)
         let byDay = Dictionary(grouping: yearEntries, by: \.date)
             .mapValues { $0.reduce(0) { $0 + $1.watchTime } }
         let days = byDay.keys.sorted()
@@ -155,8 +165,24 @@ struct YearReview {
             reviewedDays: span.start...span.end,
             raceMonths: span.months(calendar),
             startedLate: span.startedLate,
-            statsSince: span.startedLate ? nil : span.statsSince
+            statsSince: span.startedLate ? nil : span.statsSince,
+            finished: finishedCounts(allYearEntries, source: source, from: span.start, calendar: calendar)
         )
+    }
+
+    private static func finishedCounts(
+        _ yearEntries: [SendableWatchTimeEntry],
+        source: YearReviewSource,
+        from start: Date,
+        calendar: Calendar
+    ) -> FinishedCounts? {
+        guard let countingBegan = source.entries.lazy.filter({ $0.finishedCount > 0 }).map(\.date).min(),
+              let latestStart = calendar.date(byAdding: .day, value: ReviewSpan.lateStartDays, to: start),
+              countingBegan <= latestStart else { return nil }
+        let episodes = yearEntries.reduce(0) { source.images.isPodcast($1.channelId) ? $0 + $1.finishedCount : $0 }
+        let total = yearEntries.reduce(0) { $0 + $1.finishedCount }
+        guard total > 0 else { return nil }
+        return FinishedCounts(videos: total - episodes, episodes: episodes)
     }
 
     private static func channelStats(_ entries: [SendableWatchTimeEntry]) -> [ChannelStat] {

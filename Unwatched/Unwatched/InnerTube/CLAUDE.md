@@ -87,7 +87,8 @@ a custom-scheme resource loader). tvOS keeps `avc1` ≤ 1080p (`filterHLSMasterM
 AVPlayer pick the variants and adds an audio-only one (`addingAudioOnlyVariant`, via `HLSAsset.make`)
 for the screen off. AVPlayer never picks it by itself (device log, 2026-12-11): in the background
 without PiP, `updateVideoHidden` caps the peak bit rate just above it, which switches within a
-second (device). YouTube's masters have no I-frame playlists, so `canPlayFastForward` is false and
+second (device). An item installed while hidden starts on that variant and stays black when the cap is lifted, so
+showing the video reloads an item with no `presentationSize` yet. YouTube's masters have no I-frame playlists, so `canPlayFastForward` is false and
 rates above 2× freeze and end early: `startAtCurrentSpeed` caps the rate at 2 (`PlayerManager.speedCap`). That variant must repeat the others' `SUBTITLES`
 and `CLOSED-CAPTIONS`, or AVFoundation rejects the master (-12642). An AirPlay receiver can't load
 the custom scheme: `HLSAsset.make` skips the rewrite while AirPlaying, and starting AirPlay reloads

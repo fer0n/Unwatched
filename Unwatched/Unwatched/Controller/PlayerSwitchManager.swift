@@ -36,7 +36,8 @@ final class PlayerSwitchManager {
 
     /// What's on screen: a podcast episode has no YouTube page to embed and always plays natively.
     var activeType: PlayerTypeSetting {
-        PlayerManager.shared.video?.isPodcast == true ? .native : selectedType
+        guard PlayerManager.shared.video?.isPodcast == true else { return selectedType }
+        return selectedType == .audio ? .audio : .native
     }
 
     var isSwitching: Bool {
@@ -45,7 +46,7 @@ final class PlayerSwitchManager {
 
     /// The native player owns playback: on screen, or warming up to take over.
     var nativeIsCurrent: Bool {
-        activeType == .native || target == .native
+        activeType.playsNatively || target?.playsNatively == true
     }
 
     private init() {
@@ -123,10 +124,7 @@ final class PlayerSwitchManager {
         playerTypeTagId = tag.persistentModelID
         guard type != PlayerTypeSetting.stored else { return }
         Log.player.info("playerSwitch: tag picks \(type.rawValue)")
-        if PlayerTypeSetting.stored != .native {
-            UserDefaults.standard.set(PlayerTypeSetting.stored.rawValue, forKey: Const.previousPlayerType)
-        }
-        UserDefaults.standard.set(type.rawValue, forKey: Const.playerType)
+        PlayerTypeSetting.select(type)
         handleSettingChanged()
     }
 
@@ -136,13 +134,13 @@ final class PlayerSwitchManager {
             return
         }
         stopWarmup()
-        selectedType = target
+        setSelected(target)
     }
 
     private func commit(_ type: PlayerTypeSetting) {
         warmupTask = nil
         target = nil
-        if type != .native {
+        if type.usesWebPlayer {
             // before the swap, so the outgoing player knows not to tear the audio session down
             beginTakeOver()
         }
@@ -165,8 +163,20 @@ final class PlayerSwitchManager {
     /// switch that lands *after* the video was set gets — the incoming player's `onChange` already
     /// fired and was skipped for not being current. Both engines drop it if they're on the video.
     private func settle(on type: PlayerTypeSetting) {
-        selectedType = type
+        setSelected(type)
         PlayerManager.shared.backend.cueVideo()
+    }
+
+    /// Going to or from the audio changes the layout.
+    private func setSelected(_ type: PlayerTypeSetting) {
+        guard (type == .audio) != (selectedType == .audio) else {
+            selectedType = type
+            return
+        }
+        withAnimation {
+            selectedType = type
+        }
+        PlayerManager.shared.handleAudioModeChanged()
     }
 
     /// Both engines only report `currentTime` once a second.
@@ -190,7 +200,7 @@ final class PlayerSwitchManager {
         WebPlayerWarmup.shared.cancel()
         // only what this warm-up put there: otherwise it would throw away the next-up video the
         // native player is prefetching
-        if abandonedTarget == .native {
+        if abandonedTarget?.playsNatively == true {
             AVPlayerPrefetchManager.shared.cancelAll()
         }
     }
@@ -204,7 +214,7 @@ final class PlayerSwitchManager {
         }
         let startAt = player.currentTime ?? player.getStartPosition()
 
-        if type == .native {
+        if type.playsNatively {
             return await AVPlayerPrefetchManager.shared.warmUp(
                 videoId: videoId,
                 at: startAt,

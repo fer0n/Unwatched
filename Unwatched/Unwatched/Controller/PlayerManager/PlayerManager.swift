@@ -245,13 +245,6 @@ import UnwatchedShared
         tallFullscreenOverlay && isTallAspectRatio
     }
 
-    /// An episode with no picture: the cover art stands in for the video, so anything that sizes itself to the video
-    /// is sizing to a placeholder.
-    @MainActor
-    var isAudioOnly: Bool {
-        video?.isAudioOnly == true
-    }
-
     /// The player doesn't size itself to a video: the sheet goes to the mini player rather than resting under it, and
     /// the detent that sizes itself to the player is dropped.
     @MainActor
@@ -457,7 +450,7 @@ extension PlayerManager {
     }
 
     @MainActor
-    private func orientationLockCheck() {
+    func orientationLockCheck() {
         #if os(iOS)
         OrientationManager.updatePodcastOrientationLock()
         #endif

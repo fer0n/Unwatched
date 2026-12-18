@@ -631,3 +631,44 @@ extension CleanupServiceTests {
 }
 
 // swiftlint:enable all
+
+class FinishedCountTests: XCTestCase {
+    private func finished(_ channelId: String, _ context: ModelContext) -> Int {
+        let fetch = FetchDescriptor<WatchTimeEntry>(predicate: #Predicate { $0.channelId == channelId })
+        return ((try? context.fetch(fetch)) ?? []).reduce(0) { $0 + $1.finishedCount }
+    }
+
+    func testMarkingWatchedCountsOncePerTwelveHours() {
+        let context = DataProvider.newContext()
+        let channelId = "finishedCountChannel-\(UUID().uuidString)"
+        let video = Video(title: "t", url: URL(string: "u"), youtubeId: UUID().uuidString, youtubeChannelId: channelId)
+        context.insert(video)
+
+        VideoService.setVideoWatched(video, modelContext: context)
+        XCTAssertEqual(finished(channelId, context), 1)
+
+        VideoService.setVideoWatched(video, modelContext: context)
+        XCTAssertEqual(finished(channelId, context), 1, "re-marking right away doesn't count")
+
+        video.watchedDate = .now.addingTimeInterval(-13 * 60 * 60)
+        VideoService.setVideoWatched(video, modelContext: context)
+        XCTAssertEqual(finished(channelId, context), 2, "re-marking after 12 hours counts as a rewatch")
+
+        VideoService.setVideoWatched(video, watched: false, modelContext: context)
+        XCTAssertEqual(finished(channelId, context), 1, "unmarking takes the last count back")
+
+        VideoService.setVideoWatched(video, modelContext: context)
+        XCTAssertEqual(finished(channelId, context), 2)
+    }
+
+    func testCountOutlivesTheVideo() {
+        let context = DataProvider.newContext()
+        let channelId = "finishedCountChannel-\(UUID().uuidString)"
+        let video = Video(title: "t", url: URL(string: "u"), youtubeId: UUID().uuidString, youtubeChannelId: channelId)
+        context.insert(video)
+        VideoService.setVideoWatched(video, modelContext: context)
+        CleanupService.deleteVideo(video, context)
+        try? context.save()
+        XCTAssertEqual(finished(channelId, context), 1)
+    }
+}

@@ -23,6 +23,7 @@ import SwiftData
     public var chaptersUrl: URL?
     /// `itunes:episode`
     public var episodeNumber: Int?
+    public var hlsUrl: URL?
     public var isAudioOnly: Bool?
     public var updatedDate: Date
 
@@ -38,6 +39,7 @@ import SwiftData
         episodeDescription: String? = nil,
         chaptersUrl: URL? = nil,
         episodeNumber: Int? = nil,
+        hlsUrl: URL? = nil,
         isAudioOnly: Bool? = nil,
         updatedDate: Date = .now
     ) {
@@ -52,6 +54,7 @@ import SwiftData
         self.episodeDescription = episodeDescription
         self.chaptersUrl = chaptersUrl
         self.episodeNumber = episodeNumber
+        self.hlsUrl = hlsUrl
         self.isAudioOnly = isAudioOnly
         self.updatedDate = updatedDate
     }

@@ -9,7 +9,6 @@ import UnwatchedShared
 /// Tapping toggles between the last two player types, long pressing opens the menu
 struct PlayerTypeButton<Content: View>: View {
     @AppStorage(Const.playerType) var playerType: PlayerTypeSetting = .youtubeEmbedded
-    @AppStorage(Const.previousPlayerType) var previousPlayerType: PlayerTypeSetting = .youtubeEmbedded
 
     @State var hapticToggle = false
     @State var animateSwitch = false
@@ -65,10 +64,7 @@ struct PlayerTypeButton<Content: View>: View {
     }
 
     func select(_ type: PlayerTypeSetting) {
-        if playerType != .native {
-            previousPlayerType = playerType
-        }
-        playerType = type
+        PlayerTypeSetting.select(type)
         Signal.interaction("Player.MoreMenu", "playerType")
     }
 
@@ -79,11 +75,7 @@ struct PlayerTypeButton<Content: View>: View {
             hapticToggle.toggle()
             return
         }
-        let next = playerType.toggled(previous: previousPlayerType)
-        if playerType != .native {
-            previousPlayerType = playerType
-        }
-        playerType = next
+        PlayerTypeSetting.select(playerType.toggled)
         hapticToggle.toggle()
         Signal.interaction("Player.MoreMenu", "playerTypeToggle")
     }
@@ -92,15 +84,11 @@ struct PlayerTypeButton<Content: View>: View {
 /// Player type selection, shared between the more menu and its inline button
 struct PlayerTypeMenuContent: View {
     @AppStorage(Const.playerType) var playerType: PlayerTypeSetting = .youtubeEmbedded
-    @AppStorage(Const.previousPlayerType) var previousPlayerType: PlayerTypeSetting = .youtubeEmbedded
 
     var body: some View {
         ForEach(PlayerTypeSetting.allCases, id: \.self) { type in
             Button {
-                if playerType != .native {
-                    previousPlayerType = playerType
-                }
-                playerType = type
+                PlayerTypeSetting.select(type)
                 Signal.interaction("Player.MoreMenu", "playerType")
             } label: {
                 Text(type.description)

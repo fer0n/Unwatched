@@ -13,7 +13,7 @@ import SwiftUI
 // to start in the first place.
 
 @MainActor
-final class PlayerLayerController: NSObject, AVPictureInPictureControllerDelegate {
+final class PlayerLayerController: NSObject, @preconcurrency AVPictureInPictureControllerDelegate {
     let playerLayer = AVPlayerLayer()
     private(set) var pipController: AVPictureInPictureController?
 
@@ -36,7 +36,7 @@ final class PlayerLayerController: NSObject, AVPictureInPictureControllerDelegat
         observeAppLifecycle()
     }
 
-    deinit {
+    isolated deinit {
         lifecycleObservers.forEach(NotificationCenter.default.removeObserver)
     }
 

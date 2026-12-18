@@ -14,11 +14,6 @@ struct PendingWatchTime: Hashable, Sendable {
     let day: Date
 }
 
-private struct WatchedChannel {
-    let id: String
-    let name: String?
-}
-
 private struct WatchTimeBucket: Hashable {
     let channelId: String
     let day: Date
@@ -56,7 +51,8 @@ actor StatsActor: SharedContextActor {
                 date: entry.date,
                 channelId: entry.channelId,
                 channelName: channelNames[entry.channelId] ?? entry.channelId,
-                watchTime: entry.watchTime
+                watchTime: entry.watchTime,
+                finishedCount: entry.finishedCount
             )
         }
     }
@@ -99,12 +95,12 @@ actor StatsActor: SharedContextActor {
 
         // Resolve to channels first: several videos, and several days' worth of them, can collapse
         // onto the same (channel, day) row, which should only be fetched and bumped once.
-        var channels = [String: WatchedChannel?]()
+        var channels = [String: StatsChannel?]()
         var channelNames = [String: String]()
         var buckets = [WatchTimeBucket: TimeInterval]()
 
         for (key, duration) in pending {
-            let channel: WatchedChannel?
+            let channel: StatsChannel?
             if let cached = channels[key.videoId] {
                 channel = cached
             } else {
@@ -143,20 +139,10 @@ actor StatsActor: SharedContextActor {
         try modelContext.save()
     }
 
-    private func fetchChannel(videoId: String) throws -> WatchedChannel? {
+    private func fetchChannel(videoId: String) throws -> StatsChannel? {
         var videoFetch = FetchDescriptor<Video>(predicate: #Predicate { $0.youtubeId == videoId })
         videoFetch.fetchLimit = 1
-        guard let video = try modelContext.fetch(videoFetch).first else { return nil }
-        let subscription = video.subscription
-        if let subscription, subscription.isPodcast {
-            return subscription.subscriptionKey.map { WatchedChannel(id: $0, name: subscription.title) }
-        }
-        guard let channelId = video.youtubeChannelId ?? subscription?.youtubeChannelId else {
-            return nil
-        }
-        let isFromChannel = subscription?.youtubePlaylistId == nil
-            && subscription?.youtubeChannelId == channelId
-        return WatchedChannel(id: channelId, name: isFromChannel ? subscription?.title : video.channelTitle)
+        return try modelContext.fetch(videoFetch).first?.statsChannel
     }
 
     func deleteStats(from startDate: Date, to endDate: Date, channelId: String?) throws {

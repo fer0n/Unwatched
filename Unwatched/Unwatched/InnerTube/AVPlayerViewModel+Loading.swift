@@ -19,11 +19,8 @@ extension AVPlayerViewModel {
     func fetchAndPlay(videoId: String) async {
         Log.player.info("[AVPlayerView] fetchAndPlay: \(videoId)")
 
-        if let video = player.video, let mediaUrl = video.mediaUrl {
-            await playDirectMedia(
-                url: PodcastDownloadStore.playbackUrl(for: video) ?? mediaUrl,
-                videoId: videoId
-            )
+        if let video = player.video, let audioUrl = PodcastDownloadStore.audioUrl(for: video) {
+            await playPodcast(video, audioUrl: audioUrl, videoId: videoId)
             return
         }
 
@@ -31,29 +28,6 @@ extension AVPlayerViewModel {
         if Task.isCancelled { return }
 
         await exhaustiveRetry(videoId: videoId)
-    }
-
-    // MARK: - Direct media (podcast episodes)
-
-    /// Podcast episodes ship with a stream URL, so there's nothing to resolve and nothing to fall back to: the
-    /// enclosure either plays or the episode is unavailable.
-    @MainActor
-    func playDirectMedia(url: URL, videoId: String) async {
-        Log.player.info("[AVPlayerView] direct media: \(videoId)")
-        if canTrimSilence(url: url),
-           startTrimmedPlayback(url: url, videoId: videoId, startAt: pendingSeekToTime ?? player.getStartPosition()) {
-            return
-        }
-
-        let item = AVPlayerItem(url: url)
-        if await playPodcastItem(item, videoId: videoId) {
-            return
-        }
-
-        guard !Task.isCancelled, player.video?.youtubeId == videoId else { return }
-        player.isLoading = nil
-        loadError = item.error ?? VideoError.noVideoUrl
-        clearPendingReposition()
     }
 
     // MARK: - Primary fetch
@@ -709,6 +683,7 @@ extension AVPlayerViewModel {
     /// streams (the exhaustive parallel retry) or surfaces the error. Guarded by `hasRetriedPlayback` to avoid loops.
     @MainActor
     func handleItemFailure(item: AVPlayerItem, videoId: String) {
+        if tryFallingBackToPodcastAudio(videoId: videoId) { return }
         // nothing to recover to: the enclosure URL is the only stream a podcast episode has
         guard isStream else {
             player.isLoading = nil
@@ -747,10 +722,8 @@ extension AVPlayerViewModel {
 
     @MainActor
     private func reExhaust(videoId: String) {
+        refetchStreams(videoId: videoId, exhaustive: true)
         hasRetriedPlayback = true
-        player.isLoading = Date()
-        loadTask?.cancel()
-        loadTask = Task { await self.exhaustiveRetry(videoId: videoId) }
     }
 
     // MARK: - Observation
@@ -816,81 +789,10 @@ extension AVPlayerViewModel {
 
     @MainActor
     func updateSpeedCap() {
-        let noFastForward = isStream && avPlayer.currentItem?.canPlayFastForward == false
+        let item = avPlayer.currentItem
+        let noFastForward = (isStream || isPodcastVideo(item)) && item?.canPlayFastForward == false
         let cap = noFastForward ? Self.maxRateWithoutFastForward : nil
         if player.speedCap != cap { player.speedCap = cap }
-    }
-
-    // MARK: - Trim silence
-
-    /// A stream can't be trimmed: the pauses are found by decoding ahead of the playhead.
-    @MainActor
-    func canTrimSilence(url: URL) -> Bool {
-        UserDefaults.standard.bool(forKey: Const.trimSilence) && url.isFileURL
-    }
-
-    /// False means the file wouldn't decode, which sends it back to `avPlayer` untrimmed.
-    @MainActor
-    @discardableResult
-    func startTrimmedPlayback(url: URL, videoId: String, startAt: Double) -> Bool {
-        avPlayer.pause()
-        avPlayer.replaceCurrentItem(with: nil)
-        do {
-            try podcastEngine.load(url: url, startAt: startAt)
-        } catch {
-            Log.player.warning("[AVPlayerView] trim silence: \(videoId) wouldn't decode — \(error.localizedDescription)")
-            podcastEngine.unload()
-            setUsingPodcastEngine(false)
-            return false
-        }
-        podcastEngine.onEnded = { [weak self] in
-            Task { @MainActor in
-                guard let self, self.isUsingPodcastEngine,
-                      self.player.video?.youtubeId == videoId else { return }
-                self.onVideoEnded()
-            }
-        }
-        setUsingPodcastEngine(true)
-        clearPendingReposition()
-        lastObservedTime = startAt
-        handOverToPlayback(elapsed: startAt, duration: podcastEngine.duration)
-        return true
-    }
-
-    /// Applies a setting change without sending the episode back to the start.
-    @MainActor
-    func applyTrimSilence() {
-        // banked against the setting as it stands, before `setTrimSilence` zeroes the totals
-        stopCountingSecondsSaved()
-        Task { await handleTrimSilenceChange() }
-    }
-
-    func handleTrimSilenceChange() async {
-        guard let video = player.video, let mediaUrl = video.mediaUrl,
-              avPlayer.currentItem != nil || isUsingPodcastEngine else {
-            return
-        }
-        let videoId = video.youtubeId
-        let url = PodcastDownloadStore.playbackUrl(for: video) ?? mediaUrl
-        let position = resumePosition
-
-        if canTrimSilence(url: url), startTrimmedPlayback(url: url, videoId: videoId, startAt: position) {
-            return
-        }
-        guard isUsingPodcastEngine else { return }
-
-        podcastEngine.unload()
-        setUsingPodcastEngine(false)
-        pendingSeekToTime = position
-        _ = await playPodcastItem(AVPlayerItem(url: url), videoId: videoId)
-    }
-
-    @MainActor
-    private func playPodcastItem(_ item: AVPlayerItem, videoId: String) async -> Bool {
-        guard await attemptItem(item, videoId: videoId, timeout: 30) else { return false }
-        // only once playing: asking for the same buffer up front would hold the start back
-        item.preferredForwardBufferDuration = Self.podcastForwardBuffer
-        return true
     }
 
     /// Turns a loaded player into a playing one, whichever engine loaded it.
@@ -905,7 +807,8 @@ extension AVPlayerViewModel {
         player.handleAutoStart(nil)
         syncPlayPause(persistTime: false)
         updateNowPlayingInfo(elapsed: elapsed)
-        if let duration, !duration.isNaN, !duration.isInfinite, duration > 0, let video = player.video {
+        if let duration, !duration.isNaN, !duration.isInfinite, duration > 0, let video = player.video,
+           !isPodcastVideo(avPlayer.currentItem) {
             VideoService.updateDurationAndChapters(video, duration: duration)
         }
         player.handleChapterRefresh()
@@ -932,6 +835,7 @@ extension AVPlayerViewModel {
             // until the new item is installed the player still holds the previous video, and
             // starting here would resume that behind the one being loaded
             guard player.isLoading == nil, isOnCurrentVideo else { return }
+            if refreshIfStreamExpired() { return }
             PlayerAudioSession.activate()
             if isUsingPodcastEngine {
                 podcastEngine.play(rate: player.playbackSpeed)

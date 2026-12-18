@@ -360,11 +360,10 @@ extension PlayerWebViewCoordinator {
     private func switchToNativePlayer() -> Bool {
         let current = PlayerTypeSetting.stored
         // already there: the erroring embed is on its way out
-        guard current != .native else { return true }
+        guard !current.playsNatively else { return true }
         guard PlayerManager.nativeFallbackEnabled else { return false }
         Log.player.info("videoPlayer: embedded error, switching to the native player")
-        UserDefaults.standard.set(current.rawValue, forKey: Const.previousPlayerType)
-        UserDefaults.standard.set(PlayerTypeSetting.native.rawValue, forKey: Const.playerType)
+        PlayerTypeSetting.select(.native)
         parent.player.nativeFallbackActive = true
         PlayerSwitchManager.shared.handleSettingChanged()
         return true

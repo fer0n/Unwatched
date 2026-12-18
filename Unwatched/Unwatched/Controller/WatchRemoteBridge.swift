@@ -30,7 +30,7 @@ enum WatchRemoteBridge {
             title: video?.title,
             channelTitle: video?.subscription?.title,
             thumbnailUrl: video?.displayThumbnailUrl,
-            isAudioOnly: video?.isAudioOnly == true,
+            isAudioOnly: player.isAudioOnly,
             duration: video?.duration,
             position: player.currentTime ?? video?.elapsedSeconds ?? 0,
             speed: player.playbackSpeed,

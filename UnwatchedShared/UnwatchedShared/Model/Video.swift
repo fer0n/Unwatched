@@ -59,6 +59,8 @@ public final class Video: VideoData, CustomStringConvertible, Exportable {
     public var chaptersUrl: URL?
     /// A podcast episode's `itunes:episode`.
     public var episodeNumber: Int?
+    /// A `podcast:alternateEnclosure` video, played instead of an episode's `mediaUrl` unless it's downloaded.
+    public var hlsUrl: URL?
     public var chapterGenerationDate: Date?
 
     public var createdDate: Date?
@@ -277,6 +279,7 @@ public final class Video: VideoData, CustomStringConvertible, Exportable {
             isAudioOnly: isAudioOnly,
             chaptersUrl: chaptersUrl,
             episodeNumber: episodeNumber,
+            hlsUrl: hlsUrl,
             createdDate: createdDate,
             hasInboxEntry: inboxEntry != nil,
             // built from self rather than `queueEntry.toExport`, which faults the entry's `video`
@@ -325,6 +328,7 @@ public final class Video: VideoData, CustomStringConvertible, Exportable {
                 isAudioOnly: Bool? = nil,
                 chaptersUrl: URL? = nil,
                 episodeNumber: Int? = nil,
+                hlsUrl: URL? = nil,
                 createdDate: Date? = .now,
                 isNew: Bool = false,
                 ) {
@@ -349,6 +353,7 @@ public final class Video: VideoData, CustomStringConvertible, Exportable {
         self.isAudioOnly = isAudioOnly
         self.chaptersUrl = chaptersUrl
         self.episodeNumber = episodeNumber
+        self.hlsUrl = hlsUrl
         self.createdDate = createdDate
         self.isNew = isNew
     }

@@ -29,6 +29,7 @@ public enum UnwatchedMigrationPlan: SchemaMigrationPlan {
             UnwatchedSchemaV1p17.self,
             UnwatchedSchemaV1p18.self,
             UnwatchedSchemaV1p19.self,
+            UnwatchedSchemaV1p20.self,
         ]
     }
     
@@ -241,6 +242,12 @@ public enum UnwatchedMigrationPlan: SchemaMigrationPlan {
         toVersion: UnwatchedSchemaV1p19.self
     )
 
+    /// Adds `Video.hlsUrl`.
+    public static let migrateV1p19toV1p20 = MigrationStage.lightweight(
+        fromVersion: UnwatchedSchemaV1p19.self,
+        toVersion: UnwatchedSchemaV1p20.self
+    )
+
     public static var stages: [MigrationStage] {
         [
             migrateV1toV1p1,
@@ -261,7 +268,8 @@ public enum UnwatchedMigrationPlan: SchemaMigrationPlan {
             migrateV1p15toV1p16,
             migrateV1p16toV1p17,
             migrateV1p17toV1p18,
-            migrateV1p18toV1p19
+            migrateV1p18toV1p19,
+            migrateV1p19toV1p20
         ]
     }
 }

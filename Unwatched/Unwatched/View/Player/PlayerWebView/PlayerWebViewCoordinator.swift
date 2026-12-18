@@ -22,7 +22,7 @@ class PlayerWebViewCoordinator: NSObject, WKNavigationDelegate, WKScriptMessageH
 
     @MainActor
     var isLive: Bool {
-        !retired && PlayerSwitchManager.shared.activeType != .native
+        !retired && !PlayerSwitchManager.shared.activeType.playsNatively
     }
 
     @MainActor

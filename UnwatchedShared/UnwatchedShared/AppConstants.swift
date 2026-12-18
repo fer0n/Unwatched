@@ -25,6 +25,7 @@ public struct Const {
     public static let allowOnMatch = "allowOnMatch"
     public static let nowPlayingVideo = "nowPlayingVideo"
     public static let playbackPositionRecord = "playbackPositionRecord"
+    public static let playbackPositionRecords = "playbackPositionRecords"
     public static let syncTotals = "syncTotals"
     public static let syncTotalsCaughtUp = "syncTotalsCaughtUp"
     public static let localPlaybackInteractions = "localPlaybackInteractions"
@@ -183,6 +184,8 @@ public struct Const {
     /// How long a podcast episode's `Video` row survives after the user's last state on it went
     /// away, see `deleteStatelessPodcastEpisodes`.
     public static let podcastStatelessRowGraceDays = 30
+    /// Marking an already watched video again counts as another play only after this long.
+    public static let rewatchCountInterval: TimeInterval = 12 * 60 * 60
 
     /// Hours of queue that can be kept downloaded; 0 is off, -1 unlimited
     public static let podcastDownloadHourOptions = [0, 1, 2, 3, 5, 10, 50, 100, -1]
@@ -519,6 +522,7 @@ public struct Const {
 
     public static let playerType = "playerType"
     public static let previousPlayerType = "previousPlayerType"
+    public static let playerTypeBeforeAudio = "playerTypeBeforeAudio"
     /// Transient, not a user setting: marks that `playerType` holds a fallback pick rather than
     /// the user's own, so it can be put back on the next video.
     public static let nativeFallbackActive = "nativeFallbackActive"

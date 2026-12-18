@@ -140,7 +140,7 @@ struct SetupView: View {
         // PlayerView keys the player on `reloadVideoId`, so it discards AVPlayerView's view model
         // and re-runs the whole InnerTube fetch — including for a load that is merely slow.
         // `activeType` rather than the setting: they differ while a switch warms up.
-        guard PlayerSwitchManager.shared.activeType != .native else { return }
+        guard !PlayerSwitchManager.shared.activeType.playsNatively else { return }
 
         let secondsSinceLoading = player.isLoading?.distance(to: Date()) ?? 0
         Log.info("videoHealth: loading for \(secondsSinceLoading)s")
@@ -242,6 +242,7 @@ struct SetupView: View {
 
     static func onLaunch() {
         Log.info("setupVideo")
+        DiagnosticReports.start()
         #if os(iOS)
         PlayerManager.revertNativeFallbackOnLaunch()
         #endif

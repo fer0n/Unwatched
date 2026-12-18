@@ -65,6 +65,10 @@ struct YearReviewCardView: View {
         case .topChannels, .tags: race(review)
         case .mediaSplit:
             YearReviewMediaSplit(review: review, images: images, isActive: isActive, skipped: skipped)
+        case .finished:
+            if let finished = review.finished {
+                finishedCounts(finished).landingHaptic(isActive && !skipped, after: card.duration(for: review))
+            }
         case .busiestMonth:
             YearReviewBusiestPeriod(
                 periods: review.periods,
@@ -195,6 +199,33 @@ struct YearReviewCardView: View {
         .multilineTextAlignment(.center)
     }
 
+    private func finishedCounts(_ counts: FinishedCounts) -> some View {
+        let total = Double(counts.total)
+        return VStack(spacing: 12) {
+            VStack(spacing: 12) {
+                ReviewCaption(text: Text("yearReviewFinished"))
+                CountUpText(target: total, isOn: isActive, skipped: skipped) {
+                    Int(min($0, total)).formatted()
+                }
+                .reviewNumber(size: 84)
+                .countUp(isActive, skipped: skipped)
+                .countUpHaptics(isActive, skipped: skipped, ticks: min(counts.total, 24))
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text("yearReviewFinished") + Text(verbatim: ", \(counts.total.formatted())"))
+            if counts.videos > 0 && counts.episodes > 0 {
+                VStack(spacing: 4) {
+                    Text("yearReviewFinishedVideos \(counts.videos)")
+                    Text("yearReviewFinishedEpisodes \(counts.episodes)")
+                }
+                .font(.title3)
+                .foregroundStyle(.white.opacity(0.75))
+                .padding(.top, 8)
+            }
+        }
+        .multilineTextAlignment(.center)
+    }
+
     /// A duration inside a sentence; its numbers are bolder and brighter than the words around them.
     private func highlighted(
         _ time: TimeInterval,
@@ -235,6 +266,7 @@ extension YearReviewCard {
         case .totalTime: CountUpTiming.total(duration: CountUpTiming.totalTimeDuration)
         case .topChannels, .tags: RaceTiming.duration(stepCount: review.raceSteps.count)
         case .mediaSplit: YearReviewMediaSplit.duration
+        case .finished: CountUpTiming.total()
         case .busiestMonth:
             YearReviewBusiestPeriod.duration(busiest: review.busiestPeriodIndex, count: review.periods.count)
         case .topDays: YearReviewTopDays.duration(count: review.topDays.count)

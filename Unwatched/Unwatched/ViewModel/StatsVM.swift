@@ -34,7 +34,9 @@ final class StatsVM {
         }
 
         do {
-            (rawStats, channelImages) = try await task.value
+            let (stats, images) = try await task.value
+            rawStats = stats.filter(\.hasWatchTime)
+            channelImages = images
             processStats(showLoading: showLoading)
         } catch {
             Log.error("StatsVM: Failed to load stats: \(error)")

@@ -108,7 +108,7 @@ struct FullscreenPlayerControls: View {
             #if os(iOS)
             Group {
                 if preferPlayerType {
-                    playerTypeButton(size: size)
+                    typeSwitchButton(size: size)
                         .transition(.blurReplace)
                 } else {
                     FullscreenChangeOrientationButton(size: size, showLeft: showLeft)
@@ -156,21 +156,29 @@ struct FullscreenPlayerControls: View {
 
     #if os(iOS)
     /// Takes the exit fullscreen button's place; its actions move into this one's menu
-    func playerTypeButton(size: CGFloat) -> some View {
-        PlayerTypeButton(
-            extraGroups: [
-                MenuActionGroup(
-                    FullscreenExitAction.menuActions(player: player, showLeft: showLeft, includeExit: true)
-                )
-            ]
-        ) { image in
-            image
-                // not square and no circle variant: sized by font to match the neighbours' ink
-                .font(.system(size: 15))
-                .symbolRenderingMode(.monochrome)
-                .frame(width: size, height: size)
-                .modifier(PlayerControlButtonStyle())
+    @ViewBuilder
+    func typeSwitchButton(size: CGFloat) -> some View {
+        let exitGroups = [
+            MenuActionGroup(FullscreenExitAction.menuActions(player: player, showLeft: showLeft, includeExit: true))
+        ]
+        if player.offersPodcastVideo {
+            PodcastVideoButton(extraGroups: exitGroups) { image in
+                slotImage(image, size: size)
+            }
+        } else {
+            PlayerTypeButton(extraGroups: exitGroups) { image in
+                slotImage(image, size: size)
+            }
         }
+    }
+
+    /// Not square and no circle variant: sized by font to match the neighbours' ink
+    func slotImage(_ image: Image, size: CGFloat) -> some View {
+        image
+            .font(.system(size: 15))
+            .symbolRenderingMode(.monochrome)
+            .frame(width: size, height: size)
+            .modifier(PlayerControlButtonStyle())
     }
     #endif
 }

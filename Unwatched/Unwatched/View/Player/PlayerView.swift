@@ -78,7 +78,7 @@ struct PlayerView: View {
                                       hideMiniPlayer: hideMiniPlayer, handleMiniPlayerTap: handleMiniPlayerTap,
                                       showOverlay: showFullscreenOverlay, landscapeFullscreen: landscapeFullscreen)
                     #endif
-                } else if switchManager.activeType == .native {
+                } else if switchManager.activeType.playsNatively {
                     AVPlayerView(
                         handleVideoEnded: handleVideoEnded,
                         handleSwipe: handleSwipe,
@@ -153,7 +153,7 @@ struct PlayerView: View {
                 switchManager.handleSettingChanged()
             }
             .overlay {
-                if player.video != nil && switchManager.activeType != .native && !player.plays3D {
+                if player.video != nil && !switchManager.activeType.playsNatively && !player.plays3D {
                     PlayerLoadingTimeout()
                         .opacity(hideMiniPlayer ? 1 : 0)
                 }
@@ -258,7 +258,7 @@ struct PlayerView: View {
 
     var showSideControlsInLayout: Bool {
         layoutMode == .landscapeFullscreen && showSideControls
-            && player.embeddingDisabled && switchManager.activeType != .native
+            && player.embeddingDisabled && !switchManager.activeType.playsNatively
     }
 
     var showSideControlsFloating: Bool {

@@ -12,6 +12,7 @@ public enum CachedImageMigrationPlan: SchemaMigrationPlan {
         [
             CachedImageSchemaV2p4.self,
             CachedImageSchemaV2p5.self,
+            CachedImageSchemaV2p6.self,
         ]
     }
 
@@ -22,9 +23,18 @@ public enum CachedImageMigrationPlan: SchemaMigrationPlan {
         didMigrate: nil
     )
 
+    /// Adds `CachedEpisode.hlsUrl`.
+    static let migrateCachedImageV2p5toV2p6 = MigrationStage.custom(
+        fromVersion: CachedImageSchemaV2p5.self,
+        toVersion: CachedImageSchemaV2p6.self,
+        willMigrate: nil,
+        didMigrate: nil
+    )
+
     public static var stages: [MigrationStage] {
         [
-            migrateCachedImageV2p4toV2p5
+            migrateCachedImageV2p4toV2p5,
+            migrateCachedImageV2p5toV2p6
         ]
     }
 }

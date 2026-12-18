@@ -148,6 +148,7 @@ public struct PodcastEpisodeCache {
             episodeDescription: episode.videoDescription,
             chaptersUrl: episode.chaptersUrl,
             episodeNumber: episode.episodeNumber,
+            hlsUrl: episode.hlsUrl,
             isAudioOnly: episode.isAudioOnly
         )
     }
@@ -168,6 +169,7 @@ public struct PodcastEpisodeCache {
         update(\.episodeDescription, episode.videoDescription)
         update(\.chaptersUrl, episode.chaptersUrl)
         update(\.episodeNumber, episode.episodeNumber)
+        update(\.hlsUrl, episode.hlsUrl)
         update(\.isAudioOnly, episode.isAudioOnly)
         if changed {
             entry.updatedDate = .now
@@ -191,6 +193,7 @@ public extension CachedEpisode {
             isAudioOnly: isAudioOnly,
             chaptersUrl: chaptersUrl,
             episodeNumber: episodeNumber,
+            hlsUrl: hlsUrl,
             subscription: show
         )
     }

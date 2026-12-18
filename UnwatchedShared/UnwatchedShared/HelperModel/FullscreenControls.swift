@@ -16,6 +16,12 @@ public enum FullscreenControls: Int, Codable, CaseIterable {
     case youtubeEmbeddedMinimal
     case youtubeCustomUI
     case native
+    case audio
+
+    /// Plays in the app's own player rather than YouTube's page.
+    public var playsNatively: Bool {
+        self == .native || self == .audio
+    }
 
     /// The standard embedded YouTube player, with or without minimized overlays.
     public var isYoutubeEmbedded: Bool {

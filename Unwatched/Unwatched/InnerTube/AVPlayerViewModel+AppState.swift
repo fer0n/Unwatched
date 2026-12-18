@@ -91,8 +91,9 @@ extension AVPlayerViewModel {
     /// `currentPlayerInfo` has an HLS URL even while its muxed fallback plays.
     @MainActor
     private var isPlayingHLS: Bool {
-        guard let asset = avPlayer.currentItem?.asset as? AVURLAsset,
-              let hlsURL = currentPlayerInfo?.hlsURL else { return false }
+        guard let asset = avPlayer.currentItem?.asset as? AVURLAsset else { return false }
+        if isPodcastVideo(avPlayer.currentItem) { return true }
+        guard let hlsURL = currentPlayerInfo?.hlsURL else { return false }
         return HLSMasterLoader.streamURL(of: asset) == hlsURL
     }
 
@@ -104,14 +105,23 @@ extension AVPlayerViewModel {
         let onScreen = UIApplication.shared.connectedScenes.contains {
             $0 is UIWindowScene && [.foregroundActive, .foregroundInactive].contains($0.activationState)
         }
-        let hidden = (inBackground ?? !onScreen) && !player.pipEnabled
+        let hidden = player.audioMode
+            || (inBackground ?? !onScreen) && !player.pipEnabled && !avPlayer.isExternalPlaybackActive
         #else
-        let hidden = false
+        let hidden = player.audioMode
         #endif
         guard hidden != isVideoHidden else { return }
         isVideoHidden = hidden
         Log.player.info("[AVPlayerView] video hidden: \(hidden)")
-        guard let item = avPlayer.currentItem, HLSMasterLoader.isRewritten(item.asset) else { return }
+        guard let item = avPlayer.currentItem, HLSMasterLoader.isRewritten(item.asset) || isPodcastVideo(item) else {
+            return
+        }
+        // an item that started audio-only stays black when the cap is lifted
+        if !hidden, item.presentationSize == .zero, player.isLoading == nil {
+            Log.player.info("[AVPlayerView] no picture yet, reloading for the video")
+            reloadHLSItem(height: targetQualityHeight)
+            return
+        }
         applyQuality(height: targetQualityHeight, to: item)
         if !hidden { handleNetworkCostChange(keepBuffer: false) }
     }

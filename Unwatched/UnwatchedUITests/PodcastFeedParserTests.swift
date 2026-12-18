@@ -419,6 +419,66 @@ class PodcastFeedParserTests: XCTestCase {
     """
 }
 
+// MARK: - HLS video
+
+extension PodcastFeedParserTests {
+    /// The Podcasting 2.0 way of offering video: the enclosure stays the audio, a `podcast:alternateEnclosure` adds
+    /// the HLS stream. Other alternates' sources (a torrent here) and non-HTTP sources mustn't be taken for it.
+    func testParsesHLSAlternateEnclosure() throws {
+        let episodes = try parseNotesFeed(Self.hlsFeedXml).episodes
+        let first = try XCTUnwrap(episodes.first)
+        XCTAssertEqual(first.mediaUrl?.absoluteString, "https://example.com/hls.mp3")
+        XCTAssertEqual(first.isAudioOnly, true)
+        XCTAssertEqual(first.hlsUrl?.absoluteString, "https://stream.example.com/master.m3u8")
+    }
+
+    func testEpisodeWithoutHLSAlternateHasNoStream() throws {
+        let episodes = try parseNotesFeed(Self.hlsFeedXml).episodes
+        XCTAssertEqual(episodes.count, 2)
+        XCTAssertNil(episodes[1].hlsUrl)
+        XCTAssertNil(try feed.episodes[0].hlsUrl)
+    }
+
+    func testRecognisesHLSTypes() {
+        XCTAssertTrue(PodcastFeedParser.isHLSType("application/x-mpegURL"))
+        XCTAssertTrue(PodcastFeedParser.isHLSType("application/vnd.apple.mpegurl"))
+        XCTAssertFalse(PodcastFeedParser.isHLSType("video/mp4"))
+        XCTAssertFalse(PodcastFeedParser.isHLSType(nil))
+    }
+
+    /// Shaped like the Podcast Standards Project's HLS demo feed.
+    static let hlsFeedXml = """
+    <?xml version="1.0" encoding="UTF-8"?>
+    <rss version="2.0" xmlns:podcast="https://podcastindex.org/namespace/1.0">
+      <channel>
+        <title>Video Show</title>
+        <item>
+          <title>With video</title>
+          <guid>hls-one</guid>
+          <enclosure url="https://example.com/hls.mp3" length="27892766" type="audio/mpeg"/>
+          <podcast:alternateEnclosure type="application/x-bittorrent" length="0">
+            <podcast:source uri="https://example.com/hls.torrent"/>
+          </podcast:alternateEnclosure>
+          <podcast:alternateEnclosure type="application/x-mpegURL" length="0" bitrate="2500000" height="1080"
+                                      title="HD Video Stream" rel="alternate">
+            <podcast:source uri="ipfs://QmVideoStream"/>
+            <podcast:source uri="http://stream.example.com/master.m3u8"/>
+            <podcast:source uri="https://mirror.example.com/master.m3u8"/>
+          </podcast:alternateEnclosure>
+        </item>
+        <item>
+          <title>Audio only</title>
+          <guid>hls-two</guid>
+          <enclosure url="https://example.com/two.mp3" length="1000" type="audio/mpeg"/>
+          <podcast:alternateEnclosure type="audio/opus" length="900">
+            <podcast:source uri="https://example.com/two.opus"/>
+          </podcast:alternateEnclosure>
+        </item>
+      </channel>
+    </rss>
+    """
+}
+
 class PodcastTranscriptParserTests: XCTestCase {
 
     func testParsesWebVTT() {

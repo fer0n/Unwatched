@@ -48,6 +48,8 @@ public final class PodcastFeedParser: NSObject, XMLParserDelegate {
         var chaptersUrl: String?
         var episodeNumber = ""
         var itunesTitle = ""
+        var inHLSAlternateEnclosure = false
+        var hlsUrl: String?
         var chapters: [SendableChapter] = []
         var transcripts: [PodcastTranscriptSource] = []
     }
@@ -106,6 +108,12 @@ public final class PodcastFeedParser: NSObject, XMLParserDelegate {
                 item.imageUrl = attributeDict["href"] ?? item.imageUrl
             } else {
                 showImageUrl = attributeDict["href"] ?? showImageUrl
+            }
+        case "podcast:alternateEnclosure" where inItem:
+            item.inHLSAlternateEnclosure = item.hlsUrl == nil && Self.isHLSType(attributeDict["type"])
+        case "podcast:source" where item.inHLSAlternateEnclosure && item.hlsUrl == nil:
+            if let uri = attributeDict["uri"], uri.lowercased().hasPrefix("http") {
+                item.hlsUrl = uri
             }
         case "podcast:chapters" where inItem:
             item.chaptersUrl = attributeDict["url"]
@@ -179,6 +187,7 @@ public final class PodcastFeedParser: NSObject, XMLParserDelegate {
         case "itunes:summary": item.summary = value
         case "content:encoded": item.content = value
         case "description": item.description = value
+        case "podcast:alternateEnclosure": item.inHLSAlternateEnclosure = false
         default: break
         }
     }
@@ -275,7 +284,8 @@ public final class PodcastFeedParser: NSObject, XMLParserDelegate {
                 mediaUrl: PodcastService.secureUrl(mediaUrl) ?? mediaUrl,
                 isAudioOnly: !(item.enclosureType?.hasPrefix("video") ?? false),
                 chaptersUrl: PodcastService.secureUrl(string: item.chaptersUrl),
-                episodeNumber: episodeNumber
+                episodeNumber: episodeNumber,
+                hlsUrl: PodcastService.secureUrl(string: item.hlsUrl?.trimmingCharacters(in: .whitespacesAndNewlines))
             )
         )
     }
@@ -304,6 +314,12 @@ public final class PodcastFeedParser: NSObject, XMLParserDelegate {
               let matched = Range(match.range, in: title) else { return nil }
         let rest = title[matched.upperBound...].trimmingCharacters(in: .whitespaces)
         return rest.isEmpty ? nil : rest
+    }
+
+    public static func isHLSType(_ type: String?) -> Bool {
+        guard let type = type?.trimmingCharacters(in: .whitespaces).lowercased() else { return false }
+        return ["application/x-mpegurl", "application/mpegurl", "application/vnd.apple.mpegurl"]
+            .contains(type)
     }
 
     /// `itunes:duration` and Podlove start times: plain seconds, `mm:ss` or `hh:mm:ss` (the latter optionally with

@@ -86,13 +86,12 @@ extension PlayerManager {
         guard BackgroundMonitor.inBackground,
               Self.nativeFallbackEnabled,
               source == .continuousPlay || source == .nextUp || source == .userInteraction,
-              PlayerTypeSetting.stored != .native,
+              !PlayerTypeSetting.stored.playsNatively,
               video?.isPodcast != true else {
             return
         }
         Log.player.info("nativeFallback: background video change, switching to the native player")
-        UserDefaults.standard.set(PlayerTypeSetting.stored.rawValue, forKey: Const.previousPlayerType)
-        UserDefaults.standard.set(PlayerTypeSetting.native.rawValue, forKey: Const.playerType)
+        PlayerTypeSetting.select(.native)
         nativeFallbackActive = true
         PlayerSwitchManager.shared.handleSettingChanged()
     }

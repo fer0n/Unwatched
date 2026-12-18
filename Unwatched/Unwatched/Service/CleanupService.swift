@@ -552,9 +552,14 @@ actor CleanupActor: SharedContextActor {
             return
         }
 
-        let duplicates = getDuplicates(from: entries, keySelector: {
-            $0.channelId + "|" + String($0.date.timeIntervalSinceReferenceDate)
-        }, sort: sortWatchTimeEntries)
+        let key: (WatchTimeEntry) -> String = { $0.channelId + "|" + String($0.date.timeIntervalSinceReferenceDate) }
+        for group in Dictionary(grouping: entries, by: key).values where group.count > 1 {
+            let finished = group.map(\.finishedCount).max() ?? 0
+            for entry in group where entry.finishedCount != finished {
+                entry.finishedCount = finished
+            }
+        }
+        let duplicates = getDuplicates(from: entries, keySelector: key, sort: sortWatchTimeEntries)
 
         duplicateInfo.countWatchTimeEntries = duplicates.count
         for duplicate in duplicates {
