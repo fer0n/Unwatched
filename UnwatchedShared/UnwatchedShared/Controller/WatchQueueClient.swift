@@ -52,10 +52,13 @@ public final class WatchQueueClient: NSObject, WCSessionDelegate {
 
     @ObservationIgnored private var commandSequence = 0
     @ObservationIgnored private var pendingCommands = 0
-    @ObservationIgnored private var lastCommandDate = Date.distantPast
+    @ObservationIgnored private var confirmed: WatchRemoteState?
+    /// Held while a command is in flight.
+    @ObservationIgnored private var deferred: WatchRemoteState?
 
     private static let speedDebounce = Duration.milliseconds(400)
-    private static let commandGrace: TimeInterval = 1
+    /// Further ahead means the phone's clock went back.
+    private static let futureStampTolerance: TimeInterval = 60
     private static let activationAttempts = 50
     private static let staleAfter: TimeInterval = 10 * 60
 
@@ -97,9 +100,34 @@ public final class WatchQueueClient: NSObject, WCSessionDelegate {
     private func apply(context: [String: Any]) {
         guard let state = WatchRemoteState.decoded(from: context) else { return }
         Task { @MainActor in
-            guard shouldAdopt(nil) else { return }
+            receive(state)
+        }
+    }
+
+    /// Ordered by the phone's build time, not arrival.
+    @MainActor
+    private func receive(_ state: WatchRemoteState) {
+        guard isNewer(state) else { return }
+        if pendingCommands > 0 {
+            deferred = state
+        } else {
             adopt(state)
         }
+    }
+
+    @MainActor
+    private func isNewer(_ state: WatchRemoteState) -> Bool {
+        guard let latest = (deferred ?? confirmed)?.positionDate, latest < Date.now.addingTimeInterval(Self.futureStampTolerance) else {
+            return true
+        }
+        return state.positionDate > latest
+    }
+
+    @MainActor
+    private func settle() {
+        guard pendingCommands == 0, let state = deferred else { return }
+        deferred = nil
+        adopt(state)
     }
 
     /// Every state the phone sends lands here. The theme goes through to `UserDefaults` because
@@ -112,6 +140,7 @@ public final class WatchQueueClient: NSObject, WCSessionDelegate {
                 url: url, data: data, persistImage: false, persistColor: false
             )
         }
+        confirmed = state
         remote = state
         if let theme = state.theme,
            theme != UserDefaults.standard.integer(forKey: Const.themeColor) {
@@ -162,9 +191,10 @@ public final class WatchQueueClient: NSObject, WCSessionDelegate {
         commandSequence += 1
         let sequence = commandSequence
         pendingCommands += 1
-        defer { pendingCommands -= 1 }
         await waitForActivation()
         await sendRemote(message, sequence: sequence)
+        pendingCommands -= 1
+        settle()
     }
 
     /// Starts an item on the phone, drawn as playing here before the phone answers.
@@ -189,35 +219,39 @@ public final class WatchQueueClient: NSObject, WCSessionDelegate {
     /// Every remote message is answered with the phone's state, so acting and drawing are one trip.
     @MainActor
     private func sendRemote(_ message: [String: Any], sequence: Int? = nil) async {
-        if sequence != nil {
-            lastCommandDate = .now
-        }
         await withCheckedContinuation { continuation in
             WCSession.default.sendMessage(message) { reply in
                 let state = WatchRemoteState.decoded(from: reply)
                 Task { @MainActor in
-                    if let state, self.shouldAdopt(sequence) {
-                        if sequence != nil {
-                            self.lastCommandDate = .now
-                        }
-                        self.adopt(state)
+                    if let state {
+                        self.receive(state)
+                    } else if sequence == self.commandSequence {
+                        self.revertOptimisticState()
                     }
                     continuation.resume()
                 }
             } errorHandler: { error in
-                Log.sync.error("watch remote: \(error.localizedDescription)")
-                continuation.resume()
+                Task { @MainActor in
+                    Log.sync.error("watch remote: \(error.localizedDescription)")
+                    if sequence == self.commandSequence {
+                        self.revertOptimisticState()
+                    }
+                    continuation.resume()
+                }
             }
         }
     }
 
+    /// The command may not have reached the phone.
     @MainActor
-    private func shouldAdopt(_ sequence: Int?) -> Bool {
-        guard let sequence else {
-            return pendingCommands == 0
-                && Date.now.timeIntervalSince(lastCommandDate) > Self.commandGrace
+    private func revertOptimisticState() {
+        let state = deferred ?? confirmed
+        deferred = nil
+        if let state {
+            adopt(state)
+        } else {
+            remote = nil
         }
-        return sequence == commandSequence
     }
 
     @MainActor

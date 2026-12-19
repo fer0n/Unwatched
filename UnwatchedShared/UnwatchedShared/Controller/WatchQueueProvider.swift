@@ -119,9 +119,8 @@ public final class WatchQueueProvider: NSObject, WCSessionDelegate {
     }
 
     @MainActor
-    private static func remoteStateReply() -> [String: Any] {
-        guard let message = try? remoteState?().message() else { return [:] }
-        return message
+    private static func reply(for state: WatchRemoteState?) -> [String: Any] {
+        (try? state?.message()) ?? [:]
     }
 
     public func session(
@@ -153,6 +152,7 @@ public final class WatchQueueProvider: NSObject, WCSessionDelegate {
     public func session(_ session: WCSession, didReceiveUserInfo userInfo: [String: Any] = [:]) {
         guard let command = WatchRemoteCommand.decoded(from: userInfo) else { return }
         Task { @MainActor in
+            Log.sync.info("watch remote: received queued \(command)")
             Self.remoteCommand?(command)
         }
     }
@@ -170,13 +170,16 @@ public final class WatchQueueProvider: NSObject, WCSessionDelegate {
     ) {
         if message[WatchRemoteState.requestKey] != nil {
             Task { @MainActor in
-                replyHandler(Self.remoteStateReply())
+                replyHandler(Self.reply(for: Self.currentState()))
             }
         } else if let command = WatchRemoteCommand.decoded(from: message) {
             Task { @MainActor in
+                Log.sync.info("watch remote: received \(command)")
                 Self.remoteCommand?(command)
                 try? await Task.sleep(for: Self.settleDelay)
-                replyHandler(Self.remoteStateReply())
+                let state = Self.currentState()
+                Log.sync.info("watch remote: replying isPlaying=\(String(describing: state?.isPlaying))")
+                replyHandler(Self.reply(for: state))
             }
         } else if message[SyncTotals.requestKey] != nil {
             reply(to: replyHandler) { try await SyncTotals.counted(in: DataProvider.shared.container) }
