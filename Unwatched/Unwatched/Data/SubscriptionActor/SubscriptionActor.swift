@@ -202,16 +202,14 @@ actor SubscriptionActor: SharedContextActor {
         }
     }
 
-    /// Fills in the channel avatar (profile picture) from InnerTube when the feed didn't
-    /// provide one. Best-effort: returns the subscription unchanged on any failure.
-    /// Only applies to channel subscriptions (needs a `youtubeChannelId`).
+    /// Best-effort: the owner's avatar when the feed had none
     static func enrichThumbnail(_ sub: SendableSubscription?) async -> SendableSubscription? {
-        guard var sub, sub.thumbnailUrl == nil, let channelId = sub.youtubeChannelId else {
+        guard var sub, sub.thumbnailUrl == nil, !sub.isPodcast else {
             return sub
         }
-        if let avatar = try? await InnerTubeAPI().fetchChannelAvatarURL(channelId: channelId) {
-            sub.thumbnailUrl = avatar
-        }
+        let owner = await ownerAvatar(channelId: sub.youtubeChannelId, playlistId: sub.youtubePlaylistId)
+        sub.youtubeChannelId = sub.youtubeChannelId ?? owner.channelId
+        sub.thumbnailUrl = owner.avatar
         return sub
     }
 

@@ -403,7 +403,7 @@ actor CleanupActor: SharedContextActor {
     }
 
     private func duplicateKey(_ sub: Subscription) -> String {
-        let youtubeKey = (sub.youtubeChannelId ?? "") + (sub.youtubePlaylistId ?? "")
+        let youtubeKey = sub.youtubePlaylistId ?? sub.youtubeChannelId ?? ""
         if !sub.isPodcast && !youtubeKey.isEmpty {
             return youtubeKey
         }

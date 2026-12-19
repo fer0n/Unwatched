@@ -22,6 +22,7 @@ struct ChannelPreviewView: View {
 
     @State private var videos: [SendableVideo] = []
     @State private var channelImageUrl: URL?
+    @State private var ownerChannelId: String?
     @State private var playlists: [InnerTubeAPI.ITPlaylist] = []
     @State private var isLoading = true
     @State private var loadFailed = false
@@ -246,17 +247,14 @@ struct ChannelPreviewView: View {
     private var subscriptionInfo: SubscriptionInfo {
         var info = SubscriptionInfo(
             nil,
-            sub.youtubeChannelId,
+            sub.youtubeChannelId ?? ownerChannelId,
             nil,
             nil,
             sub.title.isEmpty ? nil : sub.title,
             nil,
             sub.youtubePlaylistId
         )
-        // reuse the header's avatar instead of fetching it again
-        if !isPlaylist {
-            info.imageUrl = sub.thumbnailUrl ?? channelImageUrl
-        }
+        info.imageUrl = sub.thumbnailUrl ?? channelImageUrl
         return info
     }
 }
@@ -319,8 +317,14 @@ extension ChannelPreviewView {
     }
 
     private func ownerAvatar() async -> URL? {
-        guard sub.thumbnailUrl == nil, let channelId = sub.youtubeChannelId else { return nil }
-        return try? await api.fetchChannelAvatarURL(channelId: channelId)
+        guard sub.thumbnailUrl == nil else { return nil }
+        let owner = await SubscriptionActor.ownerAvatar(
+            channelId: sub.youtubeChannelId,
+            playlistId: sub.youtubePlaylistId,
+            api: api
+        )
+        ownerChannelId = owner.channelId
+        return owner.avatar
     }
 
     /// RSS feeds 404 for hours most days; InnerTube's dates are approximate.

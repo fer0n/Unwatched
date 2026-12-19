@@ -26,7 +26,8 @@ extension VideoActor {
     }
 
     func finishFallback(after fetched: FetchResult) -> FeedFallbackState.CatchUp? {
-        guard !fetched.isFallback, fetched.errorMessage == nil, let channelId = fetched.sub.youtubeChannelId else {
+        guard !fetched.isFallback, fetched.errorMessage == nil, fetched.sub.youtubePlaylistId == nil,
+              let channelId = fetched.sub.youtubeChannelId else {
             return nil
         }
         return FeedFallbackState.finish(channelId: channelId)

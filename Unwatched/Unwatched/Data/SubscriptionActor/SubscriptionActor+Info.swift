@@ -25,6 +25,7 @@ extension SubscriptionActor {
 
         if let existing = existingSubscription(
             channelId: sub.youtubeChannelId,
+            playlistId: sub.youtubePlaylistId,
             unarchiveSubIfAvailable
         ) {
             Log.refresh.info("found existing sub via channelId")
@@ -219,8 +220,10 @@ extension SubscriptionActor {
             fetch = FetchDescriptor(predicate: #Predicate { $0.youtubePlaylistId == playlistId })
         } else {
             fetch = FetchDescriptor(predicate: #Predicate {
-                (channelId != nil && channelId == $0.youtubeChannelId) ||
-                    (userName != nil && $0.youtubeUserName == userName)
+                $0.youtubePlaylistId == nil && (
+                    (channelId != nil && channelId == $0.youtubeChannelId) ||
+                        (userName != nil && $0.youtubeUserName == userName)
+                )
             })
         }
         fetch.fetchLimit = 1
@@ -248,6 +251,20 @@ extension SubscriptionActor {
             Log.refresh.warning("loadFeedSubscription: playlist feed unavailable, using InnerTube")
             return fallback
         }
+    }
+
+    /// Finds the owner first when only a playlist id is known
+    static func ownerAvatar(
+        channelId: String?,
+        playlistId: String?,
+        api: InnerTubeAPI = InnerTubeAPI()
+    ) async -> (channelId: String?, avatar: URL?) {
+        var channelId = channelId
+        if channelId == nil, let playlistId, playlistId != YoutubeUrlParser.watchLaterPlaylistId {
+            channelId = try? await api.fetchPlaylistInfo(playlistId: playlistId)?.ownerChannelId
+        }
+        guard let channelId else { return (nil, nil) }
+        return (channelId, try? await api.fetchChannelAvatarURL(channelId: channelId))
     }
 
     /// Keeps the feed link so later refreshes use RSS.

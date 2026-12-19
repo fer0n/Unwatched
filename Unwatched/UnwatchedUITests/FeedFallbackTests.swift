@@ -258,6 +258,13 @@ class FeedFallbackNetworkTests: XCTestCase {
         XCTAssertEqual(sub?.link, feedUrl)
     }
 
+    /// A playlist saved without its owner still gets one, and the owner's avatar
+    func testPlaylistWithoutOwnerGetsOwnerAvatar() async throws {
+        let owner = await SubscriptionActor.ownerAvatar(channelId: nil, playlistId: "PLBCF2DAC6FFB574DE")
+        XCTAssertEqual(owner.channelId, "UCvceBgMIpKb4zK1ss-Sh90w")
+        XCTAssertNotNil(owner.avatar)
+    }
+
     func testUnknownPlaylistYieldsNoSubscription() async throws {
         let feedUrl = try UrlService.getPlaylistFeedUrl("PLxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx")
         let sub = try? await SubscriptionActor.playlistFromInnerTube(feedUrl: feedUrl)

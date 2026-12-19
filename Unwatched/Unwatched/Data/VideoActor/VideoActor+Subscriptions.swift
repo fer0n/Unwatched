@@ -25,7 +25,7 @@ extension VideoActor {
 
     func subscriptionExists(_ channelId: String) throws -> Subscription? {
         var fetch = FetchDescriptor<Subscription>(predicate: #Predicate {
-            $0.youtubeChannelId == channelId
+            $0.youtubePlaylistId == nil && $0.youtubeChannelId == channelId
         })
         fetch.fetchLimit = 1
         if let subs = try? modelContext.fetch(fetch) {
@@ -60,7 +60,7 @@ extension VideoActor {
 
     func addToCorrectSubscription(_ video: Video, channelId: String) {
         var fetch = FetchDescriptor<Subscription>(predicate: #Predicate {
-            $0.youtubeChannelId == channelId
+            $0.youtubePlaylistId == nil && $0.youtubeChannelId == channelId
         })
         fetch.fetchLimit = 1
         let subscriptions = try? modelContext.fetch(fetch)
@@ -116,14 +116,17 @@ extension VideoActor {
         do {
             let feed = try await VideoCrawler.loadFeedFromRSS(url: url, ignoreCache: ignoreCache)
             var showImageUrl = feed.showImageUrl
-            if showImageUrl == nil {
-                showImageUrl = await missingChannelAvatar(sub)
+            var ownerChannelId: String?
+            if showImageUrl == nil, let owner = await missingOwnerAvatar(sub) {
+                showImageUrl = owner.avatar
+                ownerChannelId = owner.channelId
             }
             return FetchResult(
                 sub: sub,
                 videos: feed.videos,
                 errorMessage: nil,
                 showImageUrl: showImageUrl,
+                ownerChannelId: ownerChannelId,
                 subscriptionTitle: feed.subscriptionTitle
             )
         } catch {
@@ -133,20 +136,26 @@ extension VideoActor {
             Log.refresh.error(
                 "Failed to fetch videos for subscription: \(sub.title), error: \(error.localizedDescription)"
             )
+            let feedUnavailable = (error as? URLError)?.code == .badServerResponse
+            // YouTube's feeds are often down for hours: InnerTube still has the owner
+            let owner = feedUnavailable ? await missingOwnerAvatar(sub) : nil
             return FetchResult(
                 sub: sub,
                 videos: [],
                 errorMessage: error.localizedDescription,
-                feedUnavailable: (error as? URLError)?.code == .badServerResponse
+                feedUnavailable: feedUnavailable,
+                showImageUrl: owner?.avatar,
+                ownerChannelId: owner?.channelId
             )
         }
     }
 
     /// Once per launch: some channels never return one
-    private func missingChannelAvatar(_ sub: SendableSubscription) async -> URL? {
-        guard sub.thumbnailUrl == nil, !sub.isPodcast, let channelId = sub.youtubeChannelId,
-              VideoActor.avatarLookups.withLock({ $0.insert(channelId).inserted }) else { return nil }
-        return try? await InnerTubeAPI().fetchChannelAvatarURL(channelId: channelId)
+    private func missingOwnerAvatar(_ sub: SendableSubscription) async -> (channelId: String?, avatar: URL?)? {
+        guard sub.thumbnailUrl == nil, !sub.isPodcast,
+              let key = sub.youtubePlaylistId ?? sub.youtubeChannelId,
+              VideoActor.avatarLookups.withLock({ $0.insert(key).inserted }) else { return nil }
+        return await SubscriptionActor.ownerAvatar(channelId: sub.youtubeChannelId, playlistId: sub.youtubePlaylistId)
     }
 
     func isYoutubeOutage(_ outcomes: [FetchOutcome]) -> Bool {

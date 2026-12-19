@@ -139,15 +139,15 @@ struct SubscriptionDetailView: View {
         }
     }
 
-    /// Fallback for subscriptions that never got a channel avatar (e.g. the one-shot
-    /// fetch in `SubscriptionActor.enrichThumbnail` failed at subscribe time).
+    /// Fallback when subscribe-time enrichment failed
     func loadThumbnailIfMissing() async {
-        guard subscription.thumbnailUrl == nil,
-              let channelId = subscription.youtubeChannelId,
-              let avatarUrl = try? await InnerTubeAPI().fetchChannelAvatarURL(channelId: channelId) else {
-            return
-        }
-        subscription.thumbnailUrl = avatarUrl
+        guard subscription.thumbnailUrl == nil, !subscription.isPodcast else { return }
+        let owner = await SubscriptionActor.ownerAvatar(
+            channelId: subscription.youtubeChannelId,
+            playlistId: subscription.youtubePlaylistId
+        )
+        subscription.youtubeChannelId = subscription.youtubeChannelId ?? owner.channelId
+        subscription.thumbnailUrl = owner.avatar ?? subscription.thumbnailUrl
     }
 }
 
