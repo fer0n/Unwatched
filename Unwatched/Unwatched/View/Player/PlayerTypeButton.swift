@@ -47,25 +47,11 @@ struct PlayerTypeButton<Content: View>: View {
 
     var menuGroups: [MenuActionGroup] {
         [
-            MenuActionGroup(title: String(localized: "playerType"), PlayerTypeSetting.allCases.map { type in
-                MenuAction(
-                    type.description,
-                    subtitle: type.menuSubtitle,
-                    icon: type == playerType
-                        ? .system("checkmark")
-                        : type.showsIconInTypeMenu
-                        ? .system(type.systemImage)
-                        : .none
-                ) {
-                    select(type)
-                }
-            })
+            MenuActionGroup(
+                title: String(localized: "playerType"),
+                PlayerTypeMenuContent.actions(selected: playerType)
+            )
         ] + extraGroups
-    }
-
-    func select(_ type: PlayerTypeSetting) {
-        PlayerTypeSetting.select(type)
-        Signal.interaction("Player.MoreMenu", "playerType")
     }
 
     func toggle() {
@@ -81,28 +67,26 @@ struct PlayerTypeButton<Content: View>: View {
     }
 }
 
-/// Player type selection, shared between the more menu and its inline button
 struct PlayerTypeMenuContent: View {
     @AppStorage(Const.playerType) var playerType: PlayerTypeSetting = .youtubeEmbedded
 
     var body: some View {
-        ForEach(PlayerTypeSetting.allCases, id: \.self) { type in
-            Button {
+        // a `Picker` would split the rows that have a subtitle
+        ForEach(Self.actions(selected: playerType), id: \.title) { action in
+            MenuActionRow(action: action)
+        }
+    }
+
+    static func actions(selected: PlayerTypeSetting) -> [MenuAction] {
+        PlayerTypeSetting.allCases.map { type in
+            MenuAction(
+                type.description,
+                subtitle: type.menuSubtitle,
+                icon: type.showsIconInTypeMenu ? .system(type.systemImage) : .none,
+                isSelected: type == selected
+            ) {
                 PlayerTypeSetting.select(type)
                 Signal.interaction("Player.MoreMenu", "playerType")
-            } label: {
-                Text(type.description)
-                // two-line rows stay white on macOS's near-white menu highlight
-                #if !os(macOS)
-                if let subtitle = type.menuSubtitle {
-                    Text(subtitle)
-                }
-                #endif
-                if type == playerType {
-                    Image(systemName: "checkmark")
-                } else if type.showsIconInTypeMenu {
-                    Image(systemName: type.systemImage)
-                }
             }
         }
     }

@@ -43,13 +43,13 @@ struct TagVideosView: View {
         .myNavigationTitle(.verbatim(tag.name))
         .paneToolbar(placement: .primaryAction) {
             Menu {
-                CheckmarkToggle("videos", systemImage: Const.allVideosViewSF, isOn: !showsChannels) {
-                    showsChannels = false
+                Picker(selection: $showsChannels) {
+                    Label("videos", systemImage: Const.allVideosViewSF).tag(false)
+                    Label("channels", systemImage: Const.channelSF).tag(true)
+                } label: {
+                    EmptyView()
                 }
-                CheckmarkToggle("channels", systemImage: Const.channelSF, isOn: showsChannels) {
-                    showsChannels = true
-                }
-                Divider()
+                .pickerStyle(.inline)
                 Button {
                     navManager.editedTag = .existing(tag)
                 } label: {

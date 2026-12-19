@@ -35,7 +35,6 @@ struct UndoToolbarButton: ToolbarContent {
     }
 }
 
-/// Picker for the inbox sort order on the settings screen
 struct InboxSortOrderPicker: View {
     @Binding var oldestFirst: Bool
 
@@ -55,12 +54,9 @@ struct InboxAppearanceToolbarButton: ToolbarContent {
     var body: some ToolbarContent {
         ToolbarItem(placement: .confirmationAction) {
             Menu {
-                CheckmarkToggle("inboxNewestFirst", systemImage: "arrow.down", isOn: !oldestFirst) {
-                    oldestFirst = false
-                }
-                CheckmarkToggle("inboxOldestFirst", systemImage: "arrow.up", isOn: oldestFirst) {
-                    oldestFirst = true
-                }
+                InboxSortOrderPicker(oldestFirst: $oldestFirst)
+                    .pickerStyle(.inline)
+                    .labelsHidden()
             } label: {
                 if inboxAppearance == .cards {
                     Image("line.3.text.square.stack.fill")

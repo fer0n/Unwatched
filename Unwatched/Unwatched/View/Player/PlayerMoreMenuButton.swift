@@ -189,40 +189,10 @@ struct PlayerMoreMenuContent: View {
             }
         }
         if playerType.playsNatively && player.availableAudioLanguages.count > 1 {
-            Menu {
-                ForEach(player.availableAudioLanguages, id: \.code) { lang in
-                    Button {
-                        player.setAudioLanguage(lang.code)
-                        Signal.interaction("Player.MoreMenu", "audioLanguage")
-                    } label: {
-                        if lang.code == player.selectedAudioLanguage {
-                            Label(lang.name, systemImage: "checkmark")
-                        } else {
-                            Text(lang.name)
-                        }
-                    }
-                }
-            } label: {
-                Label("audioLanguage", systemImage: "globe")
-            }
+            AudioLanguageMenu()
         }
         if (playerType == .native || player.plays3D) && player.availableVideoQualities.count > 1 {
-            Menu {
-                ForEach(player.availableVideoQualities, id: \.height) { quality in
-                    Button {
-                        player.setVideoQuality(quality.height)
-                        Signal.interaction("Player.MoreMenu", "videoQuality")
-                    } label: {
-                        if quality.height == player.selectedVideoQuality {
-                            Label(quality.label, systemImage: "checkmark")
-                        } else {
-                            Text(quality.label)
-                        }
-                    }
-                }
-            } label: {
-                Label("videoQuality", systemImage: "film.fill")
-            }
+            VideoQualityMenu()
         }
         // a podcast episode plays natively whatever the setting says
         if player.video?.isPodcast == true {

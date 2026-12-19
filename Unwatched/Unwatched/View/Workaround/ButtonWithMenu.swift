@@ -19,16 +19,24 @@ struct MenuAction: Identifiable {
     let title: String
     let subtitle: String?
     let icon: Icon
+    let isSelected: Bool?
     let action: () -> Void
 
     init(_ title: String, systemImage: String, action: @escaping () -> Void) {
         self.init(title, icon: .system(systemImage), action: action)
     }
 
-    init(_ title: String, subtitle: String? = nil, icon: Icon = .none, action: @escaping () -> Void) {
+    init(
+        _ title: String,
+        subtitle: String? = nil,
+        icon: Icon = .none,
+        isSelected: Bool? = nil,
+        action: @escaping () -> Void
+    ) {
         self.title = title
         self.subtitle = subtitle
         self.icon = icon
+        self.isSelected = isSelected
         self.action = action
     }
 }
@@ -89,20 +97,38 @@ extension View {
             ForEach(groups) { group in
                 MenuSection(group.title.map { LocalizedStringKey($0) }) {
                     ForEach(group.actions) { action in
-                        Button(action: action.action) {
-                            Text(action.title)
-                            // two-line rows stay white on macOS's near-white menu highlight
-                            #if !os(macOS)
-                            if let subtitle = action.subtitle {
-                                Text(subtitle)
-                            }
-                            #endif
-                            action.icon.image
-                        }
+                        MenuActionRow(action: action)
                     }
                 }
             }
         }
+    }
+}
+
+struct MenuActionRow: View {
+    let action: MenuAction
+
+    var body: some View {
+        if let isSelected = action.isSelected {
+            Toggle(isOn: Binding(get: { isSelected }, set: { _ in action.action() })) {
+                label
+            }
+        } else {
+            Button(action: action.action) {
+                label
+            }
+        }
+    }
+
+    @ViewBuilder private var label: some View {
+        Text(action.title)
+        // two-line rows stay white on macOS's near-white menu highlight
+        #if !os(macOS)
+        if let subtitle = action.subtitle {
+            Text(subtitle)
+        }
+        #endif
+        action.icon.image
     }
 }
 
@@ -225,6 +251,7 @@ private struct MenuHostingView: UIViewRepresentable {
                                 action.action()
                             }
                             item.subtitle = action.subtitle
+                            item.state = action.isSelected == true ? .on : .off
                             return item
                         }
                     )

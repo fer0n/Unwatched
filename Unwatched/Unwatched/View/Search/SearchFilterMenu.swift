@@ -29,8 +29,12 @@ struct SearchFilterMenu: View {
 
             Section("searchSources") {
                 ForEach(SearchSource.allCases) { source in
-                    CheckmarkToggle(isOn: binding(for: source), systemImage: source.systemImage) {
-                        source.label
+                    Toggle(isOn: binding(for: source)) {
+                        Label {
+                            source.label
+                        } icon: {
+                            Image(systemName: source.systemImage)
+                        }
                     }
                 }
             }

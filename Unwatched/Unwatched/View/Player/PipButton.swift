@@ -35,7 +35,7 @@ struct PipButton: View {
             MenuActionGroup(title: String(localized: "pipAutoEnableExplanation"), [
                 MenuAction(
                     String(localized: "pipAutoEnable"),
-                    icon: pipAutoEnable ? .system("checkmark") : .none
+                    isSelected: pipAutoEnable
                 ) {
                     pipAutoEnable.toggle()
                 }

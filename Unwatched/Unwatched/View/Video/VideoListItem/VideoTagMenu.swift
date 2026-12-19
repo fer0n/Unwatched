@@ -20,16 +20,14 @@ struct VideoTagMenu: View {
             let video = storedVideo
             Menu {
                 ForEach(tags) { tag in
-                    Button {
-                        withAnimation {
-                            toggle(tag)
+                    Toggle(tag.name, systemImage: tag.displaySymbol, isOn: Binding(
+                        get: { tag.contains(video) },
+                        set: { _ in
+                            withAnimation {
+                                toggle(tag)
+                            }
                         }
-                    } label: {
-                        Label(
-                            tag.name,
-                            systemImage: tag.contains(video) ? Const.checkmarkSF : tag.displaySymbol
-                        )
-                    }
+                    ))
                 }
             } label: {
                 Label("tags", systemImage: Const.tagSF)

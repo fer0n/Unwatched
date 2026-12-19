@@ -180,7 +180,9 @@
 		88146F402C74EDDC00704B90 /* ChapterService+SponserBlock.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88146F3E2C74EDDC00704B90 /* ChapterService+SponserBlock.swift */; };
 		88146F512C74EDDC00704B91 /* SharedContextActorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88146F502C74EDDC00704B91 /* SharedContextActorTests.swift */; };
 		8816A2002CCD0D19001FE63E /* PipButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8816A1FF2CCD0D19001FE63E /* PipButton.swift */; };
+		6A68E85B03644B4D9A44642E /* StreamChoiceMenus.swift in Sources */ = {isa = PBXBuildFile; fileRef = B16C9CFDB8FE4E469D486500 /* StreamChoiceMenus.swift */; };
 		8816A2012CCD0D19001FE63E /* PipButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8816A1FF2CCD0D19001FE63E /* PipButton.swift */; };
+		8B0B43022F3F4CB88C5C4E07 /* StreamChoiceMenus.swift in Sources */ = {isa = PBXBuildFile; fileRef = B16C9CFDB8FE4E469D486500 /* StreamChoiceMenus.swift */; };
 		8816A2FD2CCD5125001FE63E /* PageControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8816A2FC2CCD5125001FE63E /* PageControl.swift */; };
 		8816A2FE2CCD5125001FE63E /* PageControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8816A2FC2CCD5125001FE63E /* PageControl.swift */; };
 		8816E3912FEB16D0004EB1ED /* InnerTubeAPI+Metadata.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8816E3902FEB16D0004EB1ED /* InnerTubeAPI+Metadata.swift */; };
@@ -1483,6 +1485,7 @@
 		88146F3E2C74EDDC00704B90 /* ChapterService+SponserBlock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ChapterService+SponserBlock.swift"; sourceTree = "<group>"; };
 		88146F502C74EDDC00704B91 /* SharedContextActorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedContextActorTests.swift; sourceTree = "<group>"; };
 		8816A1FF2CCD0D19001FE63E /* PipButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PipButton.swift; sourceTree = "<group>"; };
+		B16C9CFDB8FE4E469D486500 /* StreamChoiceMenus.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamChoiceMenus.swift; sourceTree = "<group>"; };
 		8816A2FC2CCD5125001FE63E /* PageControl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PageControl.swift; sourceTree = "<group>"; };
 		8816E3902FEB16D0004EB1ED /* InnerTubeAPI+Metadata.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "InnerTubeAPI+Metadata.swift"; sourceTree = "<group>"; };
 		8816E3A12FEB16D0004EB1ED /* InnerTubeAPI+Storyboard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "InnerTubeAPI+Storyboard.swift"; sourceTree = "<group>"; };
@@ -2398,6 +2401,7 @@
 				881F57442C4A8C6E00559BF9 /* RotateOrientationButton.swift */,
 				88DB36912D561B55007CF5F8 /* DescriptionButton.swift */,
 				8816A1FF2CCD0D19001FE63E /* PipButton.swift */,
+				B16C9CFDB8FE4E469D486500 /* StreamChoiceMenus.swift */,
 				88FA62D72B8485EA00924959 /* PlayButton.swift */,
 				88E83E4D2D5D403D00F596A9 /* ReloadPlayerButton.swift */,
 				889924662C47F4A4001185A6 /* PlayerControls.swift */,
@@ -3812,6 +3816,7 @@
 				889AF94A2C50ECF5001CEDE6 /* SubscriptionDetailView.swift in Sources */,
 				88E589B42D06FB2B008C4F31 /* ProgressBarChapterIndicators.swift in Sources */,
 				8816A2012CCD0D19001FE63E /* PipButton.swift in Sources */,
+				8B0B43022F3F4CB88C5C4E07 /* StreamChoiceMenus.swift in Sources */,
 				88DD147C2E7E9878007BA1F4 /* MiniPlayerContent.swift in Sources */,
 				889AF94B2C50ECF5001CEDE6 /* ChapterMiniControlView.swift in Sources */,
 				889AF94C2C50ECF5001CEDE6 /* SubscriptionListItem.swift in Sources */,
@@ -4454,6 +4459,7 @@
 				884CC88D2DC3890F00FC59DF /* QueueTabItemView.swift in Sources */,
 				888B09202E2382AA0014C66C /* TranscriptParser.swift in Sources */,
 				8816A2002CCD0D19001FE63E /* PipButton.swift in Sources */,
+				6A68E85B03644B4D9A44642E /* StreamChoiceMenus.swift in Sources */,
 				888D492A2E2251D0007902CF /* TranscriptDescriptionSelection.swift in Sources */,
 				884777362D21509F0044E812 /* AnyCodable.swift in Sources */,
 				88F3AA812C99870F0030B2EA /* Chapter.swift in Sources */,

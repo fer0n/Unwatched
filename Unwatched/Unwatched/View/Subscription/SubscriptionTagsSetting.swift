@@ -26,17 +26,14 @@ struct SubscriptionTagsSetting: View {
     private var menu: some View {
         Menu {
             ForEach(tags) { tag in
-                Button {
-                    withAnimation {
-                        toggle(tag)
+                Toggle(tag.name, systemImage: tag.displaySymbol, isOn: Binding(
+                    get: { tag.covers(subscription) },
+                    set: { _ in
+                        withAnimation {
+                            toggle(tag)
+                        }
                     }
-                } label: {
-                    if tag.covers(subscription) {
-                        Label(tag.name, systemImage: Const.checkmarkSF)
-                    } else {
-                        Label(tag.name, systemImage: tag.displaySymbol)
-                    }
-                }
+                ))
             }
 
             Divider()
