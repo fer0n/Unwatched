@@ -26,7 +26,7 @@ public struct VideoListItemThumbnailOverlay: View {
         video: VideoData,
         videoDuration: Double? = nil,
         barHeight: CGFloat? = nil,
-        sideArtwork: Bool = false
+        sideArtwork: Bool
     ) {
         self.video = video
         self.videoDuration = videoDuration
@@ -108,7 +108,11 @@ public struct VideoListItemThumbnailOverlay: View {
     }
 
     private var insetPadding: CGFloat {
+        #if os(tvOS)
+        padding * 4
+        #else
         padding * 2
+        #endif
     }
 
     var barHeight: CGFloat {

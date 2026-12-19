@@ -10,7 +10,6 @@ struct DebugView: View {
     @AppStorage(Const.monitorBackgroundFetchesNotification) var monitorBackgroundFetches: Bool = false
     @AppStorage(Const.backgroundPlayback) var backgroundPlayback: Bool = true
     @AppStorage(Const.playbackPositionBackup) var positionBackup: Bool = PlaybackPositionBackup.defaultEnabled
-    @AppStorage(Const.podcastSideArtwork) var podcastSideArtwork: Bool = false
     @Environment(NavigationManager.self) var navManager
 
     #if os(iOS)
@@ -44,12 +43,6 @@ struct DebugView: View {
                     #endif
                     Toggle(isOn: $positionBackup) {
                         Text("playbackPositionBackup")
-                    }
-                }
-
-                MySection {
-                    Toggle(isOn: $podcastSideArtwork) {
-                        Text(verbatim: "Podcast artwork on the side in lists (new layout)")
                     }
                 }
 

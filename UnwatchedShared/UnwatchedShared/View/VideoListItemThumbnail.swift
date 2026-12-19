@@ -19,7 +19,6 @@ public struct VideoListItemThumbnail: View {
     let imageUrls: [URL?]
 
     @Environment(\.displayScale) private var displayScale
-    @AppStorage(Const.podcastSideArtwork) private var podcastSideArtwork = false
 
     public init(
         _ video: VideoData,
@@ -47,12 +46,18 @@ public struct VideoListItemThumbnail: View {
             // the space the art leaves.
             slot
                 .overlay { ArtworkBackdrop(urls: imageUrls, maxPixelSize: maxPixelSize) }
-                .overlay { squareArtworkContent }
+                .overlay {
+                    HStack(spacing: 0) {
+                        artwork
+                            .layoutPriority(1)
+                        thumbnailOverlay
+                    }
+                }
                 .clipShape(shape)
                 .artworkBorder(shape)
         } else {
             artwork
-                .overlay { thumbnailOverlay() }
+                .overlay { thumbnailOverlay }
                 .clipShape(shape)
                 .artworkBorder(shape)
         }
@@ -67,26 +72,12 @@ public struct VideoListItemThumbnail: View {
         RoundedRectangle(cornerRadius: cornerRadius)
     }
 
-    @ViewBuilder
-    private var squareArtworkContent: some View {
-        if podcastSideArtwork {
-            HStack(spacing: 0) {
-                artwork
-                    .layoutPriority(1)
-                thumbnailOverlay(sideArtwork: true)
-            }
-        } else {
-            artwork
-            thumbnailOverlay()
-        }
-    }
-
-    private func thumbnailOverlay(sideArtwork: Bool = false) -> some View {
+    private var thumbnailOverlay: some View {
         VideoListItemThumbnailOverlay(
             video: video,
             videoDuration: config.videoDuration,
             barHeight: barHeight,
-            sideArtwork: sideArtwork
+            sideArtwork: squareArtwork
         )
     }
 
