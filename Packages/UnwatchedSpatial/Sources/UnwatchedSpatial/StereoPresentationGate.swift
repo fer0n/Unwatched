@@ -1,3 +1,9 @@
+/// The timeout only counts while the scene is active, so a change of either starts the watch anew.
+struct ReadinessWatch: Hashable {
+    var token: Int?
+    var isActive: Bool
+}
+
 /// Presentation-only readiness; does not drive the playback clock or decoder.
 struct StereoPresentationGate {
     enum State: Equatable { case inactive, covered, revealed, timedOut }

@@ -38,7 +38,7 @@ public struct StereoVideoSurface: View {
     @State private var portalShape = PortalShapeAnimation()
     @State private var frameUpdates: EventSubscription?
     @State private var bindingToken: Int?
-    @State private var bindingStartedAt: ContinuousClock.Instant?
+    @Environment(\.scenePhase) private var scenePhase
 
     /// How far in front of the window the portal is, in metres: enough to never share a depth with
     /// it, little enough not to be seen as standing out.
@@ -144,8 +144,15 @@ public struct StereoVideoSurface: View {
                 }
                 .accessibilityHidden(!isCovered)
         }
+        .overlay {
+            if player.isBuffering, !isCovered {
+                ProgressView()
+                    .tint(.white)
+                    .inFrontOfStereoSurface()
+            }
+        }
         .allowsHitTesting(false)
-        .task(id: bindingToken) { await watchReadiness() }
+        .task(id: ReadinessWatch(token: bindingToken, isActive: scenePhase == .active)) { await watchReadiness() }
         .onChange(of: player.isOpening) { _, opening in
             if opening {
                 // a reload is replacing this renderer; its late signals must not uncover anything
@@ -158,7 +165,6 @@ public struct StereoVideoSurface: View {
             frameUpdates = nil
             gate.stop()
             bindingToken = nil
-            bindingStartedAt = nil
             player.releaseVideoTarget(renderer)
             controller = nil
             screen.components.remove(ModelComponent.self)
@@ -197,13 +203,13 @@ public struct StereoVideoSurface: View {
 
     private func bind() {
         player.bindVideoTarget(renderer)
-        bindingStartedAt = ContinuousClock.now
         bindingToken = gate.begin()
     }
 
     private func watchReadiness() async {
-        guard let bindingToken, let bindingStartedAt else { return }
-        let clock = ContinuousClock()
+        guard let bindingToken else { return }
+        let isActive = scenePhase == .active
+        var waited = Duration.zero
         while !Task.isCancelled, player.videoRenderer === renderer {
             let imageSize = controller?.currentImageSize ?? .zero
             let surfaceSize = surfaceMetrics.size
@@ -216,7 +222,7 @@ public struct StereoVideoSurface: View {
                 eyeAspectRatio: eyeAspectRatio
             )
             var nextGate = gate
-            switch nextGate.update(readiness, elapsed: bindingStartedAt.duration(to: clock.now), token: bindingToken) {
+            switch nextGate.update(readiness, elapsed: waited, token: bindingToken) {
             case .none: break
             case .reveal:
                 withAnimation(reduceMotion ? nil : .easeOut(duration: 0.15)) { gate = nextGate }
@@ -227,8 +233,9 @@ public struct StereoVideoSurface: View {
                 return
             }
             do {
-                try await clock.sleep(for: .milliseconds(50))
+                try await Task.sleep(for: .milliseconds(50))
             } catch { return }
+            if isActive, readiness.initialSamplesReady { waited += .milliseconds(50) }
         }
     }
 

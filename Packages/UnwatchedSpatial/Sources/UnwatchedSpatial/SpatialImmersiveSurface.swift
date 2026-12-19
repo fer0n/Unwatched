@@ -114,7 +114,7 @@ private struct SurroundingMesh: View {
     @State private var controller: VideoPlaybackController?
     @State private var gate = StereoPresentationGate()
     @State private var bindingToken: Int?
-    @State private var bindingStartedAt: ContinuousClock.Instant?
+    @Environment(\.scenePhase) private var scenePhase
 
     /// Far enough that the room never cuts into it; the picture is at infinity either way.
     private static let radius: Float = 20
@@ -138,7 +138,7 @@ private struct SurroundingMesh: View {
         } update: { _ in
             cover.isEnabled = gate.state != .revealed || player.isOpening
         }
-        .task(id: bindingToken) { await watchReadiness() }
+        .task(id: ReadinessWatch(token: bindingToken, isActive: scenePhase == .active)) { await watchReadiness() }
         .onChange(of: player.isOpening) { _, opening in
             if opening {
                 gate.stop()
@@ -148,7 +148,6 @@ private struct SurroundingMesh: View {
         .onDisappear {
             gate.stop()
             bindingToken = nil
-            bindingStartedAt = nil
             player.releaseVideoTarget(renderer)
             controller = nil
             anchor.children.removeAll()
@@ -158,13 +157,13 @@ private struct SurroundingMesh: View {
 
     private func bind() {
         player.bindVideoTarget(renderer)
-        bindingStartedAt = ContinuousClock.now
         bindingToken = gate.begin()
     }
 
     private func watchReadiness() async {
-        guard let bindingToken, let bindingStartedAt else { return }
-        let clock = ContinuousClock()
+        guard let bindingToken else { return }
+        let isActive = scenePhase == .active
+        var waited = Duration.zero
         while !Task.isCancelled, player.videoRenderer === renderer {
             let imageSize = controller?.currentImageSize ?? .zero
             let readiness = StereoPresentationGate.Readiness(
@@ -172,7 +171,7 @@ private struct SurroundingMesh: View {
                 isStereo: packing == nil || controller?.currentViewingMode == .stereo,
                 imageWidth: imageSize.width, imageHeight: imageSize.height
             )
-            switch gate.update(readiness, elapsed: bindingStartedAt.duration(to: clock.now), token: bindingToken) {
+            switch gate.update(readiness, elapsed: waited, token: bindingToken) {
             case .none: break
             case .reveal: return
             case .timeout:
@@ -180,8 +179,9 @@ private struct SurroundingMesh: View {
                 return
             }
             do {
-                try await clock.sleep(for: .milliseconds(50))
+                try await Task.sleep(for: .milliseconds(50))
             } catch { return }
+            if isActive, readiness.initialSamplesReady { waited += .milliseconds(50) }
         }
     }
 }
