@@ -21,6 +21,7 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
     ) -> Bool {
         LaunchTrace.mark(LaunchTrace.Phase.didFinishLaunchingBegin)
         Signal.setup()
+        guard DataProvider.shared.openFailure == nil else { return true }
         notificationCenter.delegate = self
         setupNotificationCategories(notificationCenter)
         Task { await NotificationManager.refreshAuthorizationOptions() }
@@ -74,7 +75,7 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
         handleEventsForBackgroundURLSession identifier: String,
         completionHandler: @escaping () -> Void
     ) {
-        guard identifier == Const.podcastDownloadSessionId else {
+        guard identifier == Const.podcastDownloadSessionId, DataProvider.shared.openFailure == nil else {
             completionHandler()
             return
         }

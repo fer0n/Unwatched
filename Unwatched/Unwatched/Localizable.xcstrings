@@ -28687,6 +28687,312 @@
         }
       }
     },
+    "storeErrorBody" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es wurde nichts gelöscht. Ein erneuter Versuch hilft oft. Falls es weiterhin passiert, sende einen Bericht, damit es behoben werden kann, oder beginne mit einer leeren Bibliothek neu."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing has been deleted. Trying again often helps. If it keeps happening, send a report so it can be fixed, or start over with an empty library."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha borrado nada. Volver a intentarlo suele ayudar. Si sigue ocurriendo, envía un informe para que pueda solucionarse o empieza de nuevo con una biblioteca vacía."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien n'a été supprimé. Réessayer aide souvent. Si le problème persiste, envoyez un rapport pour qu'il puisse être corrigé, ou recommencez avec une bibliothèque vide."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nic nie zostało usunięte. Ponowna próba często pomaga. Jeśli problem się powtarza, wyślij zgłoszenie, aby można go było naprawić, albo zacznij od nowa z pustą biblioteką."
+          }
+        }
+      }
+    },
+    "storeErrorClose" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unwatched schließen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close Unwatched"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerrar Unwatched"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fermer Unwatched"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zamknij Unwatched"
+          }
+        }
+      }
+    },
+    "storeErrorReopenMessage" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unwatched wird jetzt geschlossen. Öffne es erneut, um fortzufahren."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unwatched closes now. Open it again to continue."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unwatched se cerrará ahora. Vuelve a abrirlo para continuar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unwatched va se fermer. Rouvrez-le pour continuer."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unwatched zostanie teraz zamknięty. Otwórz go ponownie, aby kontynuować."
+          }
+        }
+      }
+    },
+    "storeErrorReopenTitle" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unwatched erneut öffnen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Unwatched Again"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vuelve a abrir Unwatched"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rouvrez Unwatched"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz Unwatched ponownie"
+          }
+        }
+      }
+    },
+    "storeErrorReportMessage" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unwatched kann meine Bibliothek nicht öffnen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unwatched can't open my library."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unwatched no puede abrir mi biblioteca."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unwatched ne peut pas ouvrir ma bibliothèque."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unwatched nie może otworzyć mojej biblioteki."
+          }
+        }
+      }
+    },
+    "storeErrorStartOver" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neu beginnen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start Over"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empezar de nuevo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recommencer"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zacznij od nowa"
+          }
+        }
+      }
+    },
+    "storeErrorStartOverMessage" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine aktuelle Bibliothek wird in einem Ordner daneben aufbewahrt. Danach kannst du ein Backup wiederherstellen oder deine Bibliothek aus iCloud laden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your current library is kept in a folder next to it. Afterwards you can restore a backup or load your library from iCloud."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu biblioteca actual se guarda en una carpeta junto a ella. Después puedes restaurar una copia de seguridad o cargar tu biblioteca desde iCloud."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre bibliothèque actuelle est conservée dans un dossier à côté. Vous pourrez ensuite restaurer une sauvegarde ou charger votre bibliothèque depuis iCloud."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obecna biblioteka zostanie zachowana w folderze obok. Potem możesz przywrócić kopię zapasową lub wczytać bibliotekę z iCloud."
+          }
+        }
+      }
+    },
+    "storeErrorStartOverTitle" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit einer leeren Bibliothek neu beginnen?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start over with an empty library?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Empezar de nuevo con una biblioteca vacía?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recommencer avec une bibliothèque vide ?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zacząć od nowa z pustą biblioteką?"
+          }
+        }
+      }
+    },
+    "storeErrorStillFailing" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sie lässt sich weiterhin nicht öffnen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It still can't be opened."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sigue sin poder abrirse."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elle ne peut toujours pas être ouverte."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nadal nie można jej otworzyć."
+          }
+        }
+      }
+    },
     "storeRecoveryBackupFile" : {
       "localizations" : {
         "de" : {
@@ -28726,31 +29032,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diese Version von Unwatched kann die auf diesem Gerät gespeicherte Bibliothek nicht lesen und hat mit einer leeren Bibliothek neu begonnen."
+            "value" : "Unwatched konnte die auf diesem Gerät gespeicherte Bibliothek nicht lesen und hat mit einer leeren Bibliothek neu begonnen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This version of Unwatched can't read the library saved on this device, so it started over with an empty library."
+            "value" : "Unwatched couldn't read the library saved on this device, so it started over with an empty library."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esta versión de Unwatched no puede leer la biblioteca guardada en este dispositivo, así que ha empezado con una biblioteca vacía."
+            "value" : "Unwatched no pudo leer la biblioteca guardada en este dispositivo, así que ha empezado con una biblioteca vacía."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cette version d'Unwatched ne peut pas lire la bibliothèque enregistrée sur cet appareil et a recommencé avec une bibliothèque vide."
+            "value" : "Unwatched n'a pas pu lire la bibliothèque enregistrée sur cet appareil et a recommencé avec une bibliothèque vide."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ta wersja Unwatched nie może odczytać biblioteki zapisanej na tym urządzeniu, więc zaczęła od pustej biblioteki."
+            "value" : "Unwatched nie mógł odczytać biblioteki zapisanej na tym urządzeniu, więc zaczął od pustej biblioteki."
           }
         }
       }

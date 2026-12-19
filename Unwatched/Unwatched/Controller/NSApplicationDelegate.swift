@@ -29,6 +29,7 @@ class AppDelegate: NSObject,
         Log.info("applicationShouldTerminate")
         // the pending reply finishes the quit
         guard !isFlushingForTermination else { return .terminateCancel }
+        guard DataProvider.shared.openFailure == nil else { return .terminateNow }
         isFlushingForTermination = true
         PlayerManager.shared.pause()
         hideUntilTerminated(sender)
@@ -51,6 +52,7 @@ class AppDelegate: NSObject,
 
     func applicationWillTerminate(_ notification: Notification) {
         Log.info("applicationWillTerminate start")
+        guard DataProvider.shared.openFailure == nil else { return }
         let isFakePip = UserDefaults.standard.bool(forKey: Const.isFakePip)
         if isFakePip, let window = mainWindow {
             // Save pip position for next pip session, but don't overwrite the regular window frame
@@ -65,6 +67,7 @@ class AppDelegate: NSObject,
         Log.info("applicationDidFinishLaunching")
         Signal.setup()
         setupWindowDelegate()
+        guard DataProvider.shared.openFailure == nil else { return }
 
         restoreWindowFrame()
         handleFullscreenOnLaunch()

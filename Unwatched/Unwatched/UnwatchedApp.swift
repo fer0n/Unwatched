@@ -23,42 +23,56 @@ struct UnwatchedApp: App {
 
     @State var sharedModelContainer: ModelContainer = DataProvider.shared.container
 
+    private var isPipWindow: Bool {
+        isFakePip && DataProvider.shared.openFailure == nil
+    }
+
+    private var app: some View {
+        SetupView()
+            .task {
+                SponsorBlockSegmentSetting.migrateSkipSponsorSegmentsIfNeeded()
+                UserDataService.migrateBackupContentSettingsIfNeeded()
+                UserDataService.migrateKeepMediaSettingsIfNeeded()
+                UserDataService.migratePodcastCellularSettingIfNeeded()
+                UserDataService.migrateMenuOnPlayIfNeeded()
+                UserDataService.removeSettingsWithoutControl()
+                UserDataService.migrateTealAppIconIfNeeded()
+                UserDataService.resetHiddenLiveStreamIdsIfNeeded()
+                try? Tips.configure([
+                    .displayFrequency(.immediate),
+                    .datastoreLocation(.applicationDefault)
+                ])
+            }
+            .modelContainer(sharedModelContainer)
+            .environment(player)
+            .environment(refresher)
+    }
+
     var body: some Scene {
         WindowGroup {
-            SetupView()
-                .task {
-                    SponsorBlockSegmentSetting.migrateSkipSponsorSegmentsIfNeeded()
-                    UserDataService.migrateBackupContentSettingsIfNeeded()
-                    UserDataService.migrateKeepMediaSettingsIfNeeded()
-                    UserDataService.migratePodcastCellularSettingIfNeeded()
-                    UserDataService.migrateMenuOnPlayIfNeeded()
-                    UserDataService.removeSettingsWithoutControl()
-                    UserDataService.migrateTealAppIconIfNeeded()
-                    UserDataService.resetHiddenLiveStreamIdsIfNeeded()
-                    try? Tips.configure([
-                        .displayFrequency(.immediate),
-                        .datastoreLocation(.applicationDefault)
-                    ])
+            Group {
+                if let storeFailure = DataProvider.shared.openFailure {
+                    StoreErrorView(failure: storeFailure)
+                } else {
+                    app
                 }
-                .modelContainer(sharedModelContainer)
-                .environment(player)
-                .environment(refresher)
-                .onAppear {
-                    #if os(macOS)
-                    appDelegate.handleAppear()
-                    #endif
-                }
-
+            }
+            .onAppear {
                 #if os(macOS)
-                // without this, every incoming unwatched:// link opens a second window,
-                // which then fights over the shared web view and app delegate state
-                .handlesExternalEvents(preferring: ["*"], allowing: ["*"])
-                .frame(
-                    minWidth: isFakePip ? 300 : nil,
-                    idealWidth: isFakePip ? 400 : 1000,
-                    minHeight: isFakePip ? 100 : MacOSSplitView.minWindowSize.height,
-                    idealHeight: isFakePip ? 100 : 700
-                )
+                appDelegate.handleAppear()
+                #endif
+            }
+
+            #if os(macOS)
+            // without this, every incoming unwatched:// link opens a second window,
+            // which then fights over the shared web view and app delegate state
+            .handlesExternalEvents(preferring: ["*"], allowing: ["*"])
+            .frame(
+                minWidth: isPipWindow ? 300 : nil,
+                idealWidth: isPipWindow ? 400 : 1000,
+                minHeight: isPipWindow ? 100 : MacOSSplitView.minWindowSize.height,
+                idealHeight: isPipWindow ? 100 : 700
+            )
             #elseif os(visionOS)
             // with the immersive space the app supports several scenes: keep links in this window
             .handlesExternalEvents(preferring: ["*"], allowing: ["*"])
@@ -72,8 +86,10 @@ struct UnwatchedApp: App {
         .windowStyle(.plain)
         #endif
         .commands {
-            PlayerCommands()
-            AppCommands()
+            if DataProvider.shared.openFailure == nil {
+                PlayerCommands()
+                AppCommands()
+            }
             #if os(visionOS)
             // one main window: the player's state is shared
             CommandGroup(replacing: .newItem) {}
@@ -86,10 +102,12 @@ struct UnwatchedApp: App {
 
         #if os(macOS)
         Settings {
-            SettingsWindowView()
-                .environment(player)
-                .environment(ImageCacheManager.shared)
-                .environment(NavigationManager.shared)
+            if DataProvider.shared.openFailure == nil {
+                SettingsWindowView()
+                    .environment(player)
+                    .environment(ImageCacheManager.shared)
+                    .environment(NavigationManager.shared)
+            }
         }
 
         Window("faq", id: Const.windowHelp) {

@@ -10,7 +10,7 @@ import SwiftData
 /// SwiftData throws the same error for a store no schema version describes as for a corrupt or
 /// locked one, so the store's own metadata decides whether it may be moved aside.
 public enum StoreRecovery {
-    public enum StoreCheck: Equatable {
+    public enum StoreCheck: String, Equatable, Sendable {
         case unknownSchema
         case knownSchema
         case unreadable
@@ -21,8 +21,31 @@ public enum StoreRecovery {
         case syncOff
     }
 
+    public struct Failure: Equatable, Sendable {
+        public let error: String
+        public let store: StoreCheck
+
+        public init(error: String, store: StoreCheck) {
+            self.error = error
+            self.store = store
+        }
+
+        public init(_ error: any Error, store url: URL) {
+            self.init(error: StoreRecovery.describe(error), store: StoreRecovery.check(url))
+        }
+
+        var codes: String {
+            String(error.prefix { $0 != ":" })
+        }
+    }
+
+    public enum FailureOutcome: String {
+        case movedAside, errorScreen
+    }
+
     static let pendingKey = "storeRecoveryPending"
     static let reportKey = "storeRecoveryReport"
+    static let failureKey = "storeOpenFailureReport"
 
     public static func check(
         _ store: URL,
@@ -88,6 +111,42 @@ public enum StoreRecovery {
     public static func takeReport(defaults: UserDefaults = .standard) -> String? {
         let report = defaults.string(forKey: reportKey)
         defaults.removeObject(forKey: reportKey)
+        return report
+    }
+
+    public static func describe(_ error: any Error) -> String {
+        var codes: [String] = []
+        var current: NSError? = error as NSError
+        while let nsError = current, codes.count < 4 {
+            codes.append("\(nsError.domain) \(nsError.code)")
+            current = nsError.userInfo[NSUnderlyingErrorKey] as? NSError
+        }
+        let text = "\(error)"
+        // SwiftDataError keeps the Cocoa error it wraps out of userInfo, only its description names it
+        for match in text.matches(of: /Domain=(\S+) Code=(-?\d+)/) {
+            let code = "\(match.1) \(match.2)"
+            if !codes.contains(code) {
+                codes.append(code)
+            }
+        }
+        return "\(codes.joined(separator: " > ")): \(text)"
+    }
+
+    public static func recordFailure(
+        _ failure: Failure,
+        outcome: FailureOutcome,
+        defaults: UserDefaults = .standard
+    ) {
+        defaults.set([
+            "error": failure.codes,
+            "store": failure.store.rawValue,
+            "outcome": outcome.rawValue
+        ], forKey: failureKey)
+    }
+
+    public static func takeFailureReport(defaults: UserDefaults = .standard) -> [String: String]? {
+        let report = defaults.dictionary(forKey: failureKey) as? [String: String]
+        defaults.removeObject(forKey: failureKey)
         return report
     }
 }

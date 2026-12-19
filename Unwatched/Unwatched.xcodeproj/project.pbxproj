@@ -1064,6 +1064,8 @@
 		C1A0DE5B0000000000000102 /* SyncRequestAlert.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1A0DE5B0000000000000100 /* SyncRequestAlert.swift */; };
 		C1A0DE5C0000000000000001 /* StoreRecoveryCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1A0DE5C0000000000000000 /* StoreRecoveryCard.swift */; };
 		C1A0DE5C0000000000000002 /* StoreRecoveryCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1A0DE5C0000000000000000 /* StoreRecoveryCard.swift */; };
+		C1A0DE5D0000000000000001 /* StoreErrorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1A0DE5D0000000000000000 /* StoreErrorView.swift */; };
+		C1A0DE5D0000000000000002 /* StoreErrorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1A0DE5D0000000000000000 /* StoreErrorView.swift */; };
 		C1A0DE5D0000000000000101 /* StoreRecoveryNotice.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1A0DE5D0000000000000100 /* StoreRecoveryNotice.swift */; };
 		C1A0DE5D0000000000000102 /* StoreRecoveryNotice.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1A0DE5D0000000000000100 /* StoreRecoveryNotice.swift */; };
 		C1E893C19F656FE3AB824A72 /* YearReviewCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 397B6332C6AA705FFD50871D /* YearReviewCardView.swift */; };
@@ -1945,6 +1947,7 @@
 		C1A0DE5B0000000000000000 /* WelcomeBackCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WelcomeBackCard.swift; sourceTree = "<group>"; };
 		C1A0DE5B0000000000000100 /* SyncRequestAlert.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncRequestAlert.swift; sourceTree = "<group>"; };
 		C1A0DE5C0000000000000000 /* StoreRecoveryCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreRecoveryCard.swift; sourceTree = "<group>"; };
+		C1A0DE5D0000000000000000 /* StoreErrorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreErrorView.swift; sourceTree = "<group>"; };
 		C1A0DE5D0000000000000100 /* StoreRecoveryNotice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreRecoveryNotice.swift; sourceTree = "<group>"; };
 		C204E951FD14DB13363B6401 /* VideoMerge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoMerge.swift; sourceTree = "<group>"; };
 		C43B892740109ED8000D54F2 /* InboxCardTransform.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InboxCardTransform.swift; sourceTree = "<group>"; };
@@ -2875,6 +2878,7 @@
 				CD0FBE7A0000000000000007 /* OnboardingImportCards.swift */,
 				C1A0DE5B0000000000000000 /* WelcomeBackCard.swift */,
 				C1A0DE5C0000000000000000 /* StoreRecoveryCard.swift */,
+				C1A0DE5D0000000000000000 /* StoreErrorView.swift */,
 				CD0FBE7A0000000000000001 /* OnboardingImportPage.swift */,
 				CD0FBE000000000000000004 /* OnboardingViewModel.swift */,
 				CD0FBE000000000000000001 /* OnboardingView.swift */,
@@ -4109,6 +4113,7 @@
 				CD0FBE7A0000000000000008 /* OnboardingImportCards.swift in Sources */,
 				C1A0DE5B0000000000000001 /* WelcomeBackCard.swift in Sources */,
 				C1A0DE5C0000000000000001 /* StoreRecoveryCard.swift in Sources */,
+				C1A0DE5D0000000000000001 /* StoreErrorView.swift in Sources */,
 				CD0FBE000000000000000005 /* OnboardingViewModel.swift in Sources */,
 				CD0FBE000000000000000002 /* OnboardingView.swift in Sources */,
 				888050C22D3E5576002D02EB /* DeferDateSelector.swift in Sources */,
@@ -4423,6 +4428,7 @@
 				CD0FBE7A0000000000000009 /* OnboardingImportCards.swift in Sources */,
 				C1A0DE5B0000000000000002 /* WelcomeBackCard.swift in Sources */,
 				C1A0DE5C0000000000000002 /* StoreRecoveryCard.swift in Sources */,
+				C1A0DE5D0000000000000002 /* StoreErrorView.swift in Sources */,
 				CD0FBE000000000000000006 /* OnboardingViewModel.swift in Sources */,
 				CD0FBE000000000000000003 /* OnboardingView.swift in Sources */,
 				8804F91F2B4805A100E19B7A /* LibraryView.swift in Sources */,

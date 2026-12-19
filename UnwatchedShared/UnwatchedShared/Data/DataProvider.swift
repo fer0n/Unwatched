@@ -48,45 +48,61 @@ public final class DataProvider: Sendable {
     }
     #endif
 
-    public let container: ModelContainer = {
+    public let container: ModelContainer
+    public let openFailure: StoreRecovery.Failure?
+
+    init() {
+        let opened = Self.openContainer()
+        container = opened.container
+        openFailure = opened.failure
+    }
+
+    private static func openContainer() -> (container: ModelContainer, failure: StoreRecovery.Failure?) {
         LaunchTrace.mark(LaunchTrace.Phase.containerBegin)
         let hold = SuspensionGuard("openStore")
         defer { hold.end() }
         Log.data.info("getModelContainer")
-        var enableIcloudSync = UserDefaults.standard.bool(forKey: Const.enableIcloudSync)
-        #if os(tvOS)
-        // No settings screen to turn sync on, and the store is only ever a mirror of what the
-        // phone put in iCloud — without sync there would be nothing to show.
-        enableIcloudSync = true
-        #elseif os(watchOS)
-        // Mirroring the phone's whole store takes hours, so it is opt-in: until it is on, the
-        // watch runs off the queue snapshot in `quickContainer` instead.
-        enableIcloudSync = UserDefaults.standard.bool(forKey: Const.watchFullSync)
-        #endif
+        let enableIcloudSync = isIcloudSyncEnabled
 
         #if DEBUG
         if CommandLine.arguments.contains("enable-testing") || ProcessInfo.processInfo.isXcodePreview {
-            return DataProvider.previewContainer
+            return (DataProvider.previewContainer, nil)
         }
         #endif
 
         SettingsMigration.run()
 
-        let container: ModelContainer
+        let opened: (container: ModelContainer, failure: StoreRecovery.Failure?)
         do {
-            container = try openStore(enableIcloudSync: enableIcloudSync)
+            opened = (try openStore(enableIcloudSync: enableIcloudSync), nil)
         } catch {
-            guard let recovered = recoverUnknownSchema(enableIcloudSync: enableIcloudSync) else {
-                fatalError("Could not create ModelContainer: \(error)")
-            }
-            container = recovered
+            opened = handleOpenFailure(error, enableIcloudSync: enableIcloudSync)
         }
         LaunchTrace.mark(LaunchTrace.Phase.containerEnd)
+        let container = opened.container
         Task { @MainActor in
             DataProvider.migrationWorkaround(container.mainContext)
         }
-        return container
-    }()
+        return opened
+    }
+
+    private static var isIcloudSyncEnabled: Bool {
+        #if os(tvOS)
+        // No settings screen to turn sync on, and the store is only ever a mirror of what the
+        // phone put in iCloud — without sync there would be nothing to show.
+        true
+        #elseif os(watchOS)
+        // Mirroring the phone's whole store takes hours, so it is opt-in: until it is on, the
+        // watch runs off the queue snapshot in `quickContainer` instead.
+        UserDefaults.standard.bool(forKey: Const.watchFullSync)
+        #else
+        UserDefaults.standard.bool(forKey: Const.enableIcloudSync)
+        #endif
+    }
+
+    private static var storeURL: URL {
+        storeConfiguration(enableIcloudSync: false).url
+    }
 
     private static func storeConfiguration(enableIcloudSync: Bool) -> ModelConfiguration {
         ModelConfiguration(
@@ -109,36 +125,80 @@ public final class DataProvider: Sendable {
 
             // workaround for migration (disable sync for initial launch)
             Log.data.info("getModelContainer: fallback")
-            return try ModelContainer(
-                for: DataProvider.schema,
-                migrationPlan: UnwatchedMigrationPlan.self,
-                configurations: [storeConfiguration(enableIcloudSync: false)]
-            )
+            return try openLocalStore()
         }
     }
 
-    private static func recoverUnknownSchema(enableIcloudSync: Bool) -> ModelContainer? {
-        let store = storeConfiguration(enableIcloudSync: false).url
-        guard StoreRecovery.mayRecover, StoreRecovery.check(store) == .unknownSchema else {
-            return nil
+    private static func openLocalStore() throws -> ModelContainer {
+        try ModelContainer(
+            for: schema,
+            migrationPlan: UnwatchedMigrationPlan.self,
+            configurations: [storeConfiguration(enableIcloudSync: false)]
+        )
+    }
+
+    private static func handleOpenFailure(
+        _ error: any Error,
+        enableIcloudSync: Bool
+    ) -> (container: ModelContainer, failure: StoreRecovery.Failure?) {
+        let failure = StoreRecovery.Failure(error, store: storeURL)
+        Log.data.error("getModelContainer failed, store \(failure.store.rawValue): \(failure.error)")
+        guard StoreRecovery.mayRecover else {
+            fatalError("Could not create ModelContainer: \(error)")
         }
-        #if !os(tvOS) && !os(watchOS)
-        StoreRecovery.record(syncWasOn: enableIcloudSync)
+        if failure.store == .unknownSchema, let recovered = recoverUnknownSchema(enableIcloudSync: enableIcloudSync) {
+            StoreRecovery.recordFailure(failure, outcome: .movedAside)
+            return (recovered, nil)
+        }
+        #if os(tvOS) || os(watchOS)
+        fatalError("Could not create ModelContainer: \(error)")
+        #else
+        StoreRecovery.recordFailure(failure, outcome: .errorScreen)
+        return (makeUnavailableContainer(), failure)
         #endif
+    }
+
+    private static func recoverUnknownSchema(enableIcloudSync: Bool) -> ModelContainer? {
         do {
-            let folder = StoreRecovery.asideFolder(for: store)
-            try? FileManager.default.removeItem(at: folder)
-            // SwiftData would copy the pre-app-group store into the freed spot
-            let appContainerStore = ModelConfiguration(groupContainer: .none, cloudKitDatabase: .none).url
-            if appContainerStore != store, FileManager.default.fileExists(atPath: appContainerStore.path) {
-                try StoreRecovery.moveAside(appContainerStore, into: folder.appending(path: "App Container"))
-            }
-            try StoreRecovery.moveAside(store, into: folder)
+            try setStoreAside(syncWasOn: enableIcloudSync)
             Log.data.error("getModelContainer: unknown schema, moved the store aside")
             return try openStore(enableIcloudSync: enableIcloudSync)
         } catch {
             Log.data.error("getModelContainer: recovery failed: \(error)")
             return nil
+        }
+    }
+
+    public static func setStoreAside(syncWasOn: Bool? = nil) throws {
+        let store = storeURL
+        let folder = StoreRecovery.asideFolder(for: store)
+        try? FileManager.default.removeItem(at: folder)
+        // SwiftData would copy the pre-app-group store into the freed spot
+        let appContainerStore = ModelConfiguration(groupContainer: .none, cloudKitDatabase: .none).url
+        if appContainerStore != store, FileManager.default.fileExists(atPath: appContainerStore.path) {
+            try StoreRecovery.moveAside(appContainerStore, into: folder.appending(path: "App Container"))
+        }
+        try StoreRecovery.moveAside(store, into: folder)
+        #if !os(tvOS) && !os(watchOS)
+        StoreRecovery.record(syncWasOn: syncWasOn ?? isIcloudSyncEnabled)
+        #endif
+    }
+
+    public static func probeStore() -> StoreRecovery.Failure? {
+        do {
+            _ = try openLocalStore()
+            return nil
+        } catch {
+            return StoreRecovery.Failure(error, store: storeURL)
+        }
+    }
+
+    private static func makeUnavailableContainer() -> ModelContainer {
+        let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true, cloudKitDatabase: .none)
+        do {
+            return try ModelContainer(for: schema, configurations: [configuration])
+        } catch {
+            fatalError("Could not create the stand-in ModelContainer: \(error)")
         }
     }
 
@@ -244,8 +304,6 @@ public final class DataProvider: Sendable {
             }
         }
     }
-
-    init() {}
 
     public static func newContext() -> ModelContext {
         ModelContext(shared.container)

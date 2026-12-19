@@ -21,6 +21,10 @@ struct ReportIssueView: View {
 
     @FocusState private var messageFocused: Bool
 
+    init(initialMessage: String = "") {
+        _message = State(initialValue: initialMessage)
+    }
+
     var body: some View {
         NavigationStack {
             ZStack {

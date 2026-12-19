@@ -535,4 +535,34 @@ final class StoreRecoveryTests: XCTestCase {
         XCTAssertTrue(defaults.bool(forKey: Const.onboardingCompleted))
         XCTAssertEqual(StoreRecovery.takeReport(defaults: defaults), "syncOn")
     }
+
+    func testDescribeNamesTheUnderlyingErrors() {
+        let sqlite = NSError(domain: "NSSQLiteErrorDomain", code: 11)
+        let coreData = NSError(domain: NSCocoaErrorDomain, code: 259, userInfo: [NSUnderlyingErrorKey: sqlite])
+
+        let description = StoreRecovery.describe(coreData)
+
+        XCTAssertTrue(description.hasPrefix("NSCocoaErrorDomain 259 > NSSQLiteErrorDomain 11: "), description)
+    }
+
+    func testDescribeFindsCocoaErrorsNamedOnlyInTheText() {
+        struct Wrapper: Error, CustomStringConvertible {
+            var description: String { "Wrapper(Error Domain=NSCocoaErrorDomain Code=257 \"No access\")" }
+        }
+
+        XCTAssertTrue(StoreRecovery.describe(Wrapper()).contains(" > NSCocoaErrorDomain 257: "))
+    }
+
+    func testFailureIsReportedOnce() throws {
+        let defaults = try scratchDefaults()
+        let failure = StoreRecovery.Failure(error: "NSCocoaErrorDomain 257: /Users/someone/default.store", store: .unreadable)
+
+        StoreRecovery.recordFailure(failure, outcome: .errorScreen, defaults: defaults)
+
+        let report = try XCTUnwrap(StoreRecovery.takeFailureReport(defaults: defaults))
+        XCTAssertEqual(report["store"], "unreadable")
+        XCTAssertEqual(report["outcome"], "errorScreen")
+        XCTAssertEqual(report["error"], "NSCocoaErrorDomain 257", "no paths leave the device")
+        XCTAssertNil(StoreRecovery.takeFailureReport(defaults: defaults))
+    }
 }

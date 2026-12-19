@@ -101,7 +101,10 @@ enum IssueReportService {
         let settings = UserDataService.getNonDefaultSettings(prefixValue: nil)
             .sorted { $0.key < $1.key }
             .map { "\($0.key): \($0.value)" }
-        return """
+        let store = DataProvider.shared.openFailure.map {
+            "=== Library unavailable ===\nstore: \($0.store.rawValue)\n\($0.error)\n\n"
+        } ?? ""
+        return store + """
             === Player ===
             \(lines.joined(separator: "\n"))
 

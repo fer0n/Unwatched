@@ -28,10 +28,18 @@ struct Signal {
         let migrationOutcome = DataProvider.takeMacStoreMigrationOutcome()
         #endif
         let storeRecovery = StoreRecovery.takeReport()
+        let storeFailure = StoreRecovery.takeFailureReport()
         if !AnalyticsSettings.isEnabled { return }
         if let storeRecovery {
             log("Migration.StoreRecovery", parameters: ["sync": storeRecovery])
             error("StoreRecovery")
+        }
+        if let storeFailure {
+            let outcome = storeFailure["outcome"] ?? ""
+            log("StoreOpenFailed", parameters: storeFailure, throttle: .daily, throttleKey: "StoreOpenFailed.\(outcome)")
+            if outcome == StoreRecovery.FailureOutcome.errorScreen.rawValue {
+                error("StoreOpen")
+            }
         }
         #if os(macOS)
         if let migrationOutcome {
