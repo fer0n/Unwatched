@@ -11,7 +11,9 @@ final class LeanStereoEngine: @unchecked Sendable {
         var frames = 0
         var late = 0
         var ended = false
-        var lastEnd: Double = 0
+        var lastEnd: Double { max(videoEnd, audioEnd) }
+        var videoEnd: Double = 0
+        var audioEnd: Double = 0
         var failure: String?
     }
 
@@ -157,6 +159,24 @@ final class LeanStereoEngine: @unchecked Sendable {
         return seconds
     }
 
+    var duration: Double? { [videoTrack?.index.endTime, audioTrack?.index.endTime].compactMap { $0 }.max() }
+
+    /// Stops the clock once a track has run dry, at the last moment both were there.
+    func pauseIfStarved() -> Bool {
+        let ends = lock.withLock { [videoEnded ? nil : stats.videoEnd, audioEnded ? nil : stats.audioEnd] }
+        guard let end = ends.compactMap({ $0 }).min(), currentTime > end + 0.1 else { return false }
+        setRate(0, at: end)
+        return true
+    }
+
+    /// Enough of both tracks to go on after `pauseIfStarved`. A full renderer takes no more, however little it holds.
+    var isRefilled: Bool {
+        let target = currentTime + 1
+        let (video, audio) = lock.withLock { (videoEnded || stats.videoEnd >= target, audioEnded || stats.audioEnd >= target) }
+        return (video || (videoSampleSinkForTesting == nil && !videoRenderer.isReadyForMoreMediaData))
+            && (audio || !audioRenderer.isReadyForMoreMediaData)
+    }
+
     /// The reported length is rounded, so it can lie past the end of the shorter track.
     private func playableTime(_ seconds: Double) -> Double {
         guard let end = [videoTrack?.index.endTime, audioTrack?.index.endTime].compactMap({ $0 }).min() else { return seconds }
@@ -268,7 +288,7 @@ final class LeanStereoEngine: @unchecked Sendable {
             lock.withLock {
                 stats.frames += 1
                 if rate > 0, time.seconds < now - 0.1 { stats.late += 1 }
-                stats.lastEnd = max(stats.lastEnd, (time + frameDuration).seconds)
+                stats.videoEnd = max(stats.videoEnd, (time + frameDuration).seconds)
                 firstVideo = true
             }
         }
@@ -311,7 +331,7 @@ final class LeanStereoEngine: @unchecked Sendable {
                         throw LeanStereoError.renderer(audioRenderer.error.map { "audio \(($0 as NSError).code)" } ?? "audio renderer failed")
                     }
                     lock.withLock {
-                        stats.lastEnd = max(stats.lastEnd, end.seconds)
+                        stats.audioEnd = max(stats.audioEnd, end.seconds)
                         firstAudio = true
                     }
                 }

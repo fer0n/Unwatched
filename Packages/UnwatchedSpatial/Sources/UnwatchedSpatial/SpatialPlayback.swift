@@ -47,6 +47,8 @@ public final class SpatialPlayback {
 
     public var position: Double { player.position }
 
+    public var duration: Double? { player.duration }
+
     public var phase: StereoPlaybackSession.Phase { session.phase }
 
     /// Width over height of one eye's picture on the flat surface, once a stream is chosen; nil for

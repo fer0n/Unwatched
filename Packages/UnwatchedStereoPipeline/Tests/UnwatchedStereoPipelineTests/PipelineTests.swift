@@ -59,6 +59,22 @@ final class MemoryLoader: ByteRangeLoading {
     }
 }
 
+/// Holds back everything past the first media segment until `release`.
+final class StallingLoader: ByteRangeLoading {
+    private let base: MemoryLoader
+    private let limit: Int64
+    private let released = Mutex(false)
+    init(_ data: Data, stallsAt limit: Int64) {
+        base = MemoryLoader(data)
+        self.limit = limit
+    }
+    func release() { released.withLock { $0 = true } }
+    func load(_ range: ClosedRange<Int64>) async throws -> Data {
+        while range.lowerBound >= limit, !released.withLock({ $0 }) { try await Task.sleep(for: .milliseconds(10)) }
+        return try await base.load(range)
+    }
+}
+
 struct MP4ParsingTests {
     @Test func parsesTheAV1InitSegment() throws {
         let data = try Fixture.data("video-av1-tb")
@@ -371,7 +387,7 @@ struct WebMAndH264Tests {
 }
 
 struct EngineTests {
-    private func preparedEngine(_ codec: StereoCodec) async throws -> LeanStereoEngine {
+    private func preparedEngine(_ codec: StereoCodec, videoLoader: (any ByteRangeLoading)? = nil) async throws -> LeanStereoEngine {
         let video = try Fixture.video(codec), audio = try Fixture.data("audio-aac")
         let audioRanges = try Fixture.ranges(audio)
         let engine = LeanStereoEngine(packing: .topBottom, fps: 30)
@@ -380,7 +396,7 @@ struct EngineTests {
             times.append(CMSampleBufferGetPresentationTimeStamp(sample).seconds)
         }
         try await engine.prepare(codec: codec,
-                                 video: MemoryLoader(video.data), videoRanges: (video.initRange, video.indexRange),
+                                 video: videoLoader ?? MemoryLoader(video.data), videoRanges: (video.initRange, video.indexRange),
                                  audio: MemoryLoader(audio), audioRanges: (audioRanges.initRange, audioRanges.indexRange),
                                  expectedSize: (256, 288))
         return engine
@@ -452,6 +468,32 @@ struct EngineTests {
         #expect(try await engine.seek(to: time) < 3)
         #expect(engine.statistics.failure == nil)
         #expect(engine.statistics.frames > 0)
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func theClockWaitsForAStalledStream() async throws {
+        let video = try Fixture.video(.h264)
+        let opened = try await DASHTrack.open(loader: MemoryLoader(video.data), initRange: video.initRange, indexRange: video.indexRange)
+        let loader = StallingLoader(video.data, stallsAt: opened.index.segments[1].byteRange.lowerBound)
+        let engine = try await preparedEngine(.h264, videoLoader: loader)
+        defer { engine.shutdown() }
+        try await engine.start(at: 0)
+        engine.setRate(1, at: 0)
+        while !engine.pauseIfStarved() { try await Task.sleep(for: .milliseconds(50)) }
+        let stalledAt = engine.currentTime
+        #expect(abs(stalledAt - engine.statistics.videoEnd) < 0.01)
+        try await Task.sleep(for: .milliseconds(300))
+        #expect(engine.currentTime == stalledAt)
+        #expect(!engine.isRefilled)
+        loader.release()
+        while !engine.isRefilled { try await Task.sleep(for: .milliseconds(20)) }
+        engine.setRate(1)
+        while !engine.statistics.ended || engine.currentTime < engine.statistics.lastEnd - 0.05 {
+            #expect(!engine.pauseIfStarved())
+            try await Task.sleep(for: .milliseconds(50))
+        }
+        #expect(engine.statistics.frames == 90)
+        #expect(engine.statistics.late == 0)
     }
 
     @Test(.timeLimit(.minutes(1)))

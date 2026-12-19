@@ -27,8 +27,10 @@ public final class LeanStereoPlayer: ObservableObject {
     @Published public private(set) var failure: String?
     @Published public private(set) var isInterrupted = false
     @Published public private(set) var hasEnded = false
+    @Published public private(set) var isBuffering = false
     /// Known once `open` has read the stream's projection; nil before and after a session.
     @Published public private(set) var layout: ImmersiveLayout?
+    public var duration: Double? { engine?.duration }
     public var playbackRequested: Bool { wantsPlayback }
     public private(set) var decoderName = ""
     /// Speed while playing, pitch kept. Above 1 the decoder has to keep ahead by the same factor;
@@ -55,7 +57,7 @@ public final class LeanStereoPlayer: ObservableObject {
     private var interruptionObserver: (any NSObjectProtocol)?
     private var wasInterrupted = false
     private var isRenewing: Bool { renewal != nil || resumeAt != nil }
-    private var isSettled: Bool { !isOpening && !hasEnded && seekTask == nil && !isRenewing }
+    private var isSettled: Bool { !isOpening && !hasEnded && !isBuffering && seekTask == nil && !isRenewing }
 
     public init() {}
 
@@ -135,6 +137,7 @@ public final class LeanStereoPlayer: ObservableObject {
         let refeeds = needsRefeed
         wantsPlayback = true
         isInterrupted = false
+        if refeeds { isBuffering = false }
         guard let engine, isSettled else { return }
         if refeeds {
             seek(to: position)
@@ -158,6 +161,7 @@ public final class LeanStereoPlayer: ObservableObject {
         guard let engine, !isOpening else { return }
         wasInterrupted = false
         hasEnded = false
+        isBuffering = false
         failure = nil
         position = seconds
         if isRenewing {
@@ -205,6 +209,7 @@ public final class LeanStereoPlayer: ObservableObject {
         renewal = nil
         layout = nil
         isOpening = false
+        isBuffering = false
         isInterrupted = false
         wasInterrupted = false
         wantsPlayback = false
@@ -251,6 +256,7 @@ public final class LeanStereoPlayer: ObservableObject {
         guard let engine else { return }
         let token = generation
         let interrupted = seekTask
+        isBuffering = false
         resumeAt = resumeAt ?? (interrupted == nil ? engine.currentTime : position)
         interrupted?.cancel()
         seekTask = nil
@@ -306,8 +312,19 @@ public final class LeanStereoPlayer: ObservableObject {
                     engine.setRate(0)
                     self.hasEnded = true
                 }
+                if isPositioned { self.updateBuffering(engine) }
                 try? await Task.sleep(for: .milliseconds(250))
             }
+        }
+    }
+
+    private func updateBuffering(_ engine: LeanStereoEngine) {
+        if isBuffering {
+            guard engine.isRefilled else { return }
+            isBuffering = false
+            if wantsPlayback, !isInterrupted, bindings > 0 { engine.setRate(rate) }
+        } else if wantsPlayback, isSettled, engine.pauseIfStarved() {
+            isBuffering = true
         }
     }
 
