@@ -146,7 +146,7 @@ public struct QueueFilter: Hashable, Sendable {
                 (entry.video.flatMap { video in
                     video.subscription.flatMap { subscription in
                         subscriptionIds.contains(subscription.persistentModelID)
-                    }
+                    } ?? false
                 } ?? false) != isExcluding
             }
         }

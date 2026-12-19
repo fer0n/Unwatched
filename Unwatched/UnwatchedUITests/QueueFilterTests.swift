@@ -246,13 +246,8 @@ final class QueueFilterTests: XCTestCase {
 
 extension QueueFilterTests {
 
-    // Workaround: the subtractive modes drop a video without a channel (six tests above); remove once they pass.
-    private func isChanneled(_ youtubeId: String) -> Bool {
-        youtubeId != "sideloaded"
-    }
-
     private func untaggedIds(_ untaggedTag: Tag) -> [String] {
-        ids(filter(untaggedTag, in: [techTag, untaggedTag])).filter(isChanneled)
+        ids(filter(untaggedTag, in: [techTag, untaggedTag]))
     }
 
     @discardableResult
@@ -288,21 +283,21 @@ extension QueueFilterTests {
         let excluding = Tag(name: "No Tech", order: 2, mode: .exclude, podcasts: .hidden)
         context.insert(excluding)
         excluding.subscriptions = [tech]
-        XCTAssertEqual(ids(filter(excluding)).filter(isChanneled), ["music-1"])
+        XCTAssertEqual(ids(filter(excluding)), ["music-1", "sideloaded"])
     }
 
     func testAllPodcastsTagTakesEpisodesOutOfTheUntaggedTag() throws {
         try addPodcast()
         techTag.podcasts = .all
         let untaggedTag = Tag(name: "Rest", order: 2, mode: .untagged)
-        XCTAssertEqual(untaggedIds(untaggedTag), ["music-1"])
+        XCTAssertEqual(untaggedIds(untaggedTag), ["music-1", "sideloaded"])
     }
 
     func testUntaggedTagCanStillKeepAllPodcasts() throws {
         try addPodcast()
         techTag.podcasts = .all
         let untaggedTag = Tag(name: "Rest", order: 2, mode: .untagged, podcasts: .all)
-        XCTAssertEqual(untaggedIds(untaggedTag), ["music-1", "episode-1"])
+        XCTAssertEqual(untaggedIds(untaggedTag), ["music-1", "episode-1", "sideloaded"])
     }
 
     func testShowListedByAHiddenPodcastsTagStaysUntagged() throws {
@@ -310,7 +305,7 @@ extension QueueFilterTests {
         techTag.subscriptions = [tech, show]
         techTag.podcasts = .hidden
         let untaggedTag = Tag(name: "Rest", order: 2, mode: .untagged)
-        XCTAssertEqual(untaggedIds(untaggedTag), ["music-1", "episode-1"])
+        XCTAssertEqual(untaggedIds(untaggedTag), ["music-1", "episode-1", "sideloaded"])
     }
 
     func testAllPodcastsTagDecidesForEpisodes() throws {
