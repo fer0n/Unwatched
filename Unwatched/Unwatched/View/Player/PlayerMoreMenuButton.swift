@@ -182,7 +182,7 @@ struct PlayerMoreMenuContent: View {
         SleepTimer(viewModel: $sleepTimerVM)
         #endif
         if player.showsCaptionControls {
-            if let captions = player.captions, captions.tracks.count > 1 {
+            if let captions = player.captionLanguages, captions.tracks.count > 1 {
                 captionLanguageMenu(captions)
             } else {
                 captionsToggle
@@ -206,7 +206,7 @@ struct PlayerMoreMenuContent: View {
                 Label("audioLanguage", systemImage: "globe")
             }
         }
-        if playerType == .native && player.availableVideoQualities.count > 1 {
+        if (playerType == .native || player.plays3D) && player.availableVideoQualities.count > 1 {
             Menu {
                 ForEach(player.availableVideoQualities, id: \.height) { quality in
                     Button {

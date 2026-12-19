@@ -226,6 +226,21 @@ import UnwatchedShared
             return
         }
 
+        #if os(visionOS)
+        // the browser, in the app or not, can't show in the immersive space: out of it first
+        if SpatialImmersion.shared.isOpen {
+            Task {
+                await SpatialImmersion.shared.leave()
+                showUrl(url, browserMode: browserMode)
+            }
+            return
+        }
+        #endif
+        showUrl(url, browserMode: browserMode)
+    }
+
+    @MainActor
+    private func showUrl(_ url: BrowserUrl?, browserMode: BrowserDisplayMode) {
         if browserMode == .external, let resolvedUrl = url?.getUrl {
             let player = PlayerManager.shared
             let enablePip = !player.pipEnabled && player.isPlaying
@@ -242,11 +257,26 @@ import UnwatchedShared
             return
         }
 
-        openBrowser(url)
+        presentBrowser(url)
     }
 
     @MainActor
     func openBrowser(_ url: BrowserUrl?) {
+        #if os(visionOS)
+        // the sheet would come up in the main window while the immersive space still hides it
+        if SpatialImmersion.shared.isOpen {
+            Task {
+                await SpatialImmersion.shared.leave()
+                presentBrowser(url)
+            }
+            return
+        }
+        #endif
+        presentBrowser(url)
+    }
+
+    @MainActor
+    private func presentBrowser(_ url: BrowserUrl?) {
         UserDefaults.standard.set(false, forKey: Const.hideControlsFullscreen)
         if let url {
             BrowserManager.shared.loadUrl(url.getUrl)

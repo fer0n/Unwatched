@@ -32,7 +32,7 @@ final class CarPlayNowPlaying: NSObject {
     func install() {
         isInstalled = true
         CPNowPlayingTemplate.shared.add(self)
-        AVPlayerViewModel.isCarPlayActive = true
+        NowPlayingCenter.shared.isCarPlayActive = true
         BackgroundPlaybackManager.shared.prepare()
         updateButtons()
     }
@@ -43,7 +43,7 @@ final class CarPlayNowPlaying: NSObject {
         CPNowPlayingTemplate.shared.remove(self)
         CPNowPlayingTemplate.shared.isAlbumArtistButtonEnabled = false
         CPNowPlayingTemplate.shared.updateNowPlayingButtons([])
-        AVPlayerViewModel.isCarPlayActive = false
+        NowPlayingCenter.shared.isCarPlayActive = false
     }
 
     private func updateButtons() {

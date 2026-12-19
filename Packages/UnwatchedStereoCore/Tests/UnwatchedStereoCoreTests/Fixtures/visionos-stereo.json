@@ -1,0 +1,90 @@
+{
+  "playabilityStatus": {
+    "status": "OK"
+  },
+  "videoDetails": {
+    "videoId": "3HTk3t3tyAo",
+    "title": "the magic of face computers...",
+    "lengthSeconds": "1072"
+  },
+  "streamingData": {
+    "hlsManifestUrl": "https://manifest.googlevideo.com/mono.m3u8",
+    "adaptiveFormats": [
+      {
+        "itag": 571,
+        "mimeType": "video/mp4; codecs=\"av01.0.16M.08\"",
+        "width": 3840,
+        "height": 4320,
+        "fps": 30,
+        "projectionType": "RECTANGULAR",
+        "stereoLayout": "STEREO_LAYOUT_TOP_BOTTOM",
+        "url": "https://r1.googlevideo.com/videoplayback?itag=571&test=1",
+        "initRange": {
+          "start": "0",
+          "end": "700"
+        },
+        "indexRange": {
+          "start": "701",
+          "end": "1800"
+        },
+        "bitrate": 18000000
+      },
+      {
+        "itag": 313,
+        "mimeType": "video/webm; codecs=\"vp9\"",
+        "width": 1920,
+        "height": 2160,
+        "fps": 30,
+        "projectionType": "RECTANGULAR",
+        "stereoLayout": "STEREO_LAYOUT_TOP_BOTTOM",
+        "url": "https://r1.googlevideo.com/videoplayback?itag=313",
+        "initRange": {
+          "start": "0",
+          "end": "300"
+        },
+        "indexRange": {
+          "start": "301",
+          "end": "800"
+        },
+        "bitrate": 6000000
+      },
+      {
+        "itag": 137,
+        "mimeType": "video/mp4; codecs=\"avc1.640020\"",
+        "width": 960,
+        "height": 1080,
+        "fps": 30,
+        "projectionType": "RECTANGULAR",
+        "stereoLayout": "STEREO_LAYOUT_TOP_BOTTOM",
+        "url": "https://r1.googlevideo.com/videoplayback?itag=137",
+        "initRange": {
+          "start": "0",
+          "end": "700"
+        },
+        "indexRange": {
+          "start": "701",
+          "end": "1800"
+        },
+        "bitrate": 1500000
+      },
+      {
+        "itag": 140,
+        "mimeType": "audio/mp4; codecs=\"mp4a.40.2\"",
+        "url": "https://r1.googlevideo.com/videoplayback?itag=140&lang=original",
+        "initRange": {
+          "start": "0",
+          "end": "600"
+        },
+        "indexRange": {
+          "start": "601",
+          "end": "1000"
+        },
+        "bitrate": 128000,
+        "audioTrack": {
+          "id": "en.4",
+          "audioIsDefault": true
+        }
+      }
+    ]
+  }
+}

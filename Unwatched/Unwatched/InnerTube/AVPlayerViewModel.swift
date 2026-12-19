@@ -58,10 +58,6 @@ final class AVPlayerViewModel: PlayerBackend {
     @ObservationIgnored var lastStreamRefetchAt: ContinuousClock.Instant?
     @ObservationIgnored var streamsExpireAt: Date?
     @ObservationIgnored var originalAudioLanguage: String?
-    @ObservationIgnored var commandsSetUp = false
-    @ObservationIgnored var artworkImage: PlatformImage?
-    /// What `artworkImage` was loaded for, so a chapter change only refetches on a real change.
-    @ObservationIgnored var fetchedArtworkUrls: [URL] = []
     @ObservationIgnored var seekAnchor = SeekAnchor()
     @ObservationIgnored var currentPlayerInfo: PlayerInfo? {
         didSet {
@@ -279,7 +275,7 @@ final class AVPlayerViewModel: PlayerBackend {
             for await interruption in PlayerAudioSession.interruptions {
                 guard !Task.isCancelled else { return }
                 await MainActor.run {
-                    let isCurrent = PlayerSwitchManager.shared.nativeIsCurrent
+                    let isCurrent = PlayerSwitchManager.shared.nativeIsCurrent && !player.plays3D
                     Log.player.info(
                         "[AVPlayerView] interruption \(String(describing: interruption)), current: \(isCurrent)"
                     )
@@ -361,13 +357,7 @@ final class AVPlayerViewModel: PlayerBackend {
 
         // before the commands and the now playing info below, which a non-playback session gets ignored for
         PlayerAudioSession.configure()
-        setupRemoteCommandsIfNeeded()
-        artworkImage = nil
-        fetchedArtworkUrls = []
-        if player.video != nil {
-            updateNowPlayingInfo()
-            fetchArtwork()
-        }
+        NowPlayingCenter.shared.activate(self)
 
         #if os(iOS)
         keepAwakeWhileStarting(videoId: videoId)
@@ -514,6 +504,7 @@ final class AVPlayerViewModel: PlayerBackend {
         // only be given up while the native player is still the engine that plays.
         let handingOver = PlayerSwitchManager.shared.isTakingOver
             || !PlayerSwitchManager.shared.nativeIsCurrent
+            || player.plays3D
         if player.video == nil || !handingOver {
             PlayerAudioSession.deactivate()
         } else {
@@ -542,9 +533,11 @@ final class AVPlayerViewModel: PlayerBackend {
         avPlayer.pause()
         podcastEngine.unload()
         setUsingPodcastEngine(false)
-        teardownRemoteCommands()
+        NowPlayingCenter.shared.deactivate(self)
         clearPendingReposition()
-        player.precisePosition = nil
+        if !player.plays3D {
+            player.precisePosition = nil
+        }
         loadedVideoId = nil
     }
 
