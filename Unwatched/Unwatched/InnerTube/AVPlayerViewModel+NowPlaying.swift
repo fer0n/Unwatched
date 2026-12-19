@@ -39,7 +39,7 @@ extension AVPlayerViewModel {
 
     /// Re-checks with a reliable client once per video before trusting "no captions".
     @MainActor
-    private func confirmNoTranscript(videoId: String) {
+    func confirmNoTranscript(videoId: String) {
         guard transcriptConfirmationVideoId != videoId else { return }
         transcriptConfirmationVideoId = videoId
         Task {

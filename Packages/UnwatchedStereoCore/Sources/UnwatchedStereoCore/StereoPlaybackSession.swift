@@ -53,7 +53,8 @@ public final class StereoPlaybackSession {
             do {
                 let data = try await response()
                 guard self.isCurrent(token) else { return }
-                let catalog = try StereoStreamCatalog.parse(data, expectedVideoID: videoID)
+                let catalog = try await Task.detached { try StereoStreamCatalog.parse(data, expectedVideoID: videoID) }.value
+                guard self.isCurrent(token) else { return }
                 self.qualities = catalog.qualities(for: kind, codec: codec, budget: budget)
                 self.candidates = try catalog.plans(for: kind, codec: codec, budget: budget)
                 await self.tryRemainingCandidates(at: position, token: token)

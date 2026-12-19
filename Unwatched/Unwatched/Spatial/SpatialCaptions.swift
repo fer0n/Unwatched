@@ -28,6 +28,7 @@ final class SpatialCaptions {
 
     var isAvailable: Bool { !entries.isEmpty }
     @ObservationIgnored private var loadedVideoId: String?
+    @ObservationIgnored private var trackUrl: String?
     @ObservationIgnored private var loading: Task<Void, Never>?
 
     /// Two lines at most, as YouTube shows them: automatic captions overlap.
@@ -36,16 +37,25 @@ final class SpatialCaptions {
     private init() {}
 
     func load(_ videoId: String) {
-        guard videoId != loadedVideoId else { return }
+        guard videoId != loadedVideoId else {
+            if let trackUrl { reportTranscript(trackUrl, videoId: videoId) }
+            return
+        }
         loadedVideoId = videoId
+        trackUrl = nil
         entries = []
         loading?.cancel()
         loading = Task {
-            guard let data = try? await SpatialVideoManager.shared.response(for: videoId),
-                  let url = Self.trackURL(in: data) else {
-                if !Task.isCancelled, loadedVideoId == videoId { loadedVideoId = nil }
+            let data = try? await SpatialVideoManager.shared.response(for: videoId)
+            let url = await Task.detached { data.flatMap(Self.trackURL) }.value
+            guard !Task.isCancelled, loadedVideoId == videoId else { return }
+            guard let url else {
+                loadedVideoId = nil
+                if data != nil { AVPlayerViewModel.shared.confirmNoTranscript(videoId: videoId) }
                 return
             }
+            trackUrl = url
+            reportTranscript(url, videoId: videoId)
             do {
                 let loaded = try await TranscriptService.getTranscript(from: url, youtubeId: videoId)
                 guard !Task.isCancelled, loadedVideoId == videoId else { return }
@@ -55,6 +65,12 @@ final class SpatialCaptions {
                 Log.player.info("spatial: no captions for \(videoId): \(error.localizedDescription)")
             }
         }
+    }
+
+    private func reportTranscript(_ url: String, videoId: String) {
+        let player = PlayerManager.shared
+        guard player.video?.youtubeId == videoId, player.transcriptUrl == nil else { return }
+        player.transcriptUrl = url
     }
 
     /// What's on screen at `time`, if anything.
@@ -79,7 +95,7 @@ final class SpatialCaptions {
 
     /// The device's language if there's a track in it, a manual one before an automatic one;
     /// otherwise the first track. As the transcript picks it.
-    private static func trackURL(in data: Data) -> String? {
+    nonisolated private static func trackURL(in data: Data) -> String? {
         guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let captions = root["captions"] as? [String: Any],
               let renderer = captions["playerCaptionsTracklistRenderer"] as? [String: Any],

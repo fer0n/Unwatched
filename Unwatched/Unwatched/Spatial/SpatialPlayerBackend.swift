@@ -24,6 +24,8 @@ final class SpatialPlayerBackend: PlayerBackend {
     @ObservationIgnored private let manager = SpatialVideoManager.shared
     @ObservationIgnored private var loadedVideoId: String?
     @ObservationIgnored private var tickTask: Task<Void, Never>?
+    @ObservationIgnored private var interruptionTask: Task<Void, Never>?
+    @ObservationIgnored private var resumesAfterInterruption = false
     @ObservationIgnored private var endReported = false
     @ObservationIgnored private var failureReported = false
     @ObservationIgnored private var hasOpened = false
@@ -68,6 +70,7 @@ final class SpatialPlayerBackend: PlayerBackend {
         player.precisePosition = { [weak playback] in playback?.position }
         start(playback, videoId: videoId, at: startAt, shouldPlay: false)
         startTicking(videoId: videoId)
+        observeInterruptions()
         PlayerAudioSession.configure()
         NowPlayingCenter.shared.activate(self)
     }
@@ -164,6 +167,9 @@ final class SpatialPlayerBackend: PlayerBackend {
     private func unload() {
         tickTask?.cancel()
         tickTask = nil
+        interruptionTask?.cancel()
+        interruptionTask = nil
+        resumesAfterInterruption = false
         pendingSeek = nil
         NowPlayingCenter.shared.deactivate(self)
         guard let playback else { return }
@@ -229,42 +235,8 @@ final class SpatialPlayerBackend: PlayerBackend {
             if player.isPlaying, playback.phase == .paused, !playback.isInterrupted {
                 play()
             }
-            if playback.isInterrupted, player.isPlaying {
-                playback.pause()
-                PlayerAudioSession.noteDeactivatedBySystem()
-                player.reportPaused()
-                NowPlayingCenter.shared.update(for: self)
-            }
             guard fullSecond else { return }
             reportPosition(playback.position, videoId: videoId, elapsedSeconds: count / Self.ticksPerSecond)
-        }
-    }
-
-    private func handleFailure(of playback: SpatialPlayback, videoId: String) {
-        // what each stream that was tried ran into, not only that none played
-        let reasons = [playback.session.error ?? "no stream played"] + playback.session.attempts
-        let reason = reasons.joined(separator: "; ")
-        if reason.contains("status(403)"), renewedVideoId != videoId {
-            renewStreams(videoId, reason: reason)
-        } else {
-            manager.playbackFailed(videoId, reason: reason)
-        }
-    }
-
-    /// Refused streams (403) can come with the visitor ID of the response: once per video, a new
-    /// response with a new one, from where it was, before falling back to 2D.
-    private func renewStreams(_ videoId: String, reason: String) {
-        Log.player.info("spatial: \(videoId) streams refused, fetching them anew: \(reason)")
-        renewedVideoId = videoId
-        resumeAfterReload()
-        unload()
-        player.isLoading = Date()
-        let manager = manager
-        Task {
-            await manager.renewStreams(videoId)
-            guard player.video?.youtubeId == videoId, manager.plays3D(videoId) else { return }
-            player.isLoading = nil
-            cueVideo()
         }
     }
 
@@ -285,6 +257,10 @@ final class SpatialPlayerBackend: PlayerBackend {
             }
             withAnimation { player.unstarted = false }
             player.handleAutoStart(nil)
+            if let video = player.video, let duration = playback.duration, duration > 0 {
+                VideoService.updateDurationAndChapters(video, duration: duration)
+            }
+            player.handleChapterRefresh()
         }
         if player.isPlaying {
             play()
@@ -319,6 +295,58 @@ final class SpatialPlayerBackend: PlayerBackend {
         let seconds = playback.position
         player.updateElapsedTime(seconds, videoId: videoId)
         StatsService.shared.handleVideoTimeUpdate(videoId: videoId, time: seconds, isPause: true)
+    }
+}
+
+// MARK: - Interruptions and failures
+
+extension SpatialPlayerBackend {
+    private func observeInterruptions() {
+        interruptionTask = Task { [weak self] in
+            for await interruption in PlayerAudioSession.interruptions {
+                guard let self, !Task.isCancelled else { return }
+                Log.player.info("spatial: interruption \(String(describing: interruption))")
+                switch interruption {
+                case .began:
+                    resumesAfterInterruption = player.isPlaying
+                    PlayerAudioSession.noteDeactivatedBySystem()
+                    player.pause()
+                case .endedShouldResume:
+                    if resumesAfterInterruption { player.play() }
+                    resumesAfterInterruption = false
+                case .ended:
+                    resumesAfterInterruption = false
+                }
+            }
+        }
+    }
+
+    private func handleFailure(of playback: SpatialPlayback, videoId: String) {
+        // what each stream that was tried ran into, not only that none played
+        let reasons = [playback.session.error ?? "no stream played"] + playback.session.attempts
+        let reason = reasons.joined(separator: "; ")
+        if reason.contains("status(403)"), renewedVideoId != videoId {
+            renewStreams(videoId, reason: reason)
+        } else {
+            manager.playbackFailed(videoId, reason: reason)
+        }
+    }
+
+    /// Refused streams (403) can come with the visitor ID of the response: once per video, a new
+    /// response with a new one, from where it was, before falling back to 2D.
+    private func renewStreams(_ videoId: String, reason: String) {
+        Log.player.info("spatial: \(videoId) streams refused, fetching them anew: \(reason)")
+        renewedVideoId = videoId
+        resumeAfterReload()
+        unload()
+        player.isLoading = Date()
+        let manager = manager
+        Task {
+            await manager.renewStreams(videoId)
+            guard player.video?.youtubeId == videoId, manager.plays3D(videoId) else { return }
+            player.isLoading = nil
+            cueVideo()
+        }
     }
 }
 

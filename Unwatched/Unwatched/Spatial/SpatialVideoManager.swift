@@ -147,7 +147,7 @@ final class SpatialVideoManager {
         defer { probes[videoId] = nil }
         do {
             let data = try await fetchResponse(videoId)
-            let found = try SpatialAvailability(response: data, videoID: videoId)
+            let found = try await Task.detached { try SpatialAvailability(response: data, videoID: videoId) }.value
             if found != .none {
                 Log.player.info("spatial: \(videoId) is 3D (\(String(describing: found)))")
                 keep(data, for: videoId)

@@ -275,7 +275,7 @@ final class AVPlayerViewModel: PlayerBackend {
             for await interruption in PlayerAudioSession.interruptions {
                 guard !Task.isCancelled else { return }
                 await MainActor.run {
-                    let isCurrent = PlayerSwitchManager.shared.nativeIsCurrent
+                    let isCurrent = PlayerSwitchManager.shared.nativeIsCurrent && !player.plays3D
                     Log.player.info(
                         "[AVPlayerView] interruption \(String(describing: interruption)), current: \(isCurrent)"
                     )
