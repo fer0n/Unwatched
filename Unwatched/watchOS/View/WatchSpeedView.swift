@@ -7,7 +7,6 @@ import SwiftData
 import SwiftUI
 import UnwatchedShared
 
-/// The page to the right of the player: speed, its channel and tag overrides, and what ends an item.
 struct WatchSpeedView: View {
     @Environment(WatchAudioPlayer.self) private var player
     @Environment(WatchNavigator.self) private var navigator
@@ -22,18 +21,34 @@ struct WatchSpeedView: View {
     var body: some View {
         // Not a `List`: it has no row spacing on watchOS, so its rows' gaps couldn't be made even.
         ScrollView {
-            VStack(spacing: Self.rowSpacing) {
-                speedRow
+            VStack(spacing: Self.sectionSpacing) {
+                card { nextRow }
 
-                channelRow
-
-                if let speedLockTagName {
-                    tagRow(speedLockTagName)
+                card {
+                    speedRow
+                    channelRow
+                    if let speedLockTagName {
+                        tagRow(speedLockTagName)
+                    }
                 }
 
-                actionRow
+                VStack(spacing: Self.cardSpacing) {
+                    if controlsPhone {
+                        card { trimSilenceRow }
+                    }
+                    card { continuousPlayRow }
+                }
             }
         }
+    }
+
+    private func card<Content: View>(@ViewBuilder content: () -> Content) -> some View {
+        VStack(spacing: Self.rowSpacing, content: content)
+            .padding(Self.cardInset)
+            .background(
+                WatchTile.fill(isOn: false),
+                in: .rect(cornerRadius: WatchTile.radius + Self.cardInset)
+            )
     }
 
     // MARK: - Speed
@@ -61,7 +76,9 @@ struct WatchSpeedView: View {
             stepButton("plus", faster: true)
                 .disabled(currentSpeed >= (speeds.last ?? 1))
         }
-        .watchTile()
+        .font(.body)
+        .padding(.horizontal, Self.tilePadding)
+        .frame(height: WatchTile.height)
     }
 
     private func stepButton(_ symbol: String, faster: Bool) -> some View {
@@ -69,7 +86,6 @@ struct WatchSpeedView: View {
             step(faster: faster)
         } label: {
             Image(systemName: symbol)
-                .font(.body)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .contentShape(.rect)
         }
@@ -107,21 +123,15 @@ struct WatchSpeedView: View {
             : player.video?.subscription != nil
     }
 
-    /// Disabled rather than dropped: a row that comes and goes rebuilds the list under the thumb.
     private var channelRow: some View {
         let isOn = hasCustomSpeed
-        return Button {
+        return row(
+            isOn ? Const.channelSpeedLockFillSF : Const.channelSpeedLockSF,
+            title: Text("watchCustomSpeed"),
+            isOn: isOn
+        ) {
             setCustomSpeed(!isOn)
-        } label: {
-            HStack(spacing: 8) {
-                Image(systemName: isOn ? Const.channelSpeedLockFillSF : Const.channelSpeedLockSF)
-                Text("watchCustomSpeed")
-                Spacer(minLength: 0)
-            }
-            .padding(.horizontal, Self.tilePadding)
-            .watchTile(isOn: isOn)
         }
-        .buttonStyle(.plain)
         .disabled(!canSetCustomSpeed)
     }
 
@@ -139,28 +149,15 @@ struct WatchSpeedView: View {
             : player.video.flatMap(Tag.playbackSpeedTag(for:)) != nil
     }
 
-    /// Only there when a tag could decide, which changes with the item rather than under the thumb. Disabled
-    /// while the channel's own speed is locked: that one wins.
     private func tagRow(_ tagName: String) -> some View {
         let isOn = hasTagSpeed
-        return Button {
+        return row(
+            isOn ? Const.tagSpeedLockFillSF : Const.tagSpeedLockSF,
+            title: Text(verbatim: "\(String(localized: "watchTagSpeed")): \(tagName)"),
+            isOn: isOn
+        ) {
             setTagSpeed(!isOn)
-        } label: {
-            HStack(spacing: 8) {
-                Image(systemName: isOn ? Const.tagSpeedLockFillSF : Const.tagSpeedLockSF)
-                VStack(alignment: .leading, spacing: 0) {
-                    Text("watchTagSpeed")
-                    Text(verbatim: tagName)
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                }
-                Spacer(minLength: 0)
-            }
-            .padding(.horizontal, Self.tilePadding)
-            .watchTile(isOn: isOn)
         }
-        .buttonStyle(.plain)
         .disabled(hasCustomSpeed)
     }
 
@@ -180,48 +177,48 @@ struct WatchSpeedView: View {
         }
     }
 
-    // MARK: - Actions
+    // MARK: - Playback
 
-    private var actionRow: some View {
-        HStack(spacing: 4) {
-            // Trimming silence needs the phone's player; continuous play works either side.
-            if controlsPhone {
-                tile(
-                    Const.podcastSF,
-                    label: "watchTrimSilence",
-                    isOn: client.remote?.trimSilence == true
-                ) {
-                    Task { await client.send(.setTrimSilence(client.remote?.trimSilence != true)) }
-                }
-                .disabled(client.remote?.canTrimSilence != true)
-            }
+    private var nextRow: some View {
+        row(Const.nextVideoSF, title: Text("watchNext"), action: playNext)
+    }
 
-            tile(
-                Const.continuousPlaySF,
-                label: "watchContinuousPlay",
-                isOn: isContinuousPlayOn
-            ) {
-                setContinuousPlay(!isContinuousPlayOn)
-            }
+    private var trimSilenceRow: some View {
+        let isOn = client.remote?.trimSilence == true
+        return row(Const.podcastSF, title: Text("watchTrimSilence"), isOn: isOn) {
+            Task { await client.send(.setTrimSilence(!isOn)) }
+        }
+        .disabled(client.remote?.canTrimSilence != true)
+    }
 
-            tile(Const.nextVideoSF, label: "watchNext", isOn: false) {
-                playNext()
-            }
+    private var continuousPlayRow: some View {
+        row(Const.continuousPlaySF, title: Text("watchContinuousPlay"), isOn: isContinuousPlayOn) {
+            setContinuousPlay(!isContinuousPlayOn)
         }
     }
 
-    private func tile(
+    private func row(
         _ symbol: String,
-        label: LocalizedStringKey,
-        isOn: Bool,
+        title: Text,
+        isOn: Bool? = nil,
         action: @escaping () -> Void
     ) -> some View {
         Button(action: action) {
-            Image(systemName: symbol)
-                .watchTile(isOn: isOn)
+            HStack(spacing: 6) {
+                Image(systemName: symbol)
+                    .frame(width: Self.symbolWidth)
+                    .accessibilityHidden(true)
+                title
+                    .minimumScaleFactor(0.6)
+                    .lineLimit(1)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, Self.tilePadding)
+            .watchTile(isOn: isOn == true)
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(Text(label))
+        .accessibilityAddTraits(isOn == nil ? [] : .isToggle)
+        .accessibilityAddTraits(isOn == true ? .isSelected : [])
     }
 
     private var isContinuousPlayOn: Bool {
@@ -243,10 +240,14 @@ struct WatchSpeedView: View {
             return
         }
         guard let next = player.nextInQueue(in: modelContext) else { return }
+        navigator.open(.player)
         player.play(next)
-        navigator.tab = .player
     }
 
-    private static let tilePadding: CGFloat = 12
+    private static let tilePadding: CGFloat = 10
+    private static let cardInset: CGFloat = 4
+    private static let symbolWidth: CGFloat = 24
+    private static let sectionSpacing: CGFloat = 12
+    private static let cardSpacing: CGFloat = 2
     private static let rowSpacing: CGFloat = 4
 }

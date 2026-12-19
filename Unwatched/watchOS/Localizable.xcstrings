@@ -147,7 +147,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fortlaufende Wiedergabe"
+            "value" : "Dauerwiedergabe"
           }
         },
         "en" : {
@@ -159,7 +159,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reproducción continua"
+            "value" : "Repr. continua"
           }
         },
         "fr" : {
@@ -567,31 +567,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Weiter"
+            "value" : "Nächstes abspielen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Next"
+            "value" : "Play Next"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Siguiente"
+            "value" : "Poner siguiente"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Suivant"
+            "value" : "Lire le suivant"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Następny"
+            "value" : "Odtwórz następny"
           }
         }
       }
