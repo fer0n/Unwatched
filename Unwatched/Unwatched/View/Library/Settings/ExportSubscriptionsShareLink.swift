@@ -20,8 +20,8 @@ struct ExportSubscriptionsShareLink<Content: View>: View {
     let content: () -> Content
 
     @State var isExporting = false
-    @State var showEmptyAlert = false
     #if os(iOS) || os(visionOS)
+    @State var showEmptyAlert = false
     @State var shareURL: IdentifiableURL?
     #endif
 
@@ -47,10 +47,10 @@ struct ExportSubscriptionsShareLink<Content: View>: View {
             #endif
         }
         .disabled(isExporting)
+        #if os(iOS) || os(visionOS)
         .alert("noSubscriptionsToExport", isPresented: $showEmptyAlert) {
             Button("ok", role: .cancel) {}
         }
-        #if os(iOS) || os(visionOS)
         .sheet(item: $shareURL) { identifiable in
             ActivityView(url: identifiable.url)
                 .ignoresSafeArea()
@@ -63,7 +63,10 @@ struct ExportSubscriptionsShareLink<Content: View>: View {
             await MainActor.run { isExporting = true }
             let urls = (try? await SubscriptionService.getAllFeedUrls(kind)) ?? []
             guard !urls.isEmpty else {
-                await MainActor.run { isExporting = false; showEmptyAlert = true }
+                await MainActor.run {
+                    isExporting = false
+                    presentNoSubscriptions()
+                }
                 return
             }
             let fileName = kind.fileName
@@ -75,6 +78,19 @@ struct ExportSubscriptionsShareLink<Content: View>: View {
             }
             await MainActor.run { isExporting = false }
         }
+    }
+
+    // a SwiftUI alert in Commands makes links and Handoff open another window
+    @MainActor
+    func presentNoSubscriptions() {
+        #if os(iOS) || os(visionOS)
+        showEmptyAlert = true
+        #elseif os(macOS)
+        let alert = NSAlert()
+        alert.messageText = String(localized: "noSubscriptionsToExport")
+        alert.addButton(withTitle: String(localized: "ok"))
+        alert.runModal()
+        #endif
     }
 
     @MainActor

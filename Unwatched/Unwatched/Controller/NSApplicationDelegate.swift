@@ -13,7 +13,6 @@ import UserNotifications
 class AppDelegate: NSObject,
                    NSApplicationDelegate,
                    ObservableObject,
-                   NSWindowDelegate,
                    UNUserNotificationCenterDelegate {
     weak var mainWindow: NSWindow?
     private var isFlushingForTermination = false
@@ -66,7 +65,7 @@ class AppDelegate: NSObject,
     func applicationDidFinishLaunching(_ notification: Notification) {
         Log.info("applicationDidFinishLaunching")
         Signal.setup()
-        setupWindowDelegate()
+        observeMainWindow()
         guard DataProvider.shared.openFailure == nil else { return }
 
         restoreWindowFrame()
@@ -85,24 +84,31 @@ class AppDelegate: NSObject,
         ChapterAutomation.isAutomationNotification(notification) ? .banner : []
     }
 
+    // SwiftUI must stay the window's delegate, or links and Handoff open another window
     @MainActor
-    func setupWindowDelegate() {
-        if mainWindow == nil {
-            mainWindow = NSApp.keyWindow ?? NSApp.windows.first
-            mainWindow?.delegate = self
-        }
+    func observeMainWindow() {
+        let groupWindow = NSApp.windows.first { $0.identifier?.rawValue.hasPrefix("SwiftUI.WindowGroup<") == true }
+        guard mainWindow == nil, let window = groupWindow ?? NSApp.keyWindow ?? NSApp.windows.first else { return }
+        mainWindow = window
+        let center = NotificationCenter.default
+        center.addObserver(self, selector: #selector(windowWillClose),
+                           name: NSWindow.willCloseNotification, object: window)
+        center.addObserver(self, selector: #selector(windowWillEnterFullScreen),
+                           name: NSWindow.willEnterFullScreenNotification, object: window)
+        center.addObserver(self, selector: #selector(windowWillExitFullScreen),
+                           name: NSWindow.willExitFullScreenNotification, object: window)
     }
 
     @MainActor
     func handleAppear() {
         Log.info("handleAppear")
-        setupWindowDelegate()
+        observeMainWindow()
     }
 
-    func windowShouldClose(_ sender: NSWindow) -> Bool {
-        Log.info("windowShouldClose")
+    @MainActor @objc
+    private func windowWillClose(_ notification: Notification) {
+        Log.info("windowWillClose")
         NSApplication.shared.terminate(self)
-        return true
     }
 
     @MainActor
@@ -130,22 +136,14 @@ class AppDelegate: NSObject,
         }
     }
 
-    // A pinned fullscreen toolbar is its own window over the top 52pt, on top of SidebarPage's header
-    func window(
-        _ window: NSWindow,
-        willUseFullScreenPresentationOptions proposedOptions: NSApplication.PresentationOptions = []
-    ) -> NSApplication.PresentationOptions {
-        proposedOptions.union([.autoHideToolbar, .autoHideMenuBar])
-    }
-
-    @MainActor
-    func windowWillEnterFullScreen(_ notification: Notification) {
+    @MainActor @objc
+    private func windowWillEnterFullScreen(_ notification: Notification) {
         Log.info("windowWillEnterFullScreen")
         handleEnterFullscreen()
     }
 
-    @MainActor
-    func windowWillExitFullScreen(_ notification: Notification) {
+    @MainActor @objc
+    private func windowWillExitFullScreen(_ notification: Notification) {
         Log.info("windowWillExitFullScreen")
         NavigationManager.shared.toggleSidebar(show: true)
         NavigationManager.shared.isMacosFullscreen = false

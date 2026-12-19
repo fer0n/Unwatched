@@ -67,6 +67,8 @@ struct UnwatchedApp: App {
             // without this, every incoming unwatched:// link opens a second window,
             // which then fights over the shared web view and app delegate state
             .handlesExternalEvents(preferring: ["*"], allowing: ["*"])
+            // a pinned fullscreen toolbar covers SidebarPage's header
+            .windowToolbarFullScreenVisibility(.onHover)
             .frame(
                 minWidth: isPipWindow ? 300 : nil,
                 idealWidth: isPipWindow ? 400 : 1000,
