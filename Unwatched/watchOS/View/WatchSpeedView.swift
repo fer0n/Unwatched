@@ -13,6 +13,7 @@ struct WatchSpeedView: View {
     @Environment(\.modelContext) private var modelContext
     @State private var client = WatchQueueClient.shared
     @AppStorage(Const.continuousPlay) private var continuousPlay = false
+    @State private var tapped = false
 
     private var controlsPhone: Bool {
         navigator.controlsPhone
@@ -40,6 +41,7 @@ struct WatchSpeedView: View {
                 }
             }
         }
+        .sensoryFeedback(.impact, trigger: tapped)
     }
 
     private func card<Content: View>(@ViewBuilder content: () -> Content) -> some View {
@@ -83,6 +85,7 @@ struct WatchSpeedView: View {
 
     private func stepButton(_ symbol: String, faster: Bool) -> some View {
         Button {
+            tapped.toggle()
             step(faster: faster)
         } label: {
             Image(systemName: symbol)
@@ -203,7 +206,10 @@ struct WatchSpeedView: View {
         isOn: Bool? = nil,
         action: @escaping () -> Void
     ) -> some View {
-        Button(action: action) {
+        Button {
+            tapped.toggle()
+            action()
+        } label: {
             HStack(spacing: 6) {
                 Image(systemName: symbol)
                     .frame(width: Self.symbolWidth)

@@ -36,7 +36,7 @@ struct WatchQueueRow: View {
                 .overlay {
                     ArtworkFill(urls: [artworkUrl], isSquare: isSquare, maxPixelSize: Self.side * 3)
                 }
-                .frame(width: Self.side, height: Self.side)
+                .frame(width: Self.side, height: isSquare ? Self.side : Self.side / Const.defaultVideoAspectRatio)
                 .clipShape(.rect(cornerRadius: 5))
 
             VStack(alignment: .leading, spacing: 2) {

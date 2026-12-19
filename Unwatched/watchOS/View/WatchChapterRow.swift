@@ -13,6 +13,8 @@ struct WatchChapterRow: View {
     let perform: (WatchPlayerAction) -> Void
     let showChapters: () -> Void
 
+    @State private var tapped = false
+
     var body: some View {
         HStack(spacing: 2) {
             if display.hasChapters {
@@ -24,6 +26,7 @@ struct WatchChapterRow: View {
             }
         }
         .buttonStyle(.plain)
+        .sensoryFeedback(.impact, trigger: tapped)
     }
 
     private var title: String {
@@ -57,6 +60,7 @@ struct WatchChapterRow: View {
 
     private func stepButton(isNext: Bool) -> some View {
         Button {
+            tapped.toggle()
             perform(isNext ? .nextChapter : .previousChapter)
         } label: {
             Image(systemName: isNext ? Const.nextChapterSF : Const.previousChapterSF)
@@ -66,6 +70,7 @@ struct WatchChapterRow: View {
                     if isNext && !isLuminanceReduced {
                         remainingText
                             .fixedSize()
+                            .offset(y: 2)
                     }
                 }
                 .contentShape(.rect.inset(by: -5))

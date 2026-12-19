@@ -11,6 +11,7 @@ struct WatchChapterList: View {
     @Environment(WatchAudioPlayer.self) private var player
     @Environment(WatchNavigator.self) private var navigator
     @State private var client = WatchQueueClient.shared
+    @State private var tapped = false
 
     private var chapters: [WatchRemoteChapter] {
         navigator.controlsPhone
@@ -37,6 +38,7 @@ struct WatchChapterList: View {
                 }
             }
         }
+        .sensoryFeedback(.impact, trigger: tapped)
     }
 
     private func current(at date: Date) -> Double? {
@@ -45,6 +47,7 @@ struct WatchChapterList: View {
     }
 
     private func toggle(_ chapter: WatchRemoteChapter) {
+        tapped.toggle()
         if navigator.controlsPhone {
             Task { await client.send(.setChapterActive(startTime: chapter.startTime, isActive: !chapter.isActive)) }
         } else if let local = player.chapters.first(where: { $0.startTime == chapter.startTime }) {
@@ -58,6 +61,7 @@ struct WatchChapterList: View {
             toggle(chapter)
             return
         }
+        tapped.toggle()
         if navigator.controlsPhone {
             Task { await client.send(.setChapter(startTime: chapter.startTime)) }
         } else {
