@@ -67,13 +67,13 @@ public struct ChapterService {
                     link = urlAndRest.1
                 }
 
-                let (category, categoryTitle) = splitCategory(from: title)
+                let promotion = splitLabelledCategory(from: title)
 
                 if let time = timeToSeconds(timeString) {
                     let chapter = SendableChapter(
-                        title: category == .chapter ? title : categoryTitle,
+                        title: promotion == nil ? title : promotion?.title,
                         startTime: time,
-                        category: category == .chapter ? nil : category,
+                        category: promotion?.category,
                         link: link
                     )
                     chapters.append(chapter)

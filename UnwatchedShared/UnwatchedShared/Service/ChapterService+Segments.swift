@@ -99,6 +99,24 @@ public extension ChapterService {
         return (.chapter, rest)
     }
 
+    static func splitLabelledCategory(from title: String) -> (category: ChapterCategory, title: String?)? {
+        let separator = labelSeparator(in: title)
+        let label = title[..<(separator?.lowerBound ?? title.endIndex)]
+        guard !label.contains("."),
+              let category = segmentCategories[normalizedCategory(String(label))],
+              category != .chapter,
+              separator != nil || category.hasPriority else {
+            return nil
+        }
+        let rest = separator.map { trimSeparators(String(title[$0.upperBound...])) } ?? ""
+        return (category, rest.isEmpty ? nil : rest)
+    }
+
+    private static func labelSeparator(in title: String) -> Range<String.Index>? {
+        let candidates = [":", "|", " - ", " – ", " — "].compactMap { title.range(of: $0) }
+        return candidates.min { $0.lowerBound < $1.lowerBound }
+    }
+
     private static func trimSeparators(_ text: String) -> String {
         text.trimmingCharacters(in: CharacterSet(charactersIn: " \t:|-–—»>·•,")
             .union(.whitespacesAndNewlines))
@@ -112,36 +130,34 @@ public extension ChapterService {
 
     /// SponsorBlock's category names, plus the words a description or a language model tends to
     /// use for them instead.
-    private static var segmentCategories: [String: ChapterCategory] {
-        [
-            "sponsor": .sponsor,
-            "sponsored": .sponsor,
-            "sponsorship": .sponsor,
-            "ad": .sponsor,
-            "ads": .sponsor,
-            "advert": .sponsor,
-            "advertisement": .sponsor,
-            "selfpromo": .selfpromo,
-            "selfpromotion": .selfpromo,
-            "unpaidselfpromotion": .selfpromo,
-            "promo": .selfpromo,
-            "promotion": .selfpromo,
-            "interaction": .interaction,
-            "subscriptionreminder": .interaction,
-            "reminder": .interaction,
-            "intro": .intro,
-            "intermission": .intro,
-            "outro": .outro,
-            "endcards": .outro,
-            "credits": .outro,
-            "preview": .preview,
-            "recap": .preview,
-            "filler": .filler,
-            "tangent": .filler,
-            "musicofftopic": .musicOfftopic,
-            "offtopic": .musicOfftopic,
-            "nonmusic": .musicOfftopic,
-            "chapter": .chapter
-        ]
-    }
+    private static let segmentCategories: [String: ChapterCategory] = [
+        "sponsor": .sponsor,
+        "sponsored": .sponsor,
+        "sponsorship": .sponsor,
+        "ad": .sponsor,
+        "ads": .sponsor,
+        "advert": .sponsor,
+        "advertisement": .sponsor,
+        "selfpromo": .selfpromo,
+        "selfpromotion": .selfpromo,
+        "unpaidselfpromotion": .selfpromo,
+        "promo": .selfpromo,
+        "promotion": .selfpromo,
+        "interaction": .interaction,
+        "subscriptionreminder": .interaction,
+        "reminder": .interaction,
+        "intro": .intro,
+        "intermission": .intro,
+        "outro": .outro,
+        "endcards": .outro,
+        "credits": .outro,
+        "preview": .preview,
+        "recap": .preview,
+        "filler": .filler,
+        "tangent": .filler,
+        "musicofftopic": .musicOfftopic,
+        "offtopic": .musicOfftopic,
+        "nonmusic": .musicOfftopic,
+        "chapter": .chapter
+    ]
 }

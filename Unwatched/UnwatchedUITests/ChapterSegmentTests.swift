@@ -57,6 +57,46 @@ final class ChapterSegmentTests: XCTestCase {
         }
     }
 
+    func testDescriptionChaptersKeepTitlesThatOnlyStartWithACategoryWord() {
+        let description = """
+        0:00 Intro
+        1:00 Intro to machine learning
+        2:00 Ad Astra review
+        3:00 Promotion to manager
+        4:00 Outro
+        """
+        let chapters = ChapterService.extractChapters(from: description, videoDuration: 300)
+        XCTAssertEqual(chapters.map(\.title), [
+            "Intro", "Intro to machine learning", "Ad Astra review", "Promotion to manager", "Outro"
+        ])
+        XCTAssertTrue(chapters.allSatisfy { $0.category == nil })
+    }
+
+    func testDescriptionChaptersReadALabelledPromotion() {
+        let description = """
+        0:00 Welcome
+        1:00 Sponsor: Squarespace
+        2:00 sponsor
+        3:00 Self-Promo - Merch
+        """
+        let chapters = ChapterService.extractChapters(from: description, videoDuration: 240)
+        XCTAssertEqual(chapters.map(\.title), ["Welcome", "Squarespace", nil, "Merch"])
+        XCTAssertEqual(chapters.map(\.category), [nil, .sponsor, .sponsor, .selfpromo])
+    }
+
+    func testAnyCategoryNeedsALabel() {
+        let description = """
+        0:00 Intro: welcome back
+        1:00 outro
+        2:00 Filler | a tangent
+        3:00 A.D. – the year 1000
+        4:00 Chapter: one
+        """
+        let chapters = ChapterService.extractChapters(from: description, videoDuration: 300)
+        XCTAssertEqual(chapters.map(\.title), ["welcome back", "outro", "a tangent", "A.D. – the year 1000", "Chapter: one"])
+        XCTAssertEqual(chapters.map(\.category), [.intro, nil, .filler, nil, nil])
+    }
+
     func testParsesSeveralLinesAndSeparators() {
         let text = """
         Here are the segments I found:
