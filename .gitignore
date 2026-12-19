@@ -13,6 +13,7 @@ cloudflare-worker/.wrangler/
 # Other
 
 .build/
+.swiftpm/
 Unwatched.xcodeproj/project.xcworkspace/xcshareddata
 Unwatched.xcodeproj/project.xcworkspace/contents.xcworkspacedata
 .DS_Store
