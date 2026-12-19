@@ -110,7 +110,7 @@ struct WatchNotificationHandlerViewModifier: ViewModifier {
     func handleWatchInUnwatched(_ notification: NotificationCenter.Publisher.Output) {
         Log.sync.info("handleWatchInUnwatched")
         if let userInfo = notification.userInfo, let youtubeUrl = userInfo["youtubeUrl"] as? URL {
-            addAndPlay(youtubeUrl, source: "shortcut")
+            addAndPlay(youtubeUrl, source: userInfo["source"] as? String ?? "shortcut")
         }
     }
 

@@ -35,6 +35,7 @@ struct SetupView: View {
             .myTint()
             .environment(sheetPos)
             .watchNotificationHandler()
+            .playbackHandoff()
             .priorityKeyCommands()
             .environment(navManager)
             #if os(macOS)

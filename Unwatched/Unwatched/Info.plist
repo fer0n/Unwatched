@@ -47,6 +47,7 @@
 	<array>
 		<string>AddVideoIntent</string>
 		<string>INPlayMediaIntent</string>
+		<string>com.pentlandFirth.Unwatched.playback</string>
 	</array>
 	<key>UIApplicationSceneManifest</key>
 	<dict>

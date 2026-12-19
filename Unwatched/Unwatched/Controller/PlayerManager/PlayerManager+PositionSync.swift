@@ -37,6 +37,7 @@ extension PlayerManager {
 
     @MainActor
     func handleLocalSeek(_ target: Double) {
+        PlaybackHandoff.shared.update(self, time: target)
         if isPlaying {
             noteLocalInteraction()
         } else {
