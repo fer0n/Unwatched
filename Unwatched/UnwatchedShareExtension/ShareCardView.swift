@@ -107,17 +107,17 @@ struct ShareCardView: View {
     /// becomes the section's title instead, since `Menu` has no footer of its own.
     private var shareActionSettingsButton: some View {
         Menu {
+            if !model.tags.isEmpty {
+                tagMenu
+            }
             Section("shareExtensionRememberInfo") {
+                // a `Picker` wouldn't report re-picking the current one, which still performs it
                 ForEach(ShareExtensionActionSetting.allCases, id: \.self) { setting in
-                    Button {
-                        onSetAutoAction(setting)
-                    } label: {
-                        HStack {
-                            Text(setting.title)
-                            if ShareExtensionSettings.action == setting {
-                                Image(systemName: "checkmark")
-                            }
-                        }
+                    Toggle(isOn: Binding(
+                        get: { model.rememberedAction == setting },
+                        set: { _ in onSetAutoAction(setting) }
+                    )) {
+                        Text(setting.title)
                     }
                 }
             }
@@ -129,6 +129,27 @@ struct ShareCardView: View {
         .shareSheetGlassEffect(in: .circle)
         .accessibilityLabel("moreOptions")
         .disabled(model.loadingAction != nil)
+    }
+
+    /// Stays open so several tags can be ticked.
+    private var tagMenu: some View {
+        Menu {
+            ForEach(model.tags) { tag in
+                Toggle(tag.name, systemImage: tag.symbol, isOn: Binding(
+                    get: { model.selectedTagIds.contains(tag.id) },
+                    set: { isOn in
+                        if isOn {
+                            model.selectedTagIds.insert(tag.id)
+                        } else {
+                            model.selectedTagIds.remove(tag.id)
+                        }
+                    }
+                ))
+            }
+        } label: {
+            Label("tags", systemImage: model.selectedTagIds.isEmpty ? "tag" : "tag.fill")
+        }
+        .menuActionDismissBehavior(.disabled)
     }
 
     /// Shown once we know the shared item isn't something we can act on: the video-shaped skeleton

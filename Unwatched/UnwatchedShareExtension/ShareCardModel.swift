@@ -4,7 +4,15 @@
 //
 
 import Foundation
+import SwiftData
 import UnwatchedShared
+
+/// A tag the shared video can be added to, read once so the menu doesn't need the store.
+struct ShareTagOption: Identifiable, Hashable {
+    let id: PersistentIdentifier
+    let name: String
+    let symbol: String
+}
 
 @Observable
 final class ShareCardModel {
@@ -44,4 +52,14 @@ final class ShareCardModel {
     var channelPreview: SendableSubscription?
     var isSubscribed = false
     var isTogglingSubscription = false
+    var tags: [ShareTagOption] = []
+    var selectedTagIds: Set<PersistentIdentifier> = []
+    var rememberedAction = ShareExtensionSettings.action
+
+    @MainActor
+    func loadTags() {
+        let fetch = FetchDescriptor<Tag>(predicate: Tag.includeMode, sortBy: [SortDescriptor(\.order)])
+        let tags = (try? DataProvider.mainContext.fetch(fetch)) ?? []
+        self.tags = tags.map { ShareTagOption(id: $0.persistentModelID, name: $0.name, symbol: $0.displaySymbol) }
+    }
 }

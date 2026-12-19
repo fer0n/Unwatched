@@ -18,7 +18,8 @@ public actor ShareAddActor {
         _ urls: [URL],
         in placement: VideoPlacementArea,
         at index: Int,
-        markAsNew: Bool
+        markAsNew: Bool,
+        tagIds: Set<PersistentIdentifier> = []
     ) async throws {
         var videoIds = [(videoId: String, startAt: Double?)]()
         var playlistIds = [String]()
@@ -36,10 +37,14 @@ public actor ShareAddActor {
         }
 
         if !videoIds.isEmpty {
-            try await addForeignVideos(videoIds: videoIds, in: placement, at: index, markAsNew: markAsNew)
+            let videos = try await addForeignVideos(
+                videoIds: videoIds, in: placement, at: index, markAsNew: markAsNew
+            )
+            addTags(tagIds, to: videos)
         }
         for playlistId in playlistIds {
-            try await addForeignPlaylist(playlistId: playlistId, in: placement, at: index)
+            let videos = try await addForeignPlaylist(playlistId: playlistId, in: placement, at: index)
+            addTags(tagIds, to: videos)
         }
 
         try modelContext.save()
@@ -48,22 +53,52 @@ public actor ShareAddActor {
         }
     }
 
+    /// Tags without placing: the app places the video after the play deep link.
+    public func tagVideo(
+        _ youtubeId: String,
+        preview: SendableVideo?,
+        tagIds: Set<PersistentIdentifier>
+    ) async throws {
+        guard !tagIds.isEmpty else { return }
+        guard let video = try await existingOrNewVideo(youtubeId, preview: preview) else {
+            throw VideoError.noVideoFound
+        }
+        addTags(tagIds, to: [video])
+        try modelContext.save()
+    }
+
+    private func addTags(_ tagIds: Set<PersistentIdentifier>, to videos: [Video]) {
+        guard !tagIds.isEmpty, !videos.isEmpty else { return }
+        let tags = tagIds.compactMap { modelContext.model(for: $0) as? Tag }
+        for tag in tags {
+            for video in videos {
+                tag.setContains(video, true)
+            }
+        }
+    }
+
+    private func existingOrNewVideo(_ youtubeId: String, preview: SendableVideo? = nil) async throws -> Video? {
+        if let video = videoAlreadyExists(youtubeId) {
+            return video
+        }
+        let preview = preview.flatMap { $0.youtubeId == youtubeId && !$0.title.isEmpty ? $0 : nil }
+        guard let (created, feedTitle) = try await createVideo(
+            youtubeId: preview == nil ? youtubeId : nil,
+            sendableVideo: preview
+        ) else { return nil }
+        try addSubscriptionsForForeignVideos(created, feedTitle: feedTitle)
+        return created
+    }
+
     private func addForeignVideos(
         videoIds: [(String, Double?)],
         in placement: VideoPlacementArea,
         at index: Int,
         markAsNew: Bool
-    ) async throws {
+    ) async throws -> [Video] {
         var videos = [Video]()
         for (youtubeId, startAt) in videoIds {
-            var video = videoAlreadyExists(youtubeId)
-            if video == nil {
-                if let (created, feedTitle) = try await createVideo(youtubeId: youtubeId) {
-                    try addSubscriptionsForForeignVideos(created, feedTitle: feedTitle)
-                    video = created
-                }
-            }
-            guard let video else {
+            guard let video = try await existingOrNewVideo(youtubeId) else {
                 Log.data.warning("ShareAddActor: video couldn't be created for youtubeId: \(youtubeId)")
                 continue
             }
@@ -76,13 +111,14 @@ public actor ShareAddActor {
             videos.append(video)
         }
         addVideosTo(videos, placement: placement, index: index)
+        return videos
     }
 
     private func addForeignPlaylist(
         playlistId: String,
         in placement: VideoPlacementArea,
         at index: Int
-    ) async throws {
+    ) async throws -> [Video] {
         var videos = [Video]()
         let playlistVideos = try await YoutubeDataAPI.getYtVideoInfoFromPlaylist(playlistId)
         for sendableVideo in playlistVideos {
@@ -99,6 +135,7 @@ public actor ShareAddActor {
             video.isNew = true
         }
         addVideosTo(videos, placement: placement, index: index)
+        return videos
     }
 
     private func createVideo(

@@ -10,6 +10,7 @@
 import UIKit
 import SwiftUI
 import UniformTypeIdentifiers
+import SwiftData
 import UnwatchedShared
 
 private let logger = Log(category: "ShareExtension")
@@ -67,6 +68,7 @@ class ShareViewController: UIViewController {
                 return
             }
             model.state = .choosing(.video)
+            model.loadTags()
             if let youtubeId = YoutubeUrlParser.getYoutubeId(from: url) {
                 model.videoPreview = SendableVideo(youtubeId: youtubeId, title: "", url: url)
                 Task { await loadPreview(youtubeId: youtubeId) }
@@ -149,6 +151,7 @@ class ShareViewController: UIViewController {
         ShareExtensionSettings.hasAskedToRemember = true
         if alwaysUse {
             ShareExtensionSettings.action = action.settingCase
+            model.rememberedAction = action.settingCase
         }
         model.pendingRememberPrompt = nil
         performAction(action)
@@ -159,6 +162,7 @@ class ShareViewController: UIViewController {
     private func setAutoAction(_ setting: ShareExtensionActionSetting) {
         ShareExtensionSettings.action = setting
         ShareExtensionSettings.hasAskedToRemember = true
+        model.rememberedAction = setting
         switch setting {
         case .askEveryTime: break
         case .play: performAction(.play)
@@ -175,14 +179,15 @@ class ShareViewController: UIViewController {
     private func performAction(_ action: ShareAction, showsConfirmation: Bool = false) {
         guard let url = sharedURL else { return }
         signalTask = Task { await ShareExtensionSignal.logAdd(action) }
+        let tagIds = model.selectedTagIds
         if action == .play {
-            openInApp(url)
+            playInApp(url, tagIds: tagIds)
             return
         }
         model.loadingAction = action
         Task { @MainActor in
             do {
-                let message = try await perform(action, url: url)
+                let message = try await perform(action, url: url, tagIds: tagIds)
                 if showsConfirmation {
                     model.loadingAction = nil
                     model.state = .done(message)
@@ -194,6 +199,24 @@ class ShareViewController: UIViewController {
                 model.loadingAction = nil
                 model.state = .error(String(localized: "Something went wrong"))
             }
+        }
+    }
+
+    /// The play deep link carries no tags, so they're applied before handing off.
+    private func playInApp(_ url: URL, tagIds: Set<PersistentIdentifier>) {
+        guard !tagIds.isEmpty, let youtubeId = YoutubeUrlParser.getYoutubeId(from: url) else {
+            openInApp(url)
+            return
+        }
+        model.loadingAction = .play
+        Task { @MainActor in
+            do {
+                let actor = ShareAddActor(modelContainer: DataProvider.shared.container)
+                try await actor.tagVideo(youtubeId, preview: model.videoPreview, tagIds: tagIds)
+            } catch {
+                logger.error("tagging before play failed: \(error.localizedDescription)")
+            }
+            openInApp(url)
         }
     }
 
@@ -248,19 +271,19 @@ class ShareViewController: UIViewController {
         try? await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000))
     }
 
-    private func perform(_ action: ShareAction, url: URL) async throws -> String {
+    private func perform(_ action: ShareAction, url: URL, tagIds: Set<PersistentIdentifier>) async throws -> String {
         let actor = ShareAddActor(modelContainer: DataProvider.shared.container)
         switch action {
         case .play:
             preconditionFailure("play is handled directly in handle(_:) and never reaches perform")
         case .queueNext:
-            try await actor.addForeignUrls([url], in: .queue, at: 1, markAsNew: false)
+            try await actor.addForeignUrls([url], in: .queue, at: 1, markAsNew: false, tagIds: tagIds)
             return String(localized: "Playing Next")
         case .queueLast:
-            try await actor.addForeignUrls([url], in: .queue, at: -1, markAsNew: false)
+            try await actor.addForeignUrls([url], in: .queue, at: -1, markAsNew: false, tagIds: tagIds)
             return String(localized: "Playing Last")
         case .addToInbox:
-            try await actor.addForeignUrls([url], in: .inbox, at: 0, markAsNew: false)
+            try await actor.addForeignUrls([url], in: .inbox, at: 0, markAsNew: false, tagIds: tagIds)
             return String(localized: "Added to Inbox")
         }
     }
