@@ -141,6 +141,9 @@ struct WatchNotificationHandlerViewModifier: ViewModifier {
         Task {
             do {
                 if let video = try await VideoService.importFirst(url, in: .queue, at: 0) {
+                    if let start = UrlService.getStartTimeFromUrl(AppLink.resolving(url)) {
+                        video.elapsedSeconds = start
+                    }
                     player.playVideo(video)
                     navManager.handlePlay()
                 }
