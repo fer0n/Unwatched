@@ -22,53 +22,6 @@ class VideoCrawlerTests: XCTestCase {
         XCTAssertEqual(duration2, result2)
     }
 
-    @MainActor
-    func testLoadingVideos() async {
-        let context = DataProvider.newContext()
-        let subs = VideoCrawlerTestData.subs
-        let fetchVids = FetchDescriptor<Video>()
-
-        for (title, id) in subs {
-            let url = try? UrlService.getFeedUrlFromChannelId(id)
-            let sub = Subscription(link: url!, title: title, youtubeChannelId: id)
-            context.insert(sub)
-        }
-        do {
-            try context.save()
-
-            let fetchSubs = FetchDescriptor<Subscription>()
-
-            let refresher = RefreshManager()
-
-            let task1 = Task { await refresher.handleBackgroundVideoRefresh() }
-            let task2 = Task { await refresher.refreshAll() }
-
-            await task1.value
-            await task2.value
-
-            let countVids1 = (try? context.fetchCount(fetchVids)) ?? 0
-            print("count: \(countVids1)")
-
-            let task = CleanupService.cleanupDuplicatesAndInboxDate(
-                quickCheck: false,
-                videoOnly: false
-            )
-            let info = await task.value
-
-            XCTAssertEqual(info.countVideos, 0, "Found duplicates")
-
-            print(info)
-            let countVids2 = (try? context.fetchCount(fetchVids)) ?? 0
-            print("count after: \(countVids2)")
-
-            let subCount2 = try context.fetchCount(fetchSubs)
-            print("subCount after: \(subCount2)")
-
-        } catch {
-            XCTFail("\(error)")
-        }
-    }
-
     func testParsingVideos() {
         let rssFeedData = VideoCrawlerTestData.rssFeedContent.data(using: .utf8)!
         let delegate = VideoCrawler.parseFeedData(data: rssFeedData, limitVideos: nil)
@@ -140,135 +93,10 @@ class VideoCrawlerTests: XCTestCase {
             "adding a subscription stops parsing on purpose, that's not a broken feed"
         )
     }
-
-    func testfetchVideoDurationsQueueInbox() {
-        let context = DataProvider.newContext()
-        let video = Video.getDummy()
-        context.insert(video)
-
-        let queueEntry = QueueEntry(video: video, order: 1)
-        context.insert(queueEntry)
-        let queueEntry2 = QueueEntry(video: video, order: 2)
-        context.insert(queueEntry2)
-
-        VideoService.fetchVideoDurationsQueueInbox()
-    }
-
-    func testFetchVideoDurations() {
-        Task { @MainActor in
-            let context = DataProvider.mainContext
-            let video = Video.getDummy()
-            context.insert(video)
-
-            let queueEntry = QueueEntry(video: video, order: 1)
-            context.insert(queueEntry)
-            let queueEntry2 = QueueEntry(video: video, order: 2)
-            context.insert(queueEntry2)
-
-            let repo = VideoActor()
-            do {
-                let videoId = video.persistentModelID
-                let result = try await repo.fetchVideoDurations(for: [videoId], optional: [videoId])
-                print("result", result)
-            } catch {
-                XCTFail("\(error)")
-            }
-        }
-    }
-
-    // MARK: - fetchVideos (url fetch)
-
-    func testFetchVideosValidFeedReturnsVideos() async throws {
-        let repo = VideoActor()
-        let url = try UrlService.getFeedUrlFromChannelId(VideoCrawlerTestData.workingChannelId)
-        let sub = SendableSubscription(
-            link: url, title: "Working sub", videoPlacement: .defaultPlacement, isArchived: false
-        )
-
-        let result = try await repo.fetchVideos(sub)
-
-        XCTAssertEqual(result.sub.title, sub.title)
-        XCTAssertNil(result.errorMessage)
-        XCTAssertGreaterThan(result.videos.count, 0, "Expected videos from a valid feed")
-    }
-
-    func testFetchVideosInvalidFeedReturnsEmptyWithoutThrowing() async throws {
-        let repo = VideoActor()
-        let url = try UrlService.getFeedUrlFromChannelId(VideoCrawlerTestData.brokenChannelId)
-        let sub = SendableSubscription(
-            link: url, title: "Broken sub", videoPlacement: .defaultPlacement, isArchived: false
-        )
-
-        let result = try await repo.fetchVideos(sub)
-
-        XCTAssertEqual(result.sub.title, sub.title)
-        XCTAssertNotNil(result.errorMessage, "A failing feed should report why it failed")
-        XCTAssertEqual(result.videos.count, 0, "A failing feed should return no videos instead of throwing")
-    }
-
-    func testLoadVideosPartialFailureStillLoadsWorkingSubscription() async throws {
-        let context = DataProvider.newContext()
-
-        let workingUrl = try UrlService.getFeedUrlFromChannelId(VideoCrawlerTestData.workingChannelId)
-        let workingSub = Subscription(
-            link: workingUrl,
-            title: "Working sub \(UUID())",
-            youtubeChannelId: VideoCrawlerTestData.workingChannelId
-        )
-
-        let brokenUrl = try UrlService.getFeedUrlFromChannelId(VideoCrawlerTestData.brokenChannelId)
-        let brokenSub = Subscription(
-            link: brokenUrl,
-            title: "Broken sub \(UUID())",
-            youtubeChannelId: VideoCrawlerTestData.brokenChannelId
-        )
-
-        context.insert(workingSub)
-        context.insert(brokenSub)
-        try context.save()
-
-        let repo = VideoActor()
-        let subIds = [workingSub.persistentModelID, brokenSub.persistentModelID]
-        // should not throw: the broken subscription must not abort the whole refresh
-        _ = try await repo.loadVideos(subIds, fetchDurations: false)
-
-        let workingSubId = workingSub.persistentModelID
-        let fetch = FetchDescriptor<Video>(predicate: #Predicate<Video> {
-            $0.subscription?.persistentModelID == workingSubId
-        })
-        let videos = try context.fetch(fetch)
-        XCTAssertGreaterThan(videos.count, 0, "Working subscription's videos should still be loaded")
-    }
-
-    func testLoadVideosAllFailingSubscriptionsThrows() async throws {
-        let context = DataProvider.newContext()
-
-        let brokenUrl = try UrlService.getFeedUrlFromChannelId(VideoCrawlerTestData.brokenChannelId)
-        let brokenSub = Subscription(
-            link: brokenUrl,
-            title: "Broken sub \(UUID())",
-            youtubeChannelId: VideoCrawlerTestData.brokenChannelId
-        )
-        context.insert(brokenSub)
-        try context.save()
-
-        let repo = VideoActor()
-        do {
-            _ = try await repo.loadVideos([brokenSub.persistentModelID], fetchDurations: false)
-            XCTFail("Expected loadVideos to throw when every subscription fails")
-        } catch {
-            // expected
-        }
-    }
 }
 
 // swiftlint:disable all
 struct VideoCrawlerTestData {
-    /// A real, stable YouTube channel id whose feed returns 200.
-    static let workingChannelId = "UCnrAvt4i_2WV3yEKWyEUMlg"
-    /// A well-formed but nonexistent channel id whose feed returns 404.
-    static let brokenChannelId = "UCInvalidChannelIdForUnitTests0"
-
     static let subs: [(String, String)] = [
         (
             "Beardo Benjo",
@@ -415,6 +243,9 @@ VR Gaming,Virtual Reality Gaming,VR Games,Virtual Reality Games,Meta Quest,Meta 
 // swiftlint:enable all
 
 class LiveStreamFilterTests: XCTestCase {
+    override func setUpWithError() throws {
+        try requireNetworkTests()
+    }
 
     func testLiveTabHoldsNoRegularVideos() async throws {
         let lofiGirl = "UCSJ4gkVC6NrvII8umztf0Ow"

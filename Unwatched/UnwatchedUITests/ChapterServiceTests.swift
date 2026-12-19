@@ -617,7 +617,8 @@ final class ChapterServiceTests: XCTestCase {
         XCTAssertEqual(newChapters[8].isActive, false)
     }
 
-    func testSponsorBlock() async {
+    func testSponsorBlock() async throws {
+        try requireNetworkTests()
         let modelContext = DataProvider.newContext()
 
         let video = ChapterServiceTestData.getSponsoredVideo()
@@ -641,24 +642,6 @@ final class ChapterServiceTests: XCTestCase {
             XCTAssertGreaterThan(chapters?.count ?? 0, 0)
         } catch {
             XCTFail("error: \(error)")
-        }
-    }
-
-    func testSponsorBlockChapters() async {
-        let modelContext = DataProvider.newContext()
-        let video = ChapterServiceTestData.getSponsoredVideo()
-        modelContext.insert(video)
-        try? modelContext.save()
-
-        do {
-            let chapters = try await ChapterService.mergeOrGenerateChapters(
-                youtubeId: "Fbphhg9ArXw", // video.youtubeId,
-                videoId: video.persistentModelID,
-                videoChapters: []
-            )
-            print("chapters with duration: \(String(describing: chapters))")
-        } catch {
-            print("error: \(error)")
         }
     }
 

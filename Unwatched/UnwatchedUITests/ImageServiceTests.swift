@@ -5,25 +5,50 @@
 
 import Foundation
 import XCTest
+import UIKit
 import UnwatchedShared
 
 class ImageServiceTests: XCTestCase {
 
-    func testIsYtShortPerformanceShort() {
-        let url = URL(staticString: "https://i3.ytimg.com/vi/jxmXQcYY1Sw/hqdefault.jpg")
-
-        guard let data = try? Data(contentsOf: url) else {
-            XCTFail("Failed to load image data for testing")
-            return
+    private func thumbnail(content: CGRect, frame: CGRect? = nil) throws -> Data {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        let size = CGSize(width: 480, height: 360)
+        let image = UIGraphicsImageRenderer(size: size, format: format).image { context in
+            UIColor.black.setFill()
+            context.fill(CGRect(origin: .zero, size: size))
+            if let frame {
+                UIColor.gray.setFill()
+                context.fill(CGRect(x: 0, y: 45, width: 480, height: 270))
+                UIColor.black.setFill()
+                context.fill(frame)
+            }
+            UIColor.orange.setFill()
+            context.fill(content)
         }
-
-        measure {
-            let isShort = ImageService.isYtShort(data)
-            XCTAssertEqual(isShort, true)
-        }
+        return try XCTUnwrap(image.jpegData(compressionQuality: 0.9))
     }
 
-    func testThumbnails() {
+    func testLetterboxedThumbnailIsNotAShort() throws {
+        let data = try thumbnail(content: CGRect(x: 0, y: 45, width: 480, height: 270))
+        XCTAssertEqual(ImageService.isYtShort(data), false)
+    }
+
+    func testThumbnailWithoutBarsIsAShort() throws {
+        let data = try thumbnail(content: CGRect(x: 0, y: 0, width: 480, height: 360))
+        XCTAssertEqual(ImageService.isYtShort(data), true)
+    }
+
+    func testPortraitContentInABlackFrameIsAShort() throws {
+        let data = try thumbnail(
+            content: CGRect(x: 160, y: 45, width: 160, height: 270),
+            frame: CGRect(x: 140, y: 45, width: 200, height: 270)
+        )
+        XCTAssertEqual(ImageService.isYtShort(data), true)
+    }
+
+    func testThumbnails() throws {
+        try requireNetworkTests()
         let testData: [(String, Bool)] = [
             // basically impossible to detect
             ("https://i4.ytimg.com/vi/skdL0ePqErk/hqdefault.jpg", true),
@@ -62,19 +87,5 @@ class ImageServiceTests: XCTestCase {
         }
 
         return ImageService.isYtShort(data)
-    }
-
-    func testIsYtShortPerformanceRegular() {
-        let url = URL(staticString: "https://i2.ytimg.com/vi/9pVd8_bjl1o/hqdefault.jpg")
-
-        guard let data = try? Data(contentsOf: url) else {
-            XCTFail("Failed to load image data for testing")
-            return
-        }
-
-        measure {
-            let isShort = ImageService.isYtShort(data)
-            XCTAssertEqual(isShort, false)
-        }
     }
 }

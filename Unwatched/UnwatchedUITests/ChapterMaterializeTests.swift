@@ -38,6 +38,19 @@ final class ChapterMaterializeTests: XCTestCase {
         youtubeId = "chapterTest-\(UUID().uuidString.prefix(8))"
     }
 
+    private func setPremium(_ enabled: Bool) {
+        let store = CloudKeyValueStore.shared
+        let previous = store.object(forKey: Const.unwatchedPremiumAcknowledged)
+        store.set(enabled, forKey: Const.unwatchedPremiumAcknowledged)
+        addTeardownBlock {
+            if let previous {
+                store.set(previous, forKey: Const.unwatchedPremiumAcknowledged)
+            } else {
+                store.removeObject(forKey: Const.unwatchedPremiumAcknowledged)
+            }
+        }
+    }
+
     override func tearDown() {
         let context = DataProvider.newContext()
         let id = youtubeId
@@ -167,6 +180,7 @@ final class ChapterMaterializeTests: XCTestCase {
     /// the tap registered and nothing on screen changed.
     @MainActor
     func testDisablingThenReenablingAChapterOfASubscribedVideo() throws {
+        setPremium(true)
         let context = DataProvider.newContext()
         let video = try makeVideo(in: context)
         let subscription = Subscription(
@@ -198,6 +212,7 @@ final class ChapterMaterializeTests: XCTestCase {
     /// The other half: a chapter the auto-skip list alone turned off comes back without a row.
     @MainActor
     func testEnablingAnAutoSkippedChapterNeedsNoRow() throws {
+        setPremium(true)
         let context = DataProvider.newContext()
         let video = try makeVideo(in: context)
         let subscription = Subscription(
@@ -220,6 +235,27 @@ final class ChapterMaterializeTests: XCTestCase {
         for row in video.allChapterRows { context.delete(row) }
         context.delete(subscription)
         try? context.save()
+    }
+
+    @MainActor
+    func testWithoutPremiumTheChannelsListIsNeitherAppliedNorChanged() throws {
+        setPremium(false)
+        let context = DataProvider.newContext()
+        let video = try makeVideo(in: context)
+        let subscription = Subscription(
+            link: URL(string: "https://www.youtube.com/feeds/videos.xml?channel_id=\(youtubeId)"),
+            title: "\(youtubeId)-sub",
+            autoSkipChapterTitles: ["second"]
+        )
+        context.insert(subscription)
+        video.subscription = subscription
+        try context.save()
+
+        XCTAssertTrue(video.sortedChapterData.allSatisfy(\.isActive))
+
+        let third = try XCTUnwrap(video.sortedChapterData.first { $0.startTime == 152 })
+        ChapterService.setChapterActive(false, third, of: video)
+        XCTAssertEqual(subscription.autoSkipChapterTitles, ["second"])
     }
 }
 

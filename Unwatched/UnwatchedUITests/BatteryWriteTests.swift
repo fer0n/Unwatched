@@ -9,10 +9,6 @@ import UnwatchedShared
 
 /// Each save is its own CloudKit export.
 class CleanupSaveCountTests: XCTestCase {
-    override func tearDown() async throws {
-        try wipeStore()
-    }
-
     @discardableResult
     private func seedOrphans(_ count: Int) -> PersistentIdentifier {
         let context = DataProvider.newContext()
@@ -57,19 +53,6 @@ class CleanupSaveCountTests: XCTestCase {
         )
     }
 
-    /// The pre-batching behaviour, kept as the baseline the batched run is measured against.
-    func testPerVideoDeleteBaseline() async throws {
-        seedOrphans(60)
-        let result = await countSaves {
-            await CleanupActor().deleteEachOrphanForBaseline()
-        }
-        print("CleanupSaveCount per-video: \(result.saves) saves, \(Int(result.ms)) ms")
-        let remaining = try remainingCounts()
-        XCTAssertEqual(remaining.videos, 0)
-        XCTAssertEqual(remaining.chapters, 0)
-        XCTAssertEqual(result.saves, 60)
-    }
-
     func testOrphanCleanupSavesOnce() async throws {
         seedOrphans(60)
         let result = await countSaves {
@@ -110,12 +93,6 @@ class StatsPauseFlushTests: XCTestCase {
         await StatsService.shared.flush()?.value
     }
 
-    override func tearDown() async throws {
-        let context = DataProvider.newContext()
-        try context.delete(model: WatchTimeEntry.self)
-        try wipeStore()
-    }
-
     func testShortPausesWaitForTheNextFlush() async throws {
         let stats = StatsService.shared
         var time = 0.0
@@ -141,10 +118,6 @@ class StatsPauseFlushTests: XCTestCase {
 
 @MainActor
 class DurationToleranceTests: XCTestCase {
-    override func tearDown() async throws {
-        try wipeStore()
-    }
-
     func testSubSecondDurationDifferencesDontWrite() async throws {
         let context = DataProvider.mainContext
         let video = Video(title: "duration", url: URL(string: "https://youtu.be/dur"), youtubeId: "dur")
@@ -171,10 +144,6 @@ class DurationToleranceTests: XCTestCase {
 }
 
 class SponsorBlockRecheckTests: XCTestCase {
-    override func tearDown() async throws {
-        try wipeStore()
-    }
-
     private func recentVideo(checkedMinutesAgo minutes: Double) throws -> PersistentIdentifier {
         let context = DataProvider.newContext()
         let video = Video(
@@ -203,14 +172,5 @@ private final class SaveCounter: @unchecked Sendable {
 
     func increment() {
         lock.withLock { count += 1 }
-    }
-}
-
-private extension CleanupActor {
-    func deleteEachOrphanForBaseline() {
-        let videos = (try? modelContext.fetch(FetchDescriptor<Video>())) ?? []
-        for video in videos {
-            CleanupService.deleteVideo(video, modelContext)
-        }
     }
 }

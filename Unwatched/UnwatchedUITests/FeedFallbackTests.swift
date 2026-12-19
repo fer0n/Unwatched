@@ -204,9 +204,19 @@ class FeedFallbackTests: XCTestCase {
         XCTAssertEqual(catchUp.cutoff, preOutage)
         XCTAssertEqual(catchUp.deliveredIds, ["fbD"])
     }
+
+    func testChannelFeedHasNoPlaylistFallback() async throws {
+        let feedUrl = try UrlService.getFeedUrlFromChannelId("UCvceBgMIpKb4zK1ss-Sh90w")
+        let sub = try await SubscriptionActor.playlistFromInnerTube(feedUrl: feedUrl)
+        XCTAssertNil(sub)
+    }
 }
 
 class FeedFallbackNetworkTests: XCTestCase {
+    override func setUpWithError() throws {
+        try requireNetworkTests()
+    }
+
     func testLoadsDatedVideosFromARealChannel() async throws {
         let api = InnerTubeAPI()
         let channelId = "UCsBjURrPoezykLs9EqgamOA"
@@ -251,12 +261,6 @@ class FeedFallbackNetworkTests: XCTestCase {
     func testUnknownPlaylistYieldsNoSubscription() async throws {
         let feedUrl = try UrlService.getPlaylistFeedUrl("PLxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx")
         let sub = try? await SubscriptionActor.playlistFromInnerTube(feedUrl: feedUrl)
-        XCTAssertNil(sub)
-    }
-
-    func testChannelFeedHasNoPlaylistFallback() async throws {
-        let feedUrl = try UrlService.getFeedUrlFromChannelId("UCvceBgMIpKb4zK1ss-Sh90w")
-        let sub = try await SubscriptionActor.playlistFromInnerTube(feedUrl: feedUrl)
         XCTAssertNil(sub)
     }
 }
@@ -307,6 +311,10 @@ final class ExistingSubscriptionTests: XCTestCase {
 
 /// Real network: what the link row shows for links that can't be opened.
 final class SubscribeErrorMessageTests: XCTestCase {
+    override func setUpWithError() throws {
+        try requireNetworkTests()
+    }
+
     private func error(for link: String) async throws -> String? {
         let url = try XCTUnwrap(URL(string: link))
         return await SubscriptionActor().loadSubscriptionInfo(from: url).0.error

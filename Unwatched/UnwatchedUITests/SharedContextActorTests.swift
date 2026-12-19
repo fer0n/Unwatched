@@ -8,28 +8,12 @@ import SwiftData
 import SwiftUI
 import UnwatchedShared
 
-/// The whole suite shares one in-memory store and other files assert on absolute counts, so
-/// anything seeded here has to be gone again before the next test runs.
-func wipeStore() throws {
-    let context = DataProvider.newContext()
-    try context.delete(model: QueueEntry.self)
-    try context.delete(model: InboxEntry.self)
-    try context.delete(model: Chapter.self)
-    try context.delete(model: Video.self)
-    try context.delete(model: Subscription.self)
-    try context.save()
-}
-
 /// Concurrency regression cover for the `_InvalidFutureBackingData` crash family.
 ///
 /// Two cleanup passes that delete overlapping videos used to run in separate contexts, so one
 /// could delete a row the other was still holding; touching that model then trapped. They now
 /// share a serial executor and its context, which makes them mutually exclusive.
 class SharedContextActorTests: XCTestCase {
-    override func tearDown() async throws {
-        try wipeStore()
-    }
-
     private func seed(videoCount: Int) {
         let context = DataProvider.newContext()
         let sub = Subscription.getDummy()
@@ -107,8 +91,8 @@ class SharedContextActorTests: XCTestCase {
 ///
 /// Needs network and a YouTube API key.
 class RefreshUnderCleanupTests: XCTestCase {
-    override func tearDown() async throws {
-        try wipeStore()
+    override func setUpWithError() throws {
+        try requireNetworkTests()
     }
 
     func testRefreshSurvivesConcurrentCleanup() async throws {

@@ -51,10 +51,9 @@ import UnwatchedShared
     private static let retryDelay: Double = 0.5
     /// Rounds a page that has taken the click gets to load its stream, on top of the click attempts.
     private static let playWaits = 8
-    private static let stallPolls = 8
     private static let stallPollDelay: Double = 1
 
-    @ObservationIgnored private var didReloadStalledStart = false
+    @ObservationIgnored private var stalledStart = StalledStartWatch()
 
     /// Forgets what the page had; the next command set re-establishes it.
     @MainActor
@@ -72,7 +71,7 @@ import UnwatchedShared
         cancelStart()
         pauseTask?.cancel()
         appliedChaptersHash = nil
-        didReloadStalledStart = false
+        stalledStart = StalledStartWatch()
         // the page stays up while animating out and would play on under the episode
         if (player.backend as AnyObject) !== self {
             stop()
@@ -191,22 +190,23 @@ import UnwatchedShared
 
     @MainActor
     private func reloadIfStalled(_ webView: WKWebView) async {
-        var polls = 0
-        while polls < Self.stallPolls {
+        stalledStart.beginStart()
+        polling: while true {
             try? await Task.sleep(for: .seconds(Self.stallPollDelay))
-            guard await PlayerWebView.evaluateIsStalled(webView),
-                  !Task.isCancelled,
+            let isStalled = await PlayerWebView.evaluateIsStalled(webView)
+            guard !Task.isCancelled,
                   stillWants(true, on: webView),
                   (player.backend as AnyObject) === self else { return }
-            if !NetworkCost.isOffline {
-                polls += 1
+            switch stalledStart.poll(isStalled: isStalled, isOffline: NetworkCost.isOffline) {
+            case .wait: continue
+            case .started: return
+            case .giveUp:
+                Log.player.warning("PLAY: still no media after a reload")
+                return
+            case .reload:
+                break polling
             }
         }
-        guard !didReloadStalledStart else {
-            Log.player.warning("PLAY: still no media after a reload")
-            return
-        }
-        didReloadStalledStart = true
         Log.player.warning("PLAY: no media arrived, reloading the page")
         player.handleHotSwap()
         loadedVideoId = nil

@@ -10,7 +10,7 @@ import UnwatchedShared
 // swiftlint:disable all
 class ExportableTests: XCTestCase {
     func testLegacyBackup() async {
-        let data = (try? DataSpeedTests.loadFileData(for: "backup-legacy.json"))!
+        let data = (try? TestFixtures.loadFileData(for: "backup-legacy.json"))!
         await CleanupService.deleteEverything()
         UserDataService.importBackup(data)
         let context = DataProvider.newContext()
@@ -299,7 +299,7 @@ class ExportableTests: XCTestCase {
 
         defaults.set(30.0, forKey: Const.doubleTapSeekDuration)
         UserDataService.removeLocalSettings(defaults: defaults)
-        XCTAssertNil(defaults.object(forKey: Const.doubleTapSeekDuration))
+        XCTAssertNil(defaults.persistentDomain(forName: #function)?[Const.doubleTapSeekDuration])
     }
 
     func testSettingsBackup() {
