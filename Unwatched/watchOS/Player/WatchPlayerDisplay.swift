@@ -15,8 +15,8 @@ struct WatchPlayerDisplay {
     var channelTitle: String?
     var artworkUrls: [URL?] = []
     var isSquare = false
-    /// The two numbers that move on their own, as something the views drawing them can carry forward.
-    var timeline: WatchTimeline = .fixed(fraction: 0, remaining: nil)
+    var timeline: WatchTimeline = .fixed(elapsed: 0, duration: nil, remaining: nil)
+    var chapters: [WatchRemoteChapter] = []
     var hasChapters = false
     var hasNextChapter = false
     var errorMessage: String?
@@ -34,7 +34,8 @@ struct WatchPlayerDisplay {
         artworkUrls = [state.chapterImageUrl, state.thumbnailUrl]
         isSquare = state.isAudioOnly
         timeline = .phone(state)
-        hasChapters = state.hasChapters
+        chapters = state.chapters ?? []
+        hasChapters = state.hasChapters || !chapters.isEmpty
         hasNextChapter = state.hasNextChapter
         seek = WatchSeek(tagSeconds: state.seekSeconds)
     }
@@ -53,12 +54,11 @@ struct WatchPlayerDisplay {
         artworkUrls = [chapter?.imageUrl, video?.displayThumbnailUrl]
         isSquare = video?.isAudioOnly == true
         timeline = .fixed(
-            fraction: WatchTimeline.fraction(
-                of: isUpNext ? (video?.elapsedSeconds ?? 0) : player.currentTime,
-                in: isUpNext ? video?.duration : player.duration
-            ),
+            elapsed: isUpNext ? (video?.elapsedSeconds ?? 0) : player.currentTime,
+            duration: isUpNext ? video?.duration : player.duration,
             remaining: player.currentEndTime.map { max(0, $0 - player.currentTime) }
         )
+        chapters = player.remoteChapters
         hasChapters = player.video != nil && !player.chapters.isEmpty
         hasNextChapter = player.hasNextChapter
         // What is playing was resolved when it started; nothing is playing yet in the up-next
@@ -70,11 +70,11 @@ struct WatchPlayerDisplay {
 
 }
 
-/// Where the ring's fill and the time left come from: the phone's reading, which carries forward on
+/// Where the bar's fill and the time left come from: the phone's reading, which carries forward on
 /// its own, or a value the watch's own player already resolved.
 enum WatchTimeline {
     case phone(WatchRemoteState)
-    case fixed(fraction: Double, remaining: Double?)
+    case fixed(elapsed: Double, duration: Double?, remaining: Double?)
 
     /// Whether anything moves between the states the phone sends.
     var isMoving: Bool {
@@ -84,28 +84,33 @@ enum WatchTimeline {
         }
     }
 
-    func fraction(at date: Date) -> Double {
+    var duration: Double? {
         switch self {
-        case .phone(let state): Self.fraction(of: state.position(at: date), in: state.duration)
-        case .fixed(let fraction, _): fraction
+        case .phone(let state): state.duration
+        case .fixed(_, let duration, _): duration
         }
+    }
+
+    func elapsed(at date: Date) -> Double {
+        switch self {
+        case .phone(let state): state.position(at: date)
+        case .fixed(let elapsed, _, _): elapsed
+        }
+    }
+
+    func fraction(at date: Date) -> Double {
+        guard let duration, duration > 0 else { return 0 }
+        return min(1, max(0, elapsed(at: date) / duration))
     }
 
     func remaining(at date: Date) -> Double? {
         switch self {
         case .phone(let state): state.remaining(at: date)
-        case .fixed(_, let remaining): remaining
+        case .fixed(_, _, let remaining): remaining
         }
     }
 
-    static func fraction(of elapsed: Double, in duration: Double?) -> Double {
-        guard let duration, duration > 0 else { return 0 }
-        return min(1, max(0, elapsed / duration))
-    }
-
-    /// How long the fill takes to move one pixel along an arc that long; sooner than that it would
-    /// redraw the same ring.
-    func secondsPerPixel(ofArc pixels: Double) -> TimeInterval {
+    func secondsPerPixel(ofLength pixels: Double) -> TimeInterval {
         guard case .phone(let state) = self,
               let duration = state.duration,
               duration > 0, state.speed > 0, pixels > 0 else { return 1 }

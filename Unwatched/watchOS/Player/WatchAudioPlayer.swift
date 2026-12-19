@@ -30,7 +30,10 @@ final class WatchAudioPlayer {
     private(set) var duration: Double?
 
     /// Read once per item: `sortedChapterData` re-derives and re-sorts on every access.
-    private(set) var chapters: [SendableChapter] = []
+    private(set) var chapters: [SendableChapter] = [] {
+        didSet { remoteChapters = chapters.map(WatchRemoteChapter.init) }
+    }
+    private(set) var remoteChapters: [WatchRemoteChapter] = []
 
     /// How far the seek controls move in the current item. Resolved per item rather than per read:
     /// the tag lookup fetches, and the controls read this once a second while playing.

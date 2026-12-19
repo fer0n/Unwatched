@@ -15,7 +15,7 @@ struct WatchChapterList: View {
     private var chapters: [WatchRemoteChapter] {
         navigator.controlsPhone
             ? client.remote?.chapters ?? []
-            : player.chapters.map(WatchRemoteChapter.init)
+            : player.remoteChapters
     }
 
     var body: some View {

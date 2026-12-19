@@ -114,17 +114,20 @@ enum DebugSeed {
             hasPreviousChapter: true,
             hasNextChapter: true,
             chapterTitle: "The Prisoner's Dilemma, and why it matters",
-            chapterEndTime: 1800,
+            chapterEndTime: 780,
             continuousPlay: true,
             trimSilence: true,
             canTrimSilence: true,
-            chapters: [
-                WatchRemoteChapter(title: "Intro", startTime: 0, isActive: true),
-                WatchRemoteChapter(title: "The Prisoner's Dilemma, and why it matters", startTime: 120, isActive: true),
-                WatchRemoteChapter(title: "Sponsor", startTime: 300, isActive: false),
-                WatchRemoteChapter(title: "Tit for Tat", startTime: 360, isActive: true)
-            ]
+            chapters: fakeChapters
         )
+        if CommandLine.arguments.contains("no-chapters") {
+            state.title = "What Game Theory Reveals About Life, The Universe, and Everything"
+            state.chapterTitle = nil
+            state.chapterEndTime = nil
+            state.chapters = []
+            state.hasPreviousChapter = false
+            state.hasNextChapter = false
+        }
         WatchQueueClient.shared.debugSetRemote(state)
 
         // `fake-chapter-cycle`: a new chapter every 2 s, for watching the title change.
@@ -140,6 +143,15 @@ enum DebugSeed {
             }
         }
     }
+
+    private static let fakeChapters = [
+        WatchRemoteChapter(title: "Intro", startTime: 0, isActive: true),
+        WatchRemoteChapter(title: "The Prisoner's Dilemma, and why it matters", startTime: 120, isActive: true),
+        WatchRemoteChapter(title: "The Tournament", startTime: 780, isActive: true),
+        WatchRemoteChapter(title: "Sponsor", startTime: 1020, isActive: false),
+        WatchRemoteChapter(title: "Tit for Tat", startTime: 1140, isActive: true),
+        WatchRemoteChapter(title: "What it means", startTime: 1560, isActive: true)
+    ]
 
     /// Imports a snapshot of the shape the phone sends, without needing a phone. `seed-snapshot`.
     @MainActor

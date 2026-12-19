@@ -11,7 +11,6 @@ import UnwatchedShared
 struct WatchPlayerView: View {
     @Environment(WatchAudioPlayer.self) private var player
     @Environment(WatchNavigator.self) private var navigator
-    @Environment(\.isLuminanceReduced) private var isLuminanceReduced
     @Query(sort: \Tag.order) private var tags: [Tag]
     @AppStorage(Const.watchSelectedTagName) private var selectedTagName = ""
     @State private var volume = WatchVolume()
@@ -19,6 +18,8 @@ struct WatchPlayerView: View {
     @State private var upNext: Video?
     @State private var client = WatchQueueClient.shared
     @State private var showChapters = false
+    @State private var isExpanded = false
+    @Namespace private var namespace
 
     private var controlsPhone: Bool {
         navigator.controlsPhone
@@ -69,20 +70,23 @@ struct WatchPlayerView: View {
     }
 
     private func content(_ display: WatchPlayerDisplay) -> some View {
-        VStack(spacing: Self.gap) {
-            if let title = display.chapterTitle ?? display.title {
-                titleButton(title, hasChapters: display.hasChapters)
-                    // above the chapter edges, whose tap areas reach up into this line
-                    .zIndex(1)
+        VStack(spacing: 0) {
+            if isExpanded && display.title != nil {
+                expandedArtwork(display)
+            } else {
+                header(display)
+                    .layoutPriority(1)
+                gap
+                WatchChapterRow(display: display, perform: perform) {
+                    showChapters = true
+                }
+                gap
+                WatchProgressBar(timeline: display.timeline, chapters: display.chapters)
             }
-
-            // No spacers: the artwork is the only flexible thing here, so the leftover height
-            // is all its own.
-            artwork(display)
-
-            // Kept mounted even in Always On: removing it would shift the artwork.
+            gap
             bottom(display)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         // Into the bottom inset: the band is the paged `TabView`'s own inset for its page dots,
         // which a child cannot `ignoresSafeArea`. Short of the full inset to keep the dots clear.
         .padding(.bottom, -10)
@@ -97,100 +101,50 @@ struct WatchPlayerView: View {
         }
     }
 
-    /// Opens the chapters where there are any to show.
-    private func titleButton(_ title: String, hasChapters: Bool) -> some View {
-        Button {
-            showChapters = true
-        } label: {
-            Text(title)
-                .font(.system(size: 16, weight: .medium))
-                // in place of .fontWidth(.condensed), which watchOS ignores here
-                .tracking(-0.4)
-                .lineLimit(1)
-                .frame(maxWidth: .infinity)
-                // the whole line, not just the glyphs
-                .contentShape(.rect)
-                .transaction(value: title) { $0.animation = nil }
-        }
-        .buttonStyle(.plain)
-        // not `disabled`, which would grey the title out
-        .allowsHitTesting(hasChapters)
+    private var gap: some View {
+        Spacer(minLength: 3)
     }
 
-    private func artwork(_ display: WatchPlayerDisplay) -> some View {
-        HStack(spacing: Self.chapterGap) {
-            if display.hasChapters {
-                chapterEdge(display, isNext: false)
-            }
+    private func header(_ display: WatchPlayerDisplay) -> some View {
+        HStack(spacing: 7) {
+            artworkButton(display, cornerRadius: 6)
+                .frame(minHeight: 28, maxHeight: 36)
 
-            fittedArtwork(display)
-                .allowsHitTesting(false)
-
-            if display.hasChapters {
-                chapterEdge(display, isNext: true)
+            VStack(alignment: .leading, spacing: 0) {
+                if display.chapterTitle != nil {
+                    Text(display.title ?? "")
+                        .font(.system(size: 13, weight: .medium))
+                        .tracking(-0.3)
+                }
+                Text(display.channelTitle ?? "")
+                    .font(.system(size: display.chapterTitle != nil ? 11 : 13))
+                    .foregroundStyle(.secondary)
             }
+            .lineLimit(1)
         }
-        .ignoresSafeArea(.container, edges: .horizontal)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private func fittedArtwork(_ display: WatchPlayerDisplay) -> some View {
-        // `.fill` pushes the controls off screen for a square cover
-        let shape = RoundedRectangle(cornerRadius: 8)
-        return ArtworkFill(urls: display.artworkUrls, isSquare: display.isSquare)
-            .aspectRatio(display.isSquare ? 1 : Const.defaultVideoAspectRatio, contentMode: .fit)
-            .clipShape(shape)
-            .artworkBorder(shape)
+    private func expandedArtwork(_ display: WatchPlayerDisplay) -> some View {
+        artworkButton(display, cornerRadius: 10)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
-    private func chapterEdge(_ display: WatchPlayerDisplay, isNext: Bool) -> some View {
-        Button {
-            perform(isNext ? .nextChapter : .previousChapter)
+    private func artworkButton(_ display: WatchPlayerDisplay, cornerRadius: CGFloat) -> some View {
+        let shape = RoundedRectangle(cornerRadius: cornerRadius)
+        return Button {
+            withAnimation(.snappy) { isExpanded.toggle() }
         } label: {
-            VStack(spacing: Self.remainingGap) {
-                Image(systemName: isNext ? Const.nextChapterSF : Const.previousChapterSF)
-                    .font(.body)
-                    .fontWeight(.bold)
-                if isNext && !isLuminanceReduced {
-                    remainingText(display)
-                        .fixedSize()
-                }
-            }
-            // centers the chevron, not the stack, so both sides line up
-            .alignmentGuide(VerticalAlignment.center) { _ in Self.chevronHeight / 2 }
-            .offset(x: isNext ? Self.chevronBearing : -Self.chevronBearing)
-            .frame(width: Self.chapterColumn, alignment: isNext ? .trailing : .leading)
-            .frame(maxHeight: .infinity)
-            .contentShape(
-                .rect
-                    .inset(by: -Self.chapterTapOverhang)
-                    .offset(x: isNext ? -Self.chapterTapOverhang : Self.chapterTapOverhang)
-            )
+            ArtworkFill(urls: display.artworkUrls, isSquare: display.isSquare)
+                .aspectRatio(display.isSquare ? 1 : Const.defaultVideoAspectRatio, contentMode: .fit)
+                .clipShape(shape)
+                .artworkBorder(shape)
+                .contentShape(shape)
+                .matchedGeometryEffect(id: "artwork", in: namespace)
         }
         .buttonStyle(.plain)
-        .opacity(isNext && !display.hasNextChapter ? 0.5 : 1)
-        .disabled(isNext && !display.hasNextChapter)
-    }
-
-    /// What is left of the chapter, under the step that leaves it.
-    private func remainingText(_ display: WatchPlayerDisplay) -> some View {
-        CarriedTime(
-            timeline: display.timeline,
-            step: { display.timeline.secondsUntilRemainingChanges(at: $0) },
-            content: { date in
-                if let remaining = display.timeline.remaining(at: date) {
-                    Text(Duration.seconds(remaining).formatted(
-                        .units(allowed: [.hours, .minutes, .seconds], width: .narrow, maximumUnitCount: 1)
-                            .locale(Locale(identifier: "en_US_POSIX"))
-                    ))
-                    .font(.system(size: 9).monospacedDigit())
-                    .fontWidth(.condensed)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                    .allowsHitTesting(false)
-                }
-            }
-        )
+        .allowsHitTesting(display.title != nil)
+        .accessibilityLabel(Text(isExpanded ? "watchCollapseArtwork" : "watchExpandArtwork"))
     }
 
     @ViewBuilder
@@ -225,15 +179,6 @@ struct WatchPlayerView: View {
             player.goToNextChapter()
         }
     }
-
-    private static let gap: CGFloat = 5
-    private static let chapterColumn: CGFloat = 18
-    private static let chapterGap: CGFloat = 6
-    private static let chevronBearing: CGFloat = 0.5
-    /// Reaches 44 pt in from the screen edge.
-    private static let chapterTapOverhang: CGFloat = (44 - chapterColumn) / 2
-    private static let chevronHeight: CGFloat = 21
-    private static let remainingGap: CGFloat = -1
 }
 
 /// Reads the queue's first entry for the player to offer before anything is playing. A view of its
