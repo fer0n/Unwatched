@@ -248,12 +248,10 @@ struct PlayerControls: View {
 extension PlayerControls {
     var subscriptionRow: some View {
         HStack(alignment: .center, spacing: 0) {
-            Group {
+            ZStack {
                 if let video = player.video {
                     let source = VideoOrigin(video)
                     VideoSourceTitle(video: video, source: source)
-                } else {
-                    Spacer()
                 }
             }
             .font(.headline)
