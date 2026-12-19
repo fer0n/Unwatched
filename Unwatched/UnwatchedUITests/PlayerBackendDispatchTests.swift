@@ -343,6 +343,16 @@ final class PlayerBackendDispatchTests: PlayerManagerTestCase {
         XCTAssertEqual(spy.withoutRateChanges.first, .stop)
     }
 
+    func testHotSwapKeepsPlayingWithAnEarlierSwapStillPending() {
+        player.video = makeVideo()
+        player.isPlaying = true
+        player.videoSource = .hotSwap
+
+        player.handleHotSwap()
+
+        XCTAssertTrue(player.previousIsPlaying)
+    }
+
     // MARK: - Custom chapter order
 
     /// Timeline A(0-60) B(60-120) C(120-180), dragged into A, C, B.

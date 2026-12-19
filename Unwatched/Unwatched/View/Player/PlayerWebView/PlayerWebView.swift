@@ -174,6 +174,14 @@ struct PlayerWebView: PlatformViewRepresentable {
         await evaluateBool(view, "(() => { const v = document.querySelector('video'); return !v || v.paused; })()")
     }
 
+    @MainActor
+    static func evaluateIsStalled(_ view: WKWebView) async -> Bool {
+        await evaluateBool(
+            view,
+            "(() => { const v = document.querySelector('video'); return !!v && !v.paused && v.readyState === 0; })()"
+        )
+    }
+
     /// Whether the page's player is sitting at its poster, which is where a play click has something to hit.
     @MainActor
     static func evaluateIsUnstartedMode(_ view: WKWebView) async -> Bool {

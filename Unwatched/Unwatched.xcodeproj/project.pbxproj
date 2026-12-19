@@ -998,6 +998,7 @@
 		9AA2B3734D54D737ED21A1B0 /* YouTubePremiumConfirmation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 894C52BAFD53F5EE623DCB50 /* YouTubePremiumConfirmation.swift */; };
 		9BA66AA46231D5F9E0F34EB1 /* SeekButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3151EAB19A67AA784903E44 /* SeekButton.swift */; };
 		9CC6C0F36FE5E202772412EC /* WebPlayerBackend.swift in Sources */ = {isa = PBXBuildFile; fileRef = EFCCDA9D5303A1477280830C /* WebPlayerBackend.swift */; };
+		5A7E19D0C4B24F11A0000002 /* WebPlayerBackend+Wake.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A7E19D0C4B24F11A0000001 /* WebPlayerBackend+Wake.swift */; };
 		9DCBA3B9E4FF97132608AE81 /* SubscriptionChapterGenerationSetting.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45461A77E446885F6ED6EB29 /* SubscriptionChapterGenerationSetting.swift */; };
 		9DE044574C4E97B9FEA99AB0 /* SubscriptionTintSetting.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F12011198AA27C57ECE651E /* SubscriptionTintSetting.swift */; };
 		9E2F64986744CC376B49E517 /* YearReviewShare.swift in Sources */ = {isa = PBXBuildFile; fileRef = 66F9CC9217CDD08A44B30538 /* YearReviewShare.swift */; };
@@ -1012,6 +1013,7 @@
 		A23100000000000000000002 /* PlayerView+Swipe.swift in Sources */ = {isa = PBXBuildFile; fileRef = A23100000000000000000001 /* PlayerView+Swipe.swift */; };
 		A23100000000000000000003 /* PlayerView+Swipe.swift in Sources */ = {isa = PBXBuildFile; fileRef = A23100000000000000000001 /* PlayerView+Swipe.swift */; };
 		A336612A6F1CCC0CC92B8036 /* WebPlayerBackend.swift in Sources */ = {isa = PBXBuildFile; fileRef = EFCCDA9D5303A1477280830C /* WebPlayerBackend.swift */; };
+		5A7E19D0C4B24F11A0000003 /* WebPlayerBackend+Wake.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A7E19D0C4B24F11A0000001 /* WebPlayerBackend+Wake.swift */; };
 		A39CB76924386CB25FBAA3A9 /* YearReviewStreak.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4999C7184CA7D9EC2410E26A /* YearReviewStreak.swift */; };
 		A3F02DC82000FBAB29C7F3EF /* ChapterAutomation+BackgroundTask.swift in Sources */ = {isa = PBXBuildFile; fileRef = D13AF38C51A813AF7F83C14F /* ChapterAutomation+BackgroundTask.swift */; };
 		A5D0C0DE0000000000000002 /* UnwatchedSpatial in Frameworks */ = {isa = PBXBuildFile; platformFilters = (xros, ); productRef = A5D0C0DE0000000000000003 /* UnwatchedSpatial */; };
@@ -2004,6 +2006,7 @@
 		E4989576097A7A55509DB7E5 /* LiveStreamSetting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveStreamSetting.swift; sourceTree = "<group>"; };
 		E7FF2D549D5945F281ABE152 /* PodcastEpisodeListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PodcastEpisodeListView.swift; sourceTree = "<group>"; };
 		EFCCDA9D5303A1477280830C /* WebPlayerBackend.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebPlayerBackend.swift; sourceTree = "<group>"; };
+		5A7E19D0C4B24F11A0000001 /* WebPlayerBackend+Wake.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WebPlayerBackend+Wake.swift"; sourceTree = "<group>"; };
 		F33DFA11BACC0000000000A2 /* FeedFallbackTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedFallbackTests.swift; sourceTree = "<group>"; };
 		F33DFA11BACC0000000000B3 /* VideoActor+FeedFallback.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "VideoActor+FeedFallback.swift"; sourceTree = "<group>"; };
 		F33DFA11BACC0000000000C3 /* VideoActor+WatchLater.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "VideoActor+WatchLater.swift"; sourceTree = "<group>"; };
@@ -2853,6 +2856,7 @@
 			children = (
 				88BE6C302B723B9900456777 /* PlayerWebView.swift */,
 				EFCCDA9D5303A1477280830C /* WebPlayerBackend.swift */,
+				5A7E19D0C4B24F11A0000001 /* WebPlayerBackend+Wake.swift */,
 				C4A7C0DE0000000000000004 /* CaptionReport.swift */,
 				88BE6C2E2B72089000456777 /* PlayerWebView+Scripts.swift */,
 				88CD36FF2E203FB200E7B21C /* PlayerWebView+Initscript.swift */,
@@ -3858,6 +3862,7 @@
 				88AA01032F000001000000A3 /* PlayerActionsRow.swift in Sources */,
 				889AF92A2C50ECEE001CEDE6 /* PlayerWebView.swift in Sources */,
 				A336612A6F1CCC0CC92B8036 /* WebPlayerBackend.swift in Sources */,
+				5A7E19D0C4B24F11A0000003 /* WebPlayerBackend+Wake.swift in Sources */,
 				C4A7C0DE0000000000000006 /* CaptionReport.swift in Sources */,
 				889AF92B2C50ECEE001CEDE6 /* NextVideoButton.swift in Sources */,
 				889931DE2D732642009096AB /* ClipboardService.swift in Sources */,
@@ -4668,6 +4673,7 @@
 				888E1E002B7000DA00608F99 /* BookmarkedVideosView.swift in Sources */,
 				88BE6C312B723B9900456777 /* PlayerWebView.swift in Sources */,
 				9CC6C0F36FE5E202772412EC /* WebPlayerBackend.swift in Sources */,
+				5A7E19D0C4B24F11A0000002 /* WebPlayerBackend+Wake.swift in Sources */,
 				C4A7C0DE0000000000000005 /* CaptionReport.swift in Sources */,
 				888F74AD2BA2009C00B94822 /* AppearanceSettingsView.swift in Sources */,
 				8868181E2D7756E900E06A0D /* ExportSubscriptionsShareLink.swift in Sources */,

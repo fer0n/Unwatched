@@ -109,7 +109,6 @@ enum StreamQualityHelper {
     }
 }
 
-/// Whether the route in use is metered: cellular, a personal hotspot, or Low Data Mode.
 enum NetworkCost {
     static let pathChanged = Notification.Name("NetworkCostPathChanged")
 
@@ -125,5 +124,9 @@ enum NetworkCost {
     static var isMetered: Bool {
         let path = monitor.currentPath
         return path.isExpensive || path.isConstrained
+    }
+
+    static var isOffline: Bool {
+        monitor.currentPath.status == .unsatisfied
     }
 }

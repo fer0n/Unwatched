@@ -21,7 +21,7 @@ import UnwatchedShared
     @ObservationIgnored var webView: WKWebView?
 
     #if os(macOS)
-    @ObservationIgnored private var unblockTask: Task<Void, Never>?
+    @ObservationIgnored var unblockTask: Task<Void, Never>?
     #endif
 
     /// Video the page has been pointed at, so a video that is already up isn't loaded again.
@@ -51,6 +51,10 @@ import UnwatchedShared
     private static let retryDelay: Double = 0.5
     /// Rounds a page that has taken the click gets to load its stream, on top of the click attempts.
     private static let playWaits = 8
+    private static let stallPolls = 8
+    private static let stallPollDelay: Double = 1
+
+    @ObservationIgnored private var didReloadStalledStart = false
 
     /// Forgets what the page had; the next command set re-establishes it.
     @MainActor
@@ -68,6 +72,7 @@ import UnwatchedShared
         cancelStart()
         pauseTask?.cancel()
         appliedChaptersHash = nil
+        didReloadStalledStart = false
         // the page stays up while animating out and would play on under the episode
         if (player.backend as AnyObject) !== self {
             stop()
@@ -116,6 +121,7 @@ import UnwatchedShared
             await self?.startPlayback(on: webView)
             guard let self, runningStart == generation else { return }
             runningStart = nil
+            await reloadIfStalled(webView)
         }
     }
 
@@ -181,6 +187,31 @@ import UnwatchedShared
         }
         Log.player.warning("PLAY: page never started")
         player.reportPaused()
+    }
+
+    @MainActor
+    private func reloadIfStalled(_ webView: WKWebView) async {
+        var polls = 0
+        while polls < Self.stallPolls {
+            try? await Task.sleep(for: .seconds(Self.stallPollDelay))
+            guard await PlayerWebView.evaluateIsStalled(webView),
+                  !Task.isCancelled,
+                  stillWants(true, on: webView),
+                  (player.backend as AnyObject) === self else { return }
+            if !NetworkCost.isOffline {
+                polls += 1
+            }
+        }
+        guard !didReloadStalledStart else {
+            Log.player.warning("PLAY: still no media after a reload")
+            return
+        }
+        didReloadStalledStart = true
+        Log.player.warning("PLAY: no media arrived, reloading the page")
+        player.handleHotSwap()
+        loadedVideoId = nil
+        appliedChaptersHash = nil
+        cueVideo()
     }
 
     /// The retry stops the moment the user changes their mind, or the page it was aimed at is gone.
@@ -344,40 +375,6 @@ import UnwatchedShared
         PlayerWebView.evaluateJavaScript(webView, script)
     }
 }
-
-#if os(macOS)
-extension WebPlayerBackend {
-    // Workaround: WebKit resumes YouTube's stale "playing" media session on wake
-    @MainActor
-    fileprivate func blockResumeOnWake() {
-        let center = NSWorkspace.shared.notificationCenter
-        center.addObserver(forName: NSWorkspace.willSleepNotification, object: nil, queue: .main) { _ in
-            MainActor.assumeIsolated {
-                let backend = WebPlayerBackend.shared
-                backend.unblockTask?.cancel()
-                backend.setMediaSessionPlayBlocked(true)
-            }
-        }
-        center.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { _ in
-            MainActor.assumeIsolated {
-                let backend = WebPlayerBackend.shared
-                backend.unblockTask = Task {
-                    try? await Task.sleep(for: .seconds(3))
-                    guard !Task.isCancelled else { return }
-                    backend.setMediaSessionPlayBlocked(false)
-                }
-            }
-        }
-    }
-
-    @MainActor
-    private func setMediaSessionPlayBlocked(_ blocked: Bool) {
-        guard let webView else { return }
-        Log.player.info("setMediaSessionPlayBlocked: \(blocked)")
-        PlayerWebView.evaluateJavaScript(webView, "blockMediaSessionPlay = \(blocked);")
-    }
-}
-#endif
 
 extension WebPlayerBackend {
     @MainActor

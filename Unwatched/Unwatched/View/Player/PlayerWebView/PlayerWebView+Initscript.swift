@@ -490,7 +490,8 @@ extension PlayerWebView {
             if (e.target.tagName === 'VIDEO') {
                 stopTimer();
                 const url = window.location.href;
-                const payload = `${e.target.currentTime},${playbackId},${url}`;
+                const time = e.target.readyState > 0 ? e.target.currentTime : null;
+                const payload = `${time},${playbackId},${url}`;
                 sendMessage("pause", payload);
             }
         }, { passive: true, capture: true });

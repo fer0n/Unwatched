@@ -57,6 +57,20 @@ class PlayerWebViewCoordinator: NSObject, WKNavigationDelegate, WKScriptMessageH
         }
     }
 
+    @MainActor
+    func webView(
+        _ webView: WKWebView,
+        didFailProvisionalNavigation navigation: WKNavigation,
+        withError error: any Error
+    ) {
+        guard isLive, (error as? URLError)?.code != .cancelled else { return }
+        Log.player.error("player page failed to load: \(error)")
+        let remainingVideoId = webView.url.flatMap { UrlService.getYoutubeIdFromUrl(url: $0) }
+        guard let remainingVideoId, remainingVideoId == parent.player.video?.youtubeId else { return }
+        parent.player.isLoading = nil
+        parent.player.handleAutoStart(webView.url)
+    }
+
     @MainActor func webView(_ webView: WKWebView, didFinish navigation: WKNavigation) {
         guard isLive else {
             Log.player.info("didFinish: page is no longer the player")

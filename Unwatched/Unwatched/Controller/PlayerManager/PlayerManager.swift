@@ -317,8 +317,9 @@ import UnwatchedShared
         Log.player.info("handleHotSwap")
         isLoading = Date()
         canPlayPip = false
-        previousIsPlaying = isPlaying
+        let wasPlaying = isPlaying
         pause()
+        previousIsPlaying = wasPlaying
         self.videoSource = .hotSwap
         updateElapsedTime()
     }
