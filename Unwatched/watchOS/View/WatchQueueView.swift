@@ -141,7 +141,7 @@ private struct QueueList: View {
         if navigator.controlsPhone, let remote = client.remote, !remote.isEmpty {
             Section("watchNowPlaying") {
                 Button {
-                    navigator.tab = .player
+                    navigator.open(.player)
                 } label: {
                     WatchQueueRow(remote: remote)
                 }
@@ -149,7 +149,7 @@ private struct QueueList: View {
         } else if !navigator.controlsPhone, let video = player.video {
             Section("watchNowPlaying") {
                 Button {
-                    navigator.tab = .player
+                    navigator.open(.player)
                 } label: {
                     WatchQueueRow(video: video, isCurrent: true)
                 }
@@ -161,12 +161,12 @@ private struct QueueList: View {
         ForEach(entries) { entry in
             if let video = entry.video, navigator.controlsPhone || video.persistentModelID != player.video?.persistentModelID {
                 Button {
+                    navigator.open(.player)
                     if navigator.controlsPhone {
                         Task { await client.play(video) }
                     } else {
                         player.play(video)
                     }
-                    navigator.tab = .player
                 } label: {
                     WatchQueueRow(video: video, isCurrent: false)
                 }

@@ -45,6 +45,12 @@ final class WatchNavigator {
         tab = .player
     }
 
+    func open(_ tab: WatchTab) {
+        withAnimation {
+            self.tab = tab
+        }
+    }
+
     func didLeave() {
         leftAt = .now
     }
