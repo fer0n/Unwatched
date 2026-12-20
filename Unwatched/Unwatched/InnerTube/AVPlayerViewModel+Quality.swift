@@ -36,6 +36,10 @@ extension AVPlayerViewModel {
     /// Replaces the item: hints on a playing HLS item don't make AVPlayer renegotiate its variant.
     @MainActor
     func reloadHLSItem(height: Int) {
+        guard isOnCurrentVideo else {
+            Log.player.info("[AVPlayerView] reload skipped, not playing the current video")
+            return
+        }
         let item: AVPlayerItem
         if isPodcastVideo(avPlayer.currentItem), let hlsUrl = player.video?.hlsUrl {
             item = AVPlayerItem(url: hlsUrl)

@@ -44,7 +44,7 @@ final class AVPlayerViewModel: PlayerBackend {
     @ObservationIgnored var lastCaughtUpLiveEdge: (item: ObjectIdentifier, edge: Double)?
 
     @ObservationIgnored var loadedVideoId: String?
-    @MainActor var isOnCurrentVideo: Bool { loadedVideoId == player.video?.youtubeId }
+    @MainActor var isOnCurrentVideo: Bool { loadedVideoId != nil && loadedVideoId == player.video?.youtubeId }
     /// The `AVPlayerView`s driving this instance; see `cleanup(owner:)`.
     @ObservationIgnored private var liveOwners: Set<UUID> = []
     @ObservationIgnored var hasRetriedPlayback = false
