@@ -958,9 +958,9 @@ extension PlayerWebView {
         function startTimer() {
             clearInterval(timer);
             timer = setInterval(function() {
-                let time = video?.currentTime || null;
+                const time = video && video.readyState > 0 ? video.currentTime : null;
                 sendMessage("currentTime", time);
-                if (time === null || document.contains(video) === false) {
+                if (!video || !document.contains(video)) {
                     repairVideo("startTimer");
                 }
             }, timerInterval);
