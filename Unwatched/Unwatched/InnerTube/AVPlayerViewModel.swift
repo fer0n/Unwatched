@@ -48,6 +48,8 @@ final class AVPlayerViewModel: PlayerBackend {
     /// The `AVPlayerView`s driving this instance; see `cleanup(owner:)`.
     @ObservationIgnored private var liveOwners: Set<UUID> = []
     @ObservationIgnored var hasRetriedPlayback = false
+    /// Attempts that timed out in the current load; see `quickAttempts`.
+    @ObservationIgnored var timedOutAttempts = 0
     @ObservationIgnored var reloadedAfterEarlyEnd = false
     @ObservationIgnored var hasAppliedH264Cap = false
     /// The user picked a quality in the menu (or a capped one failed): the settings' cap no longer applies.
@@ -236,6 +238,7 @@ final class AVPlayerViewModel: PlayerBackend {
         // otherwise the lock screen shows the empty player's zero for the whole load
         lastObservedTime = player.getStartPosition()
         hasRetriedPlayback = false
+        timedOutAttempts = 0
         reloadedAfterEarlyEnd = false
         appliedQualityHeight = nil
         player.speedCap = nil
@@ -472,6 +475,7 @@ final class AVPlayerViewModel: PlayerBackend {
         loadError = nil
         cutShortFallback = nil
         hasRetriedPlayback = false
+        timedOutAttempts = 0
         hasAppliedH264Cap = false
         qualityPicked = false
         player.isLoading = Date()

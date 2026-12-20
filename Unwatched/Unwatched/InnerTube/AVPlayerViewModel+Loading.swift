@@ -542,13 +542,20 @@ extension AVPlayerViewModel {
         seekAnchor.time = nil
     }
 
+    /// Working streams are ready in ~1s; after two timeouts the full wait is for slow networks.
+    static let quickAttemptTimeout: Double = 8
+    static let quickAttempts = 2
+    static let attemptTimeout: Double = 18
+
     /// Replaces the current item and awaits its first terminal status. Returns `true` on
     /// `.readyToPlay` (running success side-effects and installing the ongoing observers),
     /// `false` on `.failed`, timeout, or cancellation.
     @MainActor
-    func attemptItem(_ item: AVPlayerItem, videoId: String, timeout: Double = 18,
+    func attemptItem(_ item: AVPlayerItem, videoId: String, timeout: Double? = nil,
                      acceptCutShort: Bool = false) async -> Bool {
         guard player.video?.youtubeId == videoId, !Task.isCancelled else { return false }
+        let timeout = timeout
+            ?? (timedOutAttempts < Self.quickAttempts ? Self.quickAttemptTimeout : Self.attemptTimeout)
         statusObserverTask?.cancel()
         setupSecondaryObservers(item: item, videoId: videoId)
         Log.player.info("[AVPlayerView] attemptItem replaceCurrentItem: \(videoId)")
@@ -576,6 +583,7 @@ extension AVPlayerViewModel {
             Task { @MainActor in
                 try? await Task.sleep(nanoseconds: UInt64(timeout * 1_000_000_000))
                 if resumer.resume(false) {
+                    self.timedOutAttempts += 1
                     Log.player.info("[AVPlayerView] attemptItem timed out (\(Int(timeout))s): \(videoId)")
                     obsTask.cancel()
                 }

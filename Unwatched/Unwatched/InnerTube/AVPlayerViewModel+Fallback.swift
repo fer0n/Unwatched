@@ -229,6 +229,7 @@ extension AVPlayerViewModel {
         let position = resumePosition
         lastStreamRefetchAt = .now
         hasRetriedPlayback = false
+        timedOutAttempts = 0
         player.isLoading = Date()
         // a position the failed item lost falls back to the saved one in `installItem`
         pendingSeekToTime = position > Self.minResumePosition && position.isFinite ? position : nil

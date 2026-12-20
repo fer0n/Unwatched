@@ -110,8 +110,8 @@ the item (`handleExternalPlaybackChange`). Code needing the real URL uses `HLSMa
    a playable stream for any video probed.
 
 Supporting pieces, all in `+Loading.swift`:
-- **`attemptItem`** — replaces the item and awaits its first terminal status (18s
-  timeout); equivalent of upstream's `attemptURL`.
+- **`attemptItem`** — replaces the item and awaits its first terminal status (8s
+  until two attempts of a load timed out, then 18s); equivalent of upstream's `attemptURL`.
 - Each fetch wrapped in **`retryWithBackoff`** (transient `URLError` survival).
 - **`APIError.ipBlocked`** from iOS/Android short-circuits the whole loop.
   **`APIError.ageRestricted`** (see `verdict(_:)`) is recorded but does *not* cancel the group —

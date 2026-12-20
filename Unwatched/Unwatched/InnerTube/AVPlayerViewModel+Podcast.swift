@@ -26,7 +26,11 @@ extension AVPlayerViewModel {
     @MainActor
     func playPodcastVideo(_ url: URL, videoId: String, warmed asset: AVURLAsset? = nil) async -> Bool {
         Log.player.info("[AVPlayerView] podcast video: \(videoId)")
-        guard await attemptItem(AVPlayerItem(asset: asset ?? AVURLAsset(url: url)), videoId: videoId) else {
+        guard await attemptItem(
+            AVPlayerItem(asset: asset ?? AVURLAsset(url: url)),
+            videoId: videoId,
+            timeout: Self.attemptTimeout
+        ) else {
             Log.player.warning("[AVPlayerView] podcast video failed, playing the audio: \(videoId)")
             return false
         }
