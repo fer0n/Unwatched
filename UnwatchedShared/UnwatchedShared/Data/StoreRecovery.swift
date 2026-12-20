@@ -93,6 +93,7 @@ public enum StoreRecovery {
         let pending: Pending = syncWasOn ? .syncOn : .syncOff
         defaults.set(pending.rawValue, forKey: pendingKey)
         defaults.set(pending.rawValue, forKey: reportKey)
+        defaults.removeObject(forKey: Const.syncTotalsCaughtUp)
         if !syncWasOn {
             defaults.set(false, forKey: Const.onboardingCompleted)
             defaults.set(false, forKey: Const.onboardingStarted)

@@ -536,6 +536,17 @@ final class StoreRecoveryTests: XCTestCase {
         XCTAssertEqual(StoreRecovery.takeReport(defaults: defaults), "syncOn")
     }
 
+    func testRecordForgetsThatTheOldStoreHadCaughtUp() throws {
+        for syncWasOn in [true, false] {
+            let defaults = try scratchDefaults()
+            defaults.set(true, forKey: Const.syncTotalsCaughtUp)
+
+            StoreRecovery.record(syncWasOn: syncWasOn, defaults: defaults)
+
+            XCTAssertFalse(defaults.bool(forKey: Const.syncTotalsCaughtUp))
+        }
+    }
+
     func testDescribeNamesTheUnderlyingErrors() {
         let sqlite = NSError(domain: "NSSQLiteErrorDomain", code: 11)
         let coreData = NSError(domain: NSCocoaErrorDomain, code: 259, userInfo: [NSUnderlyingErrorKey: sqlite])
