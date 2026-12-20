@@ -144,8 +144,9 @@ class DurationToleranceTests: XCTestCase {
 }
 
 class SponsorBlockRecheckTests: XCTestCase {
-    private func recentVideo(checkedMinutesAgo minutes: Double) throws -> PersistentIdentifier {
-        let context = DataProvider.newContext()
+    @MainActor
+    private func recentVideo(checkedMinutesAgo minutes: Double) throws -> Video {
+        let context = DataProvider.mainContext
         let video = Video(
             title: "recent",
             url: URL(string: "https://youtu.be/sb\(Int(minutes))"),
@@ -155,9 +156,10 @@ class SponsorBlockRecheckTests: XCTestCase {
         video.sponserBlockUpdateDate = .now.addingTimeInterval(-minutes * 60)
         context.insert(video)
         try context.save()
-        return video.persistentModelID
+        return video
     }
 
+    @MainActor
     func testRecentVideoIsNotRecheckedWithinMinutes() throws {
         XCTAssertFalse(ChapterService.shouldRefreshSponserBlock(try recentVideo(checkedMinutesAgo: 2), false, true))
         XCTAssertTrue(ChapterService.shouldRefreshSponserBlock(try recentVideo(checkedMinutesAgo: 10), false, true))

@@ -27,7 +27,10 @@ struct SponsorBlockAPI {
             throw SponsorBlockError.noValidUrl
         }
 
-        let (data, _) = try await URLSession.app.data(from: url)
+        let (data, response) = try await URLSession.app.data(from: url)
+        if let status = (response as? HTTPURLResponse)?.statusCode, status == 429 || status >= 500 {
+            throw URLError(.badServerResponse)
+        }
         let decoder = JSONDecoder()
         Log.chapters.info("skipSegments url: \(urlString)")
         if let result = try? decoder.decode([SponsorBlockSegmentModel].self, from: data) {

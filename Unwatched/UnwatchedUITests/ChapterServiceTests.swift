@@ -634,12 +634,11 @@ final class ChapterServiceTests: XCTestCase {
         do {
             let chapters = try await ChapterService.mergeOrGenerateChapters(
                 youtubeId: video.youtubeId,
-                videoId: video.persistentModelID,
                 videoChapters: realChapters,
-                overrideSettingOn: true
+                categories: [.sponsor, .selfpromo]
             )
-            print("chapters with duration: \(String(describing: chapters))")
-            XCTAssertGreaterThan(chapters?.count ?? 0, 0)
+            print("chapters with duration: \(chapters)")
+            XCTAssertGreaterThan(chapters.count, 0)
         } catch {
             XCTFail("error: \(error)")
         }

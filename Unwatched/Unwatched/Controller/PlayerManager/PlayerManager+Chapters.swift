@@ -327,45 +327,53 @@ extension PlayerManager {
             // the engine draws its own markers, and the set it has is now out of date
             backend.setChapterMarkers(force: false)
         }
-        if isPodcast {
+        if let video, !isPodcast, CloudKeyValueStore.shared.bool(forKey: Const.mergeSponsorBlockChapters) {
+            refreshSponsorBlock(for: video, forceRefresh: forceRefresh)
+        }
+    }
+
+    @MainActor
+    private func refreshSponsorBlock(for video: Video, forceRefresh: Bool) {
+        let youtubeId = video.youtubeId
+        let sendableChapters = video.ownChapterData
+        let duration = video.duration
+        let settings = video.sponsorBlockSettings
+        let categories = SponsorBlockSegmentSetting.requestedCategories(
+            videoHasChapters: !sendableChapters.isEmpty,
+            sponsorSetting: settings.sponsor,
+            selfPromoSetting: settings.selfPromo
+        )
+        guard !categories.isEmpty,
+              ChapterService.shouldRefreshSponserBlock(video, forceRefresh) else {
+            Log.player.info("SponsorBlock: not refreshing")
             return
         }
 
-        let settingOn = CloudKeyValueStore.shared.bool(forKey: Const.mergeSponsorBlockChapters)
-        if !settingOn {
-            return
-        }
-
-        guard let videoId = video?.persistentModelID,
-              let youtubeId = video?.youtubeId else {
-            Log.player.warning("Not enough info to enrich chapters")
-            return
-        }
-
-        let sendableChapters = video?.ownChapterData ?? []
-        let duration = video?.duration
-        let settings = video?.sponsorBlockSettings ?? SponsorBlockSettings()
+        let previousCheck = video.sponserBlockUpdateDate
+        video.sponserBlockUpdateDate = .now
+        let context = video.modelContext
 
         Task {
             do {
-                guard var newChapters = try await ChapterService
-                        .mergeOrGenerateChapters(
-                            youtubeId: youtubeId,
-                            videoId: videoId,
-                            videoChapters: sendableChapters,
-                            duration: duration,
-                            forceRefresh: forceRefresh,
-                            settings: settings
-                        ) else {
-                    Log.player.info("SponsorBlock: Not updating merged chapters")
+                var newChapters = try await ChapterService.mergeOrGenerateChapters(
+                    youtubeId: youtubeId,
+                    videoChapters: sendableChapters,
+                    categories: categories,
+                    duration: duration
+                )
+                guard let video = context?.resolvedModel(video) else {
+                    Log.player.info("SponsorBlock: video is gone")
                     return
                 }
                 Log.player.info("SponsorBlock: Refreshed")
                 ChapterService.skipSponsorBlockSegments(in: &newChapters, settings: settings)
 
                 ChapterService.updateIfNeeded(newChapters, video)
-                try video?.modelContext?.save()
+                try context?.save()
                 ChapterService.filterChapters(in: video)
+            } catch let error as URLError {
+                Log.player.error("SponsorBlock: request failed: \(error)")
+                context?.resolvedModel(video)?.sponserBlockUpdateDate = previousCheck
             } catch {
                 Log.player.error("Error while merging chapters: \(error)")
             }

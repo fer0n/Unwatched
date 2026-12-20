@@ -11,29 +11,10 @@ import UnwatchedShared
 extension ChapterService {
     static func mergeOrGenerateChapters(
         youtubeId: String,
-        videoId: PersistentIdentifier,
         videoChapters: [SendableChapter],
-        duration: Double? = nil,
-        forceRefresh: Bool = false,
-        overrideSettingOn: Bool? = nil,
-        settings: SponsorBlockSettings = SponsorBlockSettings()
-    ) async throws -> [SendableChapter]? {
-        let loadAllSegments = videoChapters.isEmpty
-        let categories = SponsorBlockSegmentSetting.requestedCategories(
-            videoHasChapters: !loadAllSegments,
-            sponsorSetting: settings.sponsor,
-            selfPromoSetting: settings.selfPromo
-        )
-        if categories.isEmpty {
-            Log.chapters.info("SponsorBlock: every segment category is turned off")
-            return nil
-        }
-
-        if !shouldRefreshSponserBlock(videoId, forceRefresh, overrideSettingOn) {
-            Log.chapters.info("SponsorBlock: not refreshing")
-            return nil
-        }
-
+        categories: [ChapterCategory],
+        duration: Double? = nil
+    ) async throws -> [SendableChapter] {
         Log.chapters.info("SponsorBlock, old: \(videoChapters)")
 
         let segments = try await SponsorBlockAPI.skipSegments(for: youtubeId, categories: categories)
@@ -281,19 +262,13 @@ extension ChapterService {
     }
 
     static func shouldRefreshSponserBlock(
-        _ videoId: PersistentIdentifier,
+        _ video: Video,
         _ forceRefresh: Bool,
         _ settingOn: Bool? = nil
     ) -> Bool {
         let settingOn = settingOn ?? CloudKeyValueStore.shared.bool(forKey: Const.mergeSponsorBlockChapters)
         if !settingOn {
             Log.chapters.info("SponsorBlock: Turned off in settings")
-            return false
-        }
-
-        let context = DataProvider.newContext()
-        guard let video: Video = context.existingModel(for: videoId) else {
-            Log.chapters.info("SponsorBlock: No video model, not loading")
             return false
         }
 
@@ -327,10 +302,6 @@ extension ChapterService {
             }
         }
 
-        if shouldRefresh {
-            video.sponserBlockUpdateDate = .now
-            try? context.save()
-        }
         return shouldRefresh
     }
 
