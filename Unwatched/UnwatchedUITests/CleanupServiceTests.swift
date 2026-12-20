@@ -266,6 +266,38 @@ class CleanupServiceTests: XCTestCase {
         }
     }
 
+    func testDedupedStateSurvivesTheImportOnAnotherDevice() async throws {
+        let context = DataProvider.newContext()
+        let youtubeId = "importCascade-\(UUID().uuidString)"
+        let sub = Subscription.getDummy()
+        context.insert(sub)
+        let keeper = Video(title: "keeper", url: nil, youtubeId: youtubeId)
+        let duplicate = Video(title: "duplicate", url: nil, youtubeId: youtubeId)
+        context.insert(keeper)
+        context.insert(duplicate)
+        sub.videos?.append(keeper)
+        let entry = QueueEntry(video: duplicate, order: 3)
+        context.insert(entry)
+        duplicate.queueEntry = entry
+        let chapter = Chapter(title: "Intro", time: 0, endTime: 10, isActive: false)
+        context.insert(chapter)
+        ChapterService.attach([chapter], to: duplicate)
+        try context.save()
+        let cascaded: Set = [entry.persistentModelID, chapter.persistentModelID]
+
+        _ = await CleanupService.cleanupDuplicatesAndInboxDate(quickCheck: false).value
+
+        let stored = try DataProvider.newContext().fetch(
+            FetchDescriptor<Video>(predicate: #Predicate { $0.youtubeId == youtubeId })
+        )
+        let kept = try XCTUnwrap(stored.first)
+        XCTAssertEqual(stored.count, 1)
+        XCTAssertEqual(kept.queueEntry?.order, 3)
+        XCTAssertEqual(kept.chapters?.map(\.isActive), [false])
+        let keptIds = [kept.queueEntry?.persistentModelID] + (kept.chapters ?? []).map(\.persistentModelID)
+        XCTAssertTrue(cascaded.isDisjoint(with: keptIds.compactMap { $0 }))
+    }
+
     /// Dedupe used to delete the duplicate's chapters, i.e. another device's edit.
     func testDedupeMovesChaptersToKeeper() async {
         let context = DataProvider.newContext()

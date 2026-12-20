@@ -6,7 +6,8 @@
 import SwiftData
 import UnwatchedShared
 
-/// Folds a duplicate row's state into the copy that stays, before the duplicate is deleted
+/// Folds a duplicate row's state into the copy that stays, before the duplicate is deleted.
+/// Children are recreated, not moved: an iCloud import cascades them away with the duplicate.
 struct VideoMerge {
     let modelContext: ModelContext
     private(set) var removedInboxEntries = 0
@@ -71,8 +72,9 @@ struct VideoMerge {
         let chapters = duplicate.chapters ?? []
         guard !chapters.isEmpty, keeper.chapters?.isEmpty ?? true else { return }
 
-        duplicate.chapters = [] // before the attach, or it nulls out the `video` just written
-        ChapterService.attach(chapters, to: keeper)
+        let copies = chapters.map(\.toExport.getChapter)
+        copies.forEach(modelContext.insert)
+        ChapterService.attach(copies, to: keeper)
         CleanupService.deleteMergedChapters(from: keeper, modelContext)
         ChapterService.invalidateDerivedChapters(youtubeId: keeper.youtubeId)
     }
@@ -101,17 +103,17 @@ struct VideoMerge {
                     VideoService.deleteInboxEntry(inboxEntry, markCleared: false, modelContext: modelContext)
                     removedInboxEntries += 1
                 }
-                duplicate.queueEntry = nil
-                queueEntry.video = keeper
-                keeper.queueEntry = queueEntry
+                let copy = QueueEntry(video: keeper, order: queueEntry.order)
+                modelContext.insert(copy)
+                keeper.queueEntry = copy
             }
         }
-        if let inboxEntry = duplicate.inboxEntry,
+        if duplicate.inboxEntry != nil,
            keeper.inboxEntry == nil,
            keeper.queueEntry == nil {
-            duplicate.inboxEntry = nil
-            inboxEntry.video = keeper
-            keeper.inboxEntry = inboxEntry
+            let copy = InboxEntry(keeper)
+            modelContext.insert(copy)
+            keeper.inboxEntry = copy
         }
     }
 }
