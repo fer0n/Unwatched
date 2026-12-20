@@ -63,6 +63,7 @@ extension RefreshManager {
 
     func handleBecameInactive() {
         Log.refresh.info("handleBecameInactive")
+        let isSyncing = isSyncingIcloud
         isActive = false
         #if !os(macOS)
         cancelCloudKitListener()
@@ -71,7 +72,6 @@ extension RefreshManager {
         autoRefreshTask?.cancel()
         repeatingRefreshTask?.cancel()
         if enableIcloudSync {
-            let isSyncing = isSyncingIcloud
             Task { await SyncTotals.publish(from: DataProvider.shared.container, isSyncing: isSyncing) }
         }
     }
