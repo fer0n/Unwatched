@@ -52,16 +52,18 @@ struct FullscreenSpeedControlContent: View {
             .scrollTargetLayout()
         }
         .opacity(viewModel.currentPage == nil ? 0 : 1)
-        .onScrollInteraction { isActive in
-            viewModel.handleScrolling(isActive)
-            isInteracting = isActive
-            if !isActive {
-                viewModel.task?.cancel()
-                triggerChange(viewModel.currentPage)
+        .onScrollPhaseChange { oldPhase, newPhase in
+            let outcome = viewModel.handleScrollPhaseChange(from: oldPhase, to: newPhase)
+            if let isActive = outcome.interactionActive {
+                isInteracting = isActive
             }
-        }
-        .onScrollPhaseChange { _, phase in
-            viewModel.isUserScrolling = phase == .tracking || phase == .interacting || phase == .decelerating
+            if outcome.shouldCommit {
+                triggerChange(viewModel.currentPage)
+            } else if outcome.interactionActive == false {
+                // An interrupted programmatic animation can settle off the live speed;
+                // snap the wheel back without writing the stale page to the player.
+                viewModel.setCurrentPage(value)
+            }
         }
         .sensoryFeedback(Const.sensoryFeedback, trigger: viewModel.currentPage) { old, _ in
             old != nil && (viewModel.isUserScrolling || viewModel.isTemporarySpeedChange)
@@ -86,15 +88,21 @@ struct FullscreenSpeedControlContent: View {
             }
             triggerInteraction()
             viewModel.task?.cancel()
+            guard viewModel.pendingUserChange else {
+                return
+            }
             viewModel.task = Task {
                 do {
                     try await Task.sleep(for: .milliseconds(700))
+                    guard viewModel.consumePendingUserChangeForDebounce() else {
+                        return
+                    }
                     triggerChange(currentPage)
                 } catch { }
             }
         }
         .onChange(of: value) {
-            viewModel.handleTemporarySpeed(player.temporaryPlaybackSpeed)
+            viewModel.prepareForExternalValueChange(temporarySpeed: player.temporaryPlaybackSpeed)
             withAnimation {
                 viewModel.setCurrentPage(value)
             }
@@ -117,6 +125,7 @@ struct FullscreenSpeedControlContent: View {
 
         viewModel.handleScrolling(true)
         viewModel.isUserScrolling = true
+        viewModel.pendingUserChange = true
         isInteracting = true
         withAnimation {
             viewModel.currentPage = next
@@ -152,8 +161,14 @@ extension FullscreenSpeedControlContent {
         var task: Task<Void, Never>?
         var currentPage: Int?
         @ObservationIgnored var isUserScrolling = false
+        @ObservationIgnored var pendingUserChange = false
         @ObservationIgnored var isTemporarySpeedChange = false
         @ObservationIgnored private var temporarySpeed: Double?
+
+        struct ScrollPhaseOutcome: Equatable {
+            var interactionActive: Bool?
+            var shouldCommit: Bool = false
+        }
 
         #if os(macOS)
         /// Ends the scrolling state after the last scroll wheel step, in place of the scroll phase
@@ -205,6 +220,42 @@ extension FullscreenSpeedControlContent {
             }
         }
 
+        func handleScrollPhaseChange(from oldPhase: ScrollPhase, to newPhase: ScrollPhase) -> ScrollPhaseOutcome {
+            let isUserPhase = newPhase == .tracking || newPhase == .interacting || newPhase == .decelerating
+            isUserScrolling = isUserPhase
+            if isUserPhase {
+                pendingUserChange = true
+            }
+
+            if oldPhase == .idle && newPhase != .idle {
+                handleScrolling(true)
+                return ScrollPhaseOutcome(interactionActive: true)
+            } else if oldPhase != .idle && newPhase == .idle {
+                handleScrolling(false)
+                task?.cancel()
+                let shouldCommit = pendingUserChange
+                pendingUserChange = false
+                return ScrollPhaseOutcome(interactionActive: false, shouldCommit: shouldCommit)
+            }
+            return ScrollPhaseOutcome()
+        }
+
+        func prepareForExternalValueChange(temporarySpeed: Double?) {
+            handleTemporarySpeed(temporarySpeed)
+            task?.cancel()
+            if !isUserScrolling {
+                pendingUserChange = false
+            }
+        }
+
+        func consumePendingUserChangeForDebounce() -> Bool {
+            guard pendingUserChange else { return false }
+            if !isUserScrolling {
+                pendingUserChange = false
+            }
+            return true
+        }
+
         func handleTemporarySpeed(_ speed: Double?) {
             isTemporarySpeedChange = speed != temporarySpeed
             temporarySpeed = speed
@@ -220,18 +271,6 @@ extension FullscreenSpeedControlContent {
             return "\(speedText)\(speedText.count <= 1 ? "×" : "")"
         }
         static let formattedSpeedsEnumerated: [(offset: Int, element: String)] = Array(formattedSpeeds.enumerated())
-    }
-}
-
-extension View {
-    func onScrollInteraction(_ action: @escaping (Bool) -> Void) -> some View {
-        self.onScrollPhaseChange { oldPhase, newPhase in
-            if oldPhase == .idle && newPhase != .idle {
-                action(true)
-            } else if oldPhase != .idle && newPhase == .idle {
-                action(false)
-            }
-        }
     }
 }
 

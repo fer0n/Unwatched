@@ -298,7 +298,8 @@ extension PlayerWebViewCoordinator {
     }
 
     func handlePlaybackSpeed(_ payload: String?) {
-        guard let payload,
+        guard !parent.uiMode.blockOverlay,
+              let payload,
               let playbackRate = Double(payload),
               parent.player.playbackSpeed != playbackRate else {
             return
