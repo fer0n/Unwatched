@@ -20,6 +20,7 @@ struct TrailingSwipeMoreMenu: View {
     var toggleBookmark: () -> Void
     var toggleIsNew: () -> Void
     var moveToInbox: () -> Void
+    var addToStack: (QueueStackTarget) -> Void
     var clearList: (ClearList, ClearDirection) -> Void
     var deleteVideo: () -> Void
     var deferVideo: () -> Void
@@ -37,6 +38,7 @@ struct TrailingSwipeMoreMenu: View {
                 toggleBookmark: toggleBookmark,
                 toggleIsNew: toggleIsNew,
                 moveToInbox: moveToInbox,
+                addToStack: addToStack,
                 openUrlInApp: { urlString in
                     navManager.openUrlInApp(.url(urlString))
                 },

@@ -21,6 +21,7 @@ struct VideoListItemMoreMenuView: View {
     var toggleBookmark: () -> Void
     var toggleIsNew: () -> Void
     var moveToInbox: () -> Void
+    var addToStack: (QueueStackTarget) -> Void
     var openUrlInApp: (String) -> Void
     var clearList: ((ClearList, ClearDirection) -> Void)?
     /// nil hides delete, e.g. on the video's own detail page
@@ -125,6 +126,8 @@ struct VideoListItemMoreMenuView: View {
 
             VideoTagMenu(videoData: videoData)
                 .symbolVariant(.fill)
+
+            QueueStackMenu(videoData: videoData, addToStack: addToStack)
 
             Divider()
 

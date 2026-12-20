@@ -61,6 +61,7 @@ extension ChapterDescriptionView {
                     toggleBookmark: toggleBookmark,
                     toggleIsNew: toggleIsNew,
                     moveToInbox: moveToInbox,
+                    addToStack: addToStack,
                     openUrlInApp: { navManager.openUrlInApp(.url($0)) },
                     viewChannel: viewChannel,
                     viewPlaylist: viewPlaylist,
@@ -134,6 +135,21 @@ extension ChapterDescriptionView {
             handlePotentialQueueChange()
         }
         Signal.videoAction("queueBottom", .detail)
+        handleDone(undo: .moveToInbox([video.persistentModelID]))
+    }
+
+    func addToStack(_ target: QueueStackTarget) {
+        let requiresQueueChange = requiresQueueChange(adding: true)
+        VideoService.addToStack(
+            video,
+            target,
+            filter: navManager.queueFilter(modelContext),
+            modelContext: modelContext
+        )
+        if requiresQueueChange {
+            handlePotentialQueueChange()
+        }
+        Signal.videoAction("stack", .detail)
         handleDone(undo: .moveToInbox([video.persistentModelID]))
     }
 

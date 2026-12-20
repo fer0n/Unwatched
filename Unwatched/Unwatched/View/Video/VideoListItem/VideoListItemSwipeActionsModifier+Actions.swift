@@ -159,6 +159,26 @@ extension VideoListItemSwipeActionsModifier {
         }
     }
 
+    func addToStack(_ target: QueueStackTarget) {
+        Signal.videoAction("stack", listContext)
+        let filter = currentQueueFilter
+        queueAction {
+            withAnimation {
+                performVideoAction(
+                    isNew: false,
+                    asyncAction: { videoId in
+                        VideoService.addToStackAsync(videoId: videoId, target, filter: filter)
+                    },
+                    syncAction: { video in
+                        VideoService.addToStack(video, target, filter: filter, modelContext: modelContext)
+                    },
+                    changeReason: .moveToQueue,
+                    addsToQueue: true
+                )
+            }
+        }
+    }
+
     func queueAction(_ action: @escaping @MainActor () -> Void) {
         guard config.delayQueueAction else { action(); return }
         // Workaround: delay so the swipe snap-back animation finishes before the list reorders.
@@ -243,6 +263,19 @@ extension VideoListItemSwipeActionsModifier {
         )
     }
 
+    private var isCollapsedStack: Bool {
+        onClear != nil
+    }
+
+    func clear() {
+        guard let onClear else {
+            clearVideoEverywhere()
+            return
+        }
+        Signal.videoAction("clearStack", listContext)
+        onClear()
+    }
+
     func clearVideoEverywhere() {
         Signal.videoAction("clear", listContext)
         performVideoAction(
@@ -282,11 +315,15 @@ extension VideoListItemSwipeActionsModifier {
             Log.error("clearList: no video")
             return
         }
-        onChange?(direction == .above ? .clearAbove : .clearBelow, nil)
+        var order = video.queueEntry?.order
+        if isCollapsedStack, direction == .below, let stack = video.queueEntry?.stack {
+            order = QueueStackService.members(of: stack).last?.order
+        }
+        onChange?(direction == .above ? .clearAbove : .clearBelow, order)
         VideoService.clearList(
             list,
             direction,
-            index: video.queueEntry?.order,
+            index: order,
             date: video.inboxEntry?.date,
             filter: queueFilter,
             modelContext

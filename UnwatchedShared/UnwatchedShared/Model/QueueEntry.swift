@@ -17,6 +17,9 @@ public final class QueueEntry: QueueEntryData, CustomStringConvertible, Exportab
     public var video: Video?
     public var order: Int = Int.max
 
+    /// The stack this entry is grouped into; its entries sit next to each other in `order`.
+    public var stack: QueueStack?
+
     // workaround: since iOS 18, connection to video is sometimes lost, somehow related to sync.
     // This is used to repair that connection.
     public var youtubeId: String?

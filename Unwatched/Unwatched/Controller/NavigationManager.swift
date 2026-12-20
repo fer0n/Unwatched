@@ -23,6 +23,7 @@ import UnwatchedShared
     var deferRequest: DeferRequest?
     var showPremiumOffer = false
     var editedTag: TagEdit?
+    var renamedStack: QueueStack?
     var showOnboarding = false
     var showSettingsSplash = false
 

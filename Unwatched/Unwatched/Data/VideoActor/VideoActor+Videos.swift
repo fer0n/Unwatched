@@ -106,6 +106,7 @@ actor VideoActor: SharedContextActor {
         Log.refresh.info("addForeignPlaylist")
         var videos = [Video]()
         let isWatchLater = playlistId == YoutubeUrlParser.watchLaterPlaylistId
+        async let stackName = videoplacement == .queue ? Self.playlistName(playlistId, isWatchLater: isWatchLater) : nil
         let playlistVideos = isWatchLater
             ? try await Self.loadWatchLater().map(SearchVM.sendable)
             : try await YoutubeDataAPI.getYtVideoInfoFromPlaylist(playlistId)
@@ -122,12 +123,16 @@ actor VideoActor: SharedContextActor {
             }
         }
         setVideosNew(videos)
-        addVideosTo(videos, placement: videoplacement, index: index)
+        addVideosTo(videos, placement: videoplacement, index: index, asStack: true, stackName: await stackName)
         if isWatchLater {
             try modelContext.save()
             VideoService.fetchMissingInfoInBg(youtubeIds: videos.map(\.youtubeId))
         }
         return videos
+    }
+
+    private static func playlistName(_ playlistId: String, isWatchLater: Bool) async -> String? {
+        isWatchLater ? String(localized: "watchLater") : await InnerTubeAPI.playlistTitle(playlistId)
     }
 
     private func handleNewForeignVideo(_ video: Video, feedTitle: String? = nil) async throws {

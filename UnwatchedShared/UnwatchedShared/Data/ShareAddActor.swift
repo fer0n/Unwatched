@@ -120,6 +120,7 @@ public actor ShareAddActor {
         at index: Int
     ) async throws -> [Video] {
         var videos = [Video]()
+        async let stackName = placement == .queue ? InnerTubeAPI.playlistTitle(playlistId) : nil
         let playlistVideos = try await YoutubeDataAPI.getYtVideoInfoFromPlaylist(playlistId)
         for sendableVideo in playlistVideos {
             if let video = videoAlreadyExists(sendableVideo.youtubeId) {
@@ -134,7 +135,11 @@ public actor ShareAddActor {
         for video in videos where !video.isNew {
             video.isNew = true
         }
-        addVideosTo(videos, placement: placement, index: index)
+        if placement == .queue {
+            QueueStackService.queueAsStack(videos, name: await stackName, at: index, modelContext: modelContext)
+        } else {
+            addVideosTo(videos, placement: placement, index: index)
+        }
         return videos
     }
 

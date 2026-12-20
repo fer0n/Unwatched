@@ -129,6 +129,11 @@ class TinyUndoManager {
             }
         case .restoreToQueue(let id, let order):
             hasNowPlayingVideo = restoreToQueue(id, order: order, context) == 0
+        case .restoreStack(let snapshot):
+            withAnimation {
+                hasNowPlayingVideo = QueueStackService.restore(snapshot, modelContext: context) == 0
+                try? context.save()
+            }
         }
 
         if hasNowPlayingVideo {
@@ -150,5 +155,6 @@ class TinyUndoManager {
 public enum UndoAction: Sendable {
     case moveToInbox(_ videoIds: [PersistentIdentifier]),
          moveToQueue(_ videoIds: [PersistentIdentifier], position: Int),
-         restoreToQueue(_ videoId: PersistentIdentifier, order: Int)
+         restoreToQueue(_ videoId: PersistentIdentifier, order: Int),
+         restoreStack(QueueStackSnapshot)
 }

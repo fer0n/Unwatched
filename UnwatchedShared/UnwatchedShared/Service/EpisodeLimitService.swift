@@ -44,11 +44,14 @@ public enum EpisodeLimitService {
         return videos.filter { kept.contains($0.persistentModelID) }
     }
 
-    // via the entries: their `video` is set on insert, `Video.inboxEntry` only on save
+    // via the entries: their `video` is set on insert, `Video.inboxEntry` only on save.
+    // Stacked videos keep their own count.
     private static func waitingVideos(of sub: Subscription, in modelContext: ModelContext) -> [Video] {
         let subId = sub.persistentModelID
+        let unstacked = FetchDescriptor<QueueEntry>(predicate: #Predicate { $0.stack == nil })
+        let queued = (try? modelContext.fetch(unstacked)) ?? []
         let videos = ((try? modelContext.fetch(FetchDescriptor<InboxEntry>())) ?? []).compactMap(\.video)
-            + ((try? modelContext.fetch(FetchDescriptor<QueueEntry>())) ?? []).compactMap(\.video)
+            + queued.compactMap(\.video)
         var seen = Set<PersistentIdentifier>()
         return videos.filter { $0.subscription?.persistentModelID == subId && seen.insert($0.persistentModelID).inserted }
     }

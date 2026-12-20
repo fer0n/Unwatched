@@ -48,6 +48,10 @@ extension InnerTubeAPI {
         return PlaylistInfo(title: title, ownerChannelId: byline.flatMap(firstChannelId(in:)))
     }
 
+    public static func playlistTitle(_ playlistId: String) async -> String? {
+        try? await InnerTubeAPI().fetchPlaylistInfo(playlistId: playlistId)?.title
+    }
+
     private func firstChannelId(in node: Any) -> String? {
         if let dict = node as? [String: Any] {
             if let browseId = (dict["browseEndpoint"] as? [String: Any])?["browseId"] as? String,

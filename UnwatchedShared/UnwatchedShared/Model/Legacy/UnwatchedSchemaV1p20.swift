@@ -17,7 +17,8 @@ public enum UnwatchedSchemaV1p20: VersionedSchema {
             InboxEntry.self,
             Chapter.self,
             WatchTimeEntry.self,
-            Tag.self
+            Tag.self,
+            QueueStack.self
         ]
     }
 }

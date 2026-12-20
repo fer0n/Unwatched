@@ -41,6 +41,7 @@ struct TrailingSwipeActionsView: View {
     var toggleBookmark: () -> Void
     var toggleIsNew: () -> Void
     var moveToInbox: () -> Void
+    var addToStack: (QueueStackTarget) -> Void
     var clearList: (ClearList, ClearDirection) -> Void
     var canBeCleared: Bool
     var deleteVideo: () -> Void
@@ -71,6 +72,7 @@ struct TrailingSwipeActionsView: View {
                 toggleBookmark: toggleBookmark,
                 toggleIsNew: toggleIsNew,
                 moveToInbox: moveToInbox,
+                addToStack: addToStack,
                 clearList: clearList,
                 deleteVideo: deleteVideo,
                 deferVideo: deferVideo

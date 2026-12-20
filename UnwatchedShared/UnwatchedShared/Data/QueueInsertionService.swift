@@ -45,13 +45,22 @@ public enum QueueInsertionService {
                 }
             }
 
-            let position = insertionPosition(
+            // a stacked video takes its stack along, on top of it, so the stack stays in one piece
+            let stacked = QueueStackService.withStackMembers(entries)
+            if stacked.count != entries.count {
+                let moving = Set(stacked.map(ObjectIdentifier.init))
+                queue.removeAll { moving.contains(ObjectIdentifier($0)) }
+                entries = stacked
+            }
+
+            var position = insertionPosition(
                 for: startIndex,
                 in: queue,
                 moving: entries,
                 filter: filter,
                 modelContext: modelContext
             )
+            position = QueueStackService.positionOutsideStacks(position, in: queue)
 
             if let orders = QueueOrder.insert(count: entries.count, at: position, into: queue.map(\.order)) {
                 for (entry, order) in zip(entries, orders) where entry.order != order {

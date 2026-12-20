@@ -106,6 +106,7 @@ public struct QueueFilter: Hashable, Sendable {
             sortBy: [SortDescriptor(\QueueEntry.order)]
         )
         descriptor.fetchLimit = limit
+        descriptor.relationshipKeyPathsForPrefetching = [\.stack]
         return descriptor
     }
 

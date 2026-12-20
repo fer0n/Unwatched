@@ -356,13 +356,14 @@ actor CleanupActor: SharedContextActor {
     /// and so can two devices inserting into the same gap before syncing.
     func repairQueueOrder() {
         let fetch = FetchDescriptor<QueueEntry>(sortBy: [SortDescriptor(\.order)])
-        guard let queue = try? modelContext.fetch(fetch),
-              !QueueOrder.isValid(queue.map(\.order)) else {
-            return
+        if let queue = try? modelContext.fetch(fetch), !QueueOrder.isValid(queue.map(\.order)) {
+            Log.data.info("repairQueueOrder: \(queue.count) entries")
+            QueueInsertionService.renumber(queue, modelContext: modelContext)
         }
-        Log.data.info("repairQueueOrder: \(queue.count) entries")
-        QueueInsertionService.renumber(queue, modelContext: modelContext)
-        try? modelContext.save()
+        QueueStackService.repair(modelContext: modelContext)
+        if modelContext.hasChanges {
+            try? modelContext.save()
+        }
     }
 
     func removeEmptyChapters() {

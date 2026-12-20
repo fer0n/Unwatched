@@ -11,7 +11,8 @@ import UnwatchedShared
 struct VideoListItem: View, Equatable {
     nonisolated static func == (lhs: VideoListItem, rhs: VideoListItem) -> Bool {
         lhs.config == rhs.config &&
-            lhs.youtubeId == rhs.youtubeId
+            lhs.youtubeId == rhs.youtubeId &&
+            lhs.deck == rhs.deck
     }
 
     @AppStorage(Const.videoListFormat) var videoListFormat: VideoListFormat = .compact
@@ -21,6 +22,9 @@ struct VideoListItem: View, Equatable {
     let youtubeId: String
     let config: VideoListItemConfig
     let onChange: ((_ reason: VideoChangeReason?, _ order: Int?) -> Void)?
+    let deck: VideoListItemDeck?
+    let onDetailTap: (() -> Void)?
+    let onClear: (() -> Void)?
 
     #if !os(macOS)
     @State private var tapped = false
@@ -31,12 +35,18 @@ struct VideoListItem: View, Equatable {
         _ videoData: any VideoData,
         _ youtubeId: String,
         config: VideoListItemConfig,
-        onChange: ((_ reason: VideoChangeReason?, _ order: Int?) -> Void)? = nil
+        onChange: ((_ reason: VideoChangeReason?, _ order: Int?) -> Void)? = nil,
+        deck: VideoListItemDeck? = nil,
+        onDetailTap: (() -> Void)? = nil,
+        onClear: (() -> Void)? = nil
     ) {
         self.videoData = videoData
         self.youtubeId = youtubeId
         self.config = config
         self.onChange = onChange
+        self.deck = deck
+        self.onDetailTap = onDetailTap
+        self.onClear = onClear
     }
 
     private var layout: VideoListItemLayout {
@@ -50,7 +60,8 @@ struct VideoListItem: View, Equatable {
                 videoData,
                 config: config,
                 size: layout.thumbnailSize,
-                largeThumbnail: !layout.isCompact
+                largeThumbnail: !layout.isCompact,
+                hiddenCount: deck?.hiddenCount ?? 0
             )
             #if os(macOS)
             .videoListItemMouseArea(.play)
@@ -64,6 +75,13 @@ struct VideoListItem: View, Equatable {
             }
             #endif
             .padding(layout.thumbnailInsets, 5)
+            .background(alignment: .top) {
+                if let deck {
+                    QueueStackDeckCards(upcoming: deck.upcoming, size: layout.thumbnailSize)
+                        .padding(layout.thumbnailInsets, 5)
+                }
+            }
+            .padding(.top, deck != nil ? 10 : 0)
             .overlay(alignment: .topLeading) {
                 VideoListItemStatus(
                     showAllStatus: config.showAllStatus,
@@ -77,20 +95,13 @@ struct VideoListItem: View, Equatable {
                 .limitDynamicType()
             }
             #if !os(macOS)
-            .handleVideoListItemTap(videoData, .play) {
-                flashTask?.cancel()
-                tapped = true
-                flashTask = Task {
-                    try? await Task.sleep(for: .milliseconds(80))
-                    guard !Task.isCancelled else { return }
-                    withAnimation(.easeOut(duration: 0.15)) { tapped = false }
-                }
-            }
+            .handleVideoListItemTap(videoData, .play, onTap: flash)
             #endif
 
             VideoListItemDetails(
                 video: videoData,
-                episodeNumber: config.episodeNumber ?? videoData.episodeNumber
+                episodeNumber: config.episodeNumber ?? videoData.episodeNumber,
+                stackLabel: deck?.label
             )
             .padding(.horizontal, layout.detailsInset)
         }
@@ -98,14 +109,27 @@ struct VideoListItem: View, Equatable {
         .modifier(VideoListItemSwipeActionsModifier(
             videoData: videoData,
             config: config,
-            onChange: onChange
+            onChange: onChange,
+            onClear: onClear
         ))
         .rasterized(layout.isCompact)
         #if os(macOS)
         .foregroundStyle(Color.neutralAccentColor)
         #endif
-        .handleVideoListItemTap(videoData, .openDetail)
+        .handleVideoListItemTap(videoData, .openDetail, onDetailTap: onDetailTap)
     }
+
+    #if !os(macOS)
+    private func flash() {
+        flashTask?.cancel()
+        tapped = true
+        flashTask = Task {
+            try? await Task.sleep(for: .milliseconds(80))
+            guard !Task.isCancelled else { return }
+            withAnimation(.easeOut(duration: 0.15)) { tapped = false }
+        }
+    }
+    #endif
 }
 
 #if !os(macOS)
@@ -124,11 +148,15 @@ private struct TappedFlash: View {
 }
 #endif
 
-private struct VideoListItemLayout {
+struct VideoListItemLayout {
     let format: VideoListFormat
     let dynamicTypeSize: DynamicTypeSize
 
     var isCompact: Bool {
+        Self.isCompact(format, dynamicTypeSize)
+    }
+
+    static func isCompact(_ format: VideoListFormat, _ dynamicTypeSize: DynamicTypeSize) -> Bool {
         dynamicTypeSize <= .xxxLarge && format == .compact
     }
 

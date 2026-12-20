@@ -20,6 +20,13 @@ struct QueueListView: View {
     @Environment(TinyUndoManager.self) private var undoManager
     @Environment(NavigationManager.self) private var navManager
     @Environment(\.modelContext) private var modelContext
+    @Environment(PlayerManager.self) private var player
+
+    @State private var expandedStacks = Set<PersistentIdentifier>()
+    /// Until `@Query` catches up with a drop.
+    @State private var movedQueue: [QueueEntry]?
+
+    private var entries: [QueueEntry] { movedQueue ?? queue }
 
     @Query var queue: [QueueEntry]
 
@@ -60,48 +67,14 @@ struct QueueListView: View {
                     EmptyView()
                         .id(NavigationManager.getScrollId("top", ClearList.queue.rawValue))
 
-                    ForEach(queue) { entry in
-                        ZStack {
-                            if let video = entry.video {
-                                let videoId = video.persistentModelID
-                                let youtubeId = video.youtubeId
-
-                                VideoListItem(
-                                    video,
-                                    video.youtubeId,
-                                    config: VideoListItemConfig(
-                                        hasQueueEntry: true,
-                                        videoDuration: video.duration,
-                                        isNew: video.isNew,
-                                        showAllStatus: false,
-                                        clearRole: .destructive,
-                                        queueRole: .destructive,
-                                        clearAboveBelowList: .queue,
-                                        showContextMenu: enableQueueContextMenu,
-                                        showDelete: false,
-                                        delayQueueAction: true,
-                                        ),
-                                    onChange: { reason, order in
-                                        handleChange(
-                                            reason,
-                                            ChangedEntry(
-                                                videoId: videoId,
-                                                youtubeId: youtubeId,
-                                                order: order ?? entry.order
-                                            ),
-                                            in: queue
-                                        )
-                                    }
-                                )
-                                .equatable()
-                                .id(NavigationManager.getScrollId(entry.video?.youtubeId, ClearList.queue.rawValue))
-                            } else {
-                                EmptyEntry(entry)
-                            }
-                        }
-                        .videoListItemEntry()
+                    let rows = QueueListRow.build(entries, expanded: expandedStacks)
+                    // no `moveDisabled` on headers and footers: it closes the drop slots above them
+                    ForEach(rows) { row in
+                        queueRow(row)
                     }
-                    .moveQueueEntryModifier()
+                    .onMove { source, destination in
+                        moveRows(rows, source: source, destination: destination)
+                    }
                     .myListRowBackground()
 
                     if hasTooManyItems {
@@ -113,7 +86,7 @@ struct QueueListView: View {
                             Text("showAllQueueEntries")
                                 .font(.headline)
                                 .italic()
-                                .frame(maxWidth: .infinity, alignment: .center)
+                                .frame(maxWidth: .infinity, minHeight: 44, alignment: .center)
                         }
                         .listRowSeparator(.hidden)
                         #if !os(visionOS)
@@ -129,6 +102,7 @@ struct QueueListView: View {
                     }
                 }
                 .scrollContentBackground(.hidden)
+                .environment(\.defaultMinListRowHeight, 1)
                 .disabled(queue.isEmpty)
                 .environment(\.videoListContext, .queue)
                 .environment(\.queueFilter, filter)
@@ -158,6 +132,15 @@ struct QueueListView: View {
         .listStyle(.plain)
         .onAppear {
             navManager.setScrollId("top", ClearList.queue.rawValue)
+            QueueStackFiller.shared.schedule(modelContext)
+            QueueStackNamer.shared.schedule(modelContext)
+        }
+        .onChange(of: queue) {
+            movedQueue = nil
+        }
+        .onChange(of: queue.count) {
+            QueueStackFiller.shared.schedule(modelContext)
+            QueueStackNamer.shared.schedule(modelContext)
         }
         .onDisappear {
             Signal.log(
@@ -165,6 +148,139 @@ struct QueueListView: View {
                 parameters: ["Queue.Count.Value": Signal.bucket(queue.count)],
                 throttle: .weekly
             )
+        }
+    }
+
+    /// Always a single view: the list builds every row when their number isn't known upfront.
+    private func queueRow(_ row: QueueListRow) -> some View {
+        ZStack {
+            switch row {
+            case .entry, .stackMember, .deck:
+                // one branch, so a drag across a stack's edge keeps the row's view (else UIKit throws)
+                entryRow(
+                    row.entries[0],
+                    deck: row.deck,
+                    onDetailTap: row.deckStack.map { stack in { toggle(stack) } },
+                    onClear: row.deckStack.map { stack in { clear(stack) } }
+                )
+            case .stackHeader(let stack, _):
+                QueueStackHeader(stack: stack) {
+                    toggle(stack)
+                }
+            case .stackFooter(let stack, let members, _):
+                QueueStackFooter(stack: stack, members: members) {
+                    toggle(stack)
+                }
+            }
+        }
+        .videoListItemEntry()
+        .background {
+            if row.isStackMember {
+                QueueStackRail()
+            }
+        }
+    }
+
+    private func entryRow(
+        _ entry: QueueEntry,
+        deck: VideoListItemDeck? = nil,
+        onDetailTap: (() -> Void)? = nil,
+        onClear: (() -> Void)? = nil
+    ) -> some View {
+        ZStack {
+            if let video = entry.video {
+                let videoId = video.persistentModelID
+                let youtubeId = video.youtubeId
+
+                VideoListItem(
+                    video,
+                    video.youtubeId,
+                    config: VideoListItemConfig(
+                        hasQueueEntry: true,
+                        videoDuration: video.duration,
+                        isNew: video.isNew,
+                        showAllStatus: false,
+                        clearRole: .destructive,
+                        queueRole: .destructive,
+                        clearAboveBelowList: .queue,
+                        showContextMenu: enableQueueContextMenu,
+                        showDelete: false,
+                        delayQueueAction: true,
+                        ),
+                    onChange: { reason, order in
+                        handleChange(
+                            reason,
+                            ChangedEntry(
+                                videoId: videoId,
+                                youtubeId: youtubeId,
+                                order: order ?? entry.order
+                            ),
+                            in: queue
+                        )
+                    },
+                    deck: deck,
+                    onDetailTap: onDetailTap,
+                    onClear: onClear
+                )
+                .equatable()
+                .id(NavigationManager.getScrollId(entry.video?.youtubeId, ClearList.queue.rawValue))
+            } else {
+                EmptyEntry(entry)
+            }
+        }
+    }
+
+    private func toggle(_ stack: QueueStack) {
+        let id = stack.persistentModelID
+        withAnimation(.snappy) {
+            if expandedStacks.contains(id) {
+                expandedStacks.remove(id)
+            } else {
+                expandedStacks.insert(id)
+            }
+        }
+    }
+
+    private func clear(_ stack: QueueStack) {
+        let members = filter.entries(modelContext).filter { $0.stack === stack }
+        let wasTopOfQueue = player.isTopOfQueue(order: members.first?.order, modelContext)
+        undoManager.registerAction(.restoreStack(QueueStackSnapshot(stack, entries: members)))
+        QueueStackService.clear(members, of: stack, modelContext: modelContext)
+        try? modelContext.save()
+        if wasTopOfQueue {
+            player.loadTopmostVideoFromQueue()
+        }
+    }
+
+    private func moveRows(_ rows: [QueueListRow], source: IndexSet, destination: Int) {
+        guard let move = QueueListMove(rows: rows, source: source, destination: destination) else { return }
+        let entries = entries
+        let sourceIndices = IndexSet(move.moving.compactMap { entry in entries.firstIndex { $0 === entry } })
+        let target = move.below.flatMap { below in entries.firstIndex { $0 === below } }.map { $0 + 1 } ?? 0
+        guard !sourceIndices.isEmpty else { return }
+
+        // before moving, which saves: a frame with the old stack splits it
+        let emptied = move.regroup()
+        if !(sourceIndices.count == 1 && (sourceIndices.first == target || sourceIndices.first == target - 1)) {
+            VideoService.moveQueueEntry(
+                from: sourceIndices,
+                to: target,
+                updateIsNew: true,
+                filter: filter,
+                modelContext: modelContext
+            )
+        }
+        for stack in emptied where !stack.isDeleted {
+            QueueStackService.deleteIfEmpty(stack, modelContext: modelContext)
+        }
+        if filter.isActive {
+            QueueStackService.repair(modelContext: modelContext)
+        }
+        movedQueue = entries.sorted { $0.order < $1.order }
+        try? modelContext.save()
+        QueueStackNamer.shared.schedule(modelContext)
+        if target == 0 || sourceIndices.contains(0) {
+            player.loadTopmostVideoFromQueue()
         }
     }
 

@@ -234,6 +234,7 @@ public struct Const {
     /// Consecutive failed refreshes before a feed is flagged to the user, see `SubscriptionData.hasFeedIssue`.
     public static let subscriptionFailureThreshold = 3
     public static let episodeLimits = 1...5
+    public static let stackKeepReadyOptions = Array(1...5)
 
     public static let earliestBackgroundBeginSeconds: Double = 30 * 60
     public static let backgroundAppRefreshId = "com.pentlandFirth.Unwatched.refreshVideos"
@@ -319,6 +320,7 @@ public struct Const {
 
     public static let settingsViewSF = "gearshape.fill"
     public static let allVideosViewSF = "square.stack.3d.down.forward.fill"
+    public static let queueStackSF = "square.stack.3d.up.fill"
     public static let premiumIndicatorSF = "star.circle.fill"
 
     public static let filterSF = "line.3.horizontal.decrease.circle.fill"

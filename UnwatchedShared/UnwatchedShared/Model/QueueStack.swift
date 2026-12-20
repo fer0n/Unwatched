@@ -1,0 +1,119 @@
+//
+//  QueueStack.swift
+//  UnwatchedShared
+//
+
+import Foundation
+import SwiftData
+
+@frozen public enum QueueStackOrder: Int, Codable, Sendable, CaseIterable, Identifiable {
+    case manual = 0
+    case oldestFirst = 1
+    case newestFirst = 2
+
+    public var id: Int { rawValue }
+}
+
+/// Queue entries kept next to each other in `QueueEntry.order`, shown as one row.
+@Model
+public final class QueueStack: CustomStringConvertible {
+    public var name: String?
+    /// Typed by the user or taken from a playlist, so new entries don't reset it.
+    public var hasFixedName: Bool = false
+    public var createdDate: Date?
+
+    @Relationship(deleteRule: .nullify, inverse: \QueueEntry.stack)
+    public var entries: [QueueEntry]? = []
+
+    @Relationship(deleteRule: .nullify, inverse: \Subscription.queueStacks)
+    public var subscription: Subscription?
+
+    public var _order: Int = QueueStackOrder.manual.rawValue
+    public var order: QueueStackOrder {
+        get { QueueStackOrder(rawValue: _order) ?? .manual }
+        set { _order = newValue.rawValue }
+    }
+
+    public var keepReady: Int?
+    public var skipWatched: Bool = true
+    /// Where the walk starts until `fillCursorId` is found in the show's list.
+    public var fillCursorDate: Date?
+    /// An id, as channel lists only have rough dates.
+    public var fillCursorId: String?
+    /// Videos still to be filled in, as of the last fill.
+    public var remainingCount: Int?
+
+    public init(
+        name: String? = nil,
+        subscription: Subscription? = nil,
+        order: QueueStackOrder = .manual,
+        keepReady: Int? = nil,
+        skipWatched: Bool = true
+    ) {
+        self.name = name
+        self.subscription = subscription
+        self._order = order.rawValue
+        self.keepReady = keepReady
+        self.skipWatched = skipWatched
+        self.createdDate = .now
+    }
+
+    public var displayName: String {
+        if let name, !name.isEmpty { return name }
+        return automaticName
+    }
+
+    public var automaticName: String {
+        if let subscription { return subscription.displayTitle }
+        return Self.joined(sourceNames)
+    }
+
+    /// The channels and shows its entries come from, top first.
+    public var sourceNames: [String] {
+        Self.sourceNames(of: QueueStackService.members(of: self))
+    }
+
+    public static func sourceNames(of members: [QueueEntry]) -> [String] {
+        var seen = Set<String>()
+        return members
+            .compactMap { $0.video?.sourceName ?? $0.video?.channelTitle }
+            .filter { !$0.isEmpty && seen.insert($0).inserted }
+    }
+
+    public static func joined(_ sources: [String]) -> String {
+        sources.prefix(2).joined(separator: ", ") + (sources.count > 2 ? "…" : "")
+    }
+
+    public func rename(to newName: String) {
+        let newName = newName.trimmingCharacters(in: .whitespacesAndNewlines)
+        name = newName.isEmpty ? nil : newName
+        hasFixedName = !newName.isEmpty
+    }
+
+    public func resetGeneratedName() {
+        if !hasFixedName {
+            name = nil
+        }
+    }
+
+    public var isCatchUp: Bool {
+        subscription != nil && keepReady != nil
+    }
+
+    /// `isDeleted` turns false again once the deletion is saved.
+    public var isGone: Bool {
+        isDeleted || modelContext == nil
+    }
+
+    public var walksBackwards: Bool {
+        order == .newestFirst
+    }
+
+    public var pendingCount: Int {
+        isCatchUp ? remainingCount ?? 0 : 0
+    }
+
+    public var description: String {
+        "QueueStack(\(displayName), \(entries?.count ?? 0) entries)"
+    }
+}

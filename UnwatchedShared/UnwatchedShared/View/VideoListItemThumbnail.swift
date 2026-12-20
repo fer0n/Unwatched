@@ -15,6 +15,7 @@ public struct VideoListItemThumbnail: View {
     let largeThumbnail: Bool
     let cornerRadius: CGFloat
     let barHeight: CGFloat?
+    let hiddenCount: Int
 
     let imageUrls: [URL?]
 
@@ -26,7 +27,8 @@ public struct VideoListItemThumbnail: View {
         size: CGSize? = nil,
         largeThumbnail: Bool = false,
         cornerRadius: CGFloat = Const.videoCornerRadius,
-        barHeight: CGFloat? = nil
+        barHeight: CGFloat? = nil,
+        hiddenCount: Int = 0
     ) {
         self.video = video
         self.config = config
@@ -34,6 +36,7 @@ public struct VideoListItemThumbnail: View {
         self.largeThumbnail = largeThumbnail
         self.cornerRadius = cornerRadius
         self.barHeight = barHeight
+        self.hiddenCount = hiddenCount
         self.imageUrls = [
             ThumbnailUrlService.getImageUrl(video.displayThumbnailUrl, largeThumbnail ? .large : .small),
             ThumbnailUrlService.getImageUrl(video.displayThumbnailUrl, .medium)
@@ -77,7 +80,8 @@ public struct VideoListItemThumbnail: View {
             video: video,
             videoDuration: config.videoDuration,
             barHeight: barHeight,
-            sideArtwork: squareArtwork
+            sideArtwork: squareArtwork,
+            hiddenCount: hiddenCount
         )
     }
 

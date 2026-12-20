@@ -340,6 +340,44 @@ extension VideoService {
         try? VideoActor.addToBottomQueue(video: video, modelContext: modelContext)
     }
 
+    @MainActor
+    static func addToStack(
+        _ video: Video,
+        _ target: QueueStackTarget,
+        filter: QueueFilter = .all,
+        modelContext: ModelContext
+    ) {
+        switch target {
+        case .existing(let stackId):
+            guard let stack: QueueStack = modelContext.existingModel(for: stackId) else { return }
+            QueueStackService.add(video, to: stack, modelContext: modelContext)
+        case .new(let end):
+            switch end {
+            case .next:
+                insertQueueEntries(at: 1, videos: [video], filter: filter, modelContext: modelContext)
+            case .last:
+                addToBottomQueue(video: video, modelContext: modelContext)
+            }
+            guard let entry = video.queueEntry else { return }
+            QueueStackService.createStack(with: [entry], modelContext: modelContext)
+        }
+        try? modelContext.save()
+        QueueStackNamer.shared.schedule(modelContext)
+    }
+
+    @MainActor
+    static func addToStackAsync(
+        videoId: PersistentIdentifier,
+        _ target: QueueStackTarget,
+        filter: QueueFilter
+    ) -> Task<(), Error> {
+        Task {
+            let context = DataProvider.mainContext
+            guard let video: Video = context.existingModel(for: videoId) else { return }
+            addToStack(video, target, filter: filter, modelContext: context)
+        }
+    }
+
     static func addForeignUrls(_ urls: [URL],
                                in videoPlacement: VideoPlacementArea?,
                                at index: Int = 1,

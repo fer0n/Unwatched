@@ -17,6 +17,8 @@ public struct VideoListItemThumbnailOverlay: View {
     var fixedProgressbarHeight: CGFloat?
     /// Beside square cover art: the bar is an outlined capsule inset from the edges.
     var sideArtwork: Bool
+    /// The videos stacked below this one.
+    var hiddenCount: Int
 
     @ScaledMetric var progressbarHeight: CGFloat = 5
     @ScaledMetric var padding: CGFloat = 3
@@ -26,12 +28,14 @@ public struct VideoListItemThumbnailOverlay: View {
         video: VideoData,
         videoDuration: Double? = nil,
         barHeight: CGFloat? = nil,
-        sideArtwork: Bool
+        sideArtwork: Bool,
+        hiddenCount: Int = 0
     ) {
         self.video = video
         self.videoDuration = videoDuration
         self.fixedProgressbarHeight = barHeight
         self.sideArtwork = sideArtwork
+        self.hiddenCount = hiddenCount
     }
 
     public var body: some View {
@@ -40,8 +44,14 @@ public struct VideoListItemThumbnailOverlay: View {
         ZStack {
             progressOverlay(hasDuration: hasDuration)
             listItemDuration(hasDuration: hasDuration, roughDuration: roughDuration)
-            if video.isPodcast {
-                downloadIndicator
+            if video.isPodcast && !sideArtwork {
+                PodcastDownloadIndicator(video: video, radius: radius, padding: padding)
+                    .padding(.leading, padding + 1)
+                    .padding(.bottom, padding + barHeight + 1)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+            }
+            if hiddenCount > 0 || (video.isPodcast && sideArtwork) {
+                topTrailingBadges
             }
         }
     }
@@ -89,16 +99,17 @@ public struct VideoListItemThumbnailOverlay: View {
         }
     }
 
-    var downloadIndicator: some View {
-        PodcastDownloadIndicator(video: video, radius: radius, padding: padding)
-            .padding(sideArtwork
-                ? EdgeInsets(top: insetPadding, leading: 0, bottom: 0, trailing: insetPadding)
-                : EdgeInsets(top: 0, leading: padding + 1, bottom: padding + barHeight + 1, trailing: 0))
-            .frame(
-                maxWidth: .infinity,
-                maxHeight: .infinity,
-                alignment: sideArtwork ? .topTrailing : .bottomLeading
-            )
+    var topTrailingBadges: some View {
+        HStack(spacing: padding) {
+            if video.isPodcast && sideArtwork {
+                PodcastDownloadIndicator(video: video, radius: radius, padding: padding)
+            }
+            if hiddenCount > 0 {
+                StackCountBadge(count: hiddenCount, radius: radius, padding: padding)
+            }
+        }
+        .padding([.top, .trailing], sideArtwork ? insetPadding : padding + 1)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
     }
 
     // MARK: - Helpers
@@ -154,5 +165,24 @@ public struct VideoListItemThumbnailOverlay: View {
         let progress = elapsed / total
         guard progress.isFinite else { return nil }
         return (progress > 0 && progress < 0.1) ? 0.1 : progress
+    }
+}
+
+struct StackCountBadge: View {
+    let count: Int
+    let radius: CGFloat
+    let padding: CGFloat
+
+    var body: some View {
+        Text(verbatim: "+\(count)")
+            .font(.subheadline)
+            .monospacedDigit()
+            .lineLimit(1)
+            .foregroundStyle(.primary.opacity(0.9))
+            .padding(.horizontal, padding)
+            .padding(.vertical, 1)
+            .background(.thinMaterial)
+            .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
+            .accessibilityLabel("stackMore \(count)")
     }
 }

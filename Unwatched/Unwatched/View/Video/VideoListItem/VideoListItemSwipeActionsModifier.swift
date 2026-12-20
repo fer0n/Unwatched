@@ -21,6 +21,7 @@ struct VideoListItemSwipeActionsModifier: ViewModifier {
     let videoData: VideoData
     var config: VideoListItemConfig
     let onChange: ((_ reason: VideoChangeReason?, _ order: Int?) -> Void)?
+    var onClear: (() -> Void)?
 
     private var color: Color {
         swipeActionColor ?? theme.color
@@ -42,13 +43,14 @@ struct VideoListItemSwipeActionsModifier: ViewModifier {
                     videoData: videoData,
                     color: color,
                     config: config,
-                    clearVideoEverywhere: clearVideoEverywhere,
+                    clearVideoEverywhere: clear,
                     setWatched: setWatched,
                     addVideoToTopQueue: { addVideoToTopQueue(via: "menu") },
                     addVideoToBottomQueue: { addVideoToBottomQueue(via: "menu") },
                     toggleBookmark: toggleBookmark,
                     toggleIsNew: toggleIsNew,
                     moveToInbox: moveToInbox,
+                    addToStack: addToStack,
                     clearList: clearList,
                     canBeCleared: canBeCleared,
                     deleteVideo: deleteVideo,
@@ -65,11 +67,12 @@ struct VideoListItemSwipeActionsModifier: ViewModifier {
                                 setWatched: setWatched,
                                 addVideoToTopQueue: { addVideoToTopQueue(via: "menu") },
                                 addVideoToBottomQueue: { addVideoToBottomQueue(via: "menu") },
-                                clearVideoEverywhere: clearVideoEverywhere,
+                                clearVideoEverywhere: clear,
                                 canBeCleared: canBeCleared,
                                 toggleBookmark: toggleBookmark,
                                 toggleIsNew: toggleIsNew,
                                 moveToInbox: moveToInbox,
+                                addToStack: addToStack,
                                 openUrlInApp: { urlString in
                                     navManager.openUrlInApp(.url(urlString))
                                 },

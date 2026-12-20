@@ -17,6 +17,7 @@ struct HandleVideoListItemTap: ViewModifier {
     let videoData: VideoData
     let action: VideoListItemTapAction
     var onTap: (() -> Void)?
+    var onDetailTap: (() -> Void)?
 
     #if os(macOS)
     @Environment(\.videoListShowsUploader) private var showsUploader
@@ -31,7 +32,7 @@ struct HandleVideoListItemTap: ViewModifier {
             .sensoryFeedback(Const.sensoryFeedback, trigger: playHaptic)
         if action == .openDetail {
             tappable
-                .accessibilityAction(.default, openDetail)
+                .accessibilityAction(.default, onDetailTap ?? openDetail)
                 .accessibilityAction(named: Text("play"), play)
         } else {
             tappable
@@ -46,7 +47,7 @@ struct HandleVideoListItemTap: ViewModifier {
         onTap?()
         switch action {
         case .play: play()
-        case .openDetail: openDetail()
+        case .openDetail: (onDetailTap ?? openDetail)()
         }
     }
 
@@ -55,7 +56,7 @@ struct HandleVideoListItemTap: ViewModifier {
         switch area {
         case .play: play()
         case .source: VideoListItemDetails.handleSourceTap(videoData, showsUploader: showsUploader)
-        case .details: openDetail()
+        case .details: (onDetailTap ?? openDetail)()
         }
     }
     #endif
@@ -104,8 +105,9 @@ extension View {
     func handleVideoListItemTap(
         _ videoData: VideoData,
         _ action: VideoListItemTapAction,
-        onTap: (() -> Void)? = nil
+        onTap: (() -> Void)? = nil,
+        onDetailTap: (() -> Void)? = nil
     ) -> some View {
-        self.modifier(HandleVideoListItemTap(videoData: videoData, action: action, onTap: onTap))
+        self.modifier(HandleVideoListItemTap(videoData: videoData, action: action, onTap: onTap, onDetailTap: onDetailTap))
     }
 }

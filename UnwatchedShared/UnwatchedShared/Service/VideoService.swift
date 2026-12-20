@@ -73,7 +73,11 @@ public struct VideoService {
                 video.clearedDate = .now
             }
         }
+        let stack = queueEntry.stack
         modelContext.delete(queueEntry)
+        if let stack {
+            QueueStackService.deleteIfEmpty(stack, modelContext: modelContext)
+        }
         syncPodcastDownloads(for: video)
     }
 

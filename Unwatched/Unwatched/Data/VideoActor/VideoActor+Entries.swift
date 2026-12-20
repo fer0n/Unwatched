@@ -376,10 +376,18 @@ extension VideoActor {
         return addedVideos
     }
 
-    func addVideosTo(_ videos: [Video], placement: VideoPlacementArea?, index: Int = 1) {
+    func addVideosTo(
+        _ videos: [Video],
+        placement: VideoPlacementArea?,
+        index: Int = 1,
+        asStack: Bool = false,
+        stackName: String? = nil
+    ) {
         guard let placement else { return }
         if placement == .inbox {
             addVideosToInbox(videos)
+        } else if placement == .queue && asStack {
+            QueueStackService.queueAsStack(videos, name: stackName, at: index, modelContext: modelContext)
         } else if placement == .queue {
             VideoActor.insertQueueEntries(
                 at: index,

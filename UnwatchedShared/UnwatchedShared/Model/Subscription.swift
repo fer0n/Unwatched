@@ -127,6 +127,9 @@ public final class Subscription: SubscriptionData, CustomStringConvertible, Expo
 
     public var episodeLimit: Int?
 
+    /// Catch-up stacks filling from this channel.
+    public var queueStacks: [QueueStack]? = []
+
     public var _tint: String?
     public var tint: PageColorChoice {
         get { PageColorChoice(rawValue: _tint) }

@@ -324,7 +324,8 @@ public final class DataProvider: Sendable {
         InboxEntry.self,
         Chapter.self,
         WatchTimeEntry.self,
-        Tag.self
+        Tag.self,
+        QueueStack.self
     ]
 
     public static let schema = Schema(DataProvider.dbEntries)

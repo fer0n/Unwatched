@@ -11,6 +11,7 @@ struct VideoListItemDetails: View {
 
     let video: VideoData
     var episodeNumber: Int?
+    var stackLabel: String?
 
     @ScaledMetric private var titleSize = 15
     @ScaledMetric private var subSize = 14
@@ -68,6 +69,9 @@ struct VideoListItemDetails: View {
 
     private var infoParts: [Text] {
         var parts = [Text]()
+        if let stackLabel {
+            parts.append(Text("\(Image(systemName: "square.stack")) \(stackLabel)").fontWeight(.semibold))
+        }
         if let episodeNumber {
             parts.append(Text(verbatim: "#\(episodeNumber)"))
         }

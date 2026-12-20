@@ -242,7 +242,7 @@ public enum UnwatchedMigrationPlan: SchemaMigrationPlan {
         toVersion: UnwatchedSchemaV1p19.self
     )
 
-    /// Adds `Video.hlsUrl`.
+    /// Adds `Video.hlsUrl` and `QueueStack`.
     public static let migrateV1p19toV1p20 = MigrationStage.lightweight(
         fromVersion: UnwatchedSchemaV1p19.self,
         toVersion: UnwatchedSchemaV1p20.self
