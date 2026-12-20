@@ -71,6 +71,7 @@ import UnwatchedShared
         cancelStart()
         pauseTask?.cancel()
         appliedChaptersHash = nil
+        stalledStart.endTiming(mediaArrived: false)
         stalledStart = StalledStartWatch()
         // the page stays up while animating out and would play on under the episode
         if (player.backend as AnyObject) !== self {
@@ -110,6 +111,7 @@ import UnwatchedShared
         cancelStart()
         pauseTask?.cancel()
         guard let webView = commandTarget("PLAY") else { return }
+        if player.unstarted, !player.canPlayPip { stalledStart.beginTiming() }
         // The page plays on the app's session, so the mode that makes AirPods pause on speech rather than duck has
         // to be set here too; WebKit's own default is not `.spokenAudio`.
         PlayerAudioSession.configure()
@@ -226,6 +228,7 @@ import UnwatchedShared
     func pause() {
         cancelStart()
         pauseTask?.cancel()
+        stalledStart.endTiming(mediaArrived: false)
         guard let webView = commandTarget("PAUSE") else { return }
         Log.player.info("PAUSE")
         PlayerWebView.evaluateJavaScript(webView, PlayerWebView.pauseScript())
@@ -291,6 +294,7 @@ import UnwatchedShared
     /// The page reporting that it now has something it can put in a picture.
     @MainActor
     func handleCanPlayPip() {
+        stalledStart.endTiming(mediaArrived: true)
         guard player.pipEnabled else { return }
         setPip(true)
     }

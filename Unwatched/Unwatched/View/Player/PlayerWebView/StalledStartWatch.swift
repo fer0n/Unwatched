@@ -3,6 +3,9 @@
 //  Unwatched
 //
 
+import Foundation
+import UnwatchedShared
+
 struct StalledStartWatch {
     enum Outcome {
         case wait
@@ -15,6 +18,10 @@ struct StalledStartWatch {
 
     private var polls = 0
     private var didReload = false
+    private var timing: StartTiming?
+    /// survives the reload's own pause
+    private var reloadingTiming: StartTiming?
+    var recordTiming: (StartTiming, _ mediaArrived: Bool) -> Void = StartTimeTally.record
 
     mutating func beginStart() {
         polls = 0
@@ -28,6 +35,21 @@ struct StalledStartWatch {
         guard polls >= Self.pollsBeforeReload else { return .wait }
         guard !didReload else { return .giveUp }
         didReload = true
+        reloadingTiming = timing
+        reloadingTiming?.reloaded = true
+        timing = nil
         return .reload
+    }
+
+    mutating func beginTiming() {
+        guard timing == nil else { return }
+        timing = reloadingTiming ?? StartTiming()
+        reloadingTiming = nil
+    }
+
+    mutating func endTiming(mediaArrived: Bool) {
+        guard let timing else { return }
+        self.timing = nil
+        recordTiming(timing, mediaArrived)
     }
 }
