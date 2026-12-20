@@ -96,7 +96,9 @@ extension ChapterService {
         var rows = (merged ? video.mergedChapters : video.chapters) ?? []
         let known = Set(rows.map(ObjectIdentifier.init))
         rows += stored.filter { !known.contains(ObjectIdentifier($0)) }
-        return rows.sorted { $0.startTime < $1.startTime }
+        return rows.sorted {
+            $0.startTime == $1.startTime ? $0.supersedes($1) : $0.startTime < $1.startTime
+        }
     }
 
     private static func pairRows(_ rows: [Chapter], with desired: [SendableChapter]) -> [Chapter?] {

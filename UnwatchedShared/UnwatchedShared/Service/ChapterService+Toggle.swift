@@ -57,7 +57,14 @@ extension ChapterService {
             Log.chapters.warning("setChapterActive: no row for \(chapter)")
             return
         }
-        row.isActive = isActive
+        for copy in syncedCopies(of: row, in: video) where copy.isActive != isActive {
+            copy.isActive = isActive
+        }
+    }
+
+    public static func syncedCopies(of row: Chapter, in video: Video) -> [Chapter] {
+        let rows = (row.mergedChapterVideo == nil ? video.chapters : video.mergedChapters) ?? []
+        return [row] + rows.filter { $0 !== row && $0.startTime == row.startTime }
     }
 
     @MainActor

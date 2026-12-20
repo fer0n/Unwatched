@@ -14,6 +14,7 @@ public protocol ChapterData {
     var endTime: Double? { get }
     var duration: Double? { get }
     var isActive: Bool { get }
+    var order: Int? { get }
     var category: ChapterCategory? { get }
     var link: URL? { get }
 
@@ -40,5 +41,20 @@ public extension ChapterData {
     /// video, so pairing it with the video id is enough to stay unique across videos too.
     var chapterId: String {
         "\(videoId ?? "-")-\(startTime)"
+    }
+
+    internal func supersedes(_ other: Self) -> Bool {
+        if (order == nil) != (other.order == nil) {
+            return order != nil
+        }
+        if isActive != other.isActive {
+            return !isActive
+        }
+        return knownLength < other.knownLength
+    }
+
+    private var knownLength: Double {
+        guard let endTime, endTime > startTime else { return .infinity }
+        return endTime - startTime
     }
 }

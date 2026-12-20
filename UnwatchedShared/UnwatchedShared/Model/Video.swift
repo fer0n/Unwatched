@@ -219,20 +219,34 @@ public final class Video: VideoData, CustomStringConvertible, Exportable {
         _ mergedChapters: [T]?,
         _ chapters: [T]?
     ) -> [T] {
-        var result = [T]()
-
         // the setting only gates whether the automatic SponsorBlock fetch runs; an existing merge
         // (from that fetch or the "set chapters" shortcut) always wins over the video's own chapters
-        if (mergedChapters?.count ?? 0) > 1 {
-            result = mergedChapters ?? []
-        } else if (chapters?.count ?? 0) > 1 {
-            result = chapters ?? []
+        let merged = sortedByUniqueStart(mergedChapters ?? [])
+        if merged.count > 1 {
+            return merged
         }
+        let own = sortedByUniqueStart(chapters ?? [])
+        return own.count > 1 ? own : []
+    }
+
+    /// Two devices can each sync a full set.
+    private static func sortedByUniqueStart<T: ChapterData>(_ chapters: [T]) -> [T] {
         // for `Chapter`, startTime is a SwiftData read that traps if the row goes away mid-sort
-        return result
+        let sorted = chapters
             .map { (startTime: $0.startTime, chapter: $0) }
             .sorted { $0.startTime < $1.startTime }
-            .map(\.chapter)
+        var result = [(startTime: Double, chapter: T)]()
+        result.reserveCapacity(sorted.count)
+        for candidate in sorted {
+            if let last = result.last, last.startTime == candidate.startTime {
+                if candidate.chapter.supersedes(last.chapter) {
+                    result[result.count - 1] = candidate
+                }
+            } else {
+                result.append(candidate)
+            }
+        }
+        return result.map(\.chapter)
     }
 
     public var remainingTime: Double? {

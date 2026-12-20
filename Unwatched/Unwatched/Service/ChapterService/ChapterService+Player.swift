@@ -177,8 +177,10 @@ extension ChapterService {
             rows.append(row)
         }
 
-        for (index, row) in rows.enumerated() where row.order != index {
-            row.order = index
+        for (index, row) in rows.enumerated() {
+            for copy in syncedCopies(of: row, in: video) where copy.order != index {
+                copy.order = index
+            }
         }
         video.chaptersDidChange()
         try? context.save()

@@ -358,4 +358,71 @@ final class ChapterToggleTests: XCTestCase {
         XCTAssertEqual(try shown(video, at: 10).isActive, false)
         XCTAssertEqual(video.chapters?.first { $0.startTime == 0 }?.isActive, false)
     }
+
+    private func attachDuplicateSets(to video: Video) throws {
+        let sets = (0..<2).flatMap { _ in video.derivedChapters.map(\.getChapter) }
+        for row in sets { context.insert(row) }
+        ChapterService.attach(sets, to: video, merged: true)
+        try context.save()
+    }
+
+    func testRowSetsFromTwoDevicesShowOnce() throws {
+        let video = try makeVideo()
+        try attachDuplicateSets(to: video)
+        XCTAssertEqual(video.mergedChapters?.count, 10)
+
+        XCTAssertEqual(video.sortedChapterData.map(\.startTime), [0, 21, 152, 224, 281])
+        XCTAssertEqual(Set(video.orderedChapterData.map(\.chapterId)).count, 5)
+    }
+
+    func testTogglingReachesBothCopies() throws {
+        let video = try makeVideo()
+        try attachDuplicateSets(to: video)
+
+        for isActive in [false, true] {
+            ChapterService.setChapterActive(isActive, try shown(video, at: 152), of: video)
+            XCTAssertEqual(try shown(video, at: 152).isActive, isActive)
+            let copies = video.mergedChapters?.filter { $0.startTime == 152 }.map(\.isActive)
+            XCTAssertEqual(copies, [isActive, isActive])
+            XCTAssertEqual(video.sortedChapterData.filter(\.isActive).count, isActive ? 5 : 4)
+        }
+    }
+
+    func testADisabledCopyWinsOverAnUntouchedOne() throws {
+        let video = try makeVideo()
+        try attachDuplicateSets(to: video)
+
+        for row in video.mergedChapters?.filter({ $0.startTime == 152 }) ?? [] {
+            row.isActive = false
+            XCTAssertEqual(try shown(video, at: 152).isActive, false)
+            row.isActive = true
+        }
+    }
+
+    func testReorderingReachesBothCopies() throws {
+        let video = try makeVideo()
+        try attachDuplicateSets(to: video)
+        for (index, row) in (video.mergedChapters ?? []).enumerated() { row.order = index }
+
+        ChapterService.setChapterOrder(video.sortedChapterData.reversed(), of: video)
+
+        XCTAssertEqual(video.orderedChapterData.map(\.startTime), [281, 224, 152, 21, 0])
+        let orders = Dictionary(grouping: video.mergedChapters ?? [], by: \.startTime).values.map { Set($0.map(\.order)) }
+        XCTAssertTrue(orders.allSatisfy { $0.count == 1 })
+    }
+
+    func testANewerSetsSponsorSegmentIsNotHiddenByTheOlderSet() throws {
+        let video = try makeVideo()
+        let rows = [
+            Chapter(title: "Intro", time: 0, endTime: 50),
+            Chapter(title: nil, time: 0, endTime: 10, isActive: false, category: .sponsor),
+            Chapter(title: "Intro", time: 10, endTime: 50)
+        ]
+        rows.forEach(context.insert)
+        ChapterService.attach(rows, to: video, merged: true)
+        try context.save()
+
+        XCTAssertEqual(video.sortedChapterData.map(\.endTime), [10, 50])
+        XCTAssertEqual(video.sortedChapterData.map(\.isActive), [false, true])
+    }
 }
