@@ -232,7 +232,7 @@ final class QueueStackTests: XCTestCase {
         XCTAssertEqual(stack.displayName, "One, Two…", "a new entry asks for a new name")
     }
 
-    // MARK: - Catch-up
+    // MARK: - Auto-fill
 
     private func day(_ number: Int) -> Date {
         Date(timeIntervalSince1970: Double(number) * 86400)
@@ -314,7 +314,7 @@ final class QueueStackTests: XCTestCase {
         context.delete(entry("ep1"))
         context.delete(entry("ep2"))
         try context.save()
-        XCTAssertEqual(stackCount(), 1, "a catch-up with episodes left survives running empty")
+        XCTAssertEqual(stackCount(), 1, "an auto-filling stack with episodes left survives running empty")
 
         try fill(stack)
         XCTAssertEqual(members(stack), ["ep3", "ep4"])
@@ -371,9 +371,10 @@ extension QueueStackTests {
         let (stack, show) = try showStack([1, 4])
         stack.name = "Generated"
         try turnOnAutoFill(stack, keepReady: 3)
-        XCTAssertTrue(stack.isCatchUp)
+        XCTAssertTrue(stack.isAutoFilling)
         XCTAssertTrue(stack.subscription === show)
-        XCTAssertEqual(stack.order, .oldestFirst)
+        XCTAssertEqual(stack.order, .manual)
+        XCTAssertFalse(stack.fillsNewestFirst)
         XCTAssertEqual(stack.displayName, "Show")
 
         try fill(stack)
@@ -384,7 +385,8 @@ extension QueueStackTests {
     func testAutoFillTakesItsDirectionFromMyOrderWithoutResorting() throws {
         let (stack, _) = try showStack([5, 3, 4])
         try turnOnAutoFill(stack, keepReady: 4)
-        XCTAssertEqual(stack.order, .newestFirst)
+        XCTAssertEqual(stack.order, .manual)
+        XCTAssertTrue(stack.fillsNewestFirst)
         XCTAssertEqual(members(stack), ["ep5", "ep3", "ep4"])
 
         try fill(stack)
@@ -412,6 +414,28 @@ extension QueueStackTests {
         XCTAssertEqual(members(stack), ["ep4", "ep3", "ep2"])
     }
 
+    func testAutoFillInMyOrderWalksTheWayItIsSet() throws {
+        let (stack, _) = try showStack([3, 4])
+        try turnOnAutoFill(stack, keepReady: 3)
+        QueueStackService.setFillDirection(newestFirst: true, of: stack)
+        XCTAssertEqual(stack.order, .manual)
+        XCTAssertEqual(stack.fillCursorId, "ep3")
+
+        try fill(stack)
+        XCTAssertEqual(members(stack), ["ep3", "ep4", "ep2"], "fills at the bottom without resorting")
+    }
+
+    func testSortingAnAutoFillingStackAndBackToMyOrderKeepsTheWalk() throws {
+        let (stack, _) = try showStack([3, 4])
+        try turnOnAutoFill(stack, keepReady: 3)
+        QueueStackService.setOrder(.newestFirst, of: stack, modelContext: context)
+        QueueStackService.setOrder(.manual, of: stack, modelContext: context)
+        XCTAssertTrue(stack.fillsNewestFirst)
+
+        try fill(stack)
+        XCTAssertEqual(members(stack), ["ep4", "ep3", "ep2"])
+    }
+
     func testTurningAutoFillOffMakesANormalStackThatCanFillAgain() throws {
         let (stack, _) = try showStack([1, 2])
         stack.rename(to: "Trip")
@@ -420,13 +444,13 @@ extension QueueStackTests {
 
         QueueStackService.stopFilling(stack, modelContext: context)
         try context.save()
-        XCTAssertFalse(stack.isCatchUp)
+        XCTAssertFalse(stack.isAutoFilling)
         XCTAssertNil(stack.subscription)
         XCTAssertNil(stack.fillCursorId)
         XCTAssertNil(stack.fillCursorDate)
         XCTAssertEqual(stack.pendingCount, 0)
         XCTAssertEqual(stack.displayName, "Trip")
-        XCTAssertEqual(stack.order, .oldestFirst)
+        XCTAssertEqual(stack.order, .manual)
         XCTAssertEqual(members(stack), ["ep1", "ep2", "ep3"])
         XCTAssertEqual(QueueStackFill.needed(stack), 0)
 
@@ -442,7 +466,7 @@ extension QueueStackTests {
     func testTurningAutoFillOffKeepsAnUnsortedStackInMyOrder() throws {
         let (stack, _) = try showStack([1, 4, 2])
         try turnOnAutoFill(stack, keepReady: 2)
-        XCTAssertEqual(stack.order, .oldestFirst)
+        XCTAssertEqual(stack.order, .manual)
         QueueStackService.stopFilling(stack, modelContext: context)
         XCTAssertEqual(stack.order, .manual)
         XCTAssertEqual(members(stack), ["ep1", "ep4", "ep2"])
@@ -512,7 +536,7 @@ extension QueueStackTests {
         XCTAssertEqual(onlyStack?.displayName, "Trip")
     }
 
-    func testClearingACatchUpDoesNotRefillAndUndoCarriesOn() throws {
+    func testClearingAnAutoFillingStackDoesNotRefillAndUndoCarriesOn() throws {
         let (stack, show) = try showStack([1, 2])
         try turnOnAutoFill(stack, keepReady: 3)
         try fill(stack)
@@ -579,5 +603,164 @@ extension QueueStackTests {
         XCTAssertEqual(ids(), ["a", "b", "e", "c", "d"])
         XCTAssertEqual(members(stack), ["a", "b"])
         XCTAssertEqual(members(entry("e").stack), ["e"])
+    }
+}
+
+// MARK: - Auto stack
+
+extension QueueStackTests {
+    /// b and d of a channel with auto stack on; dates descend a→e.
+    private func autoStackedChannel(gathering ids: [String] = ["b", "d"]) throws -> Subscription {
+        let channel = Subscription(link: URL(string: "https://example.com/ch.xml"), title: "Channel", youtubeChannelId: "ch")
+        context.insert(channel)
+        for id in ids {
+            entry(id).video?.subscription = channel
+        }
+        QueueStackService.setAutoStack(true, for: channel, modelContext: context)
+        try context.save()
+        return channel
+    }
+
+    private func newVideo(_ youtubeId: String, of channel: Subscription, published: TimeInterval) -> Video {
+        let video = Video(title: youtubeId, url: nil, youtubeId: youtubeId)
+        video.publishedDate = Date(timeIntervalSince1970: published)
+        context.insert(video)
+        video.subscription = channel
+        return video
+    }
+
+    private func insert(_ video: Video, at index: Int, _ autoStacking: AutoStacking = .moveStack) throws {
+        QueueInsertionService.insertQueueEntries(at: index, videos: [video], autoStacking: autoStacking, modelContext: context)
+        try context.save()
+    }
+
+    func testTurningAutoStackOnGathersTheChannelsQueuedVideos() throws {
+        let channel = try autoStackedChannel()
+        let stack = try XCTUnwrap(QueueStackService.autoStack(of: channel))
+        XCTAssertTrue(stack.isAutoStack)
+        XCTAssertEqual(ids(), ["a", "b", "d", "c", "e"])
+        XCTAssertEqual(members(stack), ["b", "d"])
+    }
+
+    func testQueueingNextTakesTheStackAlongAndJoinsByDate() throws {
+        let channel = try autoStackedChannel()
+        try insert(newVideo("x", of: channel, published: 8500), at: 1)
+        XCTAssertEqual(ids(), ["a", "b", "x", "d", "c", "e"])
+        XCTAssertEqual(members(QueueStackService.autoStack(of: channel)), ["b", "x", "d"])
+        XCTAssertEqual(stackCount(), 1)
+    }
+
+    func testQueueingLastTakesTheStackToTheBottom() throws {
+        let channel = try autoStackedChannel()
+        try insert(newVideo("x", of: channel, published: 6500), at: -1)
+        XCTAssertEqual(ids(), ["a", "c", "e", "b", "d", "x"])
+    }
+
+    func testANewEpisodeJoinsTheStackWhereItIs() throws {
+        let channel = try autoStackedChannel()
+        try insert(newVideo("x", of: channel, published: 11000), at: -1, .joinInPlace)
+        XCTAssertEqual(ids(), ["a", "x", "b", "d", "c", "e"], "the stack runs newest first, so the newest goes on top")
+    }
+
+    func testSeveralNewEpisodesJoinInPlaceTogether() throws {
+        let channel = try autoStackedChannel()
+        let stack = try XCTUnwrap(QueueStackService.autoStack(of: channel))
+        QueueStackService.setOrder(.oldestFirst, of: stack, modelContext: context)
+        let videos = [newVideo("x", of: channel, published: 11000), newVideo("y", of: channel, published: 10000)]
+        QueueInsertionService.insertQueueEntries(at: -1, videos: videos, autoStacking: .joinInPlace, modelContext: context)
+        try context.save()
+        XCTAssertEqual(ids(), ["a", "d", "b", "y", "x", "c", "e"])
+    }
+
+    func testQueueingNextLeavesTheStackOfThePlayingVideoOnTop() throws {
+        let channel = try autoStackedChannel(gathering: ["a", "c"])
+        try insert(newVideo("x", of: channel, published: 9500), at: 1)
+        XCTAssertEqual(ids(), ["a", "x", "c", "b", "d", "e"])
+    }
+
+    func testASortedAutoStackStaysSorted() throws {
+        let channel = try autoStackedChannel()
+        let stack = try XCTUnwrap(QueueStackService.autoStack(of: channel))
+        QueueStackService.setOrder(.oldestFirst, of: stack, modelContext: context)
+        try insert(newVideo("x", of: channel, published: 8500), at: -1, .joinInPlace)
+        XCTAssertEqual(members(stack), ["d", "x", "b"])
+    }
+
+    func testPlayingAVideoLeavesItOutOfTheStack() throws {
+        let channel = try autoStackedChannel()
+        let video = newVideo("x", of: channel, published: 8500)
+        try insert(video, at: 0)
+        XCTAssertEqual(ids(), ["x", "a", "b", "d", "c", "e"])
+        XCTAssertNil(video.queueEntry?.stack)
+    }
+
+    func testWithoutAStackTheFirstVideoStartsOneWhereItGoes() throws {
+        let channel = try autoStackedChannel(gathering: [])
+        XCTAssertNil(QueueStackService.autoStack(of: channel))
+        try insert(newVideo("x", of: channel, published: 1000), at: -1, .joinInPlace)
+        try insert(newVideo("y", of: channel, published: 2000), at: 1, .joinInPlace)
+        XCTAssertEqual(ids(), ["a", "b", "c", "d", "e", "x", "y"])
+        XCTAssertEqual(members(QueueStackService.autoStack(of: channel)), ["x", "y"])
+    }
+
+    func testAVideoTakenOutStaysOutUntilQueuedAgain() throws {
+        let channel = try autoStackedChannel()
+        QueueStackService.remove(entry("b"), modelContext: context)
+        QueueStackService.repair(modelContext: context)
+        try context.save()
+        XCTAssertNil(entry("b").stack)
+
+        let video = try XCTUnwrap(entry("b").video)
+        try insert(video, at: 1)
+        XCTAssertTrue(entry("b").stack === QueueStackService.autoStack(of: channel))
+        XCTAssertEqual(stackCount(), 1)
+    }
+
+    func testOtherChannelsAndStacksMadeOnPurposeAreLeftAlone() throws {
+        let channel = try autoStackedChannel()
+        let video = newVideo("x", of: channel, published: 8500)
+        try insert(video, at: 1, .off)
+        XCTAssertNil(video.queueEntry?.stack)
+
+        let loose = try XCTUnwrap(entry("a").video)
+        try insert(loose, at: -1)
+        XCTAssertNil(entry("a").stack)
+    }
+
+    func testTurningAutoStackOffLeavesANormalStack() throws {
+        let channel = try autoStackedChannel()
+        let stack = try XCTUnwrap(QueueStackService.autoStack(of: channel))
+        QueueStackService.setAutoStack(false, for: channel, modelContext: context)
+        try context.save()
+        XCTAssertNil(stack.subscription)
+        XCTAssertEqual(members(stack), ["b", "d"])
+
+        try insert(newVideo("x", of: channel, published: 8500), at: 1)
+        XCTAssertEqual(members(stack), ["b", "d"])
+    }
+
+    func testRepairMergesTwoAutoStacksOfOneChannel() throws {
+        let channel = try autoStackedChannel()
+        let second = QueueStack(subscription: channel)
+        context.insert(second)
+        entry("e").video?.subscription = channel
+        entry("e").stack = second
+        try context.save()
+        XCTAssertEqual(stackCount(), 2)
+
+        QueueStackService.repair(modelContext: context)
+        try context.save()
+        XCTAssertEqual(stackCount(), 1)
+        XCTAssertEqual(members(QueueStackService.autoStack(of: channel)), ["b", "d", "e"])
+        XCTAssertEqual(ids(), ["a", "b", "d", "e", "c"])
+    }
+
+    func testTurningAutoFillOffKeepsTheAutoStack() throws {
+        let channel = try autoStackedChannel()
+        let stack = try XCTUnwrap(QueueStackService.autoStack(of: channel))
+        QueueStackService.startFilling(stack, from: channel, keepReady: 3)
+        QueueStackService.stopFilling(stack, modelContext: context)
+        XCTAssertTrue(stack.isAutoStack)
+        XCTAssertFalse(stack.isAutoFilling)
     }
 }

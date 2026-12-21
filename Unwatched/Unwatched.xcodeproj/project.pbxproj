@@ -10,6 +10,7 @@
 		000791E6F3EB6A36567061B3 /* YearReviewRace.swift in Sources */ = {isa = PBXBuildFile; fileRef = D59E9F240FA3EDC05A301468 /* YearReviewRace.swift */; };
 		00C549039F6D4EED1B59E47B /* ChapterAutomation+Notification.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B07B12CB9A84ECC29F6B7C4 /* ChapterAutomation+Notification.swift */; };
 		01401A71CF0AD84D69B8084E /* SubscriptionChapterGenerationSetting.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45461A77E446885F6ED6EB29 /* SubscriptionChapterGenerationSetting.swift */; };
+		7CA12EBBC6ECCC3F381E22B0 /* SubscriptionAutoStackSetting.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5BCD29449B803C990672EF2F /* SubscriptionAutoStackSetting.swift */; };
 		022DD0987D143E03FFAB8840 /* InboxCardTransform.swift in Sources */ = {isa = PBXBuildFile; fileRef = C43B892740109ED8000D54F2 /* InboxCardTransform.swift */; };
 		03667C06FB1150A94E377CAC /* ChapterAutomation+Notification.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B07B12CB9A84ECC29F6B7C4 /* ChapterAutomation+Notification.swift */; };
 		06106D608246499FEAC55683 /* ChapterAutomation+Transcription.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E5B5B0D8E178E17B73C45A9 /* ChapterAutomation+Transcription.swift */; };
@@ -1030,6 +1031,7 @@
 		9CC6C0F36FE5E202772412EC /* WebPlayerBackend.swift in Sources */ = {isa = PBXBuildFile; fileRef = EFCCDA9D5303A1477280830C /* WebPlayerBackend.swift */; };
 		5A7E19D0C4B24F11A0000002 /* WebPlayerBackend+Wake.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A7E19D0C4B24F11A0000001 /* WebPlayerBackend+Wake.swift */; };
 		9DCBA3B9E4FF97132608AE81 /* SubscriptionChapterGenerationSetting.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45461A77E446885F6ED6EB29 /* SubscriptionChapterGenerationSetting.swift */; };
+		2B5E3D752D788B75A3941FDE /* SubscriptionAutoStackSetting.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5BCD29449B803C990672EF2F /* SubscriptionAutoStackSetting.swift */; };
 		9DE044574C4E97B9FEA99AB0 /* SubscriptionTintSetting.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F12011198AA27C57ECE651E /* SubscriptionTintSetting.swift */; };
 		9E2F64986744CC376B49E517 /* YearReviewShare.swift in Sources */ = {isa = PBXBuildFile; fileRef = 66F9CC9217CDD08A44B30538 /* YearReviewShare.swift */; };
 		9E2F64986744CC376B49E518 /* YearReviewHaptics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 66F9CC9217CDD08A44B30539 /* YearReviewHaptics.swift */; };
@@ -1452,6 +1454,7 @@
 		4132E9683757470D04CB0F26 /* QueueSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QueueSettingsView.swift; sourceTree = "<group>"; };
 		41F3F1671D8F7A4899C6D9D1 /* StartPlayback.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StartPlayback.swift; sourceTree = "<group>"; };
 		45461A77E446885F6ED6EB29 /* SubscriptionChapterGenerationSetting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubscriptionChapterGenerationSetting.swift; sourceTree = "<group>"; };
+		5BCD29449B803C990672EF2F /* SubscriptionAutoStackSetting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubscriptionAutoStackSetting.swift; sourceTree = "<group>"; };
 		4999C7184CA7D9EC2410E26A /* YearReviewStreak.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YearReviewStreak.swift; sourceTree = "<group>"; };
 		4F12011198AA27C57ECE651E /* SubscriptionTintSetting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubscriptionTintSetting.swift; sourceTree = "<group>"; };
 		4FD43E350A2F9D38D99AEA04 /* YearReviewMediaPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YearReviewMediaPicker.swift; sourceTree = "<group>"; };
@@ -2622,6 +2625,7 @@
 				8753FFE9366E323CA6DC194B /* SubscriptionEpisodeLimitSetting.swift */,
 				4F12011198AA27C57ECE651E /* SubscriptionTintSetting.swift */,
 				45461A77E446885F6ED6EB29 /* SubscriptionChapterGenerationSetting.swift */,
+				5BCD29449B803C990672EF2F /* SubscriptionAutoStackSetting.swift */,
 				5A7C1E90B2D34F6A8C1D0E01 /* SubscriptionVideoList.swift */,
 				88899D8F2E035E1B002C05BC /* SubscriptionTitleFilterButton.swift */,
 				88904B082C089DE500F95C67 /* SubscriptionSpeedSetting.swift */,
@@ -3754,6 +3758,7 @@
 				4D4508027522BE164B76AA22 /* SubscriptionEpisodeLimitSetting.swift in Sources */,
 				DC02ADEC11F0E15419B615D4 /* SubscriptionTintSetting.swift in Sources */,
 				01401A71CF0AD84D69B8084E /* SubscriptionChapterGenerationSetting.swift in Sources */,
+				7CA12EBBC6ECCC3F381E22B0 /* SubscriptionAutoStackSetting.swift in Sources */,
 				5A7C1E90B2D34F6A8C1D0E03 /* SubscriptionVideoList.swift in Sources */,
 				88F149D82F03D99600516422 /* StatsService.swift in Sources */,
 				88BFA0EB2C871E8A0095EFBA /* AutoHideVM.swift in Sources */,
@@ -4925,6 +4930,7 @@
 				7796EA6F66368FECE1B9D0B3 /* SubscriptionEpisodeLimitSetting.swift in Sources */,
 				9DE044574C4E97B9FEA99AB0 /* SubscriptionTintSetting.swift in Sources */,
 				9DCBA3B9E4FF97132608AE81 /* SubscriptionChapterGenerationSetting.swift in Sources */,
+				2B5E3D752D788B75A3941FDE /* SubscriptionAutoStackSetting.swift in Sources */,
 				5A7C1E90B2D34F6A8C1D0E02 /* SubscriptionVideoList.swift in Sources */,
 				88D29AED2B757E5700BDBFDF /* DebouncedText.swift in Sources */,
 				CD5AF8462C8AD25A00D18628 /* PlayerManager+Playback.swift in Sources */,

@@ -54,9 +54,6 @@ extension QueueListMove {
                     entry.stack = stack
                     stack.resetGeneratedName()
                 }
-                if !stack.isCatchUp {
-                    stack.order = .manual
-                }
             } else if previous != nil {
                 entry.stack = nil
             }
@@ -64,6 +61,7 @@ extension QueueListMove {
                 left.append(previous)
             }
         }
+        stack?.order = .manual
         return left
     }
 }

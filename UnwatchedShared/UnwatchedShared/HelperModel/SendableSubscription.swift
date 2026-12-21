@@ -27,6 +27,7 @@ public struct SendableSubscription: SubscriptionData, Sendable, Codable, Hashabl
     public var selfPromoSegmentSetting: SponsorBlockSegmentSetting?
     public var chapterGeneration: Bool?
     public var episodeLimit: Int?
+    public var autoStack: Bool = false
     public var tint: PageColorChoice = .automatic
 
     public var customSpeedSetting: Double?
@@ -68,6 +69,7 @@ public struct SendableSubscription: SubscriptionData, Sendable, Codable, Hashabl
         selfPromoSegmentSetting: SponsorBlockSegmentSetting? = nil,
         chapterGeneration: Bool? = nil,
         episodeLimit: Int? = nil,
+        autoStack: Bool = false,
         tint: PageColorChoice = .automatic,
         customSpeedSetting: Double? = nil,
         customAspectRatio: Double? = nil,
@@ -100,6 +102,7 @@ public struct SendableSubscription: SubscriptionData, Sendable, Codable, Hashabl
         self.selfPromoSegmentSetting = selfPromoSegmentSetting
         self.chapterGeneration = chapterGeneration
         self.episodeLimit = episodeLimit
+        self.autoStack = autoStack
         self.tint = tint
         self.customSpeedSetting = customSpeedSetting
         self.customAspectRatio = customAspectRatio
@@ -157,6 +160,7 @@ public struct SendableSubscription: SubscriptionData, Sendable, Codable, Hashabl
         subscription.liveStreamSetting = liveStreamSetting
         subscription.chapterGeneration = chapterGeneration
         subscription.episodeLimit = episodeLimit
+        subscription.autoStack = autoStack
         subscription.tint = tint
         return subscription
     }
@@ -184,6 +188,7 @@ public struct SendableSubscription: SubscriptionData, Sendable, Codable, Hashabl
             .flatMap { SponsorBlockSegmentSetting(rawValue: $0) }
         chapterGeneration = try container.decodeIfPresent(Bool.self, forKey: .chapterGeneration)
         episodeLimit = try container.decodeIfPresent(Int.self, forKey: .episodeLimit)
+        autoStack = try container.decodeIfPresent(Bool.self, forKey: .autoStack) ?? false
         tint = PageColorChoice(rawValue: try container.decodeIfPresent(String.self, forKey: .tint))
         customSpeedSetting = try container.decodeIfPresent(Double.self, forKey: .customSpeedSetting)
         customAspectRatio = try container.decodeIfPresent(Double.self, forKey: .customAspectRatio)
@@ -225,6 +230,9 @@ public struct SendableSubscription: SubscriptionData, Sendable, Codable, Hashabl
         try container.encodeIfPresent(selfPromoSegmentSetting?.rawValue, forKey: .selfPromoSegmentSetting)
         try container.encodeIfPresent(chapterGeneration, forKey: .chapterGeneration)
         try container.encodeIfPresent(episodeLimit, forKey: .episodeLimit)
+        if autoStack {
+            try container.encode(autoStack, forKey: .autoStack)
+        }
         try container.encodeIfPresent(tint.rawValue, forKey: .tint)
         try container.encodeIfPresent(customSpeedSetting, forKey: .customSpeedSetting)
         try container.encodeIfPresent(customAspectRatio, forKey: .customAspectRatio)
@@ -255,6 +263,7 @@ public struct SendableSubscription: SubscriptionData, Sendable, Codable, Hashabl
              selfPromoSegmentSetting,
              chapterGeneration,
              episodeLimit,
+             autoStack,
              tint,
              customSpeedSetting,
              customAspectRatio,

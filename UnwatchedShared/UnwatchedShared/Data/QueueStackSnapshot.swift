@@ -17,6 +17,7 @@ public struct QueueStackSnapshot: Sendable {
     let order: QueueStackOrder
     let keepReady: Int?
     let skipWatched: Bool
+    let fillsNewestFirst: Bool
     let fillCursorDate: Date?
     let fillCursorId: String?
     let remainingCount: Int?
@@ -32,6 +33,7 @@ public struct QueueStackSnapshot: Sendable {
         order = stack.order
         keepReady = stack.keepReady
         skipWatched = stack.skipWatched
+        fillsNewestFirst = stack.fillsNewestFirst
         fillCursorDate = stack.fillCursorDate
         fillCursorId = stack.fillCursorId
         remainingCount = stack.remainingCount
@@ -47,6 +49,7 @@ public struct QueueStackSnapshot: Sendable {
         )
         stack.hasFixedName = hasFixedName
         stack.createdDate = createdDate
+        stack.fillsNewestFirst = fillsNewestFirst
         stack.fillCursorDate = fillCursorDate
         stack.fillCursorId = fillCursorId
         stack.remainingCount = remainingCount

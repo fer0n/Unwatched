@@ -34,8 +34,11 @@ public final class QueueStack: CustomStringConvertible {
         set { _order = newValue.rawValue }
     }
 
+    /// How many videos auto-fill keeps in the stack, `nil` when it doesn't fill.
     public var keepReady: Int?
     public var skipWatched: Bool = true
+    /// The way auto-fill walks the show. Follows a sorted order, and is kept while the order is manual.
+    public var fillsNewestFirst: Bool = false
     /// Where the walk starts until `fillCursorId` is found in the show's list.
     public var fillCursorDate: Date?
     /// An id, as channel lists only have rough dates.
@@ -55,6 +58,7 @@ public final class QueueStack: CustomStringConvertible {
         self._order = order.rawValue
         self.keepReady = keepReady
         self.skipWatched = skipWatched
+        self.fillsNewestFirst = order == .newestFirst
         self.createdDate = .now
     }
 
@@ -96,8 +100,13 @@ public final class QueueStack: CustomStringConvertible {
         }
     }
 
-    public var isCatchUp: Bool {
+    public var isAutoFilling: Bool {
         subscription != nil && keepReady != nil
+    }
+
+    /// Videos of its subscription queued from now on join it.
+    public var isAutoStack: Bool {
+        subscription?.autoStack == true
     }
 
     /// `isDeleted` turns false again once the deletion is saved.
@@ -105,12 +114,8 @@ public final class QueueStack: CustomStringConvertible {
         isDeleted || modelContext == nil
     }
 
-    public var walksBackwards: Bool {
-        order == .newestFirst
-    }
-
     public var pendingCount: Int {
-        isCatchUp ? remainingCount ?? 0 : 0
+        isAutoFilling ? remainingCount ?? 0 : 0
     }
 
     public var description: String {

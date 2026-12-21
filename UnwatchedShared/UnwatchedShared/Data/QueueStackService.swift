@@ -109,7 +109,12 @@ public enum QueueStackService {
         var seen = Set<String>()
         let videos = videos.filter { seen.insert($0.youtubeId).inserted }
         regroup(videos.compactMap(\.queueEntry), into: nil, modelContext: modelContext)
-        QueueInsertionService.insertQueueEntries(at: position, videos: videos, modelContext: modelContext)
+        QueueInsertionService.insertQueueEntries(
+            at: position,
+            videos: videos,
+            autoStacking: videos.count > 1 ? .off : .moveStack,
+            modelContext: modelContext
+        )
 
         guard videos.count > 1 else { return nil }
         let stack = QueueStack()
@@ -143,7 +148,7 @@ public enum QueueStackService {
         deleteIfEmpty(stack, modelContext: modelContext)
     }
 
-    // MARK: - Auto-fill
+    // MARK: - Sources
 
     /// `nil` unless every member comes from the same subscription.
     public static func commonSubscription(of stack: QueueStack) -> Subscription? {
@@ -153,47 +158,6 @@ public enum QueueStackService {
             return nil
         }
         return subscription
-    }
-
-    public static func startFilling(_ stack: QueueStack, from subscription: Subscription, keepReady: Int) {
-        stack.subscription = subscription
-        stack.keepReady = keepReady
-        stack.resetGeneratedName()
-        stack.order = fillOrder(of: stack)
-        restartWalk(of: stack)
-    }
-
-    public static func fillOrder(of stack: QueueStack) -> QueueStackOrder {
-        guard stack.order == .manual else { return stack.order }
-        return listsNewestFirst(members(of: stack)) ? .newestFirst : .oldestFirst
-    }
-
-    public static func stopFilling(_ stack: QueueStack, modelContext: ModelContext) {
-        stack.keepReady = nil
-        stack.subscription = nil
-        stack.remainingCount = nil
-        stack.fillCursorId = nil
-        stack.fillCursorDate = nil
-        if !isSorted(members(of: stack), by: stack.order) {
-            stack.order = .manual
-        }
-        deleteIfEmpty(stack, modelContext: modelContext)
-    }
-
-    private static func listsNewestFirst(_ members: [QueueEntry]) -> Bool {
-        let dates = members.compactMap(\.video?.publishedDate)
-        guard let first = dates.first, let last = dates.last else { return false }
-        return first > last
-    }
-
-    /// Continues past the furthest member, also once the stack has run empty.
-    private static func restartWalk(of stack: QueueStack) {
-        let ownMembers = members(of: stack).filter { $0.video?.subscription === stack.subscription }
-        let videos = sortedByDate(ownMembers, stack.order).compactMap(\.video)
-        guard let furthest = videos.last(where: { $0.publishedDate != nil }) ?? videos.last else { return }
-        stack.fillCursorId = furthest.youtubeId
-        stack.fillCursorDate = furthest.publishedDate
-        stack.remainingCount = nil
     }
 
     public static func dissolve(_ stack: QueueStack, modelContext: ModelContext) {
@@ -210,10 +174,9 @@ public enum QueueStackService {
     }
 
     public static func setOrder(_ order: QueueStackOrder, of stack: QueueStack, modelContext: ModelContext) {
-        let turnsAround = stack.isCatchUp && stack.order != order
         stack.order = order
-        if turnsAround {
-            restartWalk(of: stack)
+        if order != .manual {
+            setFillDirection(newestFirst: order == .newestFirst, of: stack)
         }
         let members = members(of: stack)
         guard let top = members.first, !isSorted(members, by: order) else { return }
@@ -222,7 +185,7 @@ public enum QueueStackService {
         place(sorted, at: position(of: top, in: queue, excluding: sorted), in: queue, modelContext: modelContext)
     }
 
-    private static func isSorted(_ members: [QueueEntry], by order: QueueStackOrder) -> Bool {
+    static func isSorted(_ members: [QueueEntry], by order: QueueStackOrder) -> Bool {
         sortedByDate(members, order).map(ObjectIdentifier.init) == members.map(ObjectIdentifier.init)
     }
 
@@ -250,7 +213,7 @@ public enum QueueStackService {
 
     public static func deleteIfEmpty(_ stack: QueueStack, modelContext: ModelContext) {
         let isEmpty = members(of: stack).isEmpty
-        let mayFill = stack.isCatchUp && (stack.remainingCount ?? 1) > 0
+        let mayFill = stack.isAutoFilling && (stack.remainingCount ?? 1) > 0
         if isEmpty && !mayFill {
             modelContext.delete(stack)
         }
@@ -265,9 +228,9 @@ public enum QueueStackService {
         guard let stacks = try? modelContext.fetch(FetchDescriptor<QueueStack>()), !stacks.isEmpty else {
             return false
         }
-        var changed = false
+        var changed = mergeAutoStacks(stacks, modelContext: modelContext)
         var queue = fullQueue(modelContext)
-        for stack in stacks {
+        for stack in stacks where !stack.isGone {
             let members = members(of: stack)
             guard let top = members.first else {
                 if (stack.createdDate ?? .distantPast).distance(to: .now) > emptyStackGracePeriod {

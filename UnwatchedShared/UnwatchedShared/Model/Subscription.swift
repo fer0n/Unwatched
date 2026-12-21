@@ -127,8 +127,10 @@ public final class Subscription: SubscriptionData, CustomStringConvertible, Expo
 
     public var episodeLimit: Int?
 
-    /// Catch-up stacks filling from this channel.
+    /// Stacks auto-filling from this channel, and its auto stack.
     public var queueStacks: [QueueStack]? = []
+    /// Keeps the channel's queued videos together in one stack.
+    public var autoStack: Bool = false
 
     public var _tint: String?
     public var tint: PageColorChoice {
@@ -247,6 +249,7 @@ public final class Subscription: SubscriptionData, CustomStringConvertible, Expo
             selfPromoSegmentSetting: selfPromoSegmentSetting,
             chapterGeneration: chapterGeneration,
             episodeLimit: episodeLimit,
+            autoStack: autoStack,
             tint: tint,
             customSpeedSetting: customSpeedSetting,
             customAspectRatio: customAspectRatio,

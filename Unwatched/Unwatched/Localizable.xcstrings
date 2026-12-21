@@ -2472,6 +2472,40 @@
         }
       }
     },
+    "autoFillDirection" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Füllt ab"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fills From"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rellena desde"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remplit depuis"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uzupełnia od"
+          }
+        }
+      }
+    },
     "autoFillNewestFirstInfo" : {
       "localizations" : {
         "de" : {
@@ -2876,6 +2910,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gdy pominiesz rozdział, rozdziały o tym samym tytule będą pomijane także w kolejnych filmach tego kanału."
+          }
+        }
+      }
+    },
+    "autoStack" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Immer stapeln"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Always Stack"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apilar siempre"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toujours empiler"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zawsze grupuj w stos"
+          }
+        }
+      }
+    },
+    "autoStackInfo" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Videos dieses Kanals, die du einreihst, kommen in seinen Stapel."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Videos of this channel you queue join its stack."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los vídeos de este canal que añadas a la cola se unen a su pila."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les vidéos de cette chaîne que tu ajoutes à la file rejoignent sa pile."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filmy tego kanału dodane do kolejki trafiają do jego stosu."
           }
         }
       }

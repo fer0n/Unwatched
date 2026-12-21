@@ -297,12 +297,14 @@ extension VideoService {
     static func insertQueueEntries(at index: Int = 0,
                                    videos: [Video],
                                    filter: QueueFilter = .all,
+                                   autoStacking: AutoStacking = .moveStack,
                                    modelContext: ModelContext) {
         // workaround: update queue on main thread, animations don't work on iOS 18 otherwise
         VideoActor.insertQueueEntries(
             at: index,
             videos: videos,
             filter: filter,
+            autoStacking: autoStacking,
             modelContext: modelContext
         )
         try? modelContext.save()
@@ -348,9 +350,9 @@ extension VideoService {
         case .new(let end):
             switch end {
             case .next:
-                insertQueueEntries(at: 1, videos: [video], filter: filter, modelContext: modelContext)
+                insertQueueEntries(at: 1, videos: [video], filter: filter, autoStacking: .off, modelContext: modelContext)
             case .last:
-                addToBottomQueue(video: video, modelContext: modelContext)
+                insertQueueEntries(at: -1, videos: [video], autoStacking: .off, modelContext: modelContext)
             }
             guard let entry = video.queueEntry else { return }
             QueueStackService.createStack(with: [entry], modelContext: modelContext)

@@ -15,10 +15,12 @@ public enum QueueInsertionService {
     /// - Parameter startIndex: the position the videos take in the queue, `-1` for the bottom.
     /// - Parameter filter: the slice `startIndex` counts in. `-1` stays the bottom of the whole
     ///   queue either way.
+    /// - Parameter autoStacking: what auto-stacked channels' videos do; playing one (`0`) leaves it loose.
     public static func insertQueueEntries(
         at startIndex: Int,
         videos: [Video],
         filter: QueueFilter = .all,
+        autoStacking: AutoStacking = .moveStack,
         modelContext: ModelContext
     ) {
         do {
@@ -45,6 +47,24 @@ public enum QueueInsertionService {
                 }
             }
 
+            var joins = [AutoStackJoin]()
+            if autoStacking != .off && startIndex != 0 {
+                let joined = QueueStackService.joinAutoStacks(
+                    entries,
+                    inPlace: autoStacking == .joinInPlace,
+                    modelContext: modelContext
+                )
+                entries = joined.toPlace
+                joins = joined.joins
+            }
+            defer {
+                for join in joins {
+                    QueueStackService.settle(join.entries, in: join.stack, modelContext: modelContext)
+                }
+                VideoService.syncPodcastDownloads(for: videos.first { $0.mediaUrl != nil })
+            }
+            guard !entries.isEmpty else { return }
+
             // a stacked video takes its stack along, on top of it, so the stack stays in one piece
             let stacked = QueueStackService.withStackMembers(entries)
             if stacked.count != entries.count {
@@ -70,7 +90,6 @@ public enum QueueInsertionService {
                 queue.insert(contentsOf: entries, at: position)
                 renumber(queue, modelContext: modelContext)
             }
-            VideoService.syncPodcastDownloads(for: videos.first { $0.mediaUrl != nil })
         } catch {
             Log.data.error("insertQueueEntries: \(error)")
         }

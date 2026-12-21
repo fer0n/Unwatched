@@ -20,7 +20,7 @@ public struct QueueStackFillCandidate: Sendable, Equatable {
     }
 }
 
-/// A catch-up stack walks its show's list past its furthest member or `fillCursorId`, else from
+/// An auto-filling stack walks its show's list past its furthest member or `fillCursorId`, else from
 /// `fillCursorDate` or the start.
 public enum QueueStackFill {
     public struct Plan: Equatable {
@@ -29,7 +29,7 @@ public enum QueueStackFill {
     }
 
     public static func needed(_ stack: QueueStack) -> Int {
-        guard stack.isCatchUp, let keepReady = stack.keepReady else { return 0 }
+        guard stack.isAutoFilling, let keepReady = stack.keepReady else { return 0 }
         return max(0, keepReady - QueueStackService.members(of: stack).count)
     }
 
@@ -39,7 +39,7 @@ public enum QueueStackFill {
 
     /// - Parameter catalogue: oldest first. Returns walk order.
     public static func ahead(in catalogue: [QueueStackFillCandidate], of stack: QueueStack) -> [QueueStackFillCandidate] {
-        let backwards = stack.walksBackwards
+        let backwards = stack.fillsNewestFirst
         var seen = Set<String>()
         var walk = (backwards ? Array(catalogue.reversed()) : catalogue).filter { seen.insert($0.youtubeId).inserted }
         let markers = markers(of: stack)

@@ -8,7 +8,7 @@ import SwiftData
 import OSLog
 import UnwatchedShared
 
-/// Tops catch-up stacks back up from their show's channel pages or podcast feed.
+/// Tops auto-filling stacks back up from their show's channel pages or podcast feed.
 @MainActor final class QueueStackFiller {
     static let shared = QueueStackFiller()
 
@@ -42,7 +42,7 @@ import UnwatchedShared
             runAgain = false
             let fetch = FetchDescriptor<QueueStack>(predicate: #Predicate { $0.keepReady != nil })
             let stacks = ((try? modelContext.fetch(fetch)) ?? []).filter { stack in
-                QueueStackFill.needed(stack) > 0 && !(stack.walksBackwards && stack.remainingCount == 0)
+                QueueStackFill.needed(stack) > 0 && !(stack.fillsNewestFirst && stack.remainingCount == 0)
             }
             for stack in stacks where !stack.isGone {
                 await fill(stack, modelContext: modelContext)
@@ -138,7 +138,7 @@ import UnwatchedShared
         for stack: QueueStack
     ) async -> (videos: [SendableVideo], complete: Bool)? {
         let loader = SubscriptionVideoListVM(source: source, title: title)
-        let backwards = stack.walksBackwards
+        let backwards = stack.fillsNewestFirst
         let markers = QueueStackFill.markers(of: stack)
         let needed = QueueStackFill.needed(stack)
         let startDate = stack.fillCursorDate

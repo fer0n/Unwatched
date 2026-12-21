@@ -347,7 +347,8 @@ extension VideoActor {
         case .queueNext:
             addVideosTo(videos, placement: .queue, index: 1)
         case .queueLast:
-            addVideosTo(videos, placement: .queue, index: -1)
+            // a new episode doesn't take its channel's stack to the bottom with it
+            addVideosTo(videos, placement: .queue, index: -1, autoStacking: .joinInPlace)
         default:
             break
         }
@@ -381,7 +382,8 @@ extension VideoActor {
         placement: VideoPlacementArea?,
         index: Int = 1,
         asStack: Bool = false,
-        stackName: String? = nil
+        stackName: String? = nil,
+        autoStacking: AutoStacking = .moveStack
     ) {
         guard let placement else { return }
         if placement == .inbox {
@@ -392,6 +394,7 @@ extension VideoActor {
             VideoActor.insertQueueEntries(
                 at: index,
                 videos: videos,
+                autoStacking: autoStacking,
                 modelContext: modelContext
             )
         } else {
@@ -467,12 +470,14 @@ extension VideoActor {
         at startIndex: Int = 0,
         videos: [Video],
         filter: QueueFilter = .all,
+        autoStacking: AutoStacking = .moveStack,
         modelContext: ModelContext
     ) {
         QueueInsertionService.insertQueueEntries(
             at: startIndex,
             videos: videos,
             filter: filter,
+            autoStacking: autoStacking,
             modelContext: modelContext
         )
     }

@@ -29,7 +29,7 @@ extension QueueStackService {
         let position = fullQueue(modelContext).count { entry in
             entry.order < snapshot.topOrder && !(entry.video.map { ids.contains($0.persistentModelID) } ?? false)
         }
-        QueueInsertionService.insertQueueEntries(at: position, videos: videos, modelContext: modelContext)
+        QueueInsertionService.insertQueueEntries(at: position, videos: videos, autoStacking: .off, modelContext: modelContext)
 
         let existing: QueueStack? = modelContext.existingModel(for: snapshot.stackId)
         let stack = existing.flatMap { $0.isGone ? nil : $0 } ?? snapshot.makeStack(modelContext)

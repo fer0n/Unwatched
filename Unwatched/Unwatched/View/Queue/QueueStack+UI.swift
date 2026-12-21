@@ -8,8 +8,14 @@ import UnwatchedShared
 
 extension QueueStack {
     var autoFillSource: Subscription? {
-        if isCatchUp { return subscription }
+        if isAutoFilling { return subscription }
         return QueueStackService.commonSubscription(of: self).flatMap { $0.canAutoFill ? $0 : nil }
+    }
+
+    /// The channel whose videos it can keep together.
+    var autoStackSource: Subscription? {
+        let source = subscription ?? QueueStackService.commonSubscription(of: self)
+        return source.flatMap { $0.isWatchLater ? nil : $0 }
     }
 }
 

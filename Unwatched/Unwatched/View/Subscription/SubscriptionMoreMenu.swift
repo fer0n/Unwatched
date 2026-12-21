@@ -27,6 +27,7 @@ struct SubscriptionMoreMenu: View {
                 Section {
                     if !subscription.isWatchLater {
                         SubscriptionEpisodeLimitSetting(subscription: subscription, pending: $pendingEpisodeLimit)
+                        SubscriptionAutoStackSetting(subscription: subscription)
                     }
                     if !subscription.isPodcast && subscription.youtubeChannelId != nil {
                         SubscriptionLiveStreamSetting(subscription: subscription)

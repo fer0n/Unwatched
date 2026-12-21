@@ -124,6 +124,7 @@ class TinyUndoManager {
                 VideoService.insertQueueEntries(
                     at: position,
                     videos: videos,
+                    autoStacking: .joinInPlace,
                     modelContext: context
                 )
             }
@@ -146,7 +147,7 @@ class TinyUndoManager {
         guard let video: Video = context.existingModel(for: id) else { return nil }
         let position = VideoService.queuePosition(before: order, excluding: video, context)
         withAnimation {
-            VideoService.insertQueueEntries(at: position, videos: [video], modelContext: context)
+            VideoService.insertQueueEntries(at: position, videos: [video], autoStacking: .joinInPlace, modelContext: context)
         }
         return position
     }

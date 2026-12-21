@@ -61,7 +61,6 @@ struct QueueStackHeader: View {
         .padding(.bottom, -2)
     }
 
-    /// The name, with an arrow for the sort direction unless the order is manual.
     private var title: some View {
         HStack(spacing: 4) {
             Text(stack.listName)
@@ -71,7 +70,6 @@ struct QueueStackHeader: View {
                     .accessibilityLabel(stack.order.title)
             }
         }
-        .accessibilityElement(children: .combine)
     }
 
     private var isCompact: Bool {
@@ -87,6 +85,9 @@ struct QueueStackHeader: View {
                 orderPicker
                 if let source = stack.autoFillSource {
                     autoFillMenu(source)
+                }
+                if let channel = stack.autoStackSource {
+                    SubscriptionAutoStackSetting(subscription: channel, preferring: stack)
                 }
                 Button("renameStack", systemImage: "pencil") {
                     navManager.renamedStack = stack
@@ -112,8 +113,7 @@ struct QueueStackHeader: View {
 
     private var orderPicker: some View {
         Picker(selection: orderBinding) {
-            // a catch-up's order is also the way it walks the show
-            ForEach(QueueStackOrder.allCases.filter { !stack.isCatchUp || $0 != .manual }) { order in
+            ForEach(QueueStackOrder.allCases) { order in
                 Label(order.title, systemImage: order.systemImage).tag(order)
             }
         } label: {
@@ -133,9 +133,18 @@ struct QueueStackHeader: View {
             .pickerStyle(.inline)
             .labelsHidden()
 
-            if stack.isCatchUp {
+            if stack.isAutoFilling {
                 Section {
                     Toggle("autoFillSkipWatched", isOn: skipWatchedBinding)
+                    if stack.order == .manual {
+                        Picker(selection: fillDirectionBinding) {
+                            Text(QueueStackOrder.oldestFirst.title).tag(false)
+                            Text(QueueStackOrder.newestFirst.title).tag(true)
+                        } label: {
+                            Label("autoFillDirection", systemImage: "arrow.up.arrow.down")
+                        }
+                        .pickerStyle(.menu)
+                    }
                 }
             }
 
@@ -163,10 +172,10 @@ struct QueueStackHeader: View {
 
     private func autoFillBinding(_ source: Subscription) -> Binding<Int?> {
         Binding {
-            stack.isCatchUp ? stack.keepReady : nil
+            stack.isAutoFilling ? stack.keepReady : nil
         } set: { count in
             if let count {
-                if stack.isCatchUp {
+                if stack.isAutoFilling {
                     stack.keepReady = count
                 } else {
                     QueueStackService.startFilling(stack, from: source, keepReady: count)
@@ -174,6 +183,16 @@ struct QueueStackHeader: View {
             } else {
                 QueueStackService.stopFilling(stack, modelContext: modelContext)
             }
+            try? modelContext.save()
+            QueueStackFiller.shared.schedule(modelContext)
+        }
+    }
+
+    private var fillDirectionBinding: Binding<Bool> {
+        Binding {
+            stack.fillsNewestFirst
+        } set: { newestFirst in
+            QueueStackService.setFillDirection(newestFirst: newestFirst, of: stack)
             try? modelContext.save()
             QueueStackFiller.shared.schedule(modelContext)
         }
