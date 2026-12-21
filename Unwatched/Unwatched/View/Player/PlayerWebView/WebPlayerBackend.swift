@@ -91,16 +91,8 @@ import UnwatchedShared
         return webView
     }
 
-    /// Starting a page that has never played means clicking its play button through YouTube's own
-    /// UI, and that click can simply not land: it is aimed at the middle of the viewport, which may
-    /// still be 0×0 while SwiftUI lays the web view out, or may have an overlay or an ad over it.
-    /// A page that ignored the click reports nothing back, so it just sits there until the user
-    /// taps the page itself — which is what "playback sometimes doesn't start" was.
-    ///
-    /// So the click is confirmed and repeated here. The script's own `setTimeout` retries can't do
-    /// this: only a fresh `evaluateJavaScript` carries the user gesture WebKit requires to start
-    /// media, which is also why this can't be a JS-side loop. A click that landed on a page that is
-    /// merely slow to load is waited out rather than repeated — see `evaluateStartTook`.
+    /// A start can be ignored, so it is confirmed and repeated. Only a fresh `evaluateJavaScript` carries the
+    /// user gesture WebKit requires.
     @MainActor
     func play() {
         // before the guard: a play that can't be dispatched still ends the attempt that came before it, and a
@@ -148,7 +140,7 @@ import UnwatchedShared
         }
     }
 
-    /// A pause can be swallowed the way a click can — the page rebuilds its media element, an ad player takes
+    /// A pause can be swallowed the way a start can — the page rebuilds its media element, an ad player takes
     /// over — leaving it playing on while the button already says paused, so it is confirmed and re-sent.
     @MainActor
     func pause() {

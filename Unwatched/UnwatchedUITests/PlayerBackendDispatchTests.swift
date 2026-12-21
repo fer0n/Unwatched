@@ -315,17 +315,15 @@ final class PlayerBackendDispatchTests: PlayerManagerTestCase {
 
     // MARK: - Getting the embedded page to start
 
-    /// A repeat play attempt must re-click and nothing more.
-    func testRetryingPlayOnlyClicks() {
+    func testRetryingPlayOnlyStarts() {
         let retry = PlayerWebView.retryPlayScript(unstarted: true)
 
-        XCTAssertTrue(retry.contains("elementFromPoint"))
+        XCTAssertTrue(retry.contains("playVideo"))
         XCTAssertFalse(retry.contains("ytp-size-button"), "a retry must not re-toggle theater mode")
         XCTAssertFalse(retry.contains("hideOverlay"))
     }
 
-    /// Once the page has played, it takes a plain `play()` and needs no click at all.
-    func testRetryingPlayOnAStartedPageDoesNotClick() {
+    func testRetryingPlayOnAStartedPageOnlyPlays() {
         let retry = PlayerWebView.retryPlayScript(unstarted: false)
 
         XCTAssertEqual(retry, "play();")

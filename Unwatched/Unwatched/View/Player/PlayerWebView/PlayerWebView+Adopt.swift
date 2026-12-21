@@ -48,19 +48,13 @@ extension PlayerWebView {
             if warmed.playbackSpeed != player.playbackSpeed {
                 backend.setRate(player.playbackSpeed)
             }
-            if !warmed.didStart {
-                await PlayerWebView.awaitViewport(webView)
-            }
-            // `play()` confirms and re-clicks on its own, so adoption no longer needs a retry loop of its own — two
-            // of them would double-click the page.
             player.handleAutoStart(webView.url)
             backend.setChapterMarkers(force: true)
         }
         return webView
     }
 
-    /// The play click is aimed at the middle of the viewport, which is still 0×0 right after
-    /// adoption: SwiftUI inserts the web view before laying it out.
+    /// Right after adoption the page is still 0×0: SwiftUI inserts the web view before laying it out.
     @MainActor
     static func awaitViewport(_ webView: WKWebView) async {
         let sized = await Poll.until(timeout: Self.viewportTimeout, step: Self.viewportPollSeconds) {

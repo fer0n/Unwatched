@@ -80,18 +80,14 @@ extension PlayerWebView {
         return "play();"
     }
 
-    /// Starts a page that has never played. The click has to happen synchronously inside the
+    /// Starts a page that has never played. This has to happen synchronously inside the
     /// `evaluateJavaScript` call: that is what carries the user gesture WebKit requires to start
     /// media, and going through YouTube's own player is what makes the video count as watched.
     static let unstartedPlayScript = """
                 hideOverlay();
-                function attemptClick() {
-                    document.elementFromPoint(window.innerWidth / 2, window.innerHeight / 2)?.click();
-                }
-                attemptClick();
+                \(startScript)
                 setTimeout(() => checkResult(0), 50);
                 function checkResult(retries) {
-                    const retryClicks = window.location.href.includes('youtube-nocookie');
                     if (!video.paused) {
                         return;
                     }
@@ -99,21 +95,8 @@ extension PlayerWebView {
                         const offlineElement = document.querySelector('.ytp-offline-slate-subtitle-text');
                         if (offlineElement) {
                             sendMessage("offline", offlineElement.innerText);
-                        } else {
-                            if (retryClicks) {
-                                // Workaround: the click can happen before the nocookie player has
-                                // finished loading; no other way of awaiting it worked.
-                                const element = document.elementFromPoint(
-                                    window.innerWidth / 2,
-                                    window.innerHeight / 2
-                                );
-                                if (element.classList.contains('ytp-button') || retries > 0) {
-                                    attemptClick();
-                                }
-                            }
-                            if (retries < 4) {
-                                setTimeout(() => checkResult(retries + 1), 50 * (retries + 1) * 2);
-                            }
+                        } else if (retries < 4) {
+                            setTimeout(() => checkResult(retries + 1), 50 * (retries + 1) * 2);
                         }
                     }
                 }
@@ -127,10 +110,17 @@ extension PlayerWebView {
                 }
         """
 
-    /// A repeat attempt at the play click, without the one-time setup `unstartedPlayScript` does around it.
+    private static let startScript = """
+        if (isNonEmbedding) {
+            document.elementFromPoint(window.innerWidth / 2, window.innerHeight / 2)?.click();
+        } else {
+            document.getElementById('movie_player')?.playVideo?.();
+        }
+        """
+
     static func retryPlayScript(unstarted: Bool) -> String {
         guard unstarted else { return "play();" }
-        return "document.elementFromPoint(window.innerWidth / 2, window.innerHeight / 2)?.click();"
+        return startScript
     }
 
     static let nudgePauseScript = """

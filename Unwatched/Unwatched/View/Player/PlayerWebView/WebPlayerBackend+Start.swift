@@ -10,9 +10,8 @@ import WebKit
 
 extension WebPlayerBackend {
     private static let playAttempts = 4
-    /// Rounds a page that has taken the click gets to load its stream, on top of the click attempts.
-    private static let playWaits = 8
-    private static let clickRoundsBeforeDirectPlay = 2
+    private static let loadingRounds = 8
+    private static let roundsBeforeDirectPlay = 2
     private static let stallPollDelay: Double = 1
     /// WebKit drops a pause that is taken back right away.
     private static let nudgeDelay: Double = 0.3
@@ -23,44 +22,45 @@ extension WebPlayerBackend {
 
     @MainActor
     func startPlayback(on webView: WKWebView) async {
-        var gateOnPlayerState = false
+        let startsByClick = player.embeddingDisabled
+        var clickCanToggle = false
         let pageHasPlayed = player.unstarted ? await PlayerWebView.evaluateHasPlayed(webView) : true
-        var needsClick = !pageHasPlayed
-        if needsClick {
-            // returns immediately once sized, so this costs nothing in the normal case
+        var neverPlayed = !pageHasPlayed
+        if neverPlayed {
             await PlayerWebView.awaitViewport(webView)
-            gateOnPlayerState = await PlayerWebView.evaluateIsUnstartedMode(webView)
+            if startsByClick { clickCanToggle = await PlayerWebView.evaluateIsUnstartedMode(webView) }
         }
-        var clicks = 0
+        var attempts = 0
         var waits = 0
         while true {
             guard !Task.isCancelled, stillWants(true, on: webView) else { return }
-            if needsClick, clicks + waits >= Self.clickRoundsBeforeDirectPlay,
+            if neverPlayed, attempts + waits >= Self.roundsBeforeDirectPlay,
                await PlayerWebView.evaluateIsPausedWithMedia(webView) {
-                Log.player.info("PLAY: media is loaded but the click did nothing, playing directly")
-                needsClick = false
-                clicks = 0
+                Log.player.info("PLAY: media is loaded but the start did nothing, playing directly")
+                neverPlayed = false
+                attempts = 0
                 guard !Task.isCancelled, stillWants(true, on: webView) else { return }
             }
             var startTook = false
-            if gateOnPlayerState, needsClick, clicks > 0 {
+            if clickCanToggle, neverPlayed, attempts > 0 {
                 startTook = await PlayerWebView.evaluateStartTook(webView)
                 guard !Task.isCancelled, stillWants(true, on: webView) else { return }
             }
             if startTook {
-                guard waits < Self.playWaits else { break }
+                guard waits < Self.loadingRounds else { break }
                 waits += 1
-                Log.player.info("PLAY: the click took, waiting for the page")
+                Log.player.info("PLAY: the start took, waiting for the page")
             } else {
-                guard clicks <= Self.playAttempts else { break }
-                Log.player.info(clicks == 0 ? "PLAY" : "PLAY: didn't take, attempt \(clicks + 1)")
+                let repeatsWhileLoading = neverPlayed && !startsByClick
+                guard attempts <= Self.playAttempts + (repeatsWhileLoading ? Self.loadingRounds : 0) else { break }
+                Log.player.info(attempts == 0 ? "PLAY" : "PLAY: not playing yet, attempt \(attempts + 1)")
                 PlayerWebView.evaluateJavaScript(
                     webView,
-                    clicks == 0
-                        ? PlayerWebView.playScript(unstarted: needsClick)
-                        : PlayerWebView.retryPlayScript(unstarted: needsClick)
+                    attempts == 0
+                        ? PlayerWebView.playScript(unstarted: neverPlayed)
+                        : PlayerWebView.retryPlayScript(unstarted: neverPlayed)
                 )
-                clicks += 1
+                attempts += 1
             }
             try? await Task.sleep(for: .seconds(Self.retryDelay))
             guard !Task.isCancelled, stillWants(true, on: webView) else { return }

@@ -221,7 +221,6 @@ struct PlayerWebView: PlatformViewRepresentable {
         return time
     }
 
-    /// Whether the page's player is sitting at its poster, which is where a play click has something to hit.
     @MainActor
     static func evaluateIsUnstartedMode(_ view: WKWebView) async -> Bool {
         await evaluateBool(
@@ -230,10 +229,6 @@ struct PlayerWebView: PlatformViewRepresentable {
         )
     }
 
-    /// Whether the page's own player has taken a start and is loading its stream. Nothing plays yet, but the
-    /// poster the click hit is gone, so clicking again reaches the player itself and toggles the start back off.
-    /// The player picks up `buffering-mode`/`playing-mode` within ~50ms of a click that took, well before
-    /// `unstarted-mode` clears. False for a page that can't be read, which keeps the retry clicking.
     @MainActor
     static func evaluateStartTook(_ view: WKWebView) async -> Bool {
         await evaluateBool(view, """

@@ -35,7 +35,7 @@ final class WebPlayerWarmup: NSObject {
     /// The one-shot state the page reports as it starts; everything else the live player works out.
     static let replayTopics: Set<String> = ["duration", "aspectRatio", "videoData", "transcriptUrl", "pip", "captions"]
 
-    /// How long the page gets to start playing before adoption settles for a play click instead.
+    /// How long the page gets to start playing before adoption starts it instead.
     private static let startTimeout: Double = 3
     private static let seekLead: Double = 0.4
     private static let bufferedSeekLead: Double = 0.15
@@ -106,7 +106,7 @@ final class WebPlayerWarmup: NSObject {
     }
 
     /// Starts the page muted, so the switch hands over to a player that is already running: the
-    /// outgoing player stays audible until the swap, and unmuting is free where a play click costs
+    /// outgoing player stays audible until the swap, and unmuting is free where a start costs
     /// however long YouTube takes to start. Returns whether it took.
     @MainActor
     private func startSilently(_ webView: WKWebView) async -> Bool {
@@ -168,7 +168,7 @@ final class WebPlayerWarmup: NSObject {
     }
 
     /// Waits for the page to have loaded *and* built its media element — the point where taking
-    /// over costs no more than a normal play click.
+    /// over costs no more than a normal start.
     ///
     /// Deliberately doesn't wait for buffered media: a cued embed that was never played keeps its
     /// `<video>` at `readyState` 0 and fires neither `loadedmetadata` nor `canplay`.
