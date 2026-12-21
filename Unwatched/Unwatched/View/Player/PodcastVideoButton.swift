@@ -20,6 +20,7 @@ struct PodcastVideoButton<Content: View>: View {
         contentImage(Image(systemName: playsVideo ? "film.fill" : "headphones"))
             .contentTransition(.symbolEffect(.replace.magic(fallback: .replace)))
             .animation(.default, value: playsVideo)
+            .modifier(PendingSwitchEffect(isPending: player.isPodcastSwitchPending))
             .buttonWithMenu(accessibilityLabel: action, groups: extraGroups) {
                 player.togglePodcastVideo()
                 hapticToggle.toggle()

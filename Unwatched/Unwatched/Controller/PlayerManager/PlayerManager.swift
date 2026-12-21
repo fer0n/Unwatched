@@ -211,6 +211,9 @@ import UnwatchedShared
         PlayerSwitchManager.shared.applyTagPlayerType(for: video)
         switchToNativeForBackgroundPlayback(videoSource)
         #endif
+        if let video, startsOnArtwork(video) {
+            PodcastVideoStream.shared.setPlaysVideo(false, youtubeId: video.youtubeId)
+        }
         // before the cue: it settles which player is up, and so which URL variant to load.
         PlayerSwitchManager.shared.handleVideoChanged()
         // the engine that's up loads it; one that isn't will on its own once it comes up

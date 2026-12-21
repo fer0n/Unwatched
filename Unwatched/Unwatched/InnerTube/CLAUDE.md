@@ -89,7 +89,7 @@ for the screen off. AVPlayer never picks it by itself (device log, 2026-12-11): 
 without PiP, `updateVideoHidden` caps the peak bit rate just above it, which switches within a
 second (device). An item installed while hidden starts on that variant and stays black when the cap is lifted, so
 showing the video reloads an item with no `presentationSize` yet. YouTube's masters have no I-frame playlists, so `canPlayFastForward` is false and
-rates above 2× freeze and end early: `startAtCurrentSpeed` caps the rate at 2 (`PlayerManager.speedCap`). That variant must repeat the others' `SUBTITLES`
+rates above 2× freeze and end early: `updateSpeedCap` caps the rate at 2 (`PlayerManager.speedCap`), for podcast video whatever `canPlayFastForward` says. That variant must repeat the others' `SUBTITLES`
 and `CLOSED-CAPTIONS`, or AVFoundation rejects the master (-12642). An AirPlay receiver can't load
 the custom scheme: `HLSAsset.make` skips the rewrite while AirPlaying, and starting AirPlay reloads
 the item (`handleExternalPlaybackChange`). Code needing the real URL uses `HLSMasterLoader.streamURL`.
@@ -129,6 +129,19 @@ The loop started as a port of SmartTubeIOS's `exhaustiveRetry`, but upstream's i
 web view since 2026-06 and its AVPlayer pipeline is legacy: there is nothing to keep aligned with.
 There is no WKWebView HLS extraction any more either (removed 2026-12: youtube.com's own player
 response stopped carrying `hlsManifestUrl`).
+
+---
+
+## Podcast hand-overs
+
+A downloaded episode has two players: its file in `podcastEngine`, its HLS video in `avPlayer`.
+`isUsingPodcastEngine` says which has the transport; during a hand-over the other one runs too, silent.
+
+- `+PodcastLeadIn.swift`: audio → video, also how a start works. The artwork layout stays until the video takes over.
+- `+PodcastAudioSwitch.swift`: video → audio.
+- `abandonPodcastSwitch()` ends either one; anything that takes over the players mid-switch has to call it.
+
+Streamed-only episodes swap items in `avPlayer` instead, with a short gap.
 
 ---
 

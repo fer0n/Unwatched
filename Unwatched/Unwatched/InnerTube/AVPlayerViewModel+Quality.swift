@@ -40,6 +40,10 @@ extension AVPlayerViewModel {
             Log.player.info("[AVPlayerView] reload skipped, not playing the current video")
             return
         }
+        if podcastSwitch == .toVideo {
+            restartLeadIn()
+            return
+        }
         let item: AVPlayerItem
         if isPodcastVideo(avPlayer.currentItem), let hlsUrl = player.video?.hlsUrl {
             item = AVPlayerItem(url: hlsUrl)

@@ -44,6 +44,24 @@ extension PlayerManager {
         orientationLockCheck()
     }
 
+    /// A download leads in on its audio. PiP and a phone in landscape have no room for the art.
+    @MainActor
+    func startsOnArtwork(_ video: Video) -> Bool {
+        guard video.isPodcast, video.isAudioOnly == true, PodcastVideoStream.shared.wantsVideo(video), !pipEnabled,
+              !AVPlayerViewModel.shared.leadInMismatches.contains(video.youtubeId) else { return false }
+        #if os(iOS)
+        if UIDevice.isIphone, SceneDelegate.windowScene?.effectiveGeometry.interfaceOrientation.isLandscape == true {
+            return false
+        }
+        #endif
+        return PodcastDownloadStore.playbackUrl(for: video) != nil
+    }
+
+    @MainActor
+    var isPodcastSwitchPending: Bool {
+        AVPlayerViewModel.shared.podcastSwitch != nil
+    }
+
     @MainActor
     var offersPodcastVideo: Bool {
         guard let video, video.isPodcast else { return false }

@@ -11,7 +11,6 @@ struct PlayerTypeButton<Content: View>: View {
     @AppStorage(Const.playerType) var playerType: PlayerTypeSetting = .defaultValue
 
     @State var hapticToggle = false
-    @State var animateSwitch = false
     @State var switchManager = PlayerSwitchManager.shared
 
     /// Appended below the player types, for the actions of a button this one replaces
@@ -23,7 +22,7 @@ struct PlayerTypeButton<Content: View>: View {
             .contentTransition(.symbolEffect(.replace.magic(fallback: .replace)))
             // @AppStorage writes aren't animated, so without this the symbol would swap instantly
             .animation(.default, value: playerType)
-            .symbolEffect(.bounce, options: .repeat(.periodic(delay: 0.4)), isActive: animateSwitch)
+            .modifier(PendingSwitchEffect(isPending: switchManager.isSwitching))
             .buttonWithMenu(
                 accessibilityLabel: String(localized: "playerType"),
                 groups: menuGroups,
@@ -31,18 +30,6 @@ struct PlayerTypeButton<Content: View>: View {
             )
             .help("playerType")
             .sensoryFeedback(Const.sensoryFeedback, trigger: hapticToggle)
-            // repeated discrete effect rather than an indefinite one (`.breathe`): ending the
-            // switch drops out of those mid-movement. The delay lets `.replace` play out first.
-            .task(id: switchManager.isSwitching) {
-                guard switchManager.isSwitching else {
-                    animateSwitch = false
-                    return
-                }
-                try? await Task.sleep(s: 0.35)
-                if !Task.isCancelled {
-                    animateSwitch = true
-                }
-            }
     }
 
     var menuGroups: [MenuActionGroup] {
@@ -64,6 +51,29 @@ struct PlayerTypeButton<Content: View>: View {
         PlayerTypeSetting.select(playerType.toggled)
         hapticToggle.toggle()
         Signal.interaction("Player.MoreMenu", "playerTypeToggle")
+    }
+}
+
+/// Keeps the icon moving until the player it stands for takes over
+struct PendingSwitchEffect: ViewModifier {
+    let isPending: Bool
+    @State private var isAnimating = false
+
+    func body(content: Content) -> some View {
+        content
+            .symbolEffect(.bounce, options: .repeat(.periodic(delay: 0.4)), isActive: isAnimating)
+            // repeated discrete effect rather than an indefinite one (`.breathe`): ending the
+            // switch drops out of those mid-movement. The delay lets `.replace` play out first.
+            .task(id: isPending) {
+                guard isPending else {
+                    isAnimating = false
+                    return
+                }
+                try? await Task.sleep(s: 0.35)
+                if !Task.isCancelled {
+                    isAnimating = true
+                }
+            }
     }
 }
 

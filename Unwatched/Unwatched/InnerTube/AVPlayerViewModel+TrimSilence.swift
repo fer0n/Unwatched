@@ -10,20 +10,36 @@ extension AVPlayerViewModel {
         UserDefaults.standard.bool(forKey: Const.trimSilence) && url.isFileURL
     }
 
-    /// False means the file wouldn't decode, which sends it back to `avPlayer` untrimmed.
+    /// False means the file wouldn't decode, which sends it back to `avPlayer`.
     @MainActor
     @discardableResult
-    func startTrimmedPlayback(url: URL, videoId: String, startAt: Double) -> Bool {
+    func startEnginePlayback(url: URL, videoId: String, startAt: Double, trimsSilence: Bool) async -> Bool {
         avPlayer.pause()
         avPlayer.replaceCurrentItem(with: nil)
+        // neither player knows the position while the file opens
+        pendingSeekToTime = startAt
+        seekAnchor.time = startAt
+        setUsingPodcastEngine(false)
         do {
-            try podcastEngine.load(url: url, startAt: startAt)
+            try await podcastEngine.load(url: url, startAt: startAt, trimsSilence: trimsSilence)
+            guard !Task.isCancelled, isOnCurrentVideo else { return false }
         } catch {
-            Log.player.warning("[AVPlayerView] trim silence: \(videoId) wouldn't decode — \(error.localizedDescription)")
+            guard !Task.isCancelled, isOnCurrentVideo else { return false }
+            Log.player.warning("[AVPlayerView] podcast engine: \(videoId) wouldn't decode — \(error.localizedDescription)")
             podcastEngine.unload()
-            setUsingPodcastEngine(false)
             return false
         }
+        let position = pendingSeekToTime ?? startAt
+        if position != startAt { podcastEngine.seek(to: position) }
+        adoptPodcastEngine(videoId: videoId, trimsSilence: trimsSilence)
+        clearPendingReposition()
+        lastObservedTime = position
+        handOverToPlayback(elapsed: position, duration: podcastEngine.duration)
+        return true
+    }
+
+    @MainActor
+    func adoptPodcastEngine(videoId: String, trimsSilence: Bool) {
         podcastEngine.onEnded = { [weak self] in
             Task { @MainActor in
                 guard let self, self.isUsingPodcastEngine,
@@ -31,11 +47,8 @@ extension AVPlayerViewModel {
                 self.onVideoEnded()
             }
         }
+        engineTrimsSilence = trimsSilence
         setUsingPodcastEngine(true)
-        clearPendingReposition()
-        lastObservedTime = startAt
-        handOverToPlayback(elapsed: startAt, duration: podcastEngine.duration)
-        return true
     }
 
     /// Applies a setting change without sending the episode back to the start.
@@ -54,11 +67,13 @@ extension AVPlayerViewModel {
         }
         let videoId = video.youtubeId
         let position = resumePosition
+        let trims = canTrimSilence(url: url)
+        guard trims || isUsingPodcastEngine else { return }
 
-        if canTrimSilence(url: url), startTrimmedPlayback(url: url, videoId: videoId, startAt: position) {
+        if trims, await startEnginePlayback(url: url, videoId: videoId, startAt: position, trimsSilence: true) {
             return
         }
-        guard isUsingPodcastEngine else { return }
+        guard isOnCurrentVideo else { return }
 
         podcastEngine.unload()
         setUsingPodcastEngine(false)

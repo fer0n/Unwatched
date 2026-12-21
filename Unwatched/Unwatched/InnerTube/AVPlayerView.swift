@@ -65,7 +65,7 @@ struct AVPlayerView: View {
         }
         .overlay {
             // audio art is already on screen
-            if player.isLoading != nil && !isAudioOnly {
+            if (player.isLoading != nil || vm.podcastSwitch == .toVideo) && !isAudioOnly {
                 ThumbnailPlaceholder(
                     imageUrl: UrlService.getImageUrl(player.video?.displayThumbnailUrl, .max),
                     hideMiniPlayer: hideMiniPlayer,

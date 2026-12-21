@@ -9,7 +9,7 @@ import OSLog
 // No `AVSampleBufferAudioRenderer` on watchOS; the watch plays its own downloads.
 #if !os(watchOS)
 
-/// Plays a downloaded episode with its pauses dropped, on the episode's own clock.
+/// Plays a downloaded episode, by default with its pauses dropped, on the episode's own clock.
 public final class PodcastAudioEngine: @unchecked Sendable {
     private struct Piece {
         let output: AVAudioFramePosition
@@ -54,6 +54,12 @@ public final class PodcastAudioEngine: @unchecked Sendable {
 
     public var onEnded: (@Sendable () -> Void)?
 
+    /// Back to 1 with every load.
+    public var volume: Float {
+        get { renderer.volume }
+        set { renderer.volume = newValue }
+    }
+
     public init() {
         renderer.audioTimePitchAlgorithm = .timeDomain
         synchronizer.addRenderer(renderer)
@@ -73,37 +79,45 @@ public final class PodcastAudioEngine: @unchecked Sendable {
     // MARK: - Loading
 
     /// Throws when the file won't decode: the caller's signal to fall back to ordinary playback.
-    public func load(url: URL, startAt: Double) throws {
-        try queue.sync {
-            teardown()
-            let file = try AVAudioFile(forReading: url)
-            let format = file.processingFormat
-            guard format.channelCount > 0, file.length > 0 else {
-                throw PodcastAudioEngineError.emptyFile
+    public func load(url: URL, startAt: Double, trimsSilence: Bool = true) async throws {
+        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
+            queue.async {
+                continuation.resume(with: Result { try self.open(url: url, startAt: startAt, trimsSilence: trimsSilence) })
             }
-            guard let output = Self.rendererFormat(for: format),
-                  let description = Self.formatDescription(of: output) else {
-                throw PodcastAudioEngineError.unsupportedFormat
-            }
-            self.file = file
-            outputFormat = output
-            interleaver = AVAudioConverter(from: format, to: output)
-            formatDescription = description
-            readBuffer = AVAudioPCMBuffer(
-                pcmFormat: format, frameCapacity: AVAudioFrameCount(format.sampleRate * Self.readChunk)
-            )
-            lock.withLock {
-                sampleRate = format.sampleRate
-                length = file.length
-                loaded = true
-            }
-            observeFlushes()
-            let frame = clampedFrame(startAt)
-            file.framePosition = frame
-            remover = SilenceRemover(format: format, startingAt: frame)
-            move(to: frame, playingFrom: nil)
-            Log.player.info("podcast engine: \(Int(self.duration))s at \(Int(format.sampleRate))Hz, from \(Int(startAt))s")
         }
+    }
+
+    /// Only ever called on `queue`.
+    private func open(url: URL, startAt: Double, trimsSilence: Bool) throws {
+        teardown()
+        volume = 1
+        let file = try AVAudioFile(forReading: url)
+        let format = file.processingFormat
+        guard format.channelCount > 0, file.length > 0 else {
+            throw PodcastAudioEngineError.emptyFile
+        }
+        guard let output = Self.rendererFormat(for: format),
+              let description = Self.formatDescription(of: output) else {
+            throw PodcastAudioEngineError.unsupportedFormat
+        }
+        self.file = file
+        outputFormat = output
+        interleaver = AVAudioConverter(from: format, to: output)
+        formatDescription = description
+        readBuffer = AVAudioPCMBuffer(
+            pcmFormat: format, frameCapacity: AVAudioFrameCount(format.sampleRate * Self.readChunk)
+        )
+        lock.withLock {
+            sampleRate = format.sampleRate
+            length = file.length
+            loaded = true
+        }
+        observeFlushes()
+        let frame = clampedFrame(startAt)
+        file.framePosition = frame
+        remover = SilenceRemover(format: format, startingAt: frame, trims: trimsSilence)
+        move(to: frame, playingFrom: nil)
+        Log.player.info("podcast engine: \(Int(self.duration))s at \(Int(format.sampleRate))Hz, from \(Int(startAt))s")
     }
 
     public func unload() {
@@ -123,6 +137,21 @@ public final class PodcastAudioEngine: @unchecked Sendable {
         }
         guard ready else { return }
         synchronizer.rate = Float(rate)
+    }
+
+    /// Starts from where the last seek went, in `seconds` from now.
+    public func play(rate: Double, in seconds: Double) {
+        let rate = clamped(rate)
+        let start = CMClockGetTime(CMClockGetHostTimeClock()) + CMTime(seconds: seconds, preferredTimescale: 1_000_000)
+        queue.async {
+            guard self.lock.withLock({
+                guard self.loaded else { return false }
+                self.wantsPlayback = true
+                self.rate = rate
+                return true
+            }) else { return }
+            self.synchronizer.setRate(Float(rate), time: .zero, atHostTime: start)
+        }
     }
 
     public func pause() {
@@ -363,9 +392,11 @@ public final class PodcastAudioEngine: @unchecked Sendable {
         guard seconds.isFinite, seconds > 0 else { return 0 }
         return min(length, AVAudioFramePosition(seconds * rate))
     }
+}
 
-    // MARK: - Teardown
+// MARK: - Teardown
 
+extension PodcastAudioEngine {
     private func observeFlushes() {
         guard flushObserver == nil else { return }
         flushObserver = NotificationCenter.default.addObserver(

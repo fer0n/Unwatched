@@ -49,6 +49,9 @@ extension AVPlayerViewModel {
         podcastStart = player.isLoading == nil ? nil : (videoId, .now, warmed)
         if let hlsUrl = video.hlsUrl {
             if toVideo {
+                if await startPodcastLeadIn(audioUrl: audioUrl, hlsUrl: hlsUrl, videoId: videoId, warmed: asset) {
+                    return
+                }
                 if let asset, asset.url == hlsUrl,
                    await playPodcastVideo(hlsUrl, videoId: videoId, warmed: asset) {
                     return
@@ -91,9 +94,15 @@ extension AVPlayerViewModel {
         guard isPodcastVideo(avPlayer.currentItem), let video = player.video,
               let audioUrl = PodcastDownloadStore.audioUrl(for: video) else { return false }
         Log.player.warning("[AVPlayerView] podcast video failed mid-episode, playing the audio: \(videoId)")
+        let position = resumePosition
+        abandonPodcastSwitch()
+        if isUsingPodcastEngine {
+            podcastEngine.unload()
+            setUsingPodcastEngine(false)
+        }
         PodcastVideoStream.shared.setVideoFailed(youtubeId: videoId)
         player.setPlaysPodcastVideo(false, youtubeId: videoId)
-        pendingSeekToTime = resumePosition
+        pendingSeekToTime = position
         player.isLoading = Date()
         loadError = nil
         loadTask?.cancel()
@@ -109,17 +118,40 @@ extension AVPlayerViewModel {
         let videoId = video.youtubeId
         let toVideo = shouldPlayPodcastVideo(video, audioUrl: audioUrl)
         let settled = isPodcastStreamSettled
+        if toVideo, podcastSwitch == .toVideo { return }
         loadError = nil
         loadTask?.cancel()
-        if settled, toVideo == isPodcastVideo(avPlayer.currentItem) { return }
+        if settled, !toVideo, podcastSwitch == .toVideo, isUsingPodcastEngine {
+            keepPodcastAudio(audioUrl: audioUrl, videoId: videoId)
+            return
+        }
+        let playsVideo = isPodcastVideo(avPlayer.currentItem) && !isUsingPodcastEngine
+        abandonPodcastSwitch()
+        if settled, toVideo == playsVideo { return }
 
+        if settled, !toVideo, audioUrl.isFileURL {
+            podcastSwitch = .toAudio
+            loadTask = Task { await self.bringInPodcastAudio(video, audioUrl: audioUrl) }
+            return
+        }
+
+        if settled, toVideo, isUsingPodcastEngine {
+            restartLeadIn()
+            return
+        }
         if !settled {
             player.isLoading = Date()
         }
         let warmUrl = !settled ? nil : toVideo ? video.hlsUrl : (audioUrl.isFileURL ? nil : audioUrl)
         let asset = warmUrl.map { AVURLAsset(url: $0) }
         Log.player.info("[AVPlayerView] podcast stream switch to \(toVideo ? "video" : "audio"): \(videoId)")
+        podcastSwitch = toVideo ? asset.map { .warmingVideo($0) } : nil
         loadTask = Task {
+            defer {
+                if case .warmingVideo(let warming) = self.podcastSwitch, warming === asset {
+                    self.podcastSwitch = nil
+                }
+            }
             if let asset, !(await self.warmPodcastStream(asset, at: self.resumePosition)) {
                 guard !Task.isCancelled, toVideo, !automatic else { return }
                 PodcastVideoStream.shared.setVideoFailed(youtubeId: videoId)
@@ -183,7 +215,8 @@ extension AVPlayerViewModel {
         guard !Task.isCancelled, player.video?.youtubeId == videoId else { return }
         Log.player.info("[AVPlayerView] direct media: \(videoId)")
         if canTrimSilence(url: url),
-           startTrimmedPlayback(url: url, videoId: videoId, startAt: pendingSeekToTime ?? player.getStartPosition()) {
+           await startEnginePlayback(url: url, videoId: videoId, startAt: pendingSeekToTime ?? player.getStartPosition(),
+                               trimsSilence: true) {
             return
         }
 

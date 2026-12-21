@@ -20,6 +20,7 @@ public struct TrimmedChunk {
 public final class SilenceRemover {
     private let format: AVAudioFormat
     private let threshold: Float
+    private let trims: Bool
     private let block = Const.silenceBlockFrames
     private let kept = Const.silenceKeptFrames
     private let segment = Const.silenceSegmentFrames
@@ -43,8 +44,9 @@ public final class SilenceRemover {
     /// Audio after a shortened block can't share its piece: the piece's clock would run on from the wrong frame.
     private var outputEndsInBlock = false
 
-    public init(format: AVAudioFormat, startingAt fileFrame: AVAudioFramePosition = 0) {
+    public init(format: AVAudioFormat, startingAt fileFrame: AVAudioFramePosition = 0, trims: Bool = true) {
         self.format = format
+        self.trims = trims
         threshold = powf(10, Float(Const.silenceThresholdDb) / 20)
         let kept = Const.silenceKeptFrames
         fadeOut = (0..<kept).map { 1 - Float($0) / Float(kept) }
@@ -73,6 +75,7 @@ public final class SilenceRemover {
     /// Returns what should play, in order.
     public func process(_ buffer: AVAudioPCMBuffer) -> [TrimmedChunk] {
         append(buffer)
+        guard trims else { return finish() }
         var out: [TrimmedChunk] = []
 
         while cursor + block <= channels[0].count {

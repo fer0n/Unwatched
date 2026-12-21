@@ -225,7 +225,12 @@ final class SilenceTrimTests: XCTestCase {
             engine.unload()
             try? FileManager.default.removeItem(at: url)
         }
-        try engine.load(url: url, startAt: startAt)
+        let loaded = expectation(description: "loaded")
+        Task.detached {
+            try await engine.load(url: url, startAt: startAt)
+            loaded.fulfill()
+        }
+        wait(for: [loaded], timeout: 5)
         return engine
     }
 

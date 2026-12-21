@@ -13,6 +13,7 @@ final class AVPlayerViewModel: PlayerBackend {
 
     let avPlayer = AVPlayer()
     internal(set) var loadError: Error?
+    var podcastSwitch: PodcastSwitch?
 
     // MARK: - Internal state
 
@@ -34,7 +35,7 @@ final class AVPlayerViewModel: PlayerBackend {
     @ObservationIgnored var timeControlStatusObserver: NSKeyValueObservation?
     @ObservationIgnored var backgroundStartTask: Task<Void, Never>?
     @ObservationIgnored var podcastStart: (videoId: String, time: ContinuousClock.Instant, warmed: Bool)?
-    @ObservationIgnored private var prefetchWhenVisible: PrefetchTarget?
+    @ObservationIgnored private var skippedPrefetch: PrefetchTarget?
     @ObservationIgnored var timeObserverToken: Any?
     @ObservationIgnored private var engineTickTask: Task<Void, Never>?
     @ObservationIgnored var timeObserverTickCount = 0
@@ -81,9 +82,12 @@ final class AVPlayerViewModel: PlayerBackend {
     /// not at the position it reports (see `resumePosition`).
     @ObservationIgnored var pendingSeekToTime: Double?
 
-    /// `avPlayer` has no item while this is running.
+    /// Has the transport while `isUsingPodcastEngine`.
     @ObservationIgnored let podcastEngine = PodcastAudioEngine()
     @ObservationIgnored private(set) var isUsingPodcastEngine = false
+    @ObservationIgnored var engineTrimsSilence = true
+    /// Episodes whose video isn't as long as their audio: handing over jumps.
+    @ObservationIgnored var leadInMismatches = Set<String>()
 
     /// The clocks at the last tick counted toward `Const.trimSilenceSecondsSaved`, and what they've added up to
     /// since it was last written.
@@ -186,7 +190,7 @@ final class AVPlayerViewModel: PlayerBackend {
 
     @MainActor
     private func accumulateSecondsSaved() {
-        guard isUsingPodcastEngine else {
+        guard isUsingPodcastEngine, engineTrimsSilence else {
             savedTimeAnchor = nil
             return
         }
@@ -357,6 +361,7 @@ final class AVPlayerViewModel: PlayerBackend {
         player.reportVideoQuality(0)
         avPlayer.pause()
         avPlayer.replaceCurrentItem(with: nil)
+        abandonPodcastSwitch()
         podcastEngine.unload()
         setUsingPodcastEngine(false)
 
@@ -504,7 +509,7 @@ final class AVPlayerViewModel: PlayerBackend {
             liveOwners.removeAll()
         }
         unloadPlayback()
-        prefetchWhenVisible = nil
+        skippedPrefetch = nil
         prefetchManager.cancelAll()
         onVideoEnded = {}
         // The audio session is process-wide: WebKit plays the embedded player's media on this very session, so it may
@@ -539,6 +544,7 @@ final class AVPlayerViewModel: PlayerBackend {
         podcastStart = nil
         player.speedCap = nil
         avPlayer.pause()
+        abandonPodcastSwitch()
         podcastEngine.unload()
         setUsingPodcastEngine(false)
         NowPlayingCenter.shared.deactivate(self)
@@ -553,13 +559,13 @@ final class AVPlayerViewModel: PlayerBackend {
 
     @MainActor
     func prefetchNext(_ next: PrefetchTarget) {
-        prefetchWhenVisible = nil
+        skippedPrefetch = nil
         guard let podcastVideo = next.podcastVideo else {
             prefetchManager.prefetchNext(videoId: next.videoId, retryIfEmpty: true)
             return
         }
-        guard !isVideoHidden else {
-            prefetchWhenVisible = next
+        guard !isVideoHidden, podcastSwitch != .toVideo else {
+            skippedPrefetch = next
             prefetchManager.discardUnlessHolding(next.videoId)
             return
         }
@@ -568,15 +574,15 @@ final class AVPlayerViewModel: PlayerBackend {
 
     @MainActor
     func resumeSkippedPrefetch() {
-        guard !isVideoHidden, let prefetchWhenVisible else { return }
-        prefetchNext(prefetchWhenVisible)
+        guard !isVideoHidden, podcastSwitch != .toVideo, let skippedPrefetch else { return }
+        prefetchNext(skippedPrefetch)
     }
 
     /// Drops a prefetched/warming stream once the queue no longer has a next-up video — otherwise it would keep
     /// buffering a video that isn't coming.
     @MainActor
     func discardPrefetch(keeping videoId: String?) {
-        prefetchWhenVisible = nil
+        skippedPrefetch = nil
         prefetchManager.discardUnlessHolding(videoId)
     }
 

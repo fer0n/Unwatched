@@ -798,8 +798,9 @@ extension AVPlayerViewModel {
     @MainActor
     func updateSpeedCap() {
         let item = avPlayer.currentItem
-        let noFastForward = (isStream || isPodcastVideo(item)) && item?.canPlayFastForward == false
-        let cap = noFastForward ? Self.maxRateWithoutFastForward : nil
+        // podcast streams break above it even when they claim to fast forward
+        let isCapped = isPodcastVideo(item) || isStream && item?.canPlayFastForward == false
+        let cap = isCapped ? Self.maxRateWithoutFastForward : nil
         if player.speedCap != cap { player.speedCap = cap }
     }
 
