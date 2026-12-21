@@ -10,6 +10,11 @@ import UnwatchedShared
 /// The queue as playback sees it: the slice latched when the video started, not the one the list
 /// happens to be showing.
 extension PlayerManager {
+    @MainActor
+    func isPlaying(from selection: QueueTagSelection) -> Bool {
+        video != nil && playbackTag == selection
+    }
+
     /// Resolved per call rather than cached: the tag's channels can change while it plays. Only
     /// an untagged tag needs every tag, the others cost a lookup at most.
     @MainActor

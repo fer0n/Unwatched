@@ -11,6 +11,7 @@ import UnwatchedShared
 ///   switch between and the menu stays away
 struct QueueTagMenu<MenuLabel: View>: View {
     @Environment(NavigationManager.self) private var navManager
+    @Environment(PlayerManager.self) private var player
 
     @CloudStorage(Const.quickSwitchAllVideos) private var quickSwitchAllVideos: Bool = true
 
@@ -45,20 +46,28 @@ struct QueueTagMenu<MenuLabel: View>: View {
         }
     }
 
+    @ViewBuilder
     private var tagPicker: some View {
-        @Bindable var navManager = navManager
-
-        return Picker(selection: $navManager.queueTag.animation(.snappy)) {
-            Label("allVideos", systemImage: Const.allVideosViewSF)
-                .tag(QueueTagSelection.all)
-            ForEach(tags) { tag in
-                Label(tag.name, systemImage: tag.displaySymbol)
-                    .tag(QueueTagSelection.tag(tag.persistentModelID))
-            }
-        } label: {
-            EmptyView()
+        row(.all, title: "allVideos", symbol: Const.allVideosViewSF)
+        ForEach(tags) { tag in
+            row(.tag(tag.persistentModelID), title: .verbatim(tag.name), symbol: tag.displaySymbol)
         }
-        .pickerStyle(.inline)
+    }
+
+    private func row(_ selection: QueueTagSelection, title: LocalizedStringKey, symbol: String) -> some View {
+        let isPlayingElsewhere = navManager.queueTag != selection && player.isPlaying(from: selection)
+        return Toggle(isOn: Binding(
+            get: { navManager.queueTag == selection },
+            set: { _ in
+                withAnimation(.snappy) { navManager.queueTag = selection }
+            }
+        )) {
+            MenuItemLabel(
+                title: title,
+                value: isPlayingElsewhere ? String(localized: "playing") : nil,
+                systemImage: symbol
+            )
+        }
     }
 
     private var symbol: String {
@@ -175,15 +184,22 @@ private struct QuickSwitchSwipe: UIGestureRecognizerRepresentable {
 /// The queue title doubles as the tag switcher: a tap steps through the quick switch rotation
 /// or opens the menu, swiping always steps through
 struct QueueTagTitle: View {
+    @Environment(NavigationManager.self) private var navManager
+    @Environment(PlayerManager.self) private var player
+
     let title: LocalizedStringKey
 
     var body: some View {
         QueueTagMenu { symbol in
-            NavigationTitleLabel(title: title, menuIndicator: symbol != nil)
-                .padding(.horizontal, 16)
-                .padding(.vertical, 6)
-                // the title's blur layers otherwise swallow the tap
-                .contentShape(.rect)
+            NavigationTitleLabel(
+                title: title,
+                menuIndicator: symbol != nil,
+                isPlaying: player.video == nil || player.isPlaying(from: navManager.queueTag)
+            )
+            .padding(.horizontal, 16)
+            .padding(.vertical, 6)
+            // the title's blur layers otherwise swallow the tap
+            .contentShape(.rect)
         }
         .foregroundStyle(Color.neutralAccentColor)
     }

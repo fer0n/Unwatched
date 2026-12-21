@@ -14,6 +14,7 @@ struct NavigationTitleLabel: View {
     let opacity: () -> Double
     /// Marks the title as a menu, the way a picker row does
     let menuIndicator: Bool
+    let isPlaying: Bool
 
     /// Two texts that trade roles: a single `Text` with a changing `.id` leaves the outgoing copy
     /// drawing at its stale frame, over the toolbar buttons.
@@ -26,13 +27,15 @@ struct NavigationTitleLabel: View {
         accessory: Text? = nil,
         hidden: Bool = false,
         opacity: @escaping () -> Double = { 1 },
-        menuIndicator: Bool = false
+        menuIndicator: Bool = false,
+        isPlaying: Bool = true
     ) {
         self.title = title
         self.accessory = accessory
         self.hidden = hidden
         self.opacity = opacity
         self.menuIndicator = menuIndicator
+        self.isPlaying = isPlaying
         _slotA = State(initialValue: title)
     }
 
@@ -90,7 +93,7 @@ struct NavigationTitleLabel: View {
                     .contentTransition(.numericText())
             }
             if menuIndicator {
-                Image(systemName: "chevron.up.chevron.down")
+                Image(systemName: isPlaying ? "chevron.up.chevron.down" : "chevron.down")
                     .font(.caption2)
                     .fontWeight(.bold)
                     .foregroundStyle(.secondary)
