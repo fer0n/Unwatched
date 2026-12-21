@@ -34,7 +34,7 @@ struct QueueStackHeader: View {
     var body: some View {
         ZStack {
             Button(action: onCollapse) {
-                Text(stack.listName)
+                title
                     .modifier(QueueStackCapsule())
             }
             .accessibilityHint("collapseStack")
@@ -59,6 +59,19 @@ struct QueueStackHeader: View {
         .tint(Color.neutralAccentColor)
         .padding(.top, 4)
         .padding(.bottom, -2)
+    }
+
+    /// The name, with an arrow for the sort direction unless the order is manual.
+    private var title: some View {
+        HStack(spacing: 4) {
+            Text(stack.listName)
+            if stack.order != .manual {
+                Image(systemName: stack.order.systemImage)
+                    .imageScale(.small)
+                    .accessibilityLabel(stack.order.title)
+            }
+        }
+        .accessibilityElement(children: .combine)
     }
 
     private var isCompact: Bool {

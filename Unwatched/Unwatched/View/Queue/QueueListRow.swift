@@ -72,29 +72,21 @@ enum QueueListRow: Identifiable {
         var rows = [QueueListRow]()
         rows.reserveCapacity(queue.count + expanded.count * 2)
         var seenStacks = Set<PersistentIdentifier>()
-        var index = 0
-        while index < queue.count {
-            let entry = queue[index]
-            guard let stack = entry.stack else {
-                rows.append(.entry(entry))
-                index += 1
+        for run in QueueStackRun.collapse(queue) {
+            guard let stack = run.stack else {
+                rows.append(.entry(run.top))
                 continue
             }
-            var end = index + 1
-            while end < queue.count, queue[end].stack === stack {
-                end += 1
-            }
-            let members = Array(queue[index..<end])
+            let members = run.entries
             let stackId = stack.persistentModelID
-            let run = seenStacks.insert(stackId).inserted ? stackId : members[0].persistentModelID
+            let runId = seenStacks.insert(stackId).inserted ? stackId : run.id
             if expanded.contains(stackId) {
-                rows.append(.stackHeader(stack, run: run))
+                rows.append(.stackHeader(stack, run: runId))
                 rows.append(contentsOf: members.map { .stackMember($0, stack) })
-                rows.append(.stackFooter(stack, members: members, run: run))
+                rows.append(.stackFooter(stack, members: members, run: runId))
             } else {
                 rows.append(.deck(stack, members: members))
             }
-            index = end
         }
         return rows
     }

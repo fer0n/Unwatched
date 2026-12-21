@@ -10,27 +10,13 @@ import SwiftData
 import WatchConnectivity
 
 actor WatchQueueSnapshotActor: SharedContextActor {
-    func snapshot(limit: Int) throws -> WatchQueueSnapshot {
-        var descriptor = FetchDescriptor<QueueEntry>(sortBy: [SortDescriptor(\.order)])
-        descriptor.fetchLimit = limit
-        let entries = try modelContext.fetch(descriptor)
-
-        let items = entries.compactMap { entry -> WatchQueueSnapshot.Item? in
-            guard let video = entry.video else { return nil }
-            return WatchQueueSnapshot.Item(
-                youtubeId: video.youtubeId,
-                title: video.title,
-                order: entry.order,
-                thumbnailUrl: video.displayThumbnailUrl,
-                duration: video.duration,
-                elapsedSeconds: video.elapsedSeconds,
-                channelTitle: video.subscription?.title,
-                channelThumbnailUrl: video.subscription?.thumbnailUrl,
-                mediaUrl: video.mediaUrl,
-                isAudioOnly: video.isAudioOnly,
-                customSpeedSetting: video.settingsSubscription?.customSpeedSetting
-            )
-        }
+    func snapshot() throws -> WatchQueueSnapshot {
+        let selection = WatchQueueSelection.select(
+            from: try modelContext.fetch(QueueFilter.all.descriptor()),
+            maxRows: WatchQueueSnapshot.maxRows,
+            maxItems: WatchQueueSnapshot.maxItems
+        )
+        let items = items(from: selection)
         let channelTitles = Set(items.compactMap(\.channelTitle))
         let youtubeIds = Set(items.map(\.youtubeId))
         let tags = try modelContext.fetch(FetchDescriptor<Tag>(sortBy: [SortDescriptor(\.order)]))
@@ -57,6 +43,36 @@ actor WatchQueueSnapshotActor: SharedContextActor {
             }
 
         return WatchQueueSnapshot(items: items, tags: tags)
+    }
+
+    private func items(from selection: [WatchQueueSelection]) -> [WatchQueueSnapshot.Item] {
+        var stackKeys = [PersistentIdentifier: Int]()
+        return selection.flatMap { selected in
+            let stackKey = selected.run.stack.map { stack in
+                let id = stack.persistentModelID
+                let key = stackKeys[id] ?? stackKeys.count
+                stackKeys[id] = key
+                return key
+            }
+            return selected.entries.compactMap { entry -> WatchQueueSnapshot.Item? in
+                guard let video = entry.video else { return nil }
+                return WatchQueueSnapshot.Item(
+                    youtubeId: video.youtubeId,
+                    title: video.title,
+                    order: entry.order,
+                    thumbnailUrl: video.displayThumbnailUrl,
+                    duration: video.duration,
+                    elapsedSeconds: video.elapsedSeconds,
+                    channelTitle: video.subscription?.title,
+                    channelThumbnailUrl: video.subscription?.thumbnailUrl,
+                    mediaUrl: video.mediaUrl,
+                    isAudioOnly: video.isAudioOnly,
+                    customSpeedSetting: video.settingsSubscription?.customSpeedSetting,
+                    stackKey: stackKey,
+                    stackUnsentCount: stackKey == nil ? nil : selected.unsentCount
+                )
+            }
+        }
     }
 }
 
@@ -185,7 +201,7 @@ public final class WatchQueueProvider: NSObject, WCSessionDelegate {
             reply(to: replyHandler) { try await SyncTotals.counted(in: DataProvider.shared.container) }
         } else if message[WatchQueueSnapshot.requestKey] != nil {
             reply(to: replyHandler) {
-                try await WatchQueueSnapshotActor().snapshot(limit: WatchQueueSnapshot.limit)
+                try await WatchQueueSnapshotActor().snapshot()
             }
         } else {
             replyHandler([:])

@@ -223,10 +223,15 @@ extension DataProvider {
             vid24
         ]
 
+        let stack = QueueStack()
+        context.insert(stack)
         for (index, video) in videos.enumerated() {
             context.insert(video)
             let queueEntry = QueueEntry(video: video, order: index)
             context.insert(queueEntry)
+            if [vid2, vid3, vid4].contains(where: { $0 === video }) {
+                queueEntry.stack = stack
+            }
         }
 
         let swift = Tag(name: "Swift", order: 0, symbol: "swift")

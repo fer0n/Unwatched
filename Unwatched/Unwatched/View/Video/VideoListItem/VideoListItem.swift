@@ -77,8 +77,12 @@ struct VideoListItem: View, Equatable {
             .padding(layout.thumbnailInsets, 5)
             .background(alignment: .top) {
                 if let deck {
-                    QueueStackDeckCards(upcoming: deck.upcoming, size: layout.thumbnailSize)
-                        .padding(layout.thumbnailInsets, 5)
+                    QueueStackDeckCards(
+                        upcoming: deck.upcoming,
+                        size: layout.thumbnailSize,
+                        imageSize: layout.isCompact ? .small : .large
+                    )
+                    .padding(layout.thumbnailInsets, 5)
                 }
             }
             .padding(.top, deck != nil ? 10 : 0)

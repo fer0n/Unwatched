@@ -13,13 +13,17 @@ struct WatchQueueRow: View {
     private let artworkUrl: URL?
     private let isSquare: Bool
     private let trailingSymbol: String?
+    private var hiddenCount = 0
+    private var upcoming = [QueueStackDeckCard]()
 
-    init(video: Video, isCurrent: Bool) {
+    init(video: Video, isCurrent: Bool, hiddenCount: Int = 0, upcoming: [QueueStackDeckCard] = []) {
         title = video.title
         channel = video.subscription?.title
         artworkUrl = video.displayThumbnailUrl
         isSquare = video.isAudioOnly == true
         trailingSymbol = isCurrent ? Self.playingSymbol : nil
+        self.hiddenCount = hiddenCount
+        self.upcoming = upcoming
     }
 
     init(remote: WatchRemoteState) {
@@ -32,12 +36,35 @@ struct WatchQueueRow: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            Color.gray.opacity(0.3)
+            Color(white: 0.3)
                 .overlay {
                     ArtworkFill(urls: [artworkUrl], isSquare: isSquare, maxPixelSize: Self.side * 3)
                 }
-                .frame(width: Self.side, height: isSquare ? Self.side : Self.side / Const.defaultVideoAspectRatio)
-                .clipShape(.rect(cornerRadius: 5))
+                .frame(width: size.width, height: size.height)
+                .clipShape(.rect(cornerRadius: Self.cornerRadius))
+                .overlay(alignment: .topTrailing) {
+                    if hiddenCount > 0 {
+                        Text(verbatim: "+\(hiddenCount)")
+                            .font(.system(size: 10, weight: .semibold))
+                            .monospacedDigit()
+                            .lineLimit(1)
+                            .padding(.horizontal, 3)
+                            .background(.thinMaterial, in: .rect(cornerRadius: 3))
+                            .padding(2)
+                            .accessibilityLabel("stackMore \(hiddenCount)")
+                    }
+                }
+                .background {
+                    QueueStackDeckCards(
+                        upcoming: upcoming,
+                        size: size,
+                        imageSize: .medium,
+                        cornerRadius: Self.cornerRadius,
+                        peekHeight: Self.peekHeight,
+                        sideInset: Self.peekHeight
+                    )
+                }
+                .padding(.top, CGFloat(upcoming.count) * Self.peekHeight)
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
@@ -61,6 +88,12 @@ struct WatchQueueRow: View {
         }
     }
 
+    private var size: CGSize {
+        CGSize(width: Self.side, height: isSquare ? Self.side : Self.side / Const.defaultVideoAspectRatio)
+    }
+
+    private static let cornerRadius: CGFloat = 5
+    private static let peekHeight: CGFloat = 3
     private static let playingSymbol = "speaker.wave.2.fill"
     private static let side: CGFloat = 44
 }

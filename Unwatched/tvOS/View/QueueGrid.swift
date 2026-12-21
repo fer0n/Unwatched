@@ -67,10 +67,13 @@ struct QueueGrid: View {
                 alignment: .center,
                 spacing: 10
             ) {
-                ForEach(queue) { entry in
+                ForEach(runs) { run in
+                    let entry = run.top
                     QueueEntryListItem(
                         entry,
                         width: width,
+                        hiddenCount: run.hiddenCount,
+                        upcoming: run.upcoming,
                         openYouTube: openYouTube,
                         playInApp: playInApp,
                         beforeRemove: beforeRemove
@@ -89,19 +92,22 @@ struct QueueGrid: View {
         }
     }
 
+    private var runs: [QueueStackRun] {
+        QueueStackRun.collapse(queue)
+    }
+
     func beforeRemove(_ entry: QueueEntry) {
-        if let currentIndex = queue.firstIndex(of: entry) {
-            let nextIndex = queue.index(after: currentIndex)
-            if nextIndex < queue.endIndex {
-                focusedVideo = queue[nextIndex]
-            } else {
-                let previousIndex = queue.index(before: currentIndex)
-                if previousIndex >= queue.startIndex {
-                    focusedVideo = queue[previousIndex]
-                } else {
-                    focusedVideo = nil
-                }
-            }
+        let runs = runs
+        guard let currentIndex = runs.firstIndex(where: { $0.top == entry }) else { return }
+        let run = runs[currentIndex]
+        if run.entries.count > 1 {
+            focusedVideo = run.entries[1]
+        } else if currentIndex + 1 < runs.endIndex {
+            focusedVideo = runs[currentIndex + 1].top
+        } else if currentIndex > runs.startIndex {
+            focusedVideo = runs[currentIndex - 1].top
+        } else {
+            focusedVideo = nil
         }
     }
 }

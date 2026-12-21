@@ -69,10 +69,27 @@ enum DebugSeed {
         episode.isAudioOnly = true
         episode.subscription = podcastShow
 
-        let all = videos + [episode]
+        let stacked = (1...3).map { number in
+            let video = Video(
+                title: "Stacked video \(number)",
+                url: nil,
+                youtubeId: "demo-stacked-\(number)",
+                thumbnailUrl: videos[0].thumbnailUrl
+            )
+            video.subscription = channel
+            return video
+        }
+
+        let all = videos + stacked + [episode]
+        let stack = QueueStack()
+        context.insert(stack)
         for (index, video) in all.enumerated() {
             context.insert(video)
-            context.insert(QueueEntry(video: video, order: index))
+            let entry = QueueEntry(video: video, order: index)
+            context.insert(entry)
+            if video === videos[1] || stacked.contains(where: { $0 === video }) {
+                entry.stack = stack
+            }
         }
 
         // One include tag holding only the podcast show, to exercise the filter.
@@ -177,7 +194,27 @@ enum DebugSeed {
                     title: "What Game Theory Reveals About Life",
                     order: 1,
                     thumbnailUrl: URL(string: "https://i2.ytimg.com/vi/mScpHTIi-kM/hqdefault.jpg"),
-                    channelTitle: "Veritasium"
+                    channelTitle: "Veritasium",
+                    stackKey: 0,
+                    stackUnsentCount: 12
+                ),
+                WatchQueueSnapshot.Item(
+                    youtubeId: "isPxdnIND5k",
+                    title: "How screens actually affect your sleep",
+                    order: 2,
+                    thumbnailUrl: URL(string: "https://i2.ytimg.com/vi/isPxdnIND5k/hqdefault.jpg"),
+                    channelTitle: "Veritasium",
+                    stackKey: 0,
+                    stackUnsentCount: 12
+                ),
+                WatchQueueSnapshot.Item(
+                    youtubeId: "Cm1Wkfkw4Bs",
+                    title: "Is Water Bulletproof?",
+                    order: 3,
+                    thumbnailUrl: URL(string: "https://i.ytimg.com/vi/Cm1Wkfkw4Bs/mqdefault.jpg"),
+                    channelTitle: "Veritasium",
+                    stackKey: 0,
+                    stackUnsentCount: 12
                 )
             ],
             tags: [

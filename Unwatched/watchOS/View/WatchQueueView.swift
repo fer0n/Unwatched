@@ -105,7 +105,9 @@ private struct QueueList: View {
     let tagName: String?
 
     init(filter: QueueFilter, tagName: String?) {
-        _entries = Query(filter.descriptor())
+        var descriptor = filter.descriptor()
+        descriptor.relationshipKeyPathsForPrefetching.append(\.video)
+        _entries = Query(descriptor)
         self.tagName = tagName
     }
 
@@ -157,9 +159,19 @@ private struct QueueList: View {
         }
     }
 
+    // filtered first, so the next video tops the stack
+    private var runs: [QueueStackRun] {
+        let playingId = navigator.controlsPhone ? nil : player.video?.persistentModelID
+        let shown = entries.filter { entry in
+            guard let video = entry.video else { return false }
+            return video.persistentModelID != playingId
+        }
+        return QueueStackRun.collapse(shown)
+    }
+
     private var queueRows: some View {
-        ForEach(entries) { entry in
-            if let video = entry.video, navigator.controlsPhone || video.persistentModelID != player.video?.persistentModelID {
+        ForEach(runs) { run in
+            if let video = run.top.video {
                 Button {
                     navigator.open(.player)
                     if navigator.controlsPhone {
@@ -168,7 +180,12 @@ private struct QueueList: View {
                         player.play(video)
                     }
                 } label: {
-                    WatchQueueRow(video: video, isCurrent: false)
+                    WatchQueueRow(
+                        video: video,
+                        isCurrent: false,
+                        hiddenCount: run.hiddenCount,
+                        upcoming: run.upcoming
+                    )
                 }
             }
         }

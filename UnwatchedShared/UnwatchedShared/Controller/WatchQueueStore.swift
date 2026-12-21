@@ -16,6 +16,7 @@ public enum WatchQueueStore {
 
         var subscriptions = [String: Subscription]()
         var videos = [String: Video]()
+        var stacks = [Int: QueueStack]()
         for item in snapshot.items.sorted(by: { $0.order < $1.order }) {
             let video = Video(
                 title: item.title,
@@ -44,7 +45,18 @@ public enum WatchQueueStore {
                 }()
             }
 
-            context.insert(QueueEntry(video: video, order: item.order))
+            let entry = QueueEntry(video: video, order: item.order)
+            context.insert(entry)
+            if let stackKey = item.stackKey {
+                entry.stack = stacks[stackKey] ?? {
+                    // reads as an auto-filling stack, so `pendingCount` covers the unsent videos
+                    let stack = QueueStack(subscription: video.subscription, keepReady: 0)
+                    stack.remainingCount = item.stackUnsentCount
+                    context.insert(stack)
+                    stacks[stackKey] = stack
+                    return stack
+                }()
+            }
         }
 
         for item in snapshot.tags {
@@ -78,6 +90,7 @@ public enum WatchQueueStore {
     @MainActor
     private static func deleteAll(in context: ModelContext) throws {
         try context.delete(model: QueueEntry.self)
+        try context.delete(model: QueueStack.self)
         try context.delete(model: Video.self)
         try context.delete(model: Subscription.self)
         try context.delete(model: Tag.self)

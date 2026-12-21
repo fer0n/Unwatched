@@ -14,6 +14,8 @@ struct QueueEntryListItem: View {
     @Environment(\.modelContext) var modelContext
     var entry: QueueEntry
     let width: Double
+    let hiddenCount: Int
+    let upcoming: [QueueStackDeckCard]
 
     var openYouTube: (String?) async -> Bool
     var playInApp: (Video) -> Void
@@ -26,12 +28,16 @@ struct QueueEntryListItem: View {
     init(
         _ entry: QueueEntry,
         width: Double,
+        hiddenCount: Int = 0,
+        upcoming: [QueueStackDeckCard] = [],
         openYouTube: @escaping (String?) async -> Bool,
         playInApp: @escaping (Video) -> Void,
         beforeRemove: @escaping (QueueEntry) -> Void
     ) {
         self.entry = entry
         self.width = width
+        self.hiddenCount = hiddenCount
+        self.upcoming = upcoming
         self.openYouTube = openYouTube
         self.playInApp = playInApp
         self.beforeRemove = beforeRemove
@@ -86,7 +92,7 @@ struct QueueEntryListItem: View {
     @ViewBuilder
     var label: some View {
         if let video = entry.video {
-            VideoGridItem(video: video, width: width)
+            VideoGridItem(video: video, width: width, hiddenCount: hiddenCount, upcoming: upcoming)
         } else {
             VStack(alignment: .leading) {
                 ThumbnailPlaceholder(width)

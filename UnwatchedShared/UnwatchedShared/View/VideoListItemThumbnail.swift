@@ -48,6 +48,7 @@ public struct VideoListItemThumbnail: View {
             // the slot the rest of the list uses, so rows keep lining up, with the cover's own background filling
             // the space the art leaves.
             slot
+                .background(Color.insetBackgroundColor)
                 .overlay { ArtworkBackdrop(urls: imageUrls, maxPixelSize: maxPixelSize) }
                 .overlay {
                     HStack(spacing: 0) {

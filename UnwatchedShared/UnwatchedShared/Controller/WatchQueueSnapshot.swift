@@ -20,6 +20,10 @@ public struct WatchQueueSnapshot: WatchPayload {
         /// The channel's own playback speed, which the watch's player honours as the phone does.
         /// Optional so an older snapshot still decodes.
         public var customSpeedSetting: Double?
+        /// Unique within the snapshot only. Optional so an older snapshot still decodes.
+        public var stackKey: Int?
+        /// The stack's videos not in the snapshot.
+        public var stackUnsentCount: Int?
 
         public init(
             youtubeId: String,
@@ -32,7 +36,9 @@ public struct WatchQueueSnapshot: WatchPayload {
             channelThumbnailUrl: URL? = nil,
             mediaUrl: URL? = nil,
             isAudioOnly: Bool? = nil,
-            customSpeedSetting: Double? = nil
+            customSpeedSetting: Double? = nil,
+            stackKey: Int? = nil,
+            stackUnsentCount: Int? = nil
         ) {
             self.youtubeId = youtubeId
             self.title = title
@@ -45,6 +51,8 @@ public struct WatchQueueSnapshot: WatchPayload {
             self.mediaUrl = mediaUrl
             self.isAudioOnly = isAudioOnly
             self.customSpeedSetting = customSpeedSetting
+            self.stackKey = stackKey
+            self.stackUnsentCount = stackUnsentCount
         }
     }
 
@@ -106,5 +114,7 @@ public struct WatchQueueSnapshot: WatchPayload {
 
     public static let requestKey = "watchQueueRequest"
     public static let payloadKey = "watchQueueSnapshot"
-    public static let limit = 30
+    public static let maxRows = 30
+    /// Keeps the payload below WCSession's 64 KB per message.
+    public static let maxItems = 50
 }
