@@ -11,6 +11,7 @@ import UnwatchedShared
 extension PlayerWebViewCoordinator {
     // swiftlint:disable:next cyclomatic_complexity function_body_length
     func handleJsMessages(_ topic: String, _ payload: String?) {
+        if DeadMediaHosts.shared.handleMessage(topic, payload) { return }
         guard isLive else {
             handleRetiredMessage(topic, payload)
             return

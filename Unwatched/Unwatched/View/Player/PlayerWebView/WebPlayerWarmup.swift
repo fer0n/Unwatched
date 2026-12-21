@@ -346,6 +346,9 @@ extension WebPlayerWarmup: WKScriptMessageHandler {
             return
         }
         let payload = parts[safe: 1].map { String($0) }
+        if DeadMediaHosts.shared.handleMessage(topic, payload) {
+            return
+        }
 
         if topic == "youtubeError" {
             Log.player.error("webWarmup: page error \(payload ?? "-")")

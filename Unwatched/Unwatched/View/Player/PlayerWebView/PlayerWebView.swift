@@ -62,6 +62,13 @@ struct PlayerWebView: PlatformViewRepresentable {
         let webViewConfig = WKWebViewConfiguration()
         webViewConfig.preferences.isTextInteractionEnabled = false
         webViewConfig.mediaTypesRequiringUserActionForPlayback = [.all]
+        if DeadMediaHosts.isEnabled {
+            webViewConfig.userContentController.addUserScript(WKUserScript(
+                source: DeadMediaHosts.watchScript,
+                injectionTime: .atDocumentStart,
+                forMainFrameOnly: true
+            ))
+        }
 
         #if os(iOS) || os(visionOS)
         webViewConfig.allowsPictureInPictureMediaPlayback = true
@@ -80,6 +87,7 @@ struct PlayerWebView: PlatformViewRepresentable {
         #endif
 
         let webView = WKWebView(frame: .zero, configuration: webViewConfig)
+        DeadMediaHosts.shared.attach(to: webView)
 
         #if os(iOS)
         // on visionOS, this causes the web content to be zoomed in to much

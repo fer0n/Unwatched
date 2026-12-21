@@ -10,6 +10,7 @@ struct DebugView: View {
     @AppStorage(Const.monitorBackgroundFetchesNotification) var monitorBackgroundFetches: Bool = false
     @AppStorage(Const.backgroundPlayback) var backgroundPlayback: Bool = true
     @AppStorage(Const.playbackPositionBackup) var positionBackup: Bool = PlaybackPositionBackup.defaultEnabled
+    @AppStorage(Const.blockDeadMediaHosts) var blockDeadMediaHosts: Bool = false
     @Environment(NavigationManager.self) var navManager
 
     #if os(iOS)
@@ -44,6 +45,18 @@ struct DebugView: View {
                     Toggle(isOn: $positionBackup) {
                         Text("playbackPositionBackup")
                     }
+                }
+
+                MySection(footer: "blockDeadMediaHostsHelper") {
+                    Toggle(isOn: $blockDeadMediaHosts) {
+                        Text("blockDeadMediaHosts")
+                    }
+                    if blockDeadMediaHosts {
+                        BlockedMediaHostsView()
+                    }
+                }
+                .onChange(of: blockDeadMediaHosts) {
+                    DeadMediaHosts.shared.update()
                 }
 
                 YoutubeApiKeyView()

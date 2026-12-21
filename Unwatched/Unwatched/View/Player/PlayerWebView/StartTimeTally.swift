@@ -23,7 +23,12 @@ enum StartTimeTally {
     #endif
 
     enum Counter: String {
-        case starts, slow, reloaded
+        case starts, slow, reloaded, deadHosts
+    }
+
+    static func noteDeadHost() {
+        guard AnalyticsSettings.isEnabled else { return }
+        increment([.deadHosts])
     }
 
     /// An earlier pause without media can't be told apart from a change of mind.
@@ -59,7 +64,8 @@ enum StartTimeTally {
             "starts": Signal.bucket(count(.starts)),
             "slow": Signal.bucket(count(.slow)),
             "slowShare": shareBucket(count(.slow), of: count(.starts)),
-            "reloaded": Signal.bucket(count(.reloaded))
+            "reloaded": Signal.bucket(count(.reloaded)),
+            "deadHosts": Signal.bucket(count(.deadHosts))
         ])
         defaults.removeObject(forKey: id)
         defaults.markPerformed(id)

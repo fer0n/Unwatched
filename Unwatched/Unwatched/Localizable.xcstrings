@@ -3084,6 +3084,74 @@
         }
       }
     },
+    "blockDeadMediaHosts" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unerreichbare Medienserver blockieren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Block Unreachable Media Servers"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloquear servidores de medios inaccesibles"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloquer les serveurs média injoignables"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blokuj nieosiągalne serwery multimediów"
+          }
+        }
+      }
+    },
+    "blockDeadMediaHostsHelper" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antwortet ein YouTube-Medienserver nicht, ein anderer aber schon, wird er für einen Tag blockiert, damit Videos starten, ohne ~5 s auf den Serverwechsel von YouTube zu warten. Gilt für danach geöffnete Player."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When a YouTube media server doesn't answer but another one does, it's blocked for a day, so videos start without waiting ~5 s for YouTube to switch servers. Applies to players opened afterwards."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si un servidor de medios de YouTube no responde pero otro sí, se bloquea durante un día para que los vídeos empiecen sin esperar ~5 s a que YouTube cambie de servidor. Se aplica a los reproductores abiertos después."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si un serveur média de YouTube ne répond pas mais qu'un autre répond, il est bloqué pendant un jour pour que les vidéos démarrent sans attendre ~5 s que YouTube change de serveur. S'applique aux lecteurs ouverts ensuite."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gdy serwer multimediów YouTube nie odpowiada, a inny tak, zostaje zablokowany na jeden dzień, aby filmy startowały bez czekania ~5 s na zmianę serwera przez YouTube. Dotyczy odtwarzaczy otwartych później."
+          }
+        }
+      }
+    },
     "blockingAdsFaqA" : {
       "localizations" : {
         "de" : {
@@ -5564,6 +5632,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wyczyść poniżej"
+          }
+        }
+      }
+    },
+    "clearBlockedMediaHosts" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blockierte Server zurücksetzen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear Blocked Servers"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desbloquear servidores"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Débloquer les serveurs"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odblokuj serwery"
           }
         }
       }
@@ -15924,6 +16026,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nie znaleziono linku"
+          }
+        }
+      }
+    },
+    "noBlockedMediaHosts" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Server blockiert"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Servers Blocked"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ningún servidor bloqueado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun serveur bloqué"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brak zablokowanych serwerów"
           }
         }
       }
