@@ -40,7 +40,7 @@ struct PlayerView: View {
     var sleepTimerVM: SleepTimerViewModel
     var compactSize: Bool
     /// The player sits inside a page of the paging scroll view rather than above it (see
-    /// `VideoPlayer.usePodcastLayout`), so paging must not be mistaken for teardown.
+    /// `VideoPlayer.useInlinePlayer`), so paging must not be mistaken for teardown.
     var pagedInline: Bool = false
     /// The outgoing slot of a podcast ↔ video switch must not build a second player
     var audioOnlySlot: Bool

@@ -46,7 +46,7 @@ struct PlayerActionsRow: View {
             }
 
             // podcasts show the notes beside the art
-            if compactSize && !(player.isAudioOnly && !Device.isVision) {
+            if compactSize && !(player.usesArtworkLayout && !Device.isVision) {
                 DescriptionButton(show: $autoHideVM.showDescription)
             }
 

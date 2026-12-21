@@ -175,10 +175,12 @@ struct PlayerContentView: View {
     var controlsPage: some View {
         VStack(spacing: 0) {
             if let inlinePlayer {
+                let fillsHeight = player.usesArtworkLayout
                 inlinePlayer
-                    // art always claims the leftover height so the controls keep their place; only its own alignment
-                    // shifts — centered while it fills, pinned up as the mini bar
-                    .frame(maxHeight: .infinity, alignment: hideMiniPlayer ? .center : .top)
+                    .fixedSize(horizontal: false, vertical: !fillsHeight)
+                    // centered while it fills, pinned up as the mini bar
+                    .frame(maxHeight: fillsHeight ? .infinity : nil,
+                           alignment: hideMiniPlayer ? .center : .top)
                     .playerSurface(in: surfaceNamespace)
             }
 

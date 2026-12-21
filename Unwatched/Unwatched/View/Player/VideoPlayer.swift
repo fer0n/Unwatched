@@ -51,7 +51,7 @@ struct VideoPlayer: View {
                 )
                 .zIndex(1)
                 .layoutPriority(2)
-            } else if !usePodcastLayout {
+            } else if !useInlinePlayer {
                 playerView(enableHideControls: enableHideControls)
                     .frame(height: videoFold?.minY)
                     .hideCursorOnInactive(
@@ -94,7 +94,7 @@ struct VideoPlayer: View {
                                       enableHideControls: enableHideControls,
                                       hideControls: hideControls,
                                       sleepTimerVM: sleepTimerVM,
-                                      inlinePlayer: usePodcastLayout
+                                      inlinePlayer: useInlinePlayer
                                         ? playerView(enableHideControls: enableHideControls,
                                                      pagedInline: true)
                                         : nil,
@@ -162,9 +162,9 @@ struct VideoPlayer: View {
                    audioOnlySlot: player.isAudioOnly)
     }
 
-    /// An audio episode's cover art is part of the first page instead of sitting above both: swiping to the
-    /// description carries it off and leaves the mini player behind.
-    var usePodcastLayout: Bool {
+    /// Audio-only art (a podcast's cover or a video's thumbnail) is part of the first page instead of sitting above
+    /// both: swiping to the description carries it off and leaves the mini player behind.
+    var useInlinePlayer: Bool {
         #if os(iOS)
         player.isAudioOnly
             && !compactSize
@@ -180,7 +180,7 @@ struct VideoPlayer: View {
         #if os(visionOS)
         false
         #else
-        player.isAudioOnly
+        player.usesArtworkLayout
             && compactSize
             && !layoutMode.isFullscreen
             && !isFakePip
@@ -305,7 +305,7 @@ struct VideoPlayer: View {
 
 extension VideoPlayer {
     var videoFold: CGRect? {
-        guard !compactSize, !usePodcastLayout, !layoutMode.isFullscreen else { return nil }
+        guard !compactSize, !useInlinePlayer, !layoutMode.isFullscreen else { return nil }
         return fold
     }
 

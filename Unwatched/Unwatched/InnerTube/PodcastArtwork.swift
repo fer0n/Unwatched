@@ -64,8 +64,11 @@ struct PodcastSubscriptionBadge: View {
     private let imageSize = PodcastArtworkLayout.badgeImageSize
 
     /// The image itself, not an inset within it — the glass has nothing to show but the cover.
-    private var cornerRadius: CGFloat {
-        PodcastArtworkLayout.badgeImageCornerRadius
+    private var shape: AnyShape {
+        subscription.isPodcast
+            ? AnyShape(RoundedRectangle(cornerRadius: PodcastArtworkLayout.badgeImageCornerRadius,
+                                        style: .continuous))
+            : AnyShape(Circle())
     }
 
     var body: some View {
@@ -82,11 +85,9 @@ struct PodcastSubscriptionBadge: View {
                 Color.clear
             }
             .frame(width: imageSize, height: imageSize)
-            .clipShape(subscription.isPodcast
-                        ? AnyShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
-                        : AnyShape(Circle()))
-            .playerControlBackground(in: .rect(cornerRadius: cornerRadius, style: .continuous))
-            .padding(PodcastArtworkLayout.artInset + PodcastArtworkLayout.badgeGap)
+            .clipShape(shape)
+            .playerControlBackground(in: shape)
+            .padding(PodcastArtworkLayout.badgeGap)
             .allowsHitTesting(false)
         }
     }
@@ -102,9 +103,13 @@ struct PodcastArtwork: View {
     /// The mini bar is barely taller than the art itself; the full player's inset and rounding would eat it, so there
     /// the art keeps the player's own shape.
     var isMiniPlayer: Bool = false
+    /// Badges the art's corner.
+    var badgeSubscription: Subscription?
+    /// Fills the surface like a video.
+    var fillsSurface: Bool = false
 
     private var cornerRadius: CGFloat {
-        isMiniPlayer ? Const.videoPlayerCornerRadius : PodcastArtworkLayout.artCornerRadius
+        isMiniPlayer || fillsSurface ? Const.videoPlayerCornerRadius : PodcastArtworkLayout.artCornerRadius
     }
 
     private var shape: RoundedRectangle {
@@ -112,7 +117,7 @@ struct PodcastArtwork: View {
     }
 
     private var inset: CGFloat {
-        isMiniPlayer ? 0 : PodcastArtworkLayout.artInset
+        isMiniPlayer || fillsSurface ? 0 : PodcastArtworkLayout.artInset
     }
 
     /// Cover art ships at 1400-3000px square, and the mini bar draws it into 75pt: scaling that down happens in the
@@ -129,7 +134,15 @@ struct PodcastArtwork: View {
             CachedImageView(urls: imageUrls, maxPixelSize: maxPixelSize) { image in
                 image
                     .resizable()
-                    .aspectRatio(contentMode: .fit)
+                    .aspectRatio(contentMode: fillsSurface ? .fill : .fit)
+                    .frame(maxWidth: fillsSurface ? .infinity : nil, maxHeight: fillsSurface ? .infinity : nil)
+                    .overlay(alignment: .bottomLeading) {
+                        if let badgeSubscription {
+                            // fades rather than vanishing, so it goes with the art shrinking
+                            PodcastSubscriptionBadge(subscription: badgeSubscription)
+                                .opacity(isMiniPlayer ? 0 : 1)
+                        }
+                    }
             } placeholder: {
                 Color.clear
             }
@@ -151,11 +164,8 @@ struct PodcastArtwork: View {
             + "4f9f4ad8-7fbe-4f56-9f36-780d6d38d9f1/3000x3000/the-daily-artwork.jpg")
     )
 
-    PodcastArtwork(imageUrls: [subscription.thumbnailUrl])
+    PodcastArtwork(imageUrls: [subscription.thumbnailUrl], badgeSubscription: subscription)
         .aspectRatio(1, contentMode: .fit)
-        .overlay(alignment: .bottomLeading) {
-            PodcastSubscriptionBadge(subscription: subscription)
-        }
         .clipShape(RoundedRectangle(
             cornerRadius: Const.videoPlayerCornerRadius,
             style: .continuous))

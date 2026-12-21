@@ -7,6 +7,7 @@ import Foundation
 import SwiftData
 import SwiftUI
 import OSLog
+import os
 
 public struct ImageService {
     /// Process-wide cache of decoded images, so a cache hit skips re-running `PlatformImage(data:)`.
@@ -174,9 +175,15 @@ public struct ImageService {
         return try? await loadImageData(url: url)
     }
 
+    private static let missingUrls = OSAllocatedUnfairLock(initialState: Set<URL>())
+
     public static func loadImageData(url: URL) async throws -> Data {
+        if missingUrls.withLock({ $0.contains(url) }) {
+            throw URLError(.badServerResponse)
+        }
         let (data, response) = try await URLSession.app.data(from: url)
         if let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode == 404 {
+            missingUrls.withLock { _ = $0.insert(url) }
             throw URLError(.badServerResponse)
         }
         return data

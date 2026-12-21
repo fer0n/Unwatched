@@ -39,12 +39,12 @@ struct PlayerControls: View {
 
     /// The show's name and the fullscreen button above the scrubber.
     var showSubscriptionRow: Bool {
-        showRotateFullscreen && !player.embeddingDisabled && !player.isAudioOnly
+        showRotateFullscreen && !player.embeddingDisabled && !player.usesArtworkLayout
     }
 
     /// An audio episode has no video to fill the player, so its cover art takes whatever height the controls give up.
     var compressLayout: Bool {
-        player.isAudioOnly && !compactSize && !horizontalLayout
+        player.usesArtworkLayout && !compactSize && !horizontalLayout
     }
 
     @ViewBuilder
@@ -246,6 +246,11 @@ struct PlayerControls: View {
 }
 
 extension PlayerControls {
+    /// Hidden rather than removed, so the row keeps its height.
+    var showsFullscreenButton: Bool {
+        player.video != nil && !player.isAudioOnly
+    }
+
     var subscriptionRow: some View {
         HStack(alignment: .center, spacing: 0) {
             ZStack {
@@ -269,7 +274,9 @@ extension PlayerControls {
                     CoreRotateOrientationButton(contentImage: fullscreenButtonLabel)
                 }
             }
-            .opacity(player.video != nil ? 1 : 0)
+            .opacity(showsFullscreenButton ? 1 : 0)
+            .allowsHitTesting(showsFullscreenButton)
+            .accessibilityHidden(!showsFullscreenButton)
         }
         .padding(.top, Const.iOS26_1 ? 7 : 0)
         .padding(.horizontal, Const.iOS26_1 ? 5 : 0)

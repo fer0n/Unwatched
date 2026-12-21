@@ -763,20 +763,33 @@ extension PlayerManager {
 
 @MainActor
 extension PlayerManager {
-    /// The shape the player surface draws in.
+    /// Audio-only: a square cover, or a 16:9 thumbnail (even for a Short).
     var surfaceAspectRatio: Double {
-        isAudioOnly ? 1 : videoAspectRatio
+        if usesArtworkLayout {
+            1
+        } else if isAudioOnly {
+            Const.defaultVideoAspectRatio
+        } else {
+            videoAspectRatio
+        }
+    }
+
+    var miniPlayerWidth: CGFloat {
+        PlayerView.miniPlayerHeight * surfaceAspectRatio
     }
 
     /// Whether the current artwork is the episode's own rather than the subscription's: either the episode's
     /// thumbnail or the current chapter's own image.
     var hasEpisodeArtwork: Bool {
-        isAudioOnly && (video?.thumbnailUrl != nil || currentChapter?.imageUrl != nil)
+        usesArtworkLayout && (video?.thumbnailUrl != nil || currentChapter?.imageUrl != nil)
     }
 
     /// What the player surface and the lock screen show, in the order they're tried: the current chapter's own image
     /// where the episode gives its chapters one, then the episode's artwork.
-    var displayArtworkUrls: [URL?] {
-        [currentChapter?.imageUrl, video?.displayThumbnailUrl]
+    /// YouTube: maxres first (no letterbox), the original as fallback.
+    var displayArtworkUrls: [URL] {
+        let thumbnail = video?.displayThumbnailUrl
+        let maxres = video?.isPodcast == false ? UrlService.getImageUrl(thumbnail, .max) : nil
+        return [currentChapter?.imageUrl, maxres == thumbnail ? nil : maxres, thumbnail].compactMap { $0 }
     }
 }

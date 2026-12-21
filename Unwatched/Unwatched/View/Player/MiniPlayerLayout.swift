@@ -64,9 +64,11 @@ struct InlineMiniPlayer: View {
     var body: some View {
         MiniPlayerLayout(hideMiniPlayer: false,
                          handleMiniPlayerTap: goToControls,
-                         miniPlayerWidth: PlayerView.miniPlayerHeight) {
-            PodcastArtwork(imageUrls: player.displayArtworkUrls, isMiniPlayer: true)
-                .frame(width: PlayerView.miniPlayerHeight, height: PlayerView.miniPlayerHeight)
+                         miniPlayerWidth: player.miniPlayerWidth) {
+            PodcastArtwork(imageUrls: player.displayArtworkUrls,
+                           isMiniPlayer: true,
+                           fillsSurface: !player.usesArtworkLayout)
+                .frame(width: player.miniPlayerWidth, height: PlayerView.miniPlayerHeight)
                 .overlay {
                     Color.tappableClear
                         .onTapGesture(perform: goToControls)

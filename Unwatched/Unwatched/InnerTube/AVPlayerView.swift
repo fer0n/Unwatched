@@ -57,12 +57,14 @@ struct AVPlayerView: View {
         .aspectRatio(surfaceAspectRatio, contentMode: .fit)
         .overlay {
             if isAudioOnly {
-                PodcastArtwork(imageUrls: player.displayArtworkUrls, isMiniPlayer: !hideMiniPlayer)
+                PodcastArtwork(imageUrls: player.displayArtworkUrls,
+                               isMiniPlayer: !hideMiniPlayer,
+                               badgeSubscription: badgeSubscription,
+                               fillsSurface: !player.usesArtworkLayout)
             }
         }
         .overlay {
-            // an audio episode's art is already on screen, uncropped: the placeholder's fill would only show it
-            // zoomed until loading finishes
+            // audio art is already on screen
             if player.isLoading != nil && !isAudioOnly {
                 ThumbnailPlaceholder(
                     imageUrl: UrlService.getImageUrl(player.video?.displayThumbnailUrl, .max),
@@ -120,16 +122,12 @@ struct AVPlayerView: View {
 
     /// Named on the art only where the art is the episode's own: where it isn't, the cover on screen already is the
     /// show's.
-    @ViewBuilder
-    private var subscriptionBadge: some View {
-        if player.hasEpisodeArtwork, let subscription = player.video?.subscription {
-            PodcastSubscriptionBadge(subscription: subscription)
-        }
+    private var badgeSubscription: Subscription? {
+        player.hasEpisodeArtwork ? player.video?.subscription : nil
     }
 
-    /// Only as wide as what's shown: square cover art in a 16:9 box left it padded with black.
     private var miniPlayerWidth: CGFloat {
-        PlayerView.miniPlayerHeight * surfaceAspectRatio
+        player.miniPlayerWidth
     }
 
     /// The art keeps its own animation so the layout around it can go without one.
@@ -155,9 +153,6 @@ struct AVPlayerView: View {
                         enabled: true
                     ))
                     .modifier(zoomPan(enabled: true))
-                    .overlay(alignment: .bottomLeading) {
-                        subscriptionBadge
-                    }
                     .overlay {
                         FullscreenOverlayControls(
                             overlayVM: $overlayVM,
@@ -207,11 +202,6 @@ struct AVPlayerView: View {
                 }
             }
             .modifier(zoomPan(enabled: hideMiniPlayer, resetsOnEnd: true))
-            .overlay(alignment: .bottomLeading) {
-                // fades rather than vanishing, so it goes with the art shrinking
-                subscriptionBadge
-                    .opacity(hideMiniPlayer ? 1 : 0)
-            }
             .overlay {
                 if hideMiniPlayer {
                     PlayerLoadingTimeout(

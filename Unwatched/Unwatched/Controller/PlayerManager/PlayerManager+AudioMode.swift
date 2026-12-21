@@ -20,6 +20,17 @@ extension PlayerManager {
         return PodcastVideoStream.shared.isAudioOnly(video, audioMode: audioMode)
     }
 
+    /// Audio-only with a podcast's square cover: the player is laid out around the art rather than a video surface.
+    @MainActor
+    var usesArtworkLayout: Bool {
+        video.map(usesArtworkLayout) ?? false
+    }
+
+    @MainActor
+    func usesArtworkLayout(_ video: Video) -> Bool {
+        video.isPodcast && isAudioOnly(video)
+    }
+
     @MainActor
     var audioMode: Bool {
         PlayerSwitchManager.shared.selectedType == .audio

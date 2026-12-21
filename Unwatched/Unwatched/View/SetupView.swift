@@ -261,8 +261,13 @@ struct SetupView: View {
     @MainActor
     static func prefetchAudioArtworkIfNeeded() {
         guard PlayerManager.shared.isAudioOnly else { return }
-        for url in PlayerManager.shared.displayArtworkUrls.compactMap({ $0 }) {
-            _ = ImageService.getImage(url, ImageCacheManager.shared, maxPixelSize: Const.maxDecodedImagePixelSize)
+        let urls = PlayerManager.shared.displayArtworkUrls
+        Task {
+            for url in urls {
+                let task = ImageService.getImage(url, ImageCacheManager.shared,
+                                                 maxPixelSize: Const.maxDecodedImagePixelSize)
+                if let (image, _) = try? await task.value, image != nil { return }
+            }
         }
     }
 

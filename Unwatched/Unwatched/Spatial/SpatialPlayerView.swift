@@ -30,7 +30,7 @@ struct SpatialPlayerView: View {
     var body: some View {
         MiniPlayerLayout(hideMiniPlayer: hideMiniPlayer,
                          handleMiniPlayerTap: handleMiniPlayerTap,
-                         miniPlayerWidth: PlayerView.miniPlayerHeight * player.surfaceAspectRatio) {
+                         miniPlayerWidth: player.miniPlayerWidth) {
             if hideMiniPlayer {
                 surface
                     .transitionCover(player.transitionCovered)
@@ -58,7 +58,7 @@ struct SpatialPlayerView: View {
                     }
             } else {
                 surface
-                    .frame(width: PlayerView.miniPlayerHeight * player.surfaceAspectRatio,
+                    .frame(width: player.miniPlayerWidth,
                            height: PlayerView.miniPlayerHeight)
                     .transitionCover(player.transitionCovered)
                     .padding(.leading, PlayerView.miniPlayerHorizontalPadding)

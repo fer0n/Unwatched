@@ -229,7 +229,7 @@ final class NowPlayingCenter {
     /// The lock screen shows what the player shows, chapter artwork included, so this re-runs whenever
     /// `PlayerManager.displayArtworkUrl` changes rather than once per video.
     private func fetchArtwork() {
-        let urls = player.displayArtworkUrls.compactMap { $0 }
+        let urls = player.displayArtworkUrls
         guard urls != fetchedArtworkUrls else { return }
         fetchedArtworkUrls = urls
         guard !urls.isEmpty else {
@@ -237,18 +237,11 @@ final class NowPlayingCenter {
             if let source { update(for: source) }
             return
         }
-        // Prefer maxresdefault (1280×720, 16:9) to avoid the black letterbox bars that appear in hqdefault (480×360,
-        // 4:3).
-        var seen = Set<URL>()
-        let candidates = urls
-            .flatMap { [UrlService.getImageUrl($0, .max), $0] }
-            .compactMap { $0 }
-            .filter { seen.insert($0).inserted }
         Task {
-            for url in candidates {
+            for url in urls {
                 guard let data = await ImageService.imageData(for: url),
                       let image = PlatformImage(data: data) else { continue }
-                guard player.displayArtworkUrls.compactMap({ $0 }) == urls else { return }
+                guard player.displayArtworkUrls == urls else { return }
                 artworkImage = image
                 if let source { update(for: source) }
                 return
