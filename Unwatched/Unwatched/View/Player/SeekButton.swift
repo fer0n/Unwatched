@@ -10,12 +10,12 @@ struct CoreSeekButton<Content>: View where Content: View {
     @Environment(PlayerManager.self) var player
     @State private var hapticToggle = false
 
-    private let contentImage: ((Image) -> Content)
+    private let contentImage: ((Image, _ tapTrigger: Bool) -> Content)
     let forward: Bool
 
     init(
         forward: Bool,
-        @ViewBuilder content: @escaping (Image) -> Content
+        @ViewBuilder content: @escaping (Image, _ tapTrigger: Bool) -> Content
     ) {
         self.forward = forward
         self.contentImage = content
@@ -30,7 +30,7 @@ struct CoreSeekButton<Content>: View where Content: View {
             _ = forward ? player.seekForward() : player.seekBackward()
             hapticToggle.toggle()
         } label: {
-            contentImage(Image(systemName: seekSymbol))
+            contentImage(Image(systemName: seekSymbol), hapticToggle)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
@@ -48,9 +48,37 @@ struct CoreSeekButton<Content>: View where Content: View {
     }
 }
 
-struct SeekButton: View {
+struct SeekButtonLabel: View {
+    static let textRatio: CGFloat = 0.36
     private static let glyphRatio: CGFloat = 0.47
 
+    @Environment(PlayerManager.self) private var player
+    @AppStorage(Const.seekButtonsShowNumber) private var showNumber = Const.seekButtonsShowNumberDefault
+
+    let image: Image
+    let forward: Bool
+    let size: CGFloat
+    let tapTrigger: Bool
+
+    var body: some View {
+        if showNumber {
+            SeekNumberLabel(
+                seconds: player.userSeekSeconds,
+                forward: forward,
+                size: size * Self.textRatio,
+                tapTrigger: tapTrigger
+            )
+        } else {
+            image
+                .font(.system(size: size * Self.glyphRatio))
+                .fontWeight(.medium)
+                // the glyph isn't optically centered within the symbol's bounding box
+                .offset(y: -0.7)
+        }
+    }
+}
+
+struct SeekButton: View {
     let forward: Bool
     var isSmall: Bool = false
 
@@ -58,19 +86,15 @@ struct SeekButton: View {
     @ScaledMetric private var normalSize: CGFloat = PlayerToggleModifier.baseNormalSize
 
     var body: some View {
-        CoreSeekButton(forward: forward) { image in
-            image
-                .font(.system(size: glyphSize))
-                .fontWeight(.medium)
-                // the glyph isn't optically centered within the symbol's bounding box
-                .offset(y: -0.7)
+        CoreSeekButton(forward: forward) { image, tapTrigger in
+            SeekButtonLabel(image: image, forward: forward, size: size, tapTrigger: tapTrigger)
                 .playerToggleModifier(isOn: false, isSmall: isSmall)
         }
         .geometryGroup()
     }
 
-    private var glyphSize: CGFloat {
-        (isSmall ? smallSize : normalSize) * Self.glyphRatio
+    private var size: CGFloat {
+        isSmall ? smallSize : normalSize
     }
 }
 

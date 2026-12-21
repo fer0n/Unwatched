@@ -1,6 +1,12 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Seek buttons" : {
+
+    },
+    "Size" : {
+
+    },
     "skipIntro" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -980,6 +986,41 @@
         }
       }
     },
+    "watchSyncingShort" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synchronisiere"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Syncing"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sincronizando"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synchronisation"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synchronizowanie"
+          }
+        }
+      }
+    },
     "watchSyncQueue" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1155,41 +1196,6 @@
         }
       }
     },
-    "watchSyncingShort" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Synchronisiere"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Syncing"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sincronizando"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Synchronisation"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Synchronizowanie"
-          }
-        }
-      }
-    },
     "watchTagSpeed" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1329,6 +1335,9 @@
           }
         }
       }
+    },
+    "Weight" : {
+
     }
   },
   "version" : "1.0"

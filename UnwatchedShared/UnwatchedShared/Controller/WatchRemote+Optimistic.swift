@@ -60,7 +60,8 @@ public extension WatchRemoteState {
             continuousPlay: current?.continuousPlay ?? false,
             trimSilence: current?.trimSilence ?? false,
             theme: current?.theme,
-            seekSeconds: Tag.seekSecondsTag(for: video)?.seekSeconds
+            seekSeconds: Tag.seekSecondsTag(for: video)?.seekSeconds,
+            seekButtonsShowNumber: current?.seekButtonsShowNumber
         )
     }
 }

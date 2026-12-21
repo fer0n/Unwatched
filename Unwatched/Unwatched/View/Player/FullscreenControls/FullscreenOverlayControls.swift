@@ -14,17 +14,24 @@ import UnwatchedShared
 
     var icon: OverlayIcon = .play
     var show = false
+    var seekTotal: Double = 0
+    var seekTrigger = false
     private var hideTask: Task<Void, Never>?
+    private var lastSeek: ContinuousClock.Instant?
+    private var isSeekRun = false
+
+    private static let hideDelay: Duration = .milliseconds(150)
+    private static let seekRunHideDelay: Duration = .milliseconds(350) // > 0.3s double-tap gap
+    private static let seekRunWindow: Duration = .milliseconds(500)
 
     init() {}
 
-    func show(_ icon: OverlayIcon) {
-        // If showing the same icon, cancel the hide task to keep it visible
-        if self.icon == icon && show {
-            hideTask?.cancel()
-            hideTask = nil
-            scheduleHide()
-            return
+    func show(_ icon: OverlayIcon, seekSeconds: Double? = nil) {
+        if icon.isSeek {
+            addSeek(icon, seconds: seekSeconds ?? PlayerManager.shared.userSeekSeconds)
+        } else {
+            lastSeek = nil
+            isSeekRun = false
         }
 
         self.icon = icon
@@ -32,10 +39,25 @@ import UnwatchedShared
         scheduleHide()
     }
 
+    private func addSeek(_ icon: OverlayIcon, seconds: Double) {
+        let now = ContinuousClock.now
+        isSeekRun = self.icon == icon && lastSeek.map { now - $0 < Self.seekRunWindow } ?? false
+        if isSeekRun {
+            withAnimation(.snappy(duration: 0.25)) {
+                seekTotal += seconds
+            }
+        } else {
+            seekTotal = seconds
+        }
+        seekTrigger.toggle()
+        lastSeek = now
+    }
+
     private func scheduleHide() {
         hideTask?.cancel()
+        let delay = isSeekRun ? Self.seekRunHideDelay : Self.hideDelay
         hideTask = Task {
-            try? await Task.sleep(for: .milliseconds(150))
+            try? await Task.sleep(for: delay)
             guard !Task.isCancelled else { return }
             show = false
         }
@@ -52,20 +74,44 @@ struct FullscreenOverlayControls: View {
     var enabled: Bool
     var show: Bool
 
+    @AppStorage(Const.seekButtonsShowNumber) private var seekShowsNumber = Const.seekButtonsShowNumberDefault
+
+    private static let size: CGFloat = 80
+
+    private var showsSeekNumber: Bool {
+        seekShowsNumber && overlayVM.icon.isSeek
+    }
+
+    private var seekNumber: some View {
+        SeekNumberLabel(
+            seconds: overlayVM.seekTotal,
+            forward: overlayVM.icon == .seekForward,
+            size: Self.size * SeekButtonLabel.textRatio,
+            tapTrigger: overlayVM.seekTrigger
+        )
+        .foregroundStyle(Color.white.opacity(0.7))
+        .frame(width: Self.size, height: Self.size)
+    }
+
     var body: some View {
         ZStack {
-            Image(systemName: overlayVM.icon.systemName)
-                .resizable()
-                .animation(nil, value: overlayVM.show)
-                .frame(width: 80, height: 80)
-                .scaleEffect(overlayVM.show ? 1 : 0.75)
-                .backgroundTransparentEffect(fallback: .thinMaterial)
-                .opacity(overlayVM.show ? 1 : 0)
-                .animation(.easeInOut(duration: 0.15), value: overlayVM.show)
-                .fontWeight(overlayVM.icon.fontWeight)
-                .symbolRenderingMode(.palette)
-                .foregroundStyle(Color.white.opacity(0.7), .clear)
-                .allowsHitTesting(false)
+            ZStack {
+                seekNumber
+                    .opacity(showsSeekNumber ? 1 : 0)
+                Image(systemName: overlayVM.icon.systemName)
+                    .resizable()
+                    .frame(width: Self.size, height: Self.size)
+                    .fontWeight(overlayVM.icon.fontWeight)
+                    .symbolRenderingMode(.palette)
+                    .foregroundStyle(Color.white.opacity(0.7), .clear)
+                    .opacity(showsSeekNumber ? 0 : 1)
+            }
+            .animation(nil, value: overlayVM.show)
+            .scaleEffect(overlayVM.show ? 1 : 0.75)
+            .backgroundTransparentEffect(fallback: .thinMaterial)
+            .opacity(overlayVM.show ? 1 : 0)
+            .animation(.easeInOut(duration: 0.15), value: overlayVM.show)
+            .allowsHitTesting(false)
 
             HStack {
                 WatchedButton(
@@ -143,6 +189,10 @@ enum OverlayIcon: Equatable {
         case .liked: return "hand.thumbsup.circle.fill"
         case .unliked: return "hand.thumbsup.circle"
         }
+    }
+
+    var isSeek: Bool {
+        self == .seekForward || self == .seekBackward
     }
 
     var fontWeight: Font.Weight {

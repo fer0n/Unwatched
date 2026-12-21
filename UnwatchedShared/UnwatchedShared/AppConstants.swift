@@ -499,6 +499,8 @@ public struct Const {
     public static let monitorBackgroundFetchesNotification = "monitorBackgroundFetchesNotification"
     public static let playbackPositionBackup = "playbackPositionBackup"
     public static let blockDeadMediaHosts = "blockDeadMediaHosts"
+    public static let seekButtonsShowNumber = "seekButtonsShowNumber"
+    public static let seekButtonsShowNumberDefault = true
     public static let badgeCount = "badgeCount"
     public static let showNotificationBadge = "showNotificationBadge"
 

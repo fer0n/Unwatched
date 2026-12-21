@@ -146,6 +146,10 @@ public final class WatchQueueClient: NSObject, WCSessionDelegate {
            theme != UserDefaults.standard.integer(forKey: Const.themeColor) {
             UserDefaults.standard.set(theme, forKey: Const.themeColor)
         }
+        if let showNumber = state.seekButtonsShowNumber,
+           showNumber != UserDefaults.standard.object(forKey: Const.seekButtonsShowNumber) as? Bool {
+            UserDefaults.standard.set(showNumber, forKey: Const.seekButtonsShowNumber)
+        }
     }
 
     // MARK: - Remote control

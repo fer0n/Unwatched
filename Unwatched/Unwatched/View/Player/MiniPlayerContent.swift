@@ -7,6 +7,8 @@ import SwiftUI
 import UnwatchedShared
 
 struct MiniPlayerContent: View {
+    private static let seekButtonSize: CGFloat = 34
+
     var videoTitle: String?
     var channelTitle: String?
     var handleMiniPlayerTap: () -> Void
@@ -91,11 +93,9 @@ struct MiniPlayerContent: View {
     /// Skipping an ad or a sponsor is the one thing the mini player is used for while it's collapsed, and reaching it
     /// used to mean opening the player first.
     private func seekButton(forward: Bool) -> some View {
-        CoreSeekButton(forward: forward) { image in
-            image
-                .font(.system(size: 16))
-                .fontWeight(.medium)
-                .frame(width: 34, height: 34)
+        CoreSeekButton(forward: forward) { image, tapTrigger in
+            SeekButtonLabel(image: image, forward: forward, size: Self.seekButtonSize, tapTrigger: tapTrigger)
+                .frame(width: Self.seekButtonSize, height: Self.seekButtonSize)
                 #if os(visionOS)
                 .foregroundStyle(.automaticWhite)
                 .background(Circle().fill(Color.automaticBlack))

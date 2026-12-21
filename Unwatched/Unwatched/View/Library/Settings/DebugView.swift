@@ -11,6 +11,7 @@ struct DebugView: View {
     @AppStorage(Const.backgroundPlayback) var backgroundPlayback: Bool = true
     @AppStorage(Const.playbackPositionBackup) var positionBackup: Bool = PlaybackPositionBackup.defaultEnabled
     @AppStorage(Const.blockDeadMediaHosts) var blockDeadMediaHosts: Bool = false
+    @AppStorage(Const.seekButtonsShowNumber) var seekButtonsShowNumber = Const.seekButtonsShowNumberDefault
     @Environment(NavigationManager.self) var navManager
 
     #if os(iOS)
@@ -46,6 +47,17 @@ struct DebugView: View {
                         Text("playbackPositionBackup")
                     }
                 }
+
+                MySection(footer: "Off shows arrows on the seek buttons, the double-tap overlay and the watch.") {
+                    Toggle(isOn: $seekButtonsShowNumber) {
+                        Text("Seek buttons show duration")
+                    }
+                }
+                #if os(iOS)
+                .onChange(of: seekButtonsShowNumber) {
+                    WatchQueueProvider.pushRemoteState()
+                }
+                #endif
 
                 MySection(footer: "blockDeadMediaHostsHelper") {
                     Toggle(isOn: $blockDeadMediaHosts) {

@@ -151,11 +151,11 @@ enum PlayerShortcut: String, CaseIterable {
             player.handlePlayButton()
         case .seekForwardArrow:
             if player.seekForward(player.arrowKeySeekSeconds) {
-                OverlayFullscreenVM.shared.show(.seekForward)
+                OverlayFullscreenVM.shared.show(.seekForward, seekSeconds: player.arrowKeySeekSeconds)
             }
         case .seekBackwardArrow:
             if player.seekBackward(player.arrowKeySeekSeconds) {
-                OverlayFullscreenVM.shared.show(.seekBackward)
+                OverlayFullscreenVM.shared.show(.seekBackward, seekSeconds: player.arrowKeySeekSeconds)
             }
         case .seekForwardCustom:
             if player.seekForward() {
