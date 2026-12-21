@@ -433,11 +433,7 @@ extension PlayerManager {
     }
 
     @MainActor
-    func ensureStartPositionWorksWithChapters(_ time: Double) -> Double {
-        guard let video = video else {
-            Log.player.warning("ensureStartPositionWorksWithChapters: no video")
-            return time
-        }
+    static func ensureStartPositionWorksWithChapters(_ time: Double, video: Video) -> Double {
         let active = video.sortedChapterData.filter(\.isActive)
         if active.contains(where: { $0.startTime <= time }) {
             return time

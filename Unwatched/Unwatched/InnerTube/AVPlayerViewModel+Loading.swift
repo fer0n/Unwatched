@@ -814,12 +814,14 @@ extension AVPlayerViewModel {
         withAnimation { player.unstarted = false }
         player.handleAutoStart(nil)
         syncPlayPause(persistTime: false)
+        logPodcastStart()
         updateNowPlayingInfo(elapsed: elapsed)
         if let duration, !duration.isNaN, !duration.isInfinite, duration > 0, let video = player.video,
            !isPodcastVideo(avPlayer.currentItem) {
             VideoService.updateDurationAndChapters(video, duration: duration)
         }
         player.handleChapterRefresh()
+        resumeSkippedPrefetch()
     }
 
     // MARK: - Time

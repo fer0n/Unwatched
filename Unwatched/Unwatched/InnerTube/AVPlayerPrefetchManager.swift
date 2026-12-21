@@ -48,6 +48,18 @@ final class AVPlayerPrefetchManager {
         startPrefetch(videoId: videoId, at: time, retryIfEmpty: retryIfEmpty, attempt: 0)
     }
 
+    /// Worth it despite the known URL: hosts put tracking redirects before every playlist.
+    @MainActor
+    func prefetchPodcastVideo(_ url: URL, videoId: String, at time: Double) {
+        if result?.videoId == videoId { return }
+        cancelAll()
+        Log.player.info("[AVPlayerView] prefetch podcast video: \(videoId)")
+        let asset = AVURLAsset(url: url)
+        result = PrefetchResult(videoId: videoId, asset: asset, playerInfo: nil, client: nil, headers: [:],
+                                originalAudioLanguage: "", qualities: [])
+        startWarming(asset, videoId: videoId, at: time)
+    }
+
     private static let botCheckPause: TimeInterval = 300
 
     @MainActor

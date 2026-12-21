@@ -34,7 +34,7 @@ struct AVPlayerView: View {
     @State private var videoZoom: CGFloat = 1.0
     @State private var panOffset: CGSize = .zero
     @State private var isTwoFingerGesturing = false
-    @State private var nextPrefetchVideoId: String?
+    @State private var nextPrefetch: PrefetchTarget?
 
     @ViewBuilder
     private var videoPlayerView: some View {
@@ -223,7 +223,7 @@ struct AVPlayerView: View {
         return corePlayerView
             .background {
                 if !shufflePlay {
-                    NextQueueVideoReader(filter: filter, videoId: $nextPrefetchVideoId)
+                    NextQueueVideoReader(filter: filter, next: $nextPrefetch)
                         .id(filter)
                 }
             }
@@ -232,11 +232,11 @@ struct AVPlayerView: View {
                 guard new == nil else { return }
                 prefetchNextHLS()
             }
-            .onChange(of: nextPrefetchVideoId) { _, _ in
+            .onChange(of: nextPrefetch) { _, _ in
                 prefetchNextHLS()
             }
             .onChange(of: shufflePlay) { _, isOn in
-                if isOn { nextPrefetchVideoId = nil }
+                if isOn { nextPrefetch = nil }
             }
             .onDisappear {
                 // paged offscreen, not gone: `lifetime` tears the player down when it really is
@@ -263,12 +263,18 @@ struct AVPlayerView: View {
     /// loading so the prefetch doesn't compete with the current stream for bandwidth.
     private func prefetchNextHLS() {
         guard player.isLoading == nil else { return }
-        guard let nextId = nextPrefetchVideoId else {
+        guard let nextPrefetch else {
             vm.discardPrefetch(keeping: player.video?.youtubeId)
             return
         }
-        vm.prefetchNext(videoId: nextId)
+        vm.prefetchNext(nextPrefetch)
     }
+}
+
+struct PrefetchTarget: Equatable {
+    let videoId: String
+    var podcastVideo: URL?
+    var startAt: Double = 0
 }
 
 /// The video `PlayerManager.autoSetNextVideo` will pick, so the prefetch pre-warms the same row.
@@ -277,11 +283,11 @@ private struct NextQueueVideoReader: View {
     @Query private var entries: [QueueEntry]
 
     let filter: QueueFilter
-    @Binding var videoId: String?
+    @Binding var next: PrefetchTarget?
 
-    init(filter: QueueFilter, videoId: Binding<String?>) {
+    init(filter: QueueFilter, next: Binding<PrefetchTarget?>) {
         self.filter = filter
-        _videoId = videoId
+        _next = next
         _entries = Query(filter.descriptor(limit: 2))
     }
 
@@ -289,15 +295,17 @@ private struct NextQueueVideoReader: View {
         Color.clear
             .frame(width: 0, height: 0)
             .allowsHitTesting(false)
-            .onChange(of: nextVideoId, initial: true) {
-                videoId = nextVideoId
+            .onChange(of: target, initial: true) {
+                next = target
             }
     }
 
-    /// Podcast episodes have nothing to prefetch: their stream URL comes with the feed.
-    private var nextVideoId: String? {
-        let next = filter.nextVideo(skipping: player.video?.youtubeId, in: entries)
-        return next?.mediaUrl == nil ? next?.youtubeId : nil
+    private var target: PrefetchTarget? {
+        guard let video = filter.nextVideo(skipping: player.video?.youtubeId, in: entries) else { return nil }
+        guard video.mediaUrl != nil else { return PrefetchTarget(videoId: video.youtubeId) }
+        guard let hlsUrl = video.hlsUrl, PodcastVideoStream.shared.wantsVideo(video) else { return nil }
+        return PrefetchTarget(videoId: video.youtubeId, podcastVideo: hlsUrl,
+                              startAt: PlayerManager.startPosition(for: video))
     }
 }
 

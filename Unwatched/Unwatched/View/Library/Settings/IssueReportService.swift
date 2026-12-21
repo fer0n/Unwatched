@@ -84,7 +84,8 @@ enum IssueReportService {
             "playerType: \(PlayerTypeSetting.stored.rawValue), active: \(activeType.rawValue)",
             "nativeFallback: \(player.nativeFallbackActive), embeddingDisabled: \(player.embeddingDisabled)",
             "video: \(player.video?.youtubeId ?? "none"), playing: \(player.isPlaying), speed: \(player.playbackSpeed)",
-            "aspectRatio: \(player.videoAspectRatio)"
+            "aspectRatio: \(player.videoAspectRatio)",
+            "podcastVideo: \(PodcastVideoStream.shared.prefersVideo), audioOnly: \(player.isAudioOnly)"
         ]
         if activeType.playsNatively {
             lines.append("quality: \(player.selectedVideoQuality == 0 ? "auto" : "\(player.selectedVideoQuality)p")")

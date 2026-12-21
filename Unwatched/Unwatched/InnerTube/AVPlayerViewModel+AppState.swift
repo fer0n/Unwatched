@@ -7,7 +7,10 @@ extension AVPlayerViewModel {
     @MainActor
     func observeAppState() {
         if appLifecycleTasks.isEmpty {
-            appLifecycleTasks = [observe(NetworkCost.pathChanged) { $0.handleNetworkCostChange() }]
+            appLifecycleTasks = [observe(NetworkCost.pathChanged) {
+                $0.handleNetworkCostChange()
+                $0.updatePodcastStream()
+            }]
             #if os(iOS)
             appLifecycleTasks += [
                 (UIApplication.didEnterBackgroundNotification, true),
@@ -18,7 +21,7 @@ extension AVPlayerViewModel {
             }
             #endif
         }
-        updateVideoHidden()
+        updateVideoHidden(whileLoading: true)
     }
 
     private func observe(
@@ -98,21 +101,25 @@ extension AVPlayerViewModel {
     }
 
     /// `inBackground` from the lifecycle notifications, which arrive before scenes change state;
-    /// `applicationState` reads background throughout launch.
+    /// `applicationState` reads background throughout launch. `whileLoading` when a load is about to pick its stream.
     @MainActor
-    func updateVideoHidden(inBackground: Bool? = nil) {
+    func updateVideoHidden(inBackground: Bool? = nil, whileLoading: Bool = false) {
+        let showsArtInstead = player.audioMode && player.video?.isPodcast != true
         #if os(iOS)
         let onScreen = UIApplication.shared.connectedScenes.contains {
             $0 is UIWindowScene && [.foregroundActive, .foregroundInactive].contains($0.activationState)
         }
-        let hidden = player.audioMode
+        let hidden = showsArtInstead
             || (inBackground ?? !onScreen) && !player.pipEnabled && !avPlayer.isExternalPlaybackActive
         #else
-        let hidden = player.audioMode
+        let hidden = showsArtInstead
         #endif
         guard hidden != isVideoHidden else { return }
         isVideoHidden = hidden
         Log.player.info("[AVPlayerView] video hidden: \(hidden)")
+        if !whileLoading {
+            updatePodcastStream(becameVisible: !hidden)
+        }
         guard let item = avPlayer.currentItem, HLSMasterLoader.isRewritten(item.asset) || isPodcastVideo(item) else {
             return
         }

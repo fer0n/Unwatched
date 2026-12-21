@@ -17,7 +17,7 @@ extension PlayerManager {
     @MainActor
     func isAudioOnly(_ video: Video) -> Bool {
         guard video.isPodcast else { return audioMode }
-        return PodcastVideoStream.shared.isAudioOnly(video, audioMode: audioMode)
+        return PodcastVideoStream.shared.isAudioOnly(video)
     }
 
     /// Audio-only with a podcast's square cover: the player is laid out around the art rather than a video surface.
@@ -52,32 +52,24 @@ extension PlayerManager {
 
     @MainActor
     var playsPodcastVideo: Bool {
-        video.map { PodcastVideoStream.shared.wantsVideo($0, audioMode: audioMode) } ?? false
+        video.map { PodcastVideoStream.shared.wantsVideo($0) } ?? false
     }
 
     @MainActor
     func togglePodcastVideo() {
-        guard let video else { return }
-        if playsPodcastVideo {
-            PlayerTypeSetting.select(.audio)
-            return
-        }
-        PodcastVideoStream.shared.setVideoFailed(false, youtubeId: video.youtubeId)
-        if PlayerTypeSetting.stored == .audio {
-            PlayerTypeSetting.select(.storedBeforeAudio)
-        } else {
-            AVPlayerViewModel.shared.switchPodcastStream()
-        }
+        setPrefersPodcastVideo(!playsPodcastVideo)
+    }
+
+    @MainActor
+    func setPrefersPodcastVideo(_ prefersVideo: Bool) {
+        PodcastVideoStream.shared.prefersVideo = prefersVideo
+        guard offersPodcastVideo else { return }
+        AVPlayerViewModel.shared.switchPodcastStream()
     }
 
     @MainActor
     func handleAudioModeChanged() {
         AVPlayerViewModel.shared.updateVideoHidden()
-        guard let video, video.isPodcast else {
-            orientationLockCheck()
-            return
-        }
-        PodcastVideoStream.shared.setVideoFailed(false, youtubeId: video.youtubeId)
-        AVPlayerViewModel.shared.switchPodcastStream()
+        orientationLockCheck()
     }
 }

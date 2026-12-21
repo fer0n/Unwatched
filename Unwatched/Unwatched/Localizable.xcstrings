@@ -20193,31 +20193,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spielt nur den Ton ab, mit dem Vorschaubild statt des Bildes. Nutzt den nativen Player und lädt, wo möglich, nur die Tonspur. Podcast-Folgen mit Video spielen ihr Audio ab."
+            "value" : "Spielt nur den Ton ab, mit dem Vorschaubild statt des Bildes. Nutzt den nativen Player und lädt, wo möglich, nur die Tonspur."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plays only the sound, with the thumbnail in place of the picture. Uses the native player and loads just the audio where it can. Podcast episodes with a video play their audio."
+            "value" : "Plays only the sound, with the thumbnail in place of the picture. Uses the native player and loads just the audio where it can."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reproduce solo el sonido, con la miniatura en lugar de la imagen. Usa el reproductor nativo y, cuando puede, carga solo el audio. Los episodios de pódcast con vídeo reproducen su audio."
+            "value" : "Reproduce solo el sonido, con la miniatura en lugar de la imagen. Usa el reproductor nativo y, cuando puede, carga solo el audio."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ne lit que le son, avec la miniature à la place de l’image. Utilise le lecteur natif et ne charge que l’audio quand c’est possible. Les épisodes de podcast avec vidéo lisent leur audio."
+            "value" : "Ne lit que le son, avec la miniature à la place de l’image. Utilise le lecteur natif et ne charge que l’audio quand c’est possible."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Odtwarza tylko dźwięk, z miniaturą zamiast obrazu. Używa natywnego odtwarzacza i tam, gdzie się da, wczytuje tylko dźwięk. Odcinki podcastów z wideo odtwarzają swój dźwięk."
+            "value" : "Odtwarza tylko dźwięk, z miniaturą zamiast obrazu. Używa natywnego odtwarzacza i tam, gdzie się da, wczytuje tylko dźwięk."
           }
         }
       }
@@ -20830,6 +20830,108 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ile kolejki jest przechowywane na urządzeniu, aby odtwarzać offline. Pobierać można tylko odcinki podcastów."
+          }
+        }
+      }
+    },
+    "podcastPlayback" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folgen mit Video"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Episodes with Video"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Episodios con vídeo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Épisodes avec vidéo"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odcinki z wideo"
+          }
+        }
+      }
+    },
+    "podcastPlaybackHelper" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ob Folgen, die ein Video anbieten, dieses oder ihr Audio abspielen. Audio startet schneller und nutzt Downloads."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whether episodes that offer a video play it or their audio. Audio starts faster and uses downloads."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si los episodios que ofrecen vídeo lo reproducen o solo su audio. El audio empieza antes y usa las descargas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Détermine si les épisodes proposant une vidéo la lisent ou lisent leur audio. L’audio démarre plus vite et utilise les téléchargements."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Czy odcinki z wideo odtwarzają je, czy tylko dźwięk. Dźwięk uruchamia się szybciej i korzysta z pobranych plików."
+          }
+        }
+      }
+    },
+    "podcastPlaybackVideo" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Video"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Video"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vídeo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vidéo"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wideo"
           }
         }
       }

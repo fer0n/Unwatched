@@ -11,6 +11,8 @@ struct PodcastDownloadSettingsView: View {
     @AppStorage(Const.podcastDownloadKeepDays) var keepDays = Const.podcastDownloadDefaultKeepDays
     @AppStorage(Const.podcastDownloadCellularHours) var cellularHours = Const.podcastDownloadDefaultCellularHours
 
+    @Environment(PlayerManager.self) private var player
+    @State private var videoStream = PodcastVideoStream.shared
     @State private var storedBytes: Int64 = 0
     @State private var isDeleting = false
 
@@ -19,6 +21,17 @@ struct PodcastDownloadSettingsView: View {
             MyBackgroundColor()
 
             MyForm {
+                MySection(footer: "podcastPlaybackHelper") {
+                    Picker("podcastPlayback", selection: Binding(
+                        get: { videoStream.prefersVideo },
+                        set: { player.setPrefersPodcastVideo($0) }
+                    )) {
+                        Label("playerTypeAudio", systemImage: "headphones").tag(false)
+                        Label("podcastPlaybackVideo", systemImage: "film").tag(true)
+                    }
+                    .pickerStyle(.menu)
+                }
+
                 MySection(footer: "podcastDownloadsHelper") {
                     hoursPicker("downloadAhead", selection: $limitHours)
                 }
@@ -115,4 +128,5 @@ struct PodcastDownloadSettingsView: View {
 
 #Preview {
     PodcastDownloadSettingsView()
+        .environment(PlayerManager())
 }

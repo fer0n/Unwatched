@@ -8,7 +8,6 @@ import SwiftUI
 import UnwatchedShared
 
 struct PipButton: View {
-    @AppStorage(Const.playerType) var playerType: PlayerTypeSetting = .defaultValue
     @AppStorage(Const.pipAutoEnable) var pipAutoEnable: Bool = true
     @Environment(PlayerManager.self) var player
     @State var hapticToggle = false
@@ -58,7 +57,7 @@ struct PipButton: View {
         #if os(iOS)
         return true
         #else
-        return playerType == .native && AVPictureInPictureController.isPictureInPictureSupported()
+        return playsInNativePlayer && AVPictureInPictureController.isPictureInPictureSupported()
         #endif
     }
 
@@ -68,8 +67,12 @@ struct PipButton: View {
         #if os(macOS)
         false
         #else
-        playerType == .native
+        playsInNativePlayer
         #endif
+    }
+
+    var playsInNativePlayer: Bool {
+        PlayerSwitchManager.shared.activeType == .native
     }
 
     func togglePip() {

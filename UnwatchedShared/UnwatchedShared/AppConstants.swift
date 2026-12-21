@@ -527,6 +527,7 @@ public struct Const {
     public static let playerType = "playerType"
     public static let previousPlayerType = "previousPlayerType"
     public static let playerTypeBeforeAudio = "playerTypeBeforeAudio"
+    public static let podcastPlaysVideo = "podcastPlaysVideo"
     /// Transient, not a user setting: marks that `playerType` holds a fallback pick rather than
     /// the user's own, so it can be put back on the next video.
     public static let nativeFallbackActive = "nativeFallbackActive"

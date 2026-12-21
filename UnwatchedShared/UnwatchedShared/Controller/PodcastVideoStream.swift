@@ -18,23 +18,33 @@ public final class PodcastVideoStream {
 
     private init() {}
 
+    /// Read live: a restored backup writes the defaults directly.
+    public var prefersVideo: Bool {
+        get {
+            access(keyPath: \.prefersVideo)
+            return UserDefaults.standard.bool(forKey: Const.podcastPlaysVideo)
+        }
+        set {
+            videoFailed.removeAll()
+            withMutation(keyPath: \.prefersVideo) {
+                UserDefaults.standard.set(newValue, forKey: Const.podcastPlaysVideo)
+            }
+        }
+    }
+
     /// The cover art stands in for the picture.
-    public func isAudioOnly(_ video: Video, audioMode: Bool) -> Bool {
+    public func isAudioOnly(_ video: Video) -> Bool {
         guard video.isAudioOnly == true else { return false }
         if let settled, settled.youtubeId == video.youtubeId { return !settled.playsVideo }
-        return !wantsVideo(video, audioMode: audioMode)
+        return !wantsVideo(video)
     }
 
-    public func wantsVideo(_ video: Video, audioMode: Bool) -> Bool {
-        video.hlsUrl != nil && !audioMode && !videoFailed.contains(video.youtubeId)
+    public func wantsVideo(_ video: Video) -> Bool {
+        video.hlsUrl != nil && prefersVideo && !videoFailed.contains(video.youtubeId)
     }
 
-    public func setVideoFailed(_ failed: Bool, youtubeId: String) {
-        if failed {
-            videoFailed.insert(youtubeId)
-        } else {
-            videoFailed.remove(youtubeId)
-        }
+    public func setVideoFailed(youtubeId: String) {
+        videoFailed.insert(youtubeId)
     }
 
     public func setPlaysVideo(_ playsVideo: Bool, youtubeId: String) {

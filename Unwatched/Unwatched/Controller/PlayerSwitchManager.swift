@@ -36,8 +36,7 @@ final class PlayerSwitchManager {
 
     /// What's on screen: a podcast episode has no YouTube page to embed and always plays natively.
     var activeType: PlayerTypeSetting {
-        guard PlayerManager.shared.video?.isPodcast == true else { return selectedType }
-        return selectedType == .audio ? .audio : .native
+        PlayerManager.shared.video?.isPodcast == true ? .native : selectedType
     }
 
     var isSwitching: Bool {

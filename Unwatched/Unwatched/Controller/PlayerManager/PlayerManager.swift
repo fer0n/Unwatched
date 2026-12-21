@@ -305,11 +305,13 @@ import UnwatchedShared
 
     @MainActor
     func getStartPosition() -> Double {
-        var startAt = video?.elapsedSeconds ?? 0
-        if video?.hasFinished == true {
-            startAt = 0
-        }
-        return ensureStartPositionWorksWithChapters(startAt)
+        video.map(Self.startPosition) ?? 0
+    }
+
+    @MainActor
+    static func startPosition(for video: Video) -> Double {
+        let startAt = video.hasFinished == true ? 0 : video.elapsedSeconds ?? 0
+        return ensureStartPositionWorksWithChapters(startAt, video: video)
     }
 
     @MainActor

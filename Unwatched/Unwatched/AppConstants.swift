@@ -64,6 +64,7 @@ extension Const {
         Const.preferPlayerType: false,
         Const.originalAudio: true,
         Const.trimSilence: false,
+        Const.podcastPlaysVideo: false,
         Const.backgroundPlayback: true,
         Const.menuOnPlay: MenuOnPlay.defaultValue.rawValue,
         Const.returnToQueue: true,

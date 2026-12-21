@@ -6,16 +6,58 @@ extension AVPlayerViewModel {
 
     // MARK: - Direct media (podcast episodes)
 
+    @MainActor
+    func shouldPlayPodcastVideo(_ video: Video, audioUrl: URL) -> Bool {
+        PodcastVideoStream.shared.wantsVideo(video)
+            && (!isVideoHidden || isRestoringAtLaunch)
+            && !(audioUrl.isFileURL && NetworkCost.isOffline)
+    }
+
+    /// The view loads before its window is on screen. CarPlay restores without one.
+    @MainActor
+    private var isRestoringAtLaunch: Bool {
+        #if os(iOS)
+        player.videoSource == .restore && UIApplication.shared.connectedScenes.allSatisfy { $0 is UIWindowScene }
+        #else
+        false
+        #endif
+    }
+
+    /// Follows what `shouldPlayPodcastVideo` depends on. A playing video stays when hidden: handing over is audible.
+    @MainActor
+    func updatePodcastStream(becameVisible: Bool = false) {
+        guard let video = player.video, video.isPodcast, PodcastVideoStream.shared.wantsVideo(video),
+              !isPodcastVideo(avPlayer.currentItem) else {
+            resumeSkippedPrefetch()
+            return
+        }
+        guard isPodcastStreamSettled || becameVisible else { return }
+        switchPodcastStream(automatic: true)
+    }
+
+    @MainActor
+    private var isPodcastStreamSettled: Bool {
+        player.isLoading == nil && loadError == nil && pendingSeekToTime == nil
+            && (avPlayer.currentItem != nil || isUsingPodcastEngine)
+    }
+
     /// The picked stream, falling back to the audio.
     @MainActor
     func playPodcast(_ video: Video, audioUrl: URL, videoId: String, warmed asset: AVURLAsset? = nil) async {
+        let toVideo = shouldPlayPodcastVideo(video, audioUrl: audioUrl)
+        let warmed = asset != nil && asset?.url == (toVideo ? video.hlsUrl : audioUrl)
+        podcastStart = player.isLoading == nil ? nil : (videoId, .now, warmed)
         if let hlsUrl = video.hlsUrl {
-            if PodcastVideoStream.shared.wantsVideo(video, audioMode: player.audioMode) {
-                if await playPodcastVideo(hlsUrl, videoId: videoId, warmed: asset?.url == hlsUrl ? asset : nil) {
+            if toVideo {
+                if let asset, asset.url == hlsUrl,
+                   await playPodcastVideo(hlsUrl, videoId: videoId, warmed: asset) {
+                    return
+                }
+                if await playPodcastVideo(hlsUrl, videoId: videoId) {
                     return
                 }
                 guard !Task.isCancelled, player.video?.youtubeId == videoId else { return }
-                PodcastVideoStream.shared.setVideoFailed(true, youtubeId: videoId)
+                PodcastVideoStream.shared.setVideoFailed(youtubeId: videoId)
             }
             guard !Task.isCancelled, player.video?.youtubeId == videoId else { return }
             player.setPlaysPodcastVideo(false, youtubeId: videoId)
@@ -29,9 +71,9 @@ extension AVPlayerViewModel {
         guard await attemptItem(
             AVPlayerItem(asset: asset ?? AVURLAsset(url: url)),
             videoId: videoId,
-            timeout: Self.attemptTimeout
+            timeout: asset == nil ? Self.attemptTimeout : Self.quickAttemptTimeout
         ) else {
-            Log.player.warning("[AVPlayerView] podcast video failed, playing the audio: \(videoId)")
+            Log.player.warning("[AVPlayerView] podcast video failed: \(videoId)")
             return false
         }
         player.setPlaysPodcastVideo(true, youtubeId: videoId)
@@ -49,7 +91,7 @@ extension AVPlayerViewModel {
         guard isPodcastVideo(avPlayer.currentItem), let video = player.video,
               let audioUrl = PodcastDownloadStore.audioUrl(for: video) else { return false }
         Log.player.warning("[AVPlayerView] podcast video failed mid-episode, playing the audio: \(videoId)")
-        PodcastVideoStream.shared.setVideoFailed(true, youtubeId: videoId)
+        PodcastVideoStream.shared.setVideoFailed(youtubeId: videoId)
         player.setPlaysPodcastVideo(false, youtubeId: videoId)
         pendingSeekToTime = resumePosition
         player.isLoading = Date()
@@ -61,34 +103,50 @@ extension AVPlayerViewModel {
 
     /// Hands over at the live position once the other stream is buffered.
     @MainActor
-    func switchPodcastStream() {
+    func switchPodcastStream(automatic: Bool = false) {
         guard let video = player.video, video.youtubeId == loadedVideoId,
               let audioUrl = PodcastDownloadStore.audioUrl(for: video) else { return }
         let videoId = video.youtubeId
-        let toVideo = PodcastVideoStream.shared.wantsVideo(video, audioMode: player.audioMode)
+        let toVideo = shouldPlayPodcastVideo(video, audioUrl: audioUrl)
+        let settled = isPodcastStreamSettled
         loadError = nil
         loadTask?.cancel()
-        let settled = player.isLoading == nil && pendingSeekToTime == nil
-            && (avPlayer.currentItem != nil || isUsingPodcastEngine)
         if settled, toVideo == isPodcastVideo(avPlayer.currentItem) { return }
 
-        let warmUrl = toVideo ? video.hlsUrl : (audioUrl.isFileURL ? nil : audioUrl)
+        if !settled {
+            player.isLoading = Date()
+        }
+        let warmUrl = !settled ? nil : toVideo ? video.hlsUrl : (audioUrl.isFileURL ? nil : audioUrl)
         let asset = warmUrl.map { AVURLAsset(url: $0) }
         Log.player.info("[AVPlayerView] podcast stream switch to \(toVideo ? "video" : "audio"): \(videoId)")
         loadTask = Task {
             if let asset, !(await self.warmPodcastStream(asset, at: self.resumePosition)) {
-                guard !Task.isCancelled, toVideo else { return }
-                PodcastVideoStream.shared.setVideoFailed(true, youtubeId: videoId)
+                guard !Task.isCancelled, toVideo, !automatic else { return }
+                PodcastVideoStream.shared.setVideoFailed(youtubeId: videoId)
                 return
             }
             guard !Task.isCancelled, self.player.video?.youtubeId == videoId else { return }
-            self.pendingSeekToTime = self.resumePosition
+            if settled {
+                self.pendingSeekToTime = self.resumePosition
+            }
             if self.isUsingPodcastEngine {
                 self.podcastEngine.unload()
                 self.setUsingPodcastEngine(false)
             }
             await self.playPodcast(video, audioUrl: audioUrl, videoId: videoId, warmed: asset)
         }
+    }
+
+    @MainActor
+    func logPodcastStart() {
+        guard let start = podcastStart else { return }
+        podcastStart = nil
+        guard player.isPlaying, start.videoId == loadedVideoId else { return }
+        let item = avPlayer.currentItem
+        let isFile = isUsingPodcastEngine || (item?.asset as? AVURLAsset)?.url.isFileURL == true
+        let source = isPodcastVideo(item) ? "video" : isFile ? "downloaded audio" : "audio"
+        let elapsed = Int((ContinuousClock.now - start.time) / .milliseconds(1))
+        Log.player.info("[AVPlayerView] podcast start: \(source) after \(elapsed) ms, warmed: \(start.warmed) — \(start.videoId)")
     }
 
     /// Buffers `asset` on a throwaway player; only the asset carries over.
@@ -140,72 +198,8 @@ extension AVPlayerViewModel {
         clearPendingReposition()
     }
 
-    // MARK: - Trim silence
-
-    /// A stream can't be trimmed: the pauses are found by decoding ahead of the playhead.
     @MainActor
-    func canTrimSilence(url: URL) -> Bool {
-        UserDefaults.standard.bool(forKey: Const.trimSilence) && url.isFileURL
-    }
-
-    /// False means the file wouldn't decode, which sends it back to `avPlayer` untrimmed.
-    @MainActor
-    @discardableResult
-    func startTrimmedPlayback(url: URL, videoId: String, startAt: Double) -> Bool {
-        avPlayer.pause()
-        avPlayer.replaceCurrentItem(with: nil)
-        do {
-            try podcastEngine.load(url: url, startAt: startAt)
-        } catch {
-            Log.player.warning("[AVPlayerView] trim silence: \(videoId) wouldn't decode — \(error.localizedDescription)")
-            podcastEngine.unload()
-            setUsingPodcastEngine(false)
-            return false
-        }
-        podcastEngine.onEnded = { [weak self] in
-            Task { @MainActor in
-                guard let self, self.isUsingPodcastEngine,
-                      self.player.video?.youtubeId == videoId else { return }
-                self.onVideoEnded()
-            }
-        }
-        setUsingPodcastEngine(true)
-        clearPendingReposition()
-        lastObservedTime = startAt
-        handOverToPlayback(elapsed: startAt, duration: podcastEngine.duration)
-        return true
-    }
-
-    /// Applies a setting change without sending the episode back to the start.
-    @MainActor
-    func applyTrimSilence() {
-        // banked against the setting as it stands, before `setTrimSilence` zeroes the totals
-        stopCountingSecondsSaved()
-        Task { await handleTrimSilenceChange() }
-    }
-
-    func handleTrimSilenceChange() async {
-        guard let video = player.video, let url = PodcastDownloadStore.audioUrl(for: video),
-              !isPodcastVideo(avPlayer.currentItem),
-              avPlayer.currentItem != nil || isUsingPodcastEngine else {
-            return
-        }
-        let videoId = video.youtubeId
-        let position = resumePosition
-
-        if canTrimSilence(url: url), startTrimmedPlayback(url: url, videoId: videoId, startAt: position) {
-            return
-        }
-        guard isUsingPodcastEngine else { return }
-
-        podcastEngine.unload()
-        setUsingPodcastEngine(false)
-        pendingSeekToTime = position
-        _ = await playPodcastItem(AVPlayerItem(url: url), videoId: videoId)
-    }
-
-    @MainActor
-    private func playPodcastItem(_ item: AVPlayerItem, videoId: String) async -> Bool {
+    func playPodcastItem(_ item: AVPlayerItem, videoId: String) async -> Bool {
         guard await attemptItem(item, videoId: videoId, timeout: 30) else { return false }
         // only once playing: asking for the same buffer up front would hold the start back
         item.preferredForwardBufferDuration = Self.podcastForwardBuffer
