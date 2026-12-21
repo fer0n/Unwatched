@@ -90,13 +90,55 @@ public struct VideoService {
         guard let entry = modelContext.resolvedModel(entry) else {
             return
         }
-        if let video = entry.video.flatMap({ modelContext.resolvedModel($0) }) {
+        let videoExists = entry.video.map { modelContext.resolvedModel($0) != nil } ?? true
+        removeInboxEntry(entry, videoExists: videoExists, updateVideo: true, markCleared: markCleared, modelContext)
+    }
+
+    /// `deleteInboxEntry` for many fetched entries, with one query to find their videos that still exist.
+    public static func deleteInboxEntries(
+        _ entries: [InboxEntry],
+        updateVideos: Bool = true,
+        modelContext: ModelContext
+    ) {
+        let existing = try? Set(modelContext.fetchIdentifiers(
+            FetchDescriptor<Video>(predicate: #Predicate { $0.inboxEntry != nil })
+        ))
+        for entry in entries {
+            let videoExists = entry.video.map { video in
+                existing?.contains(video.persistentModelID) ?? (modelContext.resolvedModel(video) != nil)
+            } ?? true
+            removeInboxEntry(entry, videoExists: videoExists, updateVideo: updateVideos, markCleared: true, modelContext)
+        }
+    }
+
+    private static func removeInboxEntry(
+        _ entry: InboxEntry,
+        videoExists: Bool,
+        updateVideo: Bool,
+        markCleared: Bool,
+        _ modelContext: ModelContext
+    ) {
+        guard videoExists else {
+            deleteDanglingInboxEntry(entry, modelContext: modelContext)
+            return
+        }
+        if updateVideo, let video = entry.video {
             video.isNew = false
             if markCleared {
                 video.clearedDate = .now
             }
         }
         modelContext.delete(entry)
+    }
+
+    /// Deleting it in-context would nil the missing video's `inboxEntry` on save, which traps.
+    private static func deleteDanglingInboxEntry(_ entry: InboxEntry, modelContext: ModelContext) {
+        let entryId = entry.persistentModelID
+        do {
+            try modelContext.delete(model: InboxEntry.self, where: #Predicate { $0.persistentModelID == entryId })
+        } catch {
+            Log.data.error("deleteDanglingInboxEntry: \(error)")
+        }
     }
 
 }

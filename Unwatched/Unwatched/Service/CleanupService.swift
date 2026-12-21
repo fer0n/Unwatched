@@ -24,9 +24,7 @@ struct CleanupService {
 
         let removableEntries = Array(entries.dropFirst(keep))
         let removedEntryCount = removableEntries.count
-        for entry in removableEntries {
-            modelContext.delete(entry)
-        }
+        VideoService.deleteInboxEntries(removableEntries, updateVideos: false, modelContext: modelContext)
         Log.data.info("removeOldInboxEntries: \(removedEntryCount)")
 
         try? modelContext.save()

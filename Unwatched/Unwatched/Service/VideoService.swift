@@ -135,12 +135,6 @@ extension VideoService {
         deleteQueueEntries(filter.entries(modelContext), modelContext: modelContext)
     }
 
-    static func deleteInboxEntries(_ entries: [InboxEntry], modelContext: ModelContext) {
-        for entry in entries {
-            VideoService.deleteInboxEntry(entry, modelContext: modelContext)
-        }
-    }
-
     static func deleteQueueEntries(
         _ entries: [QueueEntry],
         modelContext: ModelContext
