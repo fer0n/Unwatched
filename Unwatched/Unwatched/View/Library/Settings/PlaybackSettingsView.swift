@@ -17,7 +17,7 @@ struct PlaybackSettingsView: View {
     @AppStorage(Const.rotateOnPlay) var rotateOnPlay: Bool = false
     @AppStorage(Const.autoAirplayHD) var autoAirplayHD: Bool = false
     @AppStorage(Const.originalAudio) var originalAudio: Bool = true
-    @AppStorage(Const.playerType) var playerType: PlayerTypeSetting = .youtubeEmbedded
+    @AppStorage(Const.playerType) var playerType: PlayerTypeSetting = .defaultValue
     @AppStorage(Const.preferPlayerType) var preferPlayerType: Bool = false
     @AppStorage(Const.nativePlayerFallback) var nativePlayerFallback: Bool = true
     @AppStorage(Const.nativeQualityWifi) var nativeQualityWifi: Int = 0

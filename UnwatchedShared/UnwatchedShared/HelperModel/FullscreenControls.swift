@@ -18,6 +18,9 @@ public enum FullscreenControls: Int, Codable, CaseIterable {
     case native
     case audio
 
+    /// Used while the user hasn't picked a player type.
+    public static let defaultValue: PlayerTypeSetting = .youtubeCustomUI
+
     /// Plays in the app's own player rather than YouTube's page.
     public var playsNatively: Bool {
         self == .native || self == .audio

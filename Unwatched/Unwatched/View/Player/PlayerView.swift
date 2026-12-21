@@ -15,7 +15,7 @@ struct PlayerView: View {
     @AppStorage(Const.fullscreenControlsSetting) var fullscreenControlsSetting: FullscreenControls = .autoHide
     @AppStorage(Const.playVideoFullscreen) var playVideoFullscreen: Bool = false
     @AppStorage(Const.reloadVideoId) var reloadVideoId = ""
-    @AppStorage(Const.playerType) var playerType: PlayerTypeSetting = .youtubeEmbedded
+    @AppStorage(Const.playerType) var playerType: PlayerTypeSetting = .defaultValue
 
     @Environment(\.modelContext) var modelContext
     @Environment(PlayerManager.self) var player

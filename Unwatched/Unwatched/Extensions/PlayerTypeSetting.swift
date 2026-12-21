@@ -10,12 +10,12 @@ extension PlayerTypeSetting {
     /// What the user picked; `PlayerSwitchManager.activeType` is what's on screen.
     static var stored: PlayerTypeSetting {
         let raw = UserDefaults.standard.string(forKey: Const.playerType) ?? ""
-        return PlayerTypeSetting(rawValue: raw) ?? .youtubeEmbedded
+        return PlayerTypeSetting(rawValue: raw) ?? .defaultValue
     }
 
     static var storedPrevious: PlayerTypeSetting {
         let raw = UserDefaults.standard.string(forKey: Const.previousPlayerType) ?? ""
-        return PlayerTypeSetting(rawValue: raw) ?? .youtubeEmbedded
+        return PlayerTypeSetting(rawValue: raw) ?? .defaultValue
     }
 
     static var storedBeforeAudio: PlayerTypeSetting {

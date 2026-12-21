@@ -8,7 +8,7 @@ import SwiftUI
 import UnwatchedShared
 
 struct PipButton: View {
-    @AppStorage(Const.playerType) var playerType: PlayerTypeSetting = .youtubeEmbedded
+    @AppStorage(Const.playerType) var playerType: PlayerTypeSetting = .defaultValue
     @AppStorage(Const.pipAutoEnable) var pipAutoEnable: Bool = true
     @Environment(PlayerManager.self) var player
     @State var hapticToggle = false

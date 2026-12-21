@@ -7,7 +7,7 @@ import SwiftUI
 import UnwatchedShared
 
 struct PlayerTypeSettingsView: View {
-    @AppStorage(Const.playerType) var playerType: PlayerTypeSetting = .youtubeEmbedded
+    @AppStorage(Const.playerType) var playerType: PlayerTypeSetting = .defaultValue
 
     var body: some View {
         ZStack {

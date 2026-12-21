@@ -8,7 +8,7 @@ import UnwatchedShared
 
 /// Tapping toggles between the last two player types, long pressing opens the menu
 struct PlayerTypeButton<Content: View>: View {
-    @AppStorage(Const.playerType) var playerType: PlayerTypeSetting = .youtubeEmbedded
+    @AppStorage(Const.playerType) var playerType: PlayerTypeSetting = .defaultValue
 
     @State var hapticToggle = false
     @State var animateSwitch = false
@@ -68,7 +68,7 @@ struct PlayerTypeButton<Content: View>: View {
 }
 
 struct PlayerTypeMenuContent: View {
-    @AppStorage(Const.playerType) var playerType: PlayerTypeSetting = .youtubeEmbedded
+    @AppStorage(Const.playerType) var playerType: PlayerTypeSetting = .defaultValue
 
     var body: some View {
         // a `Picker` would split the rows that have a subtitle

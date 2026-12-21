@@ -132,7 +132,7 @@ struct PlayerMoreMenuButton<Content>: View where Content: View {
 struct PlayerMoreMenuContent: View {
     @AppStorage(Const.themeColor) var theme = ThemeColor()
     @AppStorage(Const.surroundingEffect) var surroundingEffect = true
-    @AppStorage(Const.playerType) var playerType: PlayerTypeSetting = .youtubeEmbedded
+    @AppStorage(Const.playerType) var playerType: PlayerTypeSetting = .defaultValue
     @AppStorage(Const.browserDisplayMode) var browserDisplayMode: BrowserDisplayMode = .inApp
     @AppStorage(Const.preferPlayerType) var preferPlayerType: Bool = false
 
