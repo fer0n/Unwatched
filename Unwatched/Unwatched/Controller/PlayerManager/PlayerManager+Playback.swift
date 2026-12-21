@@ -35,37 +35,6 @@ extension PlayerManager {
 // PlayerManager+Playback
 extension PlayerManager {
 
-    static let videoTransitionFade: Double = 0.4
-    private static let videoTransitionTimeout: Double = 5
-
-    /// Fades to black, swaps in the next video, stays covered until it plays.
-    /// Callers switch videos via `setNextVideo`, which is what triggers this.
-    @MainActor
-    func fadeToNextVideo(_ swap: @escaping @MainActor () -> Void) {
-        transitionTask?.cancel()
-        transitionCovered = true
-        transitionPendingSwap = true
-        transitionTask = Task { [weak self] in
-            try? await Task.sleep(for: .seconds(Self.videoTransitionFade))
-            guard !Task.isCancelled else { return }
-            swap()
-            self?.transitionPendingSwap = false
-            // fallback for a video that never gets going
-            try? await Task.sleep(for: .seconds(Self.videoTransitionTimeout))
-            guard !Task.isCancelled else { return }
-            self?.endVideoTransition()
-        }
-    }
-
-    @MainActor
-    func endVideoTransition() {
-        // the outgoing video reporting in doesn't end a transition that's still waiting to swap
-        guard !transitionPendingSwap else { return }
-        transitionTask?.cancel()
-        transitionTask = nil
-        if transitionCovered { transitionCovered = false }
-    }
-
     @MainActor
     func handleAutoStart(_ url: URL?) {
         Log.player.info("handleAutoStart")
@@ -188,6 +157,7 @@ extension PlayerManager {
             setNextVideo(video, .userInteraction)
         } else {
             Log.player.info("playVideo: video already playing")
+            if incomingVideo != nil { cancelVideoTransition() }
             play()
         }
     }
@@ -208,6 +178,7 @@ extension PlayerManager {
     /// A page still loading can't be paused, and its pending auto-start would undo the tap once it finishes.
     @MainActor
     private func cancelPendingAutoStart() {
+        if incomingVideo != nil { incomingSource = .nextUp }
         guard isLoading != nil else { return }
         switch videoSource {
         case .userInteraction, .playWhenReady, .continuousPlay:
@@ -261,14 +232,17 @@ extension PlayerManager {
         }
         clearVideoEnded()
         changeChapterTask?.cancel()
+        if !unstarted { endVideoTransition() }
     }
 
     /// Restarts, pauses or plays the current video
     @MainActor
     func handlePlayButton() {
-        if videoEnded {
+        if incomingVideo != nil, !willAutoStartNextVideo {
+            incomingSource = .userInteraction
+        } else if videoEnded, incomingVideo == nil {
             restartVideo()
-        } else if isPlaying {
+        } else if isPlayingOrStarting {
             pause()
         } else {
             play()
@@ -778,18 +752,10 @@ extension PlayerManager {
         PlayerView.miniPlayerHeight * surfaceAspectRatio
     }
 
-    /// Whether the current artwork is the episode's own rather than the subscription's: either the episode's
-    /// thumbnail or the current chapter's own image.
-    var hasEpisodeArtwork: Bool {
-        usesArtworkLayout && (video?.thumbnailUrl != nil || currentChapter?.imageUrl != nil)
-    }
-
     /// What the player surface and the lock screen show, in the order they're tried: the current chapter's own image
     /// where the episode gives its chapters one, then the episode's artwork.
     /// YouTube: maxres first (no letterbox), the original as fallback.
     var displayArtworkUrls: [URL] {
-        let thumbnail = video?.displayThumbnailUrl
-        let maxres = video?.isPodcast == false ? UrlService.getImageUrl(thumbnail, .max) : nil
-        return [currentChapter?.imageUrl, maxres == thumbnail ? nil : maxres, thumbnail].compactMap { $0 }
+        video.map(artworkUrls) ?? []
     }
 }

@@ -813,6 +813,7 @@ extension AVPlayerViewModel {
         player.isLoading = nil
         loadError = nil
         withAnimation { player.unstarted = false }
+        player.endVideoTransition()
         player.handleAutoStart(nil)
         syncPlayPause(persistTime: false)
         logPodcastStart()

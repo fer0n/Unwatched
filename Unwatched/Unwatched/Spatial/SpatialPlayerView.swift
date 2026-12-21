@@ -33,7 +33,7 @@ struct SpatialPlayerView: View {
                          miniPlayerWidth: player.miniPlayerWidth) {
             if hideMiniPlayer {
                 surface
-                    .transitionCover(player.transitionCovered)
+                    .transitionCover(isMiniPlayer: false)
                     .modifier(PlayerGestureOverlay(
                         handleSwipe: handleSwipe,
                         onTap: scrubberVM.handleTap,
@@ -60,7 +60,7 @@ struct SpatialPlayerView: View {
                 surface
                     .frame(width: player.miniPlayerWidth,
                            height: PlayerView.miniPlayerHeight)
-                    .transitionCover(player.transitionCovered)
+                    .transitionCover(isMiniPlayer: true)
                     .padding(.leading, PlayerView.miniPlayerHorizontalPadding)
                     .overlay {
                         Color.tappableClear
@@ -99,7 +99,7 @@ struct SpatialPlayerView: View {
         }
         .aspectRatio(player.surfaceAspectRatio, contentMode: .fit)
         .overlay {
-            if player.isLoading != nil {
+            if player.showsLoadingThumbnail {
                 ThumbnailPlaceholder(
                     imageUrl: UrlService.getImageUrl(player.video?.displayThumbnailUrl, .max),
                     hideMiniPlayer: hideMiniPlayer,

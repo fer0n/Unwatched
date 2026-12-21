@@ -10,11 +10,11 @@ import UnwatchedShared
 @MainActor
 extension PlayerManager {
     var showsPauseIcon: Bool {
-        isPlaying && !videoEnded
+        isPlayingOrStarting && !videoEnded
     }
 
     var playPauseLabel: String {
-        isPlaying ? String(localized: "pause") : String(localized: "play")
+        isPlayingOrStarting ? String(localized: "pause") : String(localized: "play")
     }
 
     func playPauseSymbol(circleVariant: Bool = false) -> String {

@@ -16,6 +16,7 @@ struct MiniPlayerLayout<Content: View>: View {
     /// The collapsed player's width: the title starts after it, the same as when the two were laid
     /// out side by side.
     var miniPlayerWidth: CGFloat
+    var titleVideo: Video?
     @ViewBuilder var content: () -> Content
 
     var body: some View {
@@ -29,15 +30,15 @@ struct MiniPlayerLayout<Content: View>: View {
                             .frame(width: miniPlayerWidth + PlayerView.miniPlayerHorizontalPadding, height: 0)
 
                         MiniPlayerContent(
-                            videoTitle: player.video?.title,
-                            channelTitle: player.video?.subscription?.title,
+                            videoTitle: (titleVideo ?? player.video)?.title,
+                            channelTitle: (titleVideo ?? player.video)?.subscription?.title,
                             handleMiniPlayerTap: handleMiniPlayerTap
                         )
                     }
                     .frame(height: Const.playerAboveSheetHeight)
                     // going back it has to outlive the player growing, so the fade only starts once it's covered
                     .transition(.asymmetric(
-                        insertion: .identity,
+                        insertion: titleInsertion,
                         removal: .opacity.animation(.easeOut(duration: 0.1).delay(0.25))
                     ))
                 }
@@ -52,6 +53,13 @@ struct MiniPlayerLayout<Content: View>: View {
         .animation(animatesLayout ? .bouncy(duration: 0.4) : nil, value: hideMiniPlayer)
         .frame(height: !hideMiniPlayer ? Const.playerAboveSheetHeight : nil)
     }
+
+    /// The outgoing video's title stays out until the transition covers it.
+    private var titleInsertion: AnyTransition {
+        player.incomingVideo == nil
+            ? .identity
+            : .opacity.animation(.linear(duration: 0.1).delay(PlayerManager.videoTransitionFade))
+    }
 }
 
 /// The mini player at the top of the description page, standing in for the cover art that swiped away with the first
@@ -59,21 +67,25 @@ struct MiniPlayerLayout<Content: View>: View {
 struct InlineMiniPlayer: View {
     @Environment(PlayerManager.self) var player
 
+    var video: Video?
     var goToControls: () -> Void
 
     var body: some View {
         MiniPlayerLayout(hideMiniPlayer: false,
                          handleMiniPlayerTap: goToControls,
-                         miniPlayerWidth: player.miniPlayerWidth) {
-            PodcastArtwork(imageUrls: player.displayArtworkUrls,
-                           isMiniPlayer: true,
-                           fillsSurface: !player.usesArtworkLayout)
-                .frame(width: player.miniPlayerWidth, height: PlayerView.miniPlayerHeight)
+                         miniPlayerWidth: miniPlayerWidth,
+                         titleVideo: video) {
+            VideoArtwork(video: video, isMiniPlayer: true)
+                .frame(width: miniPlayerWidth, height: PlayerView.miniPlayerHeight)
                 .overlay {
                     Color.tappableClear
                         .onTapGesture(perform: goToControls)
                 }
                 .padding(.leading, PlayerView.miniPlayerHorizontalPadding)
         }
+    }
+
+    private var miniPlayerWidth: CGFloat {
+        video.map(player.miniPlayerWidth) ?? player.miniPlayerWidth
     }
 }

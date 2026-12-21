@@ -65,7 +65,7 @@ struct AVPlayerView: View {
         }
         .overlay {
             // audio art is already on screen
-            if (player.isLoading != nil || vm.podcastSwitch == .toVideo) && !isAudioOnly {
+            if (player.showsLoadingThumbnail || vm.podcastSwitch == .toVideo) && !isAudioOnly {
                 ThumbnailPlaceholder(
                     imageUrl: UrlService.getImageUrl(player.video?.displayThumbnailUrl, .max),
                     hideMiniPlayer: hideMiniPlayer,
@@ -123,7 +123,7 @@ struct AVPlayerView: View {
     /// Named on the art only where the art is the episode's own: where it isn't, the cover on screen already is the
     /// show's.
     private var badgeSubscription: Subscription? {
-        player.hasEpisodeArtwork ? player.video?.subscription : nil
+        player.video.flatMap(player.badgeSubscription)
     }
 
     private var miniPlayerWidth: CGFloat {
@@ -143,7 +143,7 @@ struct AVPlayerView: View {
                 artworkLayout
             } else if hideMiniPlayer {
                 zoomedPlayerView
-                    .transitionCover(player.transitionCovered)
+                    .transitionCover(isMiniPlayer: false)
                     .modifier(PlayerGestureOverlay(
                         handleSwipe: handleSwipe,
                         onTap: scrubberVM.handleTap,
@@ -175,7 +175,7 @@ struct AVPlayerView: View {
             } else {
                 videoPlayerView
                     .frame(width: miniPlayerWidth, height: PlayerView.miniPlayerHeight)
-                    .transitionCover(player.transitionCovered)
+                    .transitionCover(isMiniPlayer: true)
                     .padding(.leading, PlayerView.miniPlayerHorizontalPadding)
                     .overlay {
                         Color.tappableClear
@@ -191,7 +191,7 @@ struct AVPlayerView: View {
         zoomedPlayerView
             .frame(width: hideMiniPlayer ? nil : miniPlayerWidth,
                    height: hideMiniPlayer ? nil : PlayerView.miniPlayerHeight)
-            .transitionCover(player.transitionCovered)
+            .transitionCover(isMiniPlayer: !hideMiniPlayer)
             .allowsHitTesting(false)
             .overlay {
                 if hideMiniPlayer {

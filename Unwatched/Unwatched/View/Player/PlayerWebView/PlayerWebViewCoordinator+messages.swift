@@ -21,6 +21,9 @@ extension PlayerWebViewCoordinator {
             handlePause(payload)
         case "play":
             handlePlay()
+        case "firstFrame":
+            // still true while the outgoing page is reporting
+            if !parent.player.unstarted { parent.player.endVideoTransition() }
         case "ended":
             handleEnded(payload)
         case "currentTime":

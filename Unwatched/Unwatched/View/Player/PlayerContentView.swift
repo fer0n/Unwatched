@@ -218,7 +218,7 @@ struct PlayerContentView: View {
         chapterDescription(video)
             .overlay {
                 if inlinePlayer != nil && !hideMiniPlayer {
-                    InlineMiniPlayer {
+                    InlineMiniPlayer(video: video) {
                         navManager.playerTab = .controls
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)

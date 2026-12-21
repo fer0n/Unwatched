@@ -106,6 +106,8 @@ struct VideoPlayer: View {
             }
             #endif
         }
+        .playerRebuildCover(isMiniPlayer: layoutMode == .miniPlayer,
+                            isEnabled: !compactSize && !layoutMode.isFullscreen)
         #if os(macOS)
         // above the video and the controls' tab view, which would clip it
         .overlay { ScrubberHoverPreview() }

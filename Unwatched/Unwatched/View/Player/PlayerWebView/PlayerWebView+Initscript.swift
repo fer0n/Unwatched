@@ -489,6 +489,16 @@ extension PlayerWebView {
             }
             hideOverlay();
         }, { passive: true, capture: true });
+        document.addEventListener('playing', (e) => {
+            if (e.target.tagName !== 'VIDEO') return;
+            const report = () => {
+                clearTimeout(timeout);
+                sendMessage("firstFrame");
+            };
+            // AirPlay and PiP may never call back
+            const timeout = setTimeout(report, 1000);
+            e.target.requestVideoFrameCallback?.(report);
+        }, { passive: true, capture: true });
         document.addEventListener('pause', (e) => {
             if (e.target.tagName === 'VIDEO') {
                 stopTimer();

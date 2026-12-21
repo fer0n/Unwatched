@@ -129,7 +129,7 @@ struct PlayerEmbedded: View {
                 .animation(.easeOut(duration: 0.3), value: showThumbnail)
             }
         }
-        .transitionCover(player.transitionCovered)
+        .transitionCover(isMiniPlayer: !hideMiniPlayer)
         .overlay {
             if !hideMiniPlayer {
                 Color.tappableClear

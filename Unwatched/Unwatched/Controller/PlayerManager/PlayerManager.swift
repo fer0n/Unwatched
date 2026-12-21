@@ -55,6 +55,7 @@ import UnwatchedShared
     var tallFullscreenOverlay: Bool = false
     var unstarted: Bool = true
     var transitionCovered: Bool = false
+    var transitionIsBlack = false
     var isLoading: Date? = Date()
     var deferVideoDate: Date?
     private(set) var aspectRatio: Double?
@@ -90,7 +91,8 @@ import UnwatchedShared
     /// True while the cover is up but the next video hasn't been swapped in yet
     @ObservationIgnored var transitionPendingSwap = false
     /// The video `setNextVideo` will swap in once the fade covers the old one
-    @ObservationIgnored var incomingVideo: Video?
+    var incomingVideo: Video?
+    var incomingSource: VideoSource?
     @ObservationIgnored var earlyEndTime: Double?
 
     init() {
@@ -259,7 +261,7 @@ import UnwatchedShared
 
     @MainActor
     private func hardClearVideo() {
-        incomingVideo = nil
+        cancelVideoTransition()
         self.video = nil
         UserDefaults.standard.set(nil, forKey: Const.nowPlayingVideo)
     }
@@ -275,7 +277,7 @@ import UnwatchedShared
     ) {
         Log.player.info("loadTopmostVideoFromQueue")
         let container = DataProvider.shared.container
-        let currentVideoId = video?.youtubeId
+        let currentVideoId = displayedVideo?.youtubeId
 
         func handleTopVideo(_ context: ModelContext) {
             // A video played from outside the latched tag (search, library) tops the whole queue but not the
@@ -481,13 +483,16 @@ extension PlayerManager {
               video != nil,
               nextVideo.youtubeId != video?.youtubeId else {
             // nothing playing yet, or not an actual switch: nothing to fade between
+            if nextVideo == nil { cancelVideoTransition() }
             applyVideo(nextVideo, source)
             return
         }
         incomingVideo = nextVideo
+        incomingSource = source
+        transitionIsBlack = shouldFadeToBlack(to: nextVideo)
         moveToTopOfQueue(nextVideo)
         fadeToNextVideo { [weak self] in
-            self?.applyVideo(nextVideo, source)
+            self?.applyVideo(nextVideo, self?.incomingSource ?? source)
         }
     }
 
@@ -496,21 +501,23 @@ extension PlayerManager {
     /// video that was loaded before.
     @MainActor
     func setVideoWithoutFade(_ nextVideo: Video, _ source: VideoSource) {
-        transitionPendingSwap = false
-        endVideoTransition()
+        cancelVideoTransition()
         applyVideo(nextVideo, source)
     }
 
     @MainActor
     private func applyVideo(_ nextVideo: Video?, _ source: VideoSource) {
         updateElapsedTime()
-        incomingVideo = nil
         if nextVideo != nil {
             self.videoSource = source
         }
-        withAnimation {
+        withAnimation(isMiniPlayerCovered ? nil : .default) {
             self.video = nextVideo
         }
+        // its tag may have switched to audio
+        if isAudioOnly { transitionIsBlack = false }
+        // after `video`, or the old one would flash up
+        if nextVideo?.youtubeId == incomingVideo?.youtubeId { incomingVideo = nil }
         moveToTopOfQueue(nextVideo)
     }
 

@@ -256,6 +256,7 @@ final class SpatialPlayerBackend: PlayerBackend {
                 player.handleAspectRatio(ratio)
             }
             withAnimation { player.unstarted = false }
+            player.endVideoTransition()
             player.handleAutoStart(nil)
             if let video = player.video, let duration = playback.duration, duration > 0 {
                 VideoService.updateDurationAndChapters(video, duration: duration)

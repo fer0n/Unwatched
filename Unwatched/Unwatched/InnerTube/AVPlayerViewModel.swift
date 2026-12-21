@@ -12,7 +12,11 @@ final class AVPlayerViewModel: PlayerBackend {
     // MARK: - View-facing state
 
     let avPlayer = AVPlayer()
-    internal(set) var loadError: Error?
+    internal(set) var loadError: Error? {
+        didSet {
+            if loadError != nil { player.endVideoTransition() }
+        }
+    }
     var podcastSwitch: PodcastSwitch?
 
     // MARK: - Internal state

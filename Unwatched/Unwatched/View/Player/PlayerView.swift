@@ -186,9 +186,6 @@ struct PlayerView: View {
         .onChange(of: layoutMode == .landscapeFullscreen, initial: true) { _, canFill in
             videoLayout.canFill = canFill
         }
-        .onChange(of: !player.unstarted || player.video == nil) { _, done in
-            if done { player.endVideoTransition() }
-        }
         #if os(iOS)
         .verticalSwipeGesture(
             disableGesture: player.video != nil,
