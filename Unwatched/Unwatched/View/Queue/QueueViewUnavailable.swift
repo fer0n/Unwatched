@@ -94,7 +94,7 @@ struct QueueViewUnavailable: View {
     }
 }
 
-/// Fills with the share of the library that has arrived; without known totals the icon pulses
+/// Fills with the share of the library that has arrived; without known totals a spinner shows
 struct SyncImportRing: View {
     let share: Double?
     let color: Color
@@ -107,10 +107,9 @@ struct SyncImportRing: View {
                 .trim(from: 0, to: share ?? 0)
                 .stroke(color, style: StrokeStyle(lineWidth: 5, lineCap: .round))
                 .rotationEffect(.degrees(-90))
-            Image(systemName: "icloud.and.arrow.down")
-                .font(.system(size: 26))
-                .foregroundStyle(.secondary)
-                .symbolEffect(.pulse, isActive: share == nil)
+            if share == nil {
+                ProgressView()
+            }
         }
         .frame(width: 64, height: 64)
         .accessibilityElement(children: .ignore)
