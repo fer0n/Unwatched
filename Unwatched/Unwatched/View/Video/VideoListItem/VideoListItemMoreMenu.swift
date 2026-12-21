@@ -7,8 +7,6 @@ import SwiftUI
 import UnwatchedShared
 
 struct VideoListItemMoreMenuView: View {
-    @AppStorage(Const.themeColor) var theme = ThemeColor()
-    @Environment(\.pageForegroundColor) var pageForegroundColor
     @AppStorage(Const.browserDisplayMode) var browserDisplayMode: BrowserDisplayMode = .inApp
 
     var videoData: VideoData
@@ -168,7 +166,7 @@ struct VideoListItemMoreMenuView: View {
         #if os(macOS)
         .tint(Color.automaticBlack)
         #else
-        .tint(pageForegroundColor ?? theme.color)
+        .myForegroundTint()
         #endif
     }
 

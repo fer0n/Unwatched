@@ -20,7 +20,6 @@ struct SubscriptionSpeedSetting: View {
                 text: compact && isDefault ? String(localized: "defaultSettingShort") : text
             )
         }
-        .myTint()
     }
 }
 

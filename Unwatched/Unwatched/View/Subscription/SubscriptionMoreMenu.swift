@@ -10,7 +10,6 @@ struct SubscriptionMoreMenu: View {
     @Bindable var subscription: Subscription
     @Binding var showFilter: Bool
 
-    @Environment(\.pageForegroundColor) var pageForegroundColor
     @Environment(\.modelContext) var modelContext
     @Environment(RefreshManager.self) var refresher
     @Environment(NavigationManager.self) var navManager
@@ -82,7 +81,6 @@ struct SubscriptionMoreMenu: View {
             }
         }
         .menuIndicator(.hidden)
-        .tint(pageForegroundColor)
         .accessibilityLabel("moreOptions")
         .buttonStyle(CapsuleButtonStyle(primary: false))
         .modifier(EpisodeLimitConfirmation(subscription: subscription, pending: $pendingEpisodeLimit))

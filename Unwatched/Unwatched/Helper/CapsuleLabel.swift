@@ -12,7 +12,6 @@ struct CapsuleLabel<Icon: View>: View {
 
     @Environment(\.settingControlStyle) var style
     @Environment(\.chipContentColor) var chipContentColor
-    @Environment(\.pageForegroundColor) var pageForegroundColor
 
     var body: some View {
         switch style {
@@ -32,7 +31,7 @@ struct CapsuleLabel<Icon: View>: View {
             HStack(spacing: 4) {
                 icon
                     .imageScale(.small)
-                    .foregroundStyle(AnyShapeStyle.chipIcon(content: chipContentColor, icon: pageForegroundColor))
+                    .foregroundStyle(AnyShapeStyle.chipIcon(content: chipContentColor))
                 if !text.isEmpty {
                     Text(text)
                 }
@@ -93,7 +92,6 @@ struct CapsuleMenuLabel: View {
     @Environment(\.settingControlStyle) var style
     @Environment(\.compactSettingValues) var compact
     @Environment(\.chipContentColor) var chipContentColor
-    @Environment(\.pageForegroundColor) var pageForegroundColor
 
     var body: some View {
         switch style {
@@ -119,7 +117,7 @@ struct CapsuleMenuLabel: View {
                             .imageScale(.small)
                     }
                 }
-                .foregroundStyle(AnyShapeStyle.chipIcon(content: chipContentColor, icon: pageForegroundColor))
+                .foregroundStyle(AnyShapeStyle.chipIcon(content: chipContentColor))
                 if !compact {
                     Text(menuLabel)
                         .foregroundStyle(.secondary)
@@ -170,10 +168,8 @@ extension LabelStyle where Self == RegularSpacingLabelStyle {
 }
 
 extension AnyShapeStyle {
-    static func chipIcon(content: Color?, icon: Color?) -> AnyShapeStyle {
-        if let content { return AnyShapeStyle(content) }
-        if let icon { return AnyShapeStyle(icon) }
-        return AnyShapeStyle(.tint)
+    static func chipIcon(content: Color?) -> AnyShapeStyle {
+        content.map(AnyShapeStyle.init) ?? AnyShapeStyle(.tint)
     }
 }
 

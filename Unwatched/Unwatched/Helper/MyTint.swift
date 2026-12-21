@@ -16,6 +16,16 @@ struct MyTint: ViewModifier {
     }
 }
 
+private struct MyForegroundTint: ViewModifier {
+    @AppStorage(Const.themeColor) var theme: ThemeColor = .defaultTheme
+    @Environment(\.pageForegroundColor) var pageForegroundColor
+
+    func body(content: Content) -> some View {
+        content
+            .tint(pageForegroundColor ?? theme.color)
+    }
+}
+
 /// Colors a page with its channel: the tint, progress bars, status badges, chips and swipe actions.
 private struct ChannelPageColor: ViewModifier {
     @Environment(ImageCacheManager.self) var imageCacheManager
@@ -91,6 +101,10 @@ extension View {
                 $0.modifier(MyTint())
             }
         }
+    }
+
+    func myForegroundTint() -> some View {
+        modifier(MyForegroundTint())
     }
 
     func visionForegroundColor() -> some View {

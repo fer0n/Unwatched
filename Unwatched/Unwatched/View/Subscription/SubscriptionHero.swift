@@ -34,6 +34,7 @@ struct SubscriptionHero<Header: View, Chips: View>: View {
                 .padding(.horizontal, 20)
             }
             .environment(\.settingControlStyle, .chip)
+            .myForegroundTint()
             .padding(.top, 4)
         }
         .padding(.bottom, 16)
