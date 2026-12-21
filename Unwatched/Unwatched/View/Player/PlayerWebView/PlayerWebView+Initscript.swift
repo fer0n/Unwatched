@@ -482,8 +482,10 @@ extension PlayerWebView {
                 });
             };
         }
+        var ignoreNudgePause = false;
         document.addEventListener('play', (e) => {
             if (e.target.tagName === 'VIDEO') {
+                ignoreNudgePause = false;
                 startTimer();
                 sendMessage("play");
             }
@@ -502,6 +504,10 @@ extension PlayerWebView {
         document.addEventListener('pause', (e) => {
             if (e.target.tagName === 'VIDEO') {
                 stopTimer();
+                if (ignoreNudgePause) {
+                    ignoreNudgePause = false;
+                    return;
+                }
                 const url = window.location.href;
                 const time = e.target.readyState > 0 ? e.target.currentTime : null;
                 const payload = `${time},${playbackId},${url}`;
@@ -551,10 +557,25 @@ extension PlayerWebView {
                 overlayHealthCheckPolling();
             }
         }, { capture: true, once: true, passive: true });
-        document.addEventListener('loadeddata', (e) => {
+        function reportAspectRatio(v) {
             // both are 0 while there's no video track, which would send "NaN"
-            if (e.target.tagName === 'VIDEO' && e.target.videoWidth > 0 && e.target.videoHeight > 0) {
-                sendMessage("aspectRatio", `${e.target.videoWidth/e.target.videoHeight}`);
+            if (!(v.videoWidth > 0 && v.videoHeight > 0)) return false;
+            sendMessage("aspectRatio", `${v.videoWidth/v.videoHeight}`);
+            return true;
+        }
+        // The app forgets what the page reported once another video was up
+        function resumePage(startAt) {
+            startAtTime = startAt;
+            lastCaptionsReport = null;
+            reportCaptions();
+            if (!video || video.readyState === 0) return;
+            reportAspectRatio(video);
+            handleAudioTrack();
+            if (video.readyState >= 3) sendMessage("pip", "canplay");
+            if (Math.abs(video.currentTime - startAt) > 0.5) video.currentTime = startAt;
+        }
+        document.addEventListener('loadeddata', (e) => {
+            if (e.target.tagName === 'VIDEO' && reportAspectRatio(e.target)) {
                 // YouTube swaps the MediaSource on resume from background, reloading the media
                 // and resetting the rate to 1.0 without firing a ratechange we observe — which
                 // silently loses the user's speed. Re-assert it on every load.

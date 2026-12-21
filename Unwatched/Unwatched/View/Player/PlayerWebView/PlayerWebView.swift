@@ -190,6 +190,37 @@ struct PlayerWebView: PlatformViewRepresentable {
         )
     }
 
+    @MainActor
+    static func evaluateHasPlayed(_ view: WKWebView) async -> Bool {
+        await evaluateBool(view, """
+            (() => {
+                const v = document.querySelector('video');
+                return !!v && v.readyState > 0 && v.played.length > 0;
+            })()
+            """)
+    }
+
+    @MainActor
+    static func evaluateIsPausedWithMedia(_ view: WKWebView) async -> Bool {
+        await evaluateBool(
+            view,
+            "(() => { const v = document.querySelector('video'); return !!v && v.paused && v.readyState >= 3; })()"
+        )
+    }
+
+    /// nil while the video is buffering
+    @MainActor
+    static func evaluateUnbufferedPosition(_ view: WKWebView) async -> Double? {
+        let result = try? await view.evaluateJavaScript("""
+            (() => {
+                const v = document.querySelector('video');
+                return v && !v.ended && (v.paused || v.readyState >= 3) ? v.currentTime : -1;
+            })()
+            """)
+        guard let time = result as? Double, time >= 0 else { return nil }
+        return time
+    }
+
     /// Whether the page's player is sitting at its poster, which is where a play click has something to hit.
     @MainActor
     static func evaluateIsUnstartedMode(_ view: WKWebView) async -> Bool {

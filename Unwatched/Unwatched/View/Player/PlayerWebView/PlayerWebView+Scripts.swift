@@ -133,6 +133,19 @@ extension PlayerWebView {
         return "document.elementFromPoint(window.innerWidth / 2, window.innerHeight / 2)?.click();"
     }
 
+    static let nudgePauseScript = """
+        (() => {
+            const v = document.querySelector('video');
+            if (!v || v.paused) { return; }
+            ignoreNudgePause = true;
+            v.pause();
+        })();
+        """
+
+    static let nudgePlayScript = """
+        document.querySelector('video')?.play().catch(sendError);
+        """
+
     /// The page's `video` global is null until the element has been found again after a rebuild.
     static func pauseScript() -> String {
         """
@@ -164,6 +177,10 @@ extension PlayerWebView {
         video.currentTime = \(seekTo);
         startAtTime = \(seekTo);
         """
+    }
+
+    static func resumePageScript(_ startAt: Double) -> String {
+        "resumePage(\(startAt));"
     }
 
     static func setPlaybackRateScript(_ rate: Double) -> String {

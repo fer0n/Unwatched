@@ -39,21 +39,18 @@ import UnwatchedShared
     /// The in-flight attempt to get the page to stop; see `confirmPause(on:)`.
     @ObservationIgnored private var pauseTask: Task<Void, Never>?
 
+    @ObservationIgnored var keptPageTask: Task<Void, Never>?
+
     /// Which start attempt is still running, so `ensurePlaying` stays out of its way. A cancelled attempt drops
     /// out of this right away: unwinding it takes until its current sleep or JS call comes back, and until then it
     /// would look like a start that is still coming for a page it has already been taken off.
     @ObservationIgnored private var runningStart: Int?
     @ObservationIgnored private var startGeneration = 0
 
-    /// How many times to re-send a command before giving up, and how long to give each one to take.
-    private static let playAttempts = 4
     private static let pauseAttempts = 2
-    private static let retryDelay: Double = 0.5
-    /// Rounds a page that has taken the click gets to load its stream, on top of the click attempts.
-    private static let playWaits = 8
-    private static let stallPollDelay: Double = 1
+    static let retryDelay: Double = 0.5
 
-    @ObservationIgnored private var stalledStart = StalledStartWatch()
+    @ObservationIgnored var stalledStart = StalledStartWatch()
 
     /// Forgets what the page had; the next command set re-establishes it.
     @MainActor
@@ -122,7 +119,7 @@ import UnwatchedShared
             await self?.startPlayback(on: webView)
             guard let self, runningStart == generation else { return }
             runningStart = nil
-            await reloadIfStalled(webView)
+            await watchStart(webView)
         }
     }
 
@@ -133,6 +130,7 @@ import UnwatchedShared
         startTask?.cancel()
         startTask = nil
         runningStart = nil
+        keptPageTask?.cancel()
     }
 
     /// Brings a page that has just become the live one in line with what the player says it is doing.
@@ -148,78 +146,6 @@ import UnwatchedShared
             Log.player.info("PLAY: the page never got the switch's play")
             play()
         }
-    }
-
-    @MainActor
-    private func startPlayback(on webView: WKWebView) async {
-        var gateOnPlayerState = false
-        if player.unstarted {
-            // returns immediately once sized, so this costs nothing in the normal case
-            await PlayerWebView.awaitViewport(webView)
-            gateOnPlayerState = await PlayerWebView.evaluateIsUnstartedMode(webView)
-        }
-        var clicks = 0
-        var waits = 0
-        while true {
-            guard !Task.isCancelled, stillWants(true, on: webView) else { return }
-            var startTook = false
-            if gateOnPlayerState, clicks > 0 {
-                startTook = await PlayerWebView.evaluateStartTook(webView)
-                guard !Task.isCancelled, stillWants(true, on: webView) else { return }
-            }
-            if startTook {
-                guard waits < Self.playWaits else { break }
-                waits += 1
-                Log.player.info("PLAY: the click took, waiting for the page")
-            } else {
-                guard clicks <= Self.playAttempts else { break }
-                Log.player.info(clicks == 0 ? "PLAY" : "PLAY: didn't take, attempt \(clicks + 1)")
-                PlayerWebView.evaluateJavaScript(
-                    webView,
-                    clicks == 0
-                        ? PlayerWebView.playScript(unstarted: player.unstarted)
-                        : PlayerWebView.retryPlayScript(unstarted: player.unstarted)
-                )
-                clicks += 1
-            }
-            try? await Task.sleep(for: .seconds(Self.retryDelay))
-            guard !Task.isCancelled, stillWants(true, on: webView) else { return }
-            guard await PlayerWebView.evaluateIsNotPlaying(webView) else { return }
-        }
-        Log.player.warning("PLAY: page never started")
-        player.reportPaused()
-    }
-
-    @MainActor
-    private func reloadIfStalled(_ webView: WKWebView) async {
-        stalledStart.beginStart()
-        polling: while true {
-            try? await Task.sleep(for: .seconds(Self.stallPollDelay))
-            let isStalled = await PlayerWebView.evaluateIsStalled(webView)
-            guard !Task.isCancelled,
-                  stillWants(true, on: webView),
-                  (player.backend as AnyObject) === self else { return }
-            switch stalledStart.poll(isStalled: isStalled, isOffline: NetworkCost.isOffline) {
-            case .wait: continue
-            case .started: return
-            case .giveUp:
-                Log.player.warning("PLAY: still no media after a reload")
-                return
-            case .reload:
-                break polling
-            }
-        }
-        Log.player.warning("PLAY: no media arrived, reloading the page")
-        player.handleHotSwap()
-        loadedVideoId = nil
-        appliedChaptersHash = nil
-        cueVideo()
-    }
-
-    /// The retry stops the moment the user changes their mind, or the page it was aimed at is gone.
-    @MainActor
-    private func stillWants(_ playing: Bool, on webView: WKWebView) -> Bool {
-        player.isPlaying == playing && self.webView === webView && player.isLoading == nil
     }
 
     /// A pause can be swallowed the way a click can — the page rebuilds its media element, an ad player takes
@@ -329,7 +255,10 @@ import UnwatchedShared
     @MainActor
     func cueVideo() {
         guard let webView, let youtubeId = player.video?.youtubeId else { return }
-        guard loadedVideoId != youtubeId else { return }
+        guard loadedVideoId != youtubeId else {
+            resumeKeptPage(webView)
+            return
+        }
         Log.player.info("CUE VIDEO: \(player.video?.title ?? "-")")
         let type = PlayerSwitchManager.shared.activeType
             .webPlayerType(embeddingDisabled: player.embeddingDisabled)

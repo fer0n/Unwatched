@@ -36,7 +36,10 @@ class PlayerWebViewCoordinator: NSObject, WKNavigationDelegate, WKScriptMessageH
     @MainActor
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
         Log.player.info("webViewWebContentProcessDidTerminate")
-        guard isLive else { return }
+        guard isLive else {
+            parent.backend.discardPage(webView)
+            return
+        }
         parent.player.isLoading = Date()
         parent.loadWebContent(webView)
     }
@@ -74,6 +77,7 @@ class PlayerWebViewCoordinator: NSObject, WKNavigationDelegate, WKScriptMessageH
     @MainActor func webView(_ webView: WKWebView, didFinish navigation: WKNavigation) {
         guard isLive else {
             Log.player.info("didFinish: page is no longer the player")
+            parent.backend.discardPage(webView)
             return
         }
         // everything below is for this page, so it has to be the one commands reach
