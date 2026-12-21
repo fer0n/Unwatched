@@ -14,9 +14,19 @@ struct SubscriptionAutoStackSetting: View {
     var preferring: QueueStack?
 
     var body: some View {
-        Toggle(isOn: Binding(get: { subscription.autoStack }, set: setAutoStack)) {
-            Label("autoStack", systemImage: Const.queueStackSF)
+        let isOn = subscription.autoStack
+        Button {
+            setAutoStack(!isOn)
+        } label: {
+            MenuItemLabel(
+                title: "autoStack",
+                value: isOn ? String(localized: "on") : nil,
+                systemImage: Const.queueStackSF
+            )
         }
+        #if !os(macOS)
+        .menuActionDismissBehavior(.disabled)
+        #endif
         .accessibilityHint("autoStackInfo")
     }
 

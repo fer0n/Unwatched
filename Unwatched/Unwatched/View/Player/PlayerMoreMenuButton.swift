@@ -163,10 +163,10 @@ struct PlayerMoreMenuContent: View {
                 Divider()
             }
 
-            bookmarkButton
             if let video = player.video, !video.isPodcast {
                 youtubeLikeButton(video.youtubeId)
             }
+            bookmarkButton
             deferDateButton
             Divider()
 
@@ -208,8 +208,12 @@ struct PlayerMoreMenuContent: View {
         }
         #if os(iOS)
         if preferPlayerType {
-            airPlayButton
-            airPlayHDToggle
+            Menu {
+                airPlayButton
+                airPlayHDToggle
+            } label: {
+                Label("airPlay", systemImage: "airplay.audio")
+            }
         }
         #endif
         ReloadPlayerButton()
