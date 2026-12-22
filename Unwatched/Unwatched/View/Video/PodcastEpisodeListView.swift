@@ -12,14 +12,14 @@ import UnwatchedShared
 struct PodcastEpisodeListView: View {
     @Environment(RefreshManager.self) private var refresher
     @Query private var touchedVideos: [Video]
-    @State private var vm = PodcastEpisodeListVM()
-
+    private let viewModel: PodcastEpisodeListVM
     private let feedUrl: URL?
     private let show: SendableSubscription?
     /// Empty: the whole list
     private let searchText: String
 
-    init(subscription: Subscription, searchText: String = "") {
+    init(subscription: Subscription, viewModel: PodcastEpisodeListVM, searchText: String = "") {
+        self.viewModel = viewModel
         self.searchText = searchText
         let subscriptionId = subscription.persistentModelID
         _touchedVideos = Query(
@@ -32,36 +32,20 @@ struct PodcastEpisodeListView: View {
 
     var body: some View {
         let touched = touchedById
-        let isSearch = !searchText.trimmingCharacters(in: .whitespaces).isEmpty
-        let episodes = isSearch ? (vm.searchResults ?? []) : vm.episodes
+        let isSearch = !searchText.isEmpty
+        let episodes = isSearch ? (viewModel.searchResults?.episodes ?? []) : viewModel.episodes
 
-        ForEach(episodes, id: \.youtubeId) { episode in
-            let video = touched[episode.youtubeId]
-
-            VideoListItem(
-                video ?? episode,
-                episode.youtubeId,
-                config: VideoListItemConfig(
-                    hasInboxEntry: video?.inboxEntry != nil,
-                    hasQueueEntry: video?.queueEntry != nil,
-                    videoDuration: episode.duration,
-                    watched: video?.watchedDate != nil,
-                    deferred: video?.deferDate != nil,
-                    isNew: video?.isNew ?? false,
-                    episodeNumber: episode.episodeNumber
-                )
-            )
-            .equatable()
-            .videoListItemEntry()
-            .onAppear {
-                if !isSearch {
-                    vm.loadMoreIfNeeded(currentItem: episode)
-                }
+        SeriesVideoRows(
+            items: episodes.map { item($0, video: touched[$0.youtubeId]) },
+            matches: isSearch ? viewModel.searchResults?.matches : nil,
+            series: isSearch ? viewModel.searchResults?.series : nil
+        ) {
+            if !isSearch {
+                viewModel.loadMore()
             }
         }
-        .myListRowBackground()
 
-        if isSearch && !vm.isSearching && vm.searchResults?.isEmpty == true {
+        if isSearch && !viewModel.isSearching && viewModel.searchResults?.matches.isEmpty == true {
             ContentUnavailableView.search(text: searchText)
                 .listRowSeparator(.hidden)
                 .myListRowBackground()
@@ -71,32 +55,38 @@ struct PodcastEpisodeListView: View {
         // before there are any episodes
         loadingRow(isSearch: isSearch)
             .task {
-                await vm.setUp(feedUrl: feedUrl, show: show)
-            }
-            .task(id: searchText) {
-                guard isSearch else {
-                    await vm.search("")
-                    return
-                }
-                // wait for a pause in typing
-                try? await Task.sleep(for: .milliseconds(250))
-                guard !Task.isCancelled else { return }
-                await vm.search(searchText)
+                await viewModel.setUp(feedUrl: feedUrl, show: show)
             }
             // episodes live in `PodcastEpisodeCache`, not in the `Video` rows `@Query` watches,
             // so a refresh that fetched new ones needs to be picked up by hand
             .onChange(of: refresher.isLoading) { _, isLoading in
                 guard !isLoading else { return }
                 Task {
-                    await vm.reloadLoadedPages()
+                    await viewModel.reloadLoadedPages()
                 }
             }
+    }
+
+    private func item(_ episode: SendableVideo, video: Video?) -> SeriesVideoRows.Item {
+        SeriesVideoRows.Item(
+            id: episode.youtubeId,
+            video: video ?? episode,
+            config: VideoListItemConfig(
+                hasInboxEntry: video?.inboxEntry != nil,
+                hasQueueEntry: video?.queueEntry != nil,
+                videoDuration: episode.duration,
+                watched: video?.watchedDate != nil,
+                deferred: video?.deferDate != nil,
+                isNew: video?.isNew ?? false,
+                episodeNumber: episode.episodeNumber
+            )
+        )
     }
 
     @ViewBuilder
     private func loadingRow(isSearch: Bool) -> some View {
         Group {
-            if isSearch ? vm.isSearching : (vm.isLoading || !vm.hasLoadedFirstPage) {
+            if isSearch ? viewModel.isSearching : (viewModel.isLoading || !viewModel.hasLoadedFirstPage) {
                 ProgressView()
                     .frame(maxWidth: .infinity)
             } else {

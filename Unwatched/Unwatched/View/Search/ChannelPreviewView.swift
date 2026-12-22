@@ -46,6 +46,7 @@ struct ChannelPreviewView: View {
         List {
             if isSearching {
                 SubscriptionSearchField(text: $searchText)
+                    .id(SubscriptionSearchField.rowId)
             } else {
                 header
                 playlistsShelf
@@ -54,6 +55,7 @@ struct ChannelPreviewView: View {
         }
         .scrollContentBackground(.hidden)
         .listStyle(.plain)
+        .subscriptionSearchList(isSearching: isSearching)
         #if !os(visionOS)
         .scrollEdgeEffectHidden(!showTitle && !isSearching, for: .top)
         #endif
@@ -167,24 +169,15 @@ struct ChannelPreviewView: View {
             )
             .myListRowBackground()
         } else {
-            ForEach(shownVideos, id: \.youtubeId) { video in
-                VideoListItem(
-                    video,
-                    video.youtubeId,
-                    config: VideoListItemConfig(
-                        videoDuration: video.duration,
-                        showAllStatus: false,
-                        showContextMenu: false,
-                        showDelete: false
-                    )
-                )
-                .equatable()
-                .videoListItemEntry()
-            }
-            .myListRowBackground()
+            let matches = matches
+            SeriesVideoRows(
+                items: videos.map(SeriesVideoRows.Item.init(notInLibrary:)),
+                isStacked: !sub.isWatchLater,
+                matches: matches
+            )
             .environment(\.videoListShowsUploader, isPlaylist)
 
-            if isSearching && !searchText.isEmpty && shownVideos.isEmpty {
+            if matches?.isEmpty == true && !searchText.isEmpty {
                 ContentUnavailableView.search(text: searchText)
                     .listRowSeparator(.hidden)
                     .myListRowBackground()
@@ -226,9 +219,8 @@ struct ChannelPreviewView: View {
         }
     }
 
-    private var shownVideos: [SendableVideo] {
-        guard isSearching else { return videos }
-        return videos.filter { $0.matchesSubscriptionSearch(searchText) }
+    private var matches: Set<String>? {
+        isSearching ? videos.ids(matchingSearch: searchText) : nil
     }
 
     var youtubeUrl: URL? {

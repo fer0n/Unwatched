@@ -3,7 +3,7 @@
 //  Unwatched
 //
 
-import Foundation
+import SwiftUI
 import SwiftData
 import OSLog
 import UnwatchedShared
@@ -67,8 +67,16 @@ import UnwatchedShared
         let videos = plan.picked.compactMap { candidate in
             byId[candidate.youtubeId].flatMap { VideoService.getVideoModel(from: $0, modelContext: modelContext) }
         }
-        QueueStackFill.apply(videos, remaining: plan.remaining, complete: complete, to: stack, modelContext: modelContext)
-        try? modelContext.save()
+        withAnimation {
+            QueueStackFill.apply(
+                videos,
+                remaining: plan.remaining,
+                complete: complete,
+                to: stack,
+                modelContext: modelContext
+            )
+            try? modelContext.save()
+        }
         Log.info("QueueStackFiller: \(videos.count) into \(stack.displayName), \(plan.remaining) left")
         return videos.count
     }

@@ -14,6 +14,11 @@ public struct QueueStackDeckCard: Equatable {
         url = video?.displayThumbnailUrl
         isSquare = video?.isAudioOnly == true
     }
+
+    public init(thumbnailUrl: URL?, isSquare: Bool) {
+        url = thumbnailUrl
+        self.isSquare = isSquare
+    }
 }
 
 public struct QueueStackDeckCards: View {
@@ -48,15 +53,30 @@ public struct QueueStackDeckCards: View {
                 card(upcoming[1], dimming: 0.5)
                     .padding(.horizontal, sideInset * 2)
                     .offset(y: -peekHeight * 2)
+                    .transition(slideOut(peekHeight * 2))
             }
             if let first = upcoming.first {
                 card(first, dimming: 0.3)
                     .padding(.horizontal, sideInset)
                     .offset(y: -peekHeight)
+                    .transition(slideOut(peekHeight))
             }
         }
+        // lower than the thumbnail, whose top they stick out of
+        .frame(maxHeight: .infinity, alignment: .top)
         .accessibilityHidden(true)
         .allowsHitTesting(false)
+    }
+
+    /// The thumbnail's shape, so a card that's narrower is lower as well, cover art included.
+    private var aspectRatio: CGFloat {
+        guard let size, size.height > 0 else { return Const.defaultVideoAspectRatio }
+        return size.width / size.height
+    }
+
+    /// From behind the row's thumbnail.
+    private func slideOut(_ distance: CGFloat) -> AnyTransition {
+        .offset(y: distance).combined(with: .opacity)
     }
 
     private func card(_ card: QueueStackDeckCard, dimming: Double) -> some View {
@@ -67,10 +87,13 @@ public struct QueueStackDeckCards: View {
                 if let url = card.url {
                     let urls = urls(url)
                     if card.isSquare {
-                        ArtworkBackdrop(urls: urls, maxPixelSize: maxPixelSize)
+                        // blurred art is larger than the card, which the cover would be sized by
+                        Color.clear
+                            .overlay { ArtworkBackdrop(urls: urls, maxPixelSize: maxPixelSize) }
                             .overlay(alignment: .leading) {
                                 image(urls)
                                     .aspectRatio(1, contentMode: .fit)
+                                    .clipShape(shape)
                             }
                     } else {
                         // crops the black bars of 4:3 YouTube images
@@ -82,6 +105,7 @@ public struct QueueStackDeckCards: View {
             }
             .overlay(Color.black.opacity(dimming))
             .clipShape(shape)
+            .aspectRatio(aspectRatio, contentMode: .fit)
     }
 
     private func image(_ urls: [URL?]) -> some View {

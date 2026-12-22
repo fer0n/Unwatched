@@ -16,6 +16,7 @@ struct PodcastPreviewView: View {
     let show: SendableSubscription
 
     @State private var episodes: [SendableVideo] = []
+    @State private var series = [SeriesFinder.Series]()
     @State private var showDescription = ""
     @State private var feedImageUrl: URL?
     @State private var isLoading = true
@@ -41,6 +42,7 @@ struct PodcastPreviewView: View {
         List {
             if isSearching {
                 SubscriptionSearchField(text: $searchText)
+                    .id(SubscriptionSearchField.rowId)
             } else {
                 header
             }
@@ -48,6 +50,7 @@ struct PodcastPreviewView: View {
         }
         .scrollContentBackground(.hidden)
         .listStyle(.plain)
+        .subscriptionSearchList(isSearching: isSearching)
         #if !os(visionOS)
         .scrollEdgeEffectHidden(!showTitle && !isSearching, for: .top)
         #endif
@@ -147,14 +150,13 @@ struct PodcastPreviewView: View {
         .subscribeErrorPopover(subManager)
     }
 
-    private var shownEpisodes: [SendableVideo] {
-        guard isSearching else { return episodes }
-        return episodes.filter { $0.matchesSubscriptionSearch(searchText) }
+    private var matches: Set<String>? {
+        isSearching ? episodes.ids(matchingSearch: searchText) : nil
     }
 
     @ViewBuilder
     var episodeList: some View {
-        let shown = shownEpisodes
+        let matches = matches
         if isLoading && episodes.isEmpty {
             ProgressView()
                 .frame(maxWidth: .infinity)
@@ -168,33 +170,22 @@ struct PodcastPreviewView: View {
             )
             .myListRowBackground()
         } else {
-            ForEach(shown, id: \.youtubeId) { episode in
-                VideoListItem(
-                    episode,
-                    episode.youtubeId,
-                    config: VideoListItemConfig(
-                        videoDuration: episode.duration,
-                        showAllStatus: false,
-                        showContextMenu: false,
-                        showDelete: false
-                    )
-                )
-                .equatable()
-                .videoListItemEntry()
-                .onAppear {
-                    if !isSearching && episode.youtubeId == shown.last?.youtubeId {
-                        reachedListEnd = true
-                    }
+            SeriesVideoRows(
+                items: episodes.map(SeriesVideoRows.Item.init(notInLibrary:)),
+                matches: matches,
+                series: series
+            ) {
+                if !isSearching {
+                    reachedListEnd = true
                 }
             }
-            .myListRowBackground()
 
             if isLoadingFullFeed {
                 ProgressView()
                     .frame(maxWidth: .infinity)
                     .listRowSeparator(.hidden)
                     .myListRowBackground()
-            } else if isSearching && shown.isEmpty && !searchText.isEmpty {
+            } else if matches?.isEmpty == true && !searchText.isEmpty {
                 ContentUnavailableView.search(text: searchText)
                     .listRowSeparator(.hidden)
                     .myListRowBackground()
@@ -226,7 +217,7 @@ struct PodcastPreviewView: View {
             let feed = try await PodcastService.loadFeed(feedUrl, limitEpisodes: limit)
             showDescription = feed.showDescription
             feedImageUrl = feed.subscription.thumbnailUrl
-            episodes = attachingShow(feed)
+            await show(feed)
             hasFullFeed = feed.episodes.count < limit
         } catch {
             Log.podcasts.error("PodcastPreview load failed: \(error)")
@@ -240,12 +231,21 @@ struct PodcastPreviewView: View {
         defer { isLoadingFullFeed = false }
         do {
             let feed = try await PodcastService.loadFeed(feedUrl)
-            episodes = attachingShow(feed)
+            await show(feed)
             hasFullFeed = true
         } catch {
             guard !Task.isCancelled else { return }
             Log.podcasts.error("PodcastPreview full feed load failed: \(error)")
         }
+    }
+
+    private func show(_ feed: PodcastFeed) async {
+        let loaded = attachingShow(feed)
+        let found = await Task.detached {
+            SeriesFinder().series(in: loaded.map { SeriesFinder.Release($0) })
+        }.value
+        series = found
+        episodes = loaded
     }
 
     /// The show travels with every episode: it's what a queued episode gets attached to.

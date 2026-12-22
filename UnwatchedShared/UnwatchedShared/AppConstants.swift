@@ -448,6 +448,7 @@ public struct Const {
     public static let lastAutoRefreshDate = "lastAutoRefreshDate"
     public static let requireClearConfirmation = "requireClearConfirmation"
     public static let showClearQueueButton = "showClearQueueButton"
+    public static let stackSeries = "stackSeries"
     public static let useNoCookieUrl = "useNoCookieUrl"
     public static let enableQueueContextMenu = "enableQueueContextMenu"
 

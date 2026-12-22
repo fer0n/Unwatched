@@ -11,6 +11,7 @@ struct GeneralSettingsView: View {
     @AppStorage(Const.defaultVideoPlacement) var defaultVideoPlacement: VideoPlacement = .inbox
     @AppStorage(Const.autoClearNew) var autoClearNew: Bool = false
     @AppStorage(Const.requireClearConfirmation) var requireClearConfirmation: Bool = true
+    @AppStorage(Const.stackSeries) var stackSeries: Bool = true
     @AppStorage(Const.copyAppUrl) var copyAppUrl: Bool = false
     @AppStorage(Const.suggestVideos) var suggestVideos: Bool = false
     @AppStorage(Const.shareExtensionAction, store: .appGroup)
@@ -48,6 +49,12 @@ struct GeneralSettingsView: View {
                 MySection {
                     Toggle(isOn: $requireClearConfirmation) {
                         Text("requireClearConfirmation")
+                    }
+                }
+
+                MySection(footer: "stackSeriesFooter") {
+                    Toggle(isOn: $stackSeries) {
+                        Text("stackSeries")
                     }
                 }
 

@@ -15,7 +15,7 @@ import UnwatchedShared
     private(set) var reachedEnd = false
     private(set) var hasLoadedFirstPage = false
     /// nil while not searching
-    private(set) var searchResults: [SendableVideo]?
+    private(set) var searchResults: SearchResults?
     private(set) var isSearching = false
 
     @ObservationIgnored private var feedUrl: URL?
@@ -26,6 +26,13 @@ import UnwatchedShared
     @ObservationIgnored private var backfillTask: Task<Bool, Never>?
     @ObservationIgnored private var searchGeneration = 0
     @ObservationIgnored private var loadedIds = Set<String>()
+
+    struct SearchResults {
+        let episodes: [SendableVideo]
+        let series: [SeriesFinder.Series]
+        let matches: Set<String>
+        let isComplete: Bool
+    }
 
     func setUp(feedUrl: URL?, show: SendableSubscription?) async {
         guard !didSetUp || self.feedUrl != feedUrl else { return }
@@ -95,19 +102,23 @@ import UnwatchedShared
         }
         await backfillOnce(feedUrl: feedUrl)
         let show = show
+        let isComplete = didBackfill
+        let known = searchResults?.isComplete == true ? searchResults : nil
         let results = await Task.detached {
-            PodcastEpisodeCache.episodes(feedUrl: feedUrl, show: show, matching: text)
+            let episodes = known?.episodes ?? PodcastEpisodeCache.episodes(feedUrl: feedUrl, show: show)
+            return SearchResults(
+                episodes: episodes,
+                series: known?.series ?? SeriesFinder().series(in: episodes.map { SeriesFinder.Release($0) }),
+                matches: episodes.ids(matchingSearch: text),
+                isComplete: isComplete
+            )
         }.value
         guard !Task.isCancelled else { return }
         searchResults = results
     }
 
-    func loadMoreIfNeeded(currentItem: SendableVideo) {
-        guard !isLoading, !reachedEnd,
-              let index = episodes.firstIndex(where: { $0.youtubeId == currentItem.youtubeId }),
-              index >= episodes.count - 5 else {
-            return
-        }
+    func loadMore() {
+        guard !isLoading, !reachedEnd else { return }
         Task {
             await loadNextPage()
         }

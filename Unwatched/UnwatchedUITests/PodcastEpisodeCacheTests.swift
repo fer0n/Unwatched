@@ -148,12 +148,11 @@ class PodcastEpisodeCacheTests: XCTestCase {
         numbered.episodeNumber = 717
         PodcastEpisodeCache.store([numbered, episode(2, title: "Take the Null")], feedUrl: feedUrl)
 
-        let byTitle = PodcastEpisodeCache.episodes(feedUrl: feedUrl, show: nil, matching: "null")
-        XCTAssertEqual(byTitle.map(\.title), ["Take the Null"])
-        let byNumber = PodcastEpisodeCache.episodes(feedUrl: feedUrl, show: nil, matching: "#717")
-        XCTAssertEqual(byNumber.map(\.title), ["Two Hot Streaks"])
-        XCTAssertEqual(byNumber.first?.episodeNumber, 717)
-        XCTAssertTrue(PodcastEpisodeCache.episodes(feedUrl: feedUrl, show: nil, matching: "718").isEmpty)
+        let episodes = PodcastEpisodeCache.episodes(feedUrl: feedUrl, show: nil)
+        XCTAssertEqual(episodes.ids(matchingSearch: " null "), ["pod-cache-test-2"])
+        XCTAssertEqual(episodes.ids(matchingSearch: "#717"), ["pod-cache-test-1"])
+        XCTAssertEqual(episodes.ids(matchingSearch: "718"), [])
+        XCTAssertEqual(episodes.ids(matchingSearch: "").count, 2)
     }
 
     func testSearchRespectsLimit() {

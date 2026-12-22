@@ -23,6 +23,8 @@ struct SubscriptionSearchButton: View {
 }
 
 struct SubscriptionSearchField: View {
+    static let rowId = "subscriptionSearchField"
+
     @Binding var text: String
     @FocusState private var focused: Bool
     @State private var didFocus = false
@@ -60,14 +62,38 @@ struct SubscriptionSearchField: View {
     }
 }
 
-extension VideoData {
-    /// An empty search matches everything
-    func matchesSubscriptionSearch(_ text: String) -> Bool {
-        let text = text.trimmingCharacters(in: .whitespaces)
-        if text.isEmpty || title.localizedStandardContains(text) {
-            return true
+/// For a list of stacks whose first row is `SubscriptionSearchField` while searching
+private struct SubscriptionSearchList: ViewModifier {
+    let isSearching: Bool
+
+    func body(content: Content) -> some View {
+        ScrollViewReader { proxy in
+            content
+                // a stack's header and footer are lower than the default
+                .environment(\.defaultMinListRowHeight, 1)
+                .onChange(of: isSearching) {
+                    // the field only exists (and takes focus) once on screen
+                    guard isSearching else { return }
+                    proxy.scrollTo(SubscriptionSearchField.rowId, anchor: .top)
+                }
         }
+    }
+}
+
+extension View {
+    func subscriptionSearchList(isSearching: Bool) -> some View {
+        modifier(SubscriptionSearchList(isSearching: isSearching))
+    }
+}
+
+extension Sequence where Element: VideoData {
+    /// An empty search matches everything
+    func ids(matchingSearch text: String) -> Set<String> {
+        let text = text.trimmingCharacters(in: .whitespaces)
         let number = PodcastEpisodeCache.searchedEpisodeNumber(text)
-        return number != nil && episodeNumber == number
+        return Set(lazy.filter {
+            text.isEmpty || $0.title.localizedStandardContains(text)
+                || (number != nil && $0.episodeNumber == number)
+        }.map(\.youtubeId))
     }
 }

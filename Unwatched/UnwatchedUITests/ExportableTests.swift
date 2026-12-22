@@ -317,6 +317,7 @@ class ExportableTests: XCTestCase {
                 Const.defaultShortsSetting: ShortsSetting.hide.rawValue,
                 Const.requireClearConfirmation: false,
                 Const.showClearQueueButton: false,
+                Const.stackSeries: false,
                 Const.mergeSponsorBlockChapters: true,
                 Const.useNoCookieUrl: false,
                 Const.enableQueueContextMenu: true,

@@ -763,4 +763,97 @@ extension QueueStackTests {
         XCTAssertTrue(stack.isAutoStack)
         XCTAssertFalse(stack.isAutoFilling)
     }
+
+    // MARK: - Series in titles
+
+    @MainActor func testSeriesNameIsWhatTitlesShare() {
+        func name(_ titles: String...) -> String? { QueueStackNamer.seriesName(in: titles) }
+        XCTAssertEqual(name("427. Titanic: The Tragedy Begins (Part 1)", "428. Titanic: Kings of the World (Part 2)"),
+                       "Titanic")
+        XCTAssertEqual(name("Part One: Adolf Eichmann", "Part Two: Adolf Eichmann"), "Adolf Eichmann")
+        XCTAssertEqual(name("Episode 693: King Leopold II Part III - A Monopoly",
+                            "Episode 694: King Leopold II Part IV - One"),
+                       "King Leopold II")
+        XCTAssertEqual(name("Show 71 - Mania for Subjugation", "Show 72 - Mania for Subjugation II"),
+                       "Mania for Subjugation")
+        XCTAssertEqual(name("Kleopatra (1/3) - Jugendjahre", "Kleopatra (2/3) – Königin"), "Kleopatra")
+        XCTAssertEqual(name("The Castle | Let's Play Zelda #4", "The Desert | Let's Play Zelda #5"),
+                       "Let's Play Zelda")
+        XCTAssertEqual(name("The Fall of the Aztecs: Cortés (Part 1)", "The Fall of the Aztecs: Gold (Part 2)"),
+                       "The Fall of the Aztecs")
+        XCTAssertEqual(name("The Assassination of Martin Luther King, Jr. | Memphis | 1",
+                            "The Assassination of Martin Luther King, Jr. | Manhunt | 2"),
+                       "The Assassination of Martin Luther King, Jr")
+        XCTAssertNil(name("The War in Vietnam", "The War of the Roses"))
+        XCTAssertNil(name("Dr. Phil", "Dr. Bob"))
+        XCTAssertNil(name("The Nazis' Road to War (Part 2)", "The Nazis: Triumph (Part 3)"))
+    }
+
+    private func series(_ releases: [(day: Double, title: String)]) -> [[String]] {
+        let start = Date(timeIntervalSince1970: 0)
+        // newest first, like the lists
+        let releases = releases.sorted { $0.day > $1.day }.map {
+            SeriesFinder.Release(id: $0.title, title: $0.title, date: start.addingTimeInterval($0.day * 86400))
+        }
+        return SeriesFinder().series(in: releases).map(\.ids)
+    }
+
+    func testSeriesByName() {
+        // up to the gap
+        let crisis = ["Cuban Missile Crisis | Too Close | 1", "Cuban Missile Crisis | Exposed | 2"]
+        XCTAssertEqual(
+            series([(0, crisis[0]), (7, crisis[1]), (9, "Bonus"), (21, "Cuban Missile Crisis | Aftermath | 4")]),
+            [crisis]
+        )
+        XCTAssertEqual(
+            series([(0, "Twilight of the Aesir"), (30, "Twilight of the Aesir II")]),
+            [["Twilight of the Aesir", "Twilight of the Aesir II"]]
+        )
+        // two at once
+        XCTAssertEqual(
+            Set(series([(0, "Nelson: Youth (Part 1)"), (1, "Titanic: Dawn (Part 1)"),
+                        (2, "Nelson: The Nile (Part 2)"), (3, "Titanic: Dusk (Part 2)")])),
+            [["Nelson: Youth (Part 1)", "Nelson: The Nile (Part 2)"],
+             ["Titanic: Dawn (Part 1)", "Titanic: Dusk (Part 2)"]]
+        )
+        // a year later
+        XCTAssertEqual(series([(0, "Nelson: The Nile (Part 5)"), (400, "Nelson: Trafalgar (Part 6)")]), [])
+        // a label that's on everything
+        XCTAssertEqual(series((1...12).map { (Double($0), "Encore: Topic \($0)a | \($0)") }), [])
+    }
+
+    func testShowNameWithEpisodeNumberIsNoSeries() {
+        let releases = (1...2000).map { (Double($0), "Joe Rogan Experience #\($0) - Guest \($0)a") }
+        let start = Date()
+        XCTAssertEqual(series(releases), [])
+        XCTAssertLessThan(Date().timeIntervalSince(start), 5)
+    }
+
+    func testSeriesByNumber() {
+        let troubles = ["Murder in Belfast (Part 1)", "The Hunger Strikes (Part 2)", "Good Friday (Part 3)"]
+        XCTAssertEqual(series([(0, troubles[0]), (7, troubles[1]), (14, troubles[2])]), [troubles])
+        XCTAssertEqual(series([(0, "Part 1"), (7, "Part 2")]), [["Part 1", "Part 2"]])
+        // too late, too early, or two that could be it
+        XCTAssertEqual(series([(0, troubles[0]), (60, troubles[1])]), [])
+        XCTAssertEqual(series([(7, troubles[0]), (0, troubles[1])]), [])
+        XCTAssertEqual(series([(0, troubles[0]), (7, troubles[1]), (8, "Trafalgar (Part 2)")]), [])
+        // belongs to another series
+        XCTAssertEqual(
+            series([(0, troubles[0]), (1, "Nelson: Youth (Part 1)"), (7, "Nelson: The Nile (Part 2)")]),
+            [["Nelson: Youth (Part 1)", "Nelson: The Nile (Part 2)"]]
+        )
+        // right after another series
+        let grail = ["Raiders of the Lost Ark (Part 1)", "The Holy Grail (Part 2)"]
+        XCTAssertEqual(
+            Set(series([(-7, grail[0]), (-4, grail[1]), (0, troubles[0]), (3, troubles[1]), (7, troubles[2])])),
+            [grail, troubles]
+        )
+        // two at once, so either could be the next one
+        XCTAssertEqual(
+            series([(0, grail[0]), (1, troubles[0]), (2, grail[1]), (3, troubles[1])]),
+            []
+        )
+        // numbers that may not be a part's
+        XCTAssertEqual(series([(0, "Murder on Route 1"), (7, "Apollo 2")]), [])
+    }
 }

@@ -12,6 +12,7 @@ private struct ThumbnailColumn: ViewModifier {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     let outsideRowPadding: Bool
+    let isExtending: Bool
 
     /// The thumbnail's own inset, plus `videoListItemEntry()`'s padding when drawn outside it.
     private var leading: CGFloat {
@@ -25,14 +26,18 @@ private struct ThumbnailColumn: ViewModifier {
     func body(content: Content) -> some View {
         let layout = VideoListItemLayout(format: videoListFormat, dynamicTypeSize: dynamicTypeSize)
         content
-            .frame(width: layout.thumbnailSize?.width)
+            .frame(
+                minWidth: layout.thumbnailSize?.width,
+                maxWidth: isExtending ? nil : layout.thumbnailSize?.width
+            )
             .frame(maxWidth: .infinity, alignment: layout.isCompact ? .leading : .center)
             .padding(.leading, layout.isCompact ? leading : 0)
     }
 }
 
 extension View {
-    func alignedWithThumbnail(outsideRowPadding: Bool = false) -> some View {
-        modifier(ThumbnailColumn(outsideRowPadding: outsideRowPadding))
+    /// - Parameter isExtending: lets what's wider than the thumbnail continue to the right of it.
+    func alignedWithThumbnail(outsideRowPadding: Bool = false, isExtending: Bool = false) -> some View {
+        modifier(ThumbnailColumn(outsideRowPadding: outsideRowPadding, isExtending: isExtending))
     }
 }

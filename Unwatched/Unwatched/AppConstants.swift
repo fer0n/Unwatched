@@ -51,6 +51,7 @@ extension Const {
         Const.autoClearNew: false,
         Const.requireClearConfirmation: true,
         Const.showClearQueueButton: true,
+        Const.stackSeries: true,
         Const.enableQueueContextMenu: false,
         Const.autoRefreshIgnoresSync: false,
         Const.useNoCookieUrl: false,

@@ -9,20 +9,24 @@ import UnwatchedShared
 
 struct VideoListView: View {
     @Query var videos: [Video]
+    private let searchText: String
+    private let isStacked: Bool
 
     init(subscriptionId: PersistentIdentifier? = nil,
          sort: VideoSorting? = nil,
-         searchText: String = "") {
-        _videos = Self.query(subscriptionId: subscriptionId, searchText: searchText)
+         searchText: String = "",
+         isStacked: Bool = true) {
+        self.searchText = searchText
+        self.isStacked = isStacked
+        _videos = Self.query(subscriptionId: subscriptionId)
     }
 
     static func query(
         subscriptionId: PersistentIdentifier? = nil,
-        searchText: String = "",
         limit: Int? = nil
     ) -> Query<Video, [Video]> {
         var fetch = FetchDescriptor<Video>(
-            predicate: getVideoFilter(subscriptionId, searchText: searchText),
+            predicate: getVideoFilter(subscriptionId),
             sortBy: [SortDescriptor(\.publishedDate, order: .reverse)]
         )
         fetch.fetchLimit = limit
@@ -30,12 +34,17 @@ struct VideoListView: View {
     }
 
     var body: some View {
-        ForEach(videos) { video in
-            VideoListItem(video, video.youtubeId, config: VideoListItemConfig(video))
-                .equatable()
-                .videoListItemEntry()
-        }
-        .myListRowBackground()
+        SeriesVideoRows(
+            items: videos.map {
+                SeriesVideoRows.Item(id: $0.youtubeId, video: $0, config: VideoListItemConfig($0))
+            },
+            isStacked: isStacked,
+            matches: matches
+        )
+    }
+
+    private var matches: Set<String>? {
+        searchText.isEmpty ? nil : videos.ids(matchingSearch: searchText)
     }
 
     nonisolated static func getVideoFilter(_ subscriptionId: PersistentIdentifier? = nil,

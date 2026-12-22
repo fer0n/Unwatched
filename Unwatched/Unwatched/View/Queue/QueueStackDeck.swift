@@ -29,14 +29,15 @@ extension QueueStack {
         displayName.isEmpty ? String(localized: "stack") : displayName
     }
 
-    /// "Backyard Workshop · 9 left"; `nil` when the cards behind it say enough.
+    /// "Woodworking · 9 left"; `nil` when the cards behind it say enough. Leaves out a lone channel's
+    /// name, as the row already shows it.
     func deckLabel(members: [QueueEntry]) -> String? {
-        if pendingCount > 0 {
-            return "\(listName) · \(String(localized: "stackLeftCount \(members.count + pendingCount)"))"
-        }
-        if let name, !name.isEmpty { return name }
-        if members.count == 1 { return listName }
         let sources = Self.sourceNames(of: members)
-        return sources.count > 1 ? Self.joined(sources) : nil
+        let ownName = if let name, !name.isEmpty { name } else { sources.count > 1 ? Self.joined(sources) : nil }
+        if pendingCount > 0 {
+            let left = String(localized: "stackLeftCount \(members.count + pendingCount)")
+            return [ownName, left].compactMap { $0 }.joined(separator: " · ")
+        }
+        return ownName ?? (members.count == 1 ? String(localized: "stack") : nil)
     }
 }

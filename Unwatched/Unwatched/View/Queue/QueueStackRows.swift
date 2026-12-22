@@ -37,28 +37,13 @@ struct QueueStackFooter: View {
     let onCollapse: () -> Void
 
     var body: some View {
-        Button(action: onCollapse) {
-            Text(text)
-                .modifier(QueueStackCapsule())
-        }
-        .accessibilityHint("collapseStack")
-        .opacity(text.isEmpty ? 0 : 1)
-        .allowsHitTesting(!text.isEmpty)
-        .buttonStyle(.plain)
-        .font(.footnote.weight(.semibold))
-        .foregroundStyle(Color.neutralAccentColor)
-        .alignedWithThumbnail()
-        // meets the rail above
-        .padding(.top, -5)
-        .padding(.bottom, -2)
+        StackFooter(text: text, onCollapse: onCollapse)
     }
 
     private var text: String {
         if stack.pendingCount > 0 {
             return String(localized: "stackMore \(stack.pendingCount)")
         }
-        let duration = members.compactMap(\.video?.duration).reduce(0, +)
-        guard duration > 0 else { return "" }
-        return Duration.seconds(duration).formatted(.units(allowed: [.hours, .minutes], width: .abbreviated))
+        return StackFooter.duration(of: members.compactMap(\.video?.duration))
     }
 }

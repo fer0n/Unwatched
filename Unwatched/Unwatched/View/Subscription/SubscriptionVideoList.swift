@@ -53,12 +53,10 @@ struct SubscriptionVideoList: View, Equatable {
 
     var body: some View {
         // one ForEach, so a row keeps its identity once it's stored
-        ForEach(rows) { row in
-            VideoListItem(row.video, row.id, config: row.config)
-                .equatable()
-                .videoListItemEntry()
-        }
-        .myListRowBackground()
+        SeriesVideoRows(
+            items: rows.map { SeriesVideoRows.Item(id: $0.id, video: $0.video, config: $0.config) },
+            isStacked: !viewModel.keepsListOrder
+        )
 
         if hidesStoredVideos || viewModel.canLoadMore {
             showMoreButton

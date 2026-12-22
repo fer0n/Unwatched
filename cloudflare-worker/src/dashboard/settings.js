@@ -9,6 +9,7 @@ export const BOOL_SETTINGS = [
   ["autoClearNew", false, "Auto-clear \"New\""],
   ["requireClearConfirmation", true, "Require Clear Confirmation"],
   ["showClearQueueButton", true, "Show Clear-Queue Button"],
+  ["stackSeries", true, "Stack Series"],
   ["showSearchYoutubeButton", true, "Search: YouTube Button"],
   ["autoFocusSearch", true, "Search: Auto-Focus"],
   ["showRecentSearches", true, "Search: Recent Searches"],

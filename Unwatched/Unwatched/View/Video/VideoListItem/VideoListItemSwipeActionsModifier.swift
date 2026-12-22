@@ -22,6 +22,8 @@ struct VideoListItemSwipeActionsModifier: ViewModifier {
     var config: VideoListItemConfig
     let onChange: ((_ reason: VideoChangeReason?, _ order: Int?) -> Void)?
     var onClear: (() -> Void)?
+    /// Queues more than the video itself, at a position as in `insertQueueEntries`
+    var onQueue: ((_ position: Int) -> Void)?
 
     private var color: Color {
         swipeActionColor ?? theme.color

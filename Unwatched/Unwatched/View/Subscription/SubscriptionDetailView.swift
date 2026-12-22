@@ -16,14 +16,43 @@ struct SubscriptionDetailView: View {
     @State var showFilter = false
     @State private var isSearching = false
     @State private var searchText = ""
+    @State private var searchQuery = ""
     @State private var storedVideoLimit = Const.channelVideoFetchLimit
+    @State private var episodeListVM = PodcastEpisodeListVM()
 
     @Bindable var subscription: Subscription
 
     var body: some View {
+        list
+            .subscriptionSearchList(isSearching: isSearching)
+            .onChange(of: isSearching) {
+                if isSearching {
+                    showFilter = false
+                } else {
+                    searchText = ""
+                }
+            }
+            // not on a row: those are gone while scrolled out of view
+            .task(id: searchText) {
+                await search()
+            }
+            .channelPageColor(imageUrl: subscription.isWatchLater ? nil : imageUrl, choice: subscription.tint)
+            .onAppear {
+                handleOnAppear()
+            }
+            .onDisappear {
+                handleOnDisappear()
+            }
+            .task {
+                await loadThumbnailIfMissing()
+            }
+    }
+
+    private var list: some View {
         List {
             if isSearching {
                 SubscriptionSearchField(text: $searchText)
+                    .id(SubscriptionSearchField.rowId)
             } else {
                 SubscriptionHeader(
                     subscription: subscription,
@@ -48,22 +77,17 @@ struct SubscriptionDetailView: View {
         .paneToolbar(placement: .primaryAction) {
             SubscriptionSearchButton(isSearching: $isSearching)
         }
-        .onChange(of: isSearching) {
-            if isSearching {
-                showFilter = false
-            } else {
-                searchText = ""
-            }
+    }
+
+    private func search() async {
+        let query = searchText.trimmingCharacters(in: .whitespaces)
+        if !query.isEmpty {
+            try? await Task.sleep(for: .milliseconds(250))
+            guard !Task.isCancelled else { return }
         }
-        .channelPageColor(imageUrl: subscription.isWatchLater ? nil : imageUrl, choice: subscription.tint)
-        .onAppear {
-            handleOnAppear()
-        }
-        .onDisappear {
-            handleOnDisappear()
-        }
-        .task {
-            await loadThumbnailIfMissing()
+        searchQuery = query
+        if subscription.isPodcast {
+            await episodeListVM.search(query)
         }
     }
 
@@ -90,12 +114,13 @@ struct SubscriptionDetailView: View {
             SubscriptionTitleFitlerPreview(subscription: subscription)
                 .listRowSeparator(.hidden)
         } else if subscription.isPodcast {
-            PodcastEpisodeListView(subscription: subscription, searchText: isSearching ? searchText : "")
-        } else if isSearching {
+            PodcastEpisodeListView(subscription: subscription, viewModel: episodeListVM, searchText: searchQuery)
+        } else if !searchQuery.isEmpty {
             // stored videos only: what the channel has beyond them isn't searchable
             VideoListView(
                 subscriptionId: subscription.persistentModelID,
-                searchText: searchText.trimmingCharacters(in: .whitespaces)
+                searchText: searchQuery,
+                isStacked: SubscriptionVideoListVM.Source(subscription)?.keepsListOrder != true
             )
         } else if let source = SubscriptionVideoListVM.Source(subscription) {
             SubscriptionVideoList(

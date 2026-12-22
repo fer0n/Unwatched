@@ -70,7 +70,7 @@ struct VideoListItemDetails: View {
     private var infoParts: [Text] {
         var parts = [Text]()
         if let stackLabel {
-            parts.append(Text("\(Image(systemName: "square.stack")) \(stackLabel)").fontWeight(.semibold))
+            parts.append(Text(verbatim: stackLabel).fontWeight(.semibold))
         }
         if let episodeNumber {
             parts.append(Text(verbatim: "#\(episodeNumber)"))

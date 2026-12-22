@@ -112,6 +112,10 @@ extension VideoListItemSwipeActionsModifier {
     func addVideoToTopQueue(via: String) {
         Log.info("addVideoTop")
         Signal.videoAction("queueTop", listContext, via: via)
+        if let onQueue {
+            queueAction { onQueue(1) }
+            return
+        }
         queueAction {
             performVideoAction(
                 isNew: false,
@@ -139,6 +143,10 @@ extension VideoListItemSwipeActionsModifier {
     func addVideoToBottomQueue(via: String) {
         Log.info("addVideoBottom")
         Signal.videoAction("queueBottom", listContext, via: via)
+        if let onQueue {
+            queueAction { onQueue(-1) }
+            return
+        }
         queueAction {
             performVideoAction(
                 isNew: false,

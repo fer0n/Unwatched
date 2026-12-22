@@ -25,6 +25,7 @@ struct VideoListItem: View, Equatable {
     let deck: VideoListItemDeck?
     let onDetailTap: (() -> Void)?
     let onClear: (() -> Void)?
+    let onQueue: ((_ position: Int) -> Void)?
 
     #if !os(macOS)
     @State private var tapped = false
@@ -38,7 +39,8 @@ struct VideoListItem: View, Equatable {
         onChange: ((_ reason: VideoChangeReason?, _ order: Int?) -> Void)? = nil,
         deck: VideoListItemDeck? = nil,
         onDetailTap: (() -> Void)? = nil,
-        onClear: (() -> Void)? = nil
+        onClear: (() -> Void)? = nil,
+        onQueue: ((_ position: Int) -> Void)? = nil
     ) {
         self.videoData = videoData
         self.youtubeId = youtubeId
@@ -47,6 +49,7 @@ struct VideoListItem: View, Equatable {
         self.deck = deck
         self.onDetailTap = onDetailTap
         self.onClear = onClear
+        self.onQueue = onQueue
     }
 
     private var layout: VideoListItemLayout {
@@ -85,7 +88,6 @@ struct VideoListItem: View, Equatable {
                     .padding(layout.thumbnailInsets, 5)
                 }
             }
-            .padding(.top, deck != nil ? 10 : 0)
             .overlay(alignment: .topLeading) {
                 VideoListItemStatus(
                     showAllStatus: config.showAllStatus,
@@ -98,6 +100,7 @@ struct VideoListItem: View, Equatable {
                 )
                 .limitDynamicType()
             }
+            .padding(.top, deck != nil ? 10 : 0)
             #if !os(macOS)
             .handleVideoListItemTap(videoData, .play, onTap: flash)
             #endif
@@ -114,7 +117,8 @@ struct VideoListItem: View, Equatable {
             videoData: videoData,
             config: config,
             onChange: onChange,
-            onClear: onClear
+            onClear: onClear,
+            onQueue: onQueue
         ))
         .rasterized(layout.isCompact)
         #if os(macOS)

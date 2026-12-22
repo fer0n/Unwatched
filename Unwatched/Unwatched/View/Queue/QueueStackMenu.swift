@@ -52,8 +52,9 @@ struct QueueStackMenu: View {
                     }
                 }
                 Section {
-                    ForEach(stacks) { stack in
-                        Button(stack.listName) {
+                    let names = Self.distinctNames(stacks.map(\.listName))
+                    ForEach(Array(zip(stacks, names)), id: \.0.persistentModelID) { stack, name in
+                        Button(name) {
                             addToStack(.existing(stack.persistentModelID))
                         }
                     }
@@ -65,6 +66,16 @@ struct QueueStackMenu: View {
                     Image("custom.square.stack.3d.up.fill.badge.plus")
                 }
             }
+        }
+    }
+
+    /// Numbers repeated names: "Channel", "Channel 2".
+    static func distinctNames(_ names: [String]) -> [String] {
+        var counts = [String: Int]()
+        return names.map { name in
+            let count = counts[name, default: 0] + 1
+            counts[name] = count
+            return count == 1 ? name : "\(name) \(count)"
         }
     }
 

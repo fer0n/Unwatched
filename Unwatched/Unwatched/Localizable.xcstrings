@@ -29347,6 +29347,74 @@
         }
       }
     },
+    "stackSeries" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serien stapeln"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stack Series"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apilar series"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empiler les séries"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Układaj serie w stosy"
+          }
+        }
+      }
+    },
+    "stackSeriesFooter" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fasst die Teile einer Serie auf Abo-Seiten automatisch zu einem Stapel zusammen, auch wenn du sie über die Suche öffnest. Queue und Inbox sind davon nicht betroffen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatically groups the parts of a series into one stack on subscription pages, including those opened from Search. Does not affect the Queue or Inbox."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agrupa automáticamente las partes de una serie en una pila en las páginas de suscripciones, también en las que abres desde la búsqueda. No afecta a la Cola ni a la Bandeja de entrada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regroupe automatiquement les parties d'une série en une pile sur les pages d'abonnement, y compris celles ouvertes depuis la recherche. N'affecte ni la file d'attente ni l'Inbox."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatycznie grupuje części serii w jeden stos na stronach subskrypcji, także tych otwieranych z wyszukiwania. Nie dotyczy Kolejki ani Skrzynki."
+          }
+        }
+      }
+    },
     "stackWithAbove" : {
       "localizations" : {
         "de" : {
