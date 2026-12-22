@@ -57,11 +57,21 @@ struct FullscreenSpeedControlContent: View {
             isInteracting = isActive
             if !isActive {
                 viewModel.task?.cancel()
-                triggerChange(viewModel.currentPage)
+                if viewModel.isUserScrolling {
+                    triggerChange(viewModel.currentPage)
+                } else {
+                    withAnimation {
+                        viewModel.setCurrentPage(value)
+                    }
+                }
+                viewModel.isUserScrolling = false
             }
         }
         .onScrollPhaseChange { _, phase in
-            viewModel.isUserScrolling = phase == .tracking || phase == .interacting || phase == .decelerating
+            viewModel.isAnimating = phase == .animating
+            if phase == .interacting || phase == .decelerating {
+                viewModel.isUserScrolling = true
+            }
         }
         .sensoryFeedback(Const.sensoryFeedback, trigger: viewModel.currentPage) { old, _ in
             old != nil && (viewModel.isUserScrolling || viewModel.isTemporarySpeedChange)
@@ -86,6 +96,9 @@ struct FullscreenSpeedControlContent: View {
             }
             triggerInteraction()
             viewModel.task?.cancel()
+            guard viewModel.isUserScrolling else {
+                return
+            }
             viewModel.task = Task {
                 do {
                     try await Task.sleep(for: .milliseconds(700))
@@ -95,6 +108,11 @@ struct FullscreenSpeedControlContent: View {
         }
         .onChange(of: value) {
             viewModel.handleTemporarySpeed(player.temporaryPlaybackSpeed)
+            // changing the target mid-animation can leave the wheel stuck, so it catches up once idle
+            guard !viewModel.isAnimating else {
+                viewModel.isUserScrolling = false
+                return
+            }
             withAnimation {
                 viewModel.setCurrentPage(value)
             }
@@ -152,6 +170,7 @@ extension FullscreenSpeedControlContent {
         var task: Task<Void, Never>?
         var currentPage: Int?
         @ObservationIgnored var isUserScrolling = false
+        @ObservationIgnored var isAnimating = false
         @ObservationIgnored var isTemporarySpeedChange = false
         @ObservationIgnored private var temporarySpeed: Double?
 
@@ -189,7 +208,8 @@ extension FullscreenSpeedControlContent {
         }
 
         func setCurrentPage(_ value: Double) {
-            if let index = ViewModel.speeds.firstIndex(of: value),
+            if let speed = SpeedHelper.nearestSpeed(to: value),
+               let index = ViewModel.speeds.firstIndex(of: speed),
                currentPage != index {
                 currentPage = index
             }
@@ -208,9 +228,13 @@ extension FullscreenSpeedControlContent {
         func handleTemporarySpeed(_ speed: Double?) {
             isTemporarySpeedChange = speed != temporarySpeed
             temporarySpeed = speed
+            if isTemporarySpeedChange {
+                isUserScrolling = false
+            }
         }
 
         func handleAppear(_ value: Double) {
+            isAnimating = false
             setCurrentPage(value)
         }
 

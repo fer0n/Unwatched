@@ -446,7 +446,10 @@ extension PlayerWebView {
             debouncedHideOverlay(1000);
         }
         function onVideoRatechange() {
-            if (ownsPlaybackRate && Math.abs(video.playbackRate - playbackRate) > 0.01) {
+            if (Math.abs(video.playbackRate - playbackRate) <= 0.01) {
+                return;
+            }
+            if (ownsPlaybackRate) {
                 // YouTube snapped the rate back to its internal value (e.g. on resume).
                 // Re-assert ours instead of reporting the spurious reset, which would
                 // otherwise clobber the user's stored speed.
@@ -1026,17 +1029,15 @@ extension PlayerWebView {
         }
 
         addTouchEventListener('touchstart', event => {
+            if (event.isReTriggering) {
+                return;
+            }
             touchStartEvent = event;
-            if (event.touches.length > 1) {
-                isPinching = true;
+            event.stopPropagation();
+            if (blockOverlay) {
+                event.preventDefault();
             }
-            if (!event.isReTriggering) {
-                event.stopPropagation();
-                if (blockOverlay) {
-                    event.preventDefault();
-                }
-                handleTouchStart(event);
-            }
+            handleTouchStart(event);
         });
 
         addTouchEventListener('touchmove', event => {
@@ -1050,9 +1051,6 @@ extension PlayerWebView {
         });
 
         addTouchEventListener('touchend', event => {
-            if (event.touches.length === 0) {
-                isPinching = false;
-            }
             if (!event.isReTriggering) {
                 event.stopPropagation();
                 if (blockOverlay) {
@@ -1089,13 +1087,25 @@ extension PlayerWebView {
             hideOverlay();
         }
 
+        function endLongTouch() {
+            clearTimeout(touchTimeout);
+            if (longTouchSent) {
+                longTouchSent = false;
+                sendMessage("longTouchEnd");
+            }
+        }
+
         function handleTouchStart(event) {
+            endLongTouch();
+            isPinching = event.touches.length > 1;
+            isSwiping = false;
+            centerTouch = false;
+            if (isPinching) {
+                return;
+            }
             touchStartTime = Date.now();
             touchStartX = event.touches[0].clientX;
             touchStartY = event.touches[0].clientY;
-            isSwiping = false;
-            centerTouch = false;
-            longTouchSent = false;
 
             const screenWidth = window.innerWidth;
             const screenHeight = window.innerHeight;
@@ -1105,12 +1115,12 @@ extension PlayerWebView {
             const isHorizontalCenter = Math.abs(touch.clientX - screenWidth / 2) < maxTouchSize;
             const isVerticalCenter = Math.abs(touch.clientY - screenHeight / 2) < maxTouchSize;
 
-            if (isHorizontalCenter && isVerticalCenter && !isPinching) {
+            if (isHorizontalCenter && isVerticalCenter) {
                 centerTouch = true;
             }
 
             touchTimeout = setTimeout(function() {
-                if (!isSwiping && !isPinching) {
+                if (!isSwiping) {
                     const side = touch.clientX < screenWidth / 2 ? "left" : "right";
                     sendMessage("longTouch", side);
                     longTouchSent = true;
@@ -1134,14 +1144,13 @@ extension PlayerWebView {
         }
 
         function handleTouchEnd(event) {
+            if (isPinching) {
+                return;
+            }
             triggerTouchEvent(event);
             clearTimeout(touchTimeout);
-            let preventDefault = true;
-            if (isPinching) {
-                // nothing
-                preventDefault = false;
-            } else if (longTouchSent) {
-                sendMessage("longTouchEnd");
+            if (longTouchSent) {
+                endLongTouch();
             } else if (isSwiping) {
                 handleSwipe(event);
             } else if (centerTouch) {
@@ -1151,10 +1160,8 @@ extension PlayerWebView {
                 handleOverlayTap();
             }
 
-            if (preventDefault && event) {
-                event.preventDefault();
-                event.stopPropagation();
-            }
+            event.preventDefault();
+            event.stopPropagation();
         }
 
         function handleOverlayTap() {
