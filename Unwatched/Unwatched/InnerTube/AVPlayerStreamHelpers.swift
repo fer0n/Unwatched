@@ -25,13 +25,24 @@ enum StreamHeaders {
     }
 }
 
+extension AVPlayer {
+    /// Never heard, and never takes over an AirPlay receiver.
+    static func forWarming() -> AVPlayer {
+        let player = AVPlayer()
+        player.isMuted = true
+        #if !os(visionOS)
+        player.allowsExternalPlayback = false
+        #endif
+        return player
+    }
+}
+
 enum HLSAsset {
     /// On iOS the master gains an audio-only variant for the screen off, except while AirPlaying:
     /// a receiver can't load the rewritten master.
     static func make(master: URL, headers: [String: String]) -> AVURLAsset {
         #if os(iOS)
-        let airPlaying = AVAudioSession.sharedInstance().currentRoute.outputs.contains { $0.portType == .airPlay }
-        if !airPlaying {
+        if !AirPlayRoute.isActive {
             return HLSMasterLoader.asset(for: master, headers: headers, rewrite: addingAudioOnlyVariant)
         }
         #endif

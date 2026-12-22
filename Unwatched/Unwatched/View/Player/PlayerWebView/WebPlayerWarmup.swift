@@ -49,7 +49,6 @@ final class WebPlayerWarmup: NSObject {
     /// Which page the warmed view actually loaded. A page warmed as the embed can't stand in
     /// for the full-website fallback (or the reverse): they're different URLs.
     @MainActor private var warmedType: PlayerType?
-    @MainActor private var warmedAirplayHD = false
     @MainActor private var failed = false
     /// A page that finishes loading after `warmUp` returned is too late to be waited for.
     @MainActor private var finished = false
@@ -64,7 +63,7 @@ final class WebPlayerWarmup: NSObject {
         cancel()
         let player = PlayerManager.shared
         let uiMode = PlayerWebView.UIMode.forSetting(setting, embeddingDisabled: player.embeddingDisabled)
-        let webView = PlayerWebView.buildWebView(airplayHD: player.airplayHD)
+        let webView = PlayerWebView.buildWebView()
         webView.frame = CGRect(origin: .zero, size: Self.warmupSize)
         hideBehindKeyWindow(webView)
         webView.navigationDelegate = self
@@ -78,7 +77,6 @@ final class WebPlayerWarmup: NSObject {
 
         let type = setting.webPlayerType(embeddingDisabled: player.embeddingDisabled)
         warmedType = type
-        warmedAirplayHD = player.airplayHD
 
         guard PlayerWebView.loadPlayer(
             webView: webView,
@@ -228,12 +226,17 @@ final class WebPlayerWarmup: NSObject {
     /// Hands the warmed page to `PlayerWebView`, which takes over its delegates from here.
     @MainActor
     func takeWebView(for videoId: String?, type: PlayerType) -> Warmed? {
-        guard let warmed, let videoId, videoId == self.videoId, type == warmedType,
-              PlayerManager.shared.airplayHD == warmedAirplayHD else {
+        guard let warmed, let videoId, videoId == self.videoId, type == warmedType else {
             // a warmed page is playing by now, and nothing else will come to adopt it
             cancel()
             return nil
         }
+        #if os(iOS)
+        guard PlayerWebView.isPreparedForAirPlay(warmed.webView) == AirPlayRoute.isActive else {
+            cancel()
+            return nil
+        }
+        #endif
         Log.player.info("webWarmup: adopting warmed page")
         detachHandlers(from: warmed.webView)
         setHidden(warmed.webView, false)

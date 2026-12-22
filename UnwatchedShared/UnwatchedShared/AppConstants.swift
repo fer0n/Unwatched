@@ -390,7 +390,6 @@ public struct Const {
     public static let surroundingEffect = "surroundingEffect"
     public static let returnToQueue = "returnToQueue"
     public static let rotateOnPlay = "rotateOnPlay"
-    public static let autoAirplayHD = "autoAirplayHD"
     public static let defaultVideoPlacement = "defaultVideoPlacement"
     public static let autoClearNew = "autoClearNew"
     public static let playbackSpeed = "playbackSpeed"

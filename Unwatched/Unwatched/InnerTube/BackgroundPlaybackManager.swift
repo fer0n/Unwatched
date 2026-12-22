@@ -120,9 +120,7 @@ final class BackgroundPlaybackManager {
             throw BackgroundPlaybackError.nativePlayerRequired
         }
         Log.player.info("backgroundPlayback: switching to the native player")
-        PlayerTypeSetting.select(.native)
-        player.nativeFallbackActive = true
-        PlayerSwitchManager.shared.handleSettingChanged()
+        player.startNativeFallback()
     }
 
     /// `PlayerView.handleVideoEnded`, minus the review prompt.

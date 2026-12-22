@@ -208,12 +208,7 @@ struct PlayerMoreMenuContent: View {
         }
         #if os(iOS)
         if preferPlayerType {
-            Menu {
-                airPlayButton
-                airPlayHDToggle
-            } label: {
-                Label("airPlay", systemImage: "airplay.audio")
-            }
+            airPlayButton
         }
         #endif
         ReloadPlayerButton()
@@ -255,14 +250,6 @@ struct PlayerMoreMenuContent: View {
         } label: {
             Label("airPlay", systemImage: "airplay.audio")
         }
-    }
-
-    var airPlayHDToggle: some View {
-        CheckmarkToggle("airplayHD", systemImage: "airplay.video", isOn: Binding(
-            get: { player.airplayHD && player.airplayHDApplies },
-            set: { player.setAirplayHD($0) }
-        ))
-        .disabled(!player.airplayHDApplies)
     }
     #endif
 

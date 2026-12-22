@@ -197,8 +197,7 @@ extension AVPlayerViewModel {
     /// Sync, so `seek` resolves to the handler-free overload, which is safe before the item is ready.
     @MainActor
     private static func startWarming(_ asset: AVURLAsset, at time: Double) -> (AVPlayer, AVPlayerItem) {
-        let warmer = AVPlayer()
-        warmer.isMuted = true
+        let warmer = AVPlayer.forWarming()
         let item = AVPlayerItem(asset: asset)
         item.preferredForwardBufferDuration = 10
         warmer.replaceCurrentItem(with: item)

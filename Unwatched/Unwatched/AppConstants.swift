@@ -82,7 +82,6 @@ extension Const {
         Const.swipeGestureLeft: true,
         Const.swipeGestureRight: true,
 
-        Const.autoAirplayHD: false,
         Const.suggestVideos: false,
         Const.nativePlayerFallback: true,
         Const.nativeQualityWifi: 0,

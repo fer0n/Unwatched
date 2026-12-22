@@ -297,7 +297,6 @@ final class AVPlayerViewModel: PlayerBackend {
                     switch interruption {
                     // commands, not reports: the engine has to actually stop and restart
                     case .began:
-                        PlayerAudioSession.noteDeactivatedBySystem()
                         player.pause()
                     case .endedShouldResume: player.play()
                     case .ended: break
@@ -528,6 +527,14 @@ final class AVPlayerViewModel: PlayerBackend {
         }
     }
 
+    /// The view model outlives the view, so rebuilding the view isn't enough.
+    @MainActor
+    func reload() {
+        unloadPlayback()
+        prefetchManager.cancelAll()
+        loadVideoIfNeeded()
+    }
+
     @MainActor
     private func unloadPlayback() {
         stopTimeObserver()
@@ -613,7 +620,14 @@ final class AVPlayerViewModel: PlayerBackend {
             applyAspectRatioFromFormats(info)
         }
         // Fresh item from the warmed asset — see `PrefetchResult.asset`.
-        if await attemptItem(AVPlayerItem(asset: pre.asset), videoId: videoId) { return }
+        var asset = pre.asset
+        #if os(iOS)
+        // a warmed asset often never gets ready on a receiver
+        if AirPlayRoute.isActive, let hlsURL = pre.playerInfo?.hlsURL, HLSMasterLoader.streamURL(of: asset) == hlsURL {
+            asset = HLSAsset.make(master: hlsURL, headers: pre.headers)
+        }
+        #endif
+        if await attemptItem(AVPlayerItem(asset: asset), videoId: videoId) { return }
 
         guard !Task.isCancelled, player.video?.youtubeId == videoId else { return }
         Log.player.info("[AVPlayerView] prefetched item did not become ready — falling back to full load: \(videoId)")
@@ -633,13 +647,15 @@ enum PlayerAudioSession {
     /// one we failed to set, since a throwing `setCategory` leaves the previous one in place.
     @MainActor private static var configured: (category: AVAudioSession.Category, mode: AVAudioSession.Mode)?
     @MainActor private static var activated = false
-    @MainActor private static var resetObserver: NSObjectProtocol?
+    @MainActor private static var isObserving = false
 
-    /// A media services reset wipes the session without an interruption notification, leaving `activated` stale-true.
     @MainActor
-    private static func observeMediaServicesResetIfNeeded() {
-        guard resetObserver == nil else { return }
-        resetObserver = NotificationCenter.default.addObserver(
+    private static func observeSessionIfNeeded() {
+        guard !isObserving else { return }
+        isObserving = true
+        let center = NotificationCenter.default
+        // wipes the session without an interruption notification
+        center.addObserver(
             forName: AVAudioSession.mediaServicesWereResetNotification, object: nil, queue: .main
         ) { _ in
             MainActor.assumeIsolated {
@@ -648,11 +664,31 @@ enum PlayerAudioSession {
                 activated = false
             }
         }
+        center.addObserver(
+            forName: AVAudioSession.interruptionNotification, object: nil, queue: .main
+        ) { note in
+            guard let raw = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,
+                  AVAudioSession.InterruptionType(rawValue: raw) == .began else { return }
+            MainActor.assumeIsolated { activated = false }
+        }
     }
 
     /// AirPods' Conversation Awareness pauses `.spokenAudio` when you start talking and only ducks
     /// anything else, which is worth more than `.moviePlayback`'s output processing.
     private static let wantedMode: AVAudioSession.Mode = .spokenAudio
+
+    private static func setPlaybackCategory(_ session: AVAudioSession, mode: AVAudioSession.Mode) throws {
+        #if os(iOS)
+        // WebKit's policy; with another one, its AirPlay route isn't reported to the app
+        do {
+            try session.setCategory(.playback, mode: mode, policy: .longFormAudio)
+            return
+        } catch {
+            Log.player.error("audio session: long-form policy refused: \(error.localizedDescription)")
+        }
+        #endif
+        try session.setCategory(.playback, mode: mode)
+    }
 
     private static func describe(_ session: AVAudioSession) -> String {
         "category: \(session.category.rawValue), mode: \(session.mode.rawValue)"
@@ -675,7 +711,7 @@ enum PlayerAudioSession {
             return true
         }
         do {
-            try session.setCategory(.playback, mode: mode)
+            try setPlaybackCategory(session, mode: mode)
         } catch {
             configured = nil
             activated = false
@@ -691,7 +727,7 @@ enum PlayerAudioSession {
         }
         configured = (.playback, mode)
         activated = false
-        observeMediaServicesResetIfNeeded()
+        observeSessionIfNeeded()
         Log.player.info("audio session configured: \(describe(session))")
         return true
         #endif
@@ -727,13 +763,6 @@ enum PlayerAudioSession {
         guard !activated else { return }
         Log.player.info("audio session: playback started without a command, activating late")
         activate()
-        #endif
-    }
-
-    @MainActor
-    static func noteDeactivatedBySystem() {
-        #if !os(macOS)
-        activated = false
         #endif
     }
 

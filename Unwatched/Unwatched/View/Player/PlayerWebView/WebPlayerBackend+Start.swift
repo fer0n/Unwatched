@@ -96,6 +96,7 @@ extension WebPlayerBackend {
             case .started: return true
             case .giveUp:
                 Log.player.warning("PLAY: still no media after a reload")
+                handOffAirPlay(from: webView)
                 return false
             case .reload:
                 Log.player.warning("PLAY: no media arrived, reloading the page")
@@ -115,6 +116,7 @@ extension WebPlayerBackend {
             case .done: return
             case .giveUp:
                 Log.player.warning("PLAY: still frozen after a reload")
+                if handOffAirPlay(from: webView) { return }
                 let isPaused = await PlayerWebView.evaluateIsNotPlaying(webView)
                 if isPaused, isStarting(webView) { player.reportPaused() }
                 return
@@ -131,6 +133,16 @@ extension WebPlayerBackend {
             }
             try? await Task.sleep(for: .seconds(Self.stallPollDelay))
         }
+    }
+
+    @MainActor
+    @discardableResult
+    private func handOffAirPlay(from webView: WKWebView) -> Bool {
+        #if os(iOS)
+        PlayerWebView.isPreparedForAirPlay(webView) && player.standInWithNativePlayer()
+        #else
+        false
+        #endif
     }
 
     @MainActor

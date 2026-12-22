@@ -44,7 +44,6 @@ import UnwatchedShared
     var availableVideoQualities: [(height: Int, label: String)] = []
     var selectedVideoQuality: Int = 0
     var embeddingDisabled: Bool = false
-    var airplayHD: Bool = false
     var pipEnabled: Bool = false
     var canPlayPip: Bool = false
     var isRepeating: Bool = false
@@ -356,6 +355,9 @@ import UnwatchedShared
         // before the swap: otherwise the outgoing page plays on unheard until it's torn down
         backend.stop()
         handleHotSwap()
+        if PlayerSwitchManager.shared.activeType.playsNatively, !plays3D {
+            AVPlayerViewModel.shared.reload()
+        }
         PlayerManager.reloadPlayer()
     }
 

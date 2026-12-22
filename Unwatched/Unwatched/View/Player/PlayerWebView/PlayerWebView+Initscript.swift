@@ -509,7 +509,7 @@ extension PlayerWebView {
                     return;
                 }
                 const url = window.location.href;
-                const time = e.target.readyState > 0 ? e.target.currentTime : null;
+                const time = knownTime(e.target);
                 const payload = `${time},${playbackId},${url}`;
                 sendMessage("pause", payload);
             }
@@ -986,10 +986,15 @@ extension PlayerWebView {
 
         // elapsed time
         var timer;
+        // a 0 before media arrives would overwrite the saved position
+        function knownTime(v) {
+            const hasTime = v.readyState > 1 || (v.readyState === 1 && v.currentTime > 0);
+            return hasTime ? v.currentTime : null;
+        }
         function startTimer() {
             clearInterval(timer);
             timer = setInterval(function() {
-                const time = video && video.readyState > 0 ? video.currentTime : null;
+                const time = video ? knownTime(video) : null;
                 sendMessage("currentTime", time);
                 if (!video || !document.contains(video)) {
                     repairVideo("startTimer");

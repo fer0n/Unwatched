@@ -31,7 +31,6 @@ export const BOOL_SETTINGS = [
   ["swipeGestureDown", true, "Swipe Gesture: Down"],
   ["swipeGestureLeft", true, "Swipe Gesture: Left"],
   ["swipeGestureRight", true, "Swipe Gesture: Right"],
-  ["autoAirplayHD", false, "Auto AirPlay HD"],
   ["suggestVideos", false, "Suggest Videos"],
   ["nativePlayerFallback", true, "Native Player Fallback"],
   ["playBrowserVideosInApp", true, "Play Browser Videos In-App"],

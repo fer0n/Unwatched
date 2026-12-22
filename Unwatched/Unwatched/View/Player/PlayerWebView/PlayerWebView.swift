@@ -45,7 +45,7 @@ struct PlayerWebView: PlatformViewRepresentable {
             return adopt(warmed, coordinator)
         }
 
-        let webView = PlayerWebView.buildWebView(airplayHD: player.airplayHD)
+        let webView = PlayerWebView.buildWebView()
         backend.resetAppliedState()
         backend.webView = webView
 
@@ -58,7 +58,7 @@ struct PlayerWebView: PlatformViewRepresentable {
     }
 
     @MainActor
-    static func buildWebView(airplayHD: Bool) -> WKWebView {
+    static func buildWebView() -> WKWebView {
         let webViewConfig = WKWebViewConfiguration()
         webViewConfig.preferences.isTextInteractionEnabled = false
         webViewConfig.mediaTypesRequiringUserActionForPlayback = [.all]
@@ -103,16 +103,12 @@ struct PlayerWebView: PlatformViewRepresentable {
         #endif
 
         #if os(iOS)
-        let userAgent = webView.value(forKey: "userAgent") as? String
-        if airplayHD {
-            let newAgent = customAirPlayCompatibilityUserAgent(userAgent)
-            webView.customUserAgent = newAgent
-        } else if Device.requiresFullscreenWebWorkaround {
-            if let userAgent {
-                // workaround: fix "fullscreen" button being blocked on the iPad
-                let modifiedUserAgent = userAgent.replacing("iPad", with: "iPhone")
-                webView.customUserAgent = modifiedUserAgent
-            }
+        if AirPlayRoute.isActive {
+            prepareForAirPlay(webView)
+        } else if Device.requiresFullscreenWebWorkaround,
+                  let userAgent = webView.value(forKey: "userAgent") as? String {
+            // workaround: fix "fullscreen" button being blocked on the iPad
+            webView.customUserAgent = userAgent.replacing("iPad", with: "iPhone")
         }
         #endif
 
@@ -184,10 +180,15 @@ struct PlayerWebView: PlatformViewRepresentable {
 
     @MainActor
     static func evaluateIsStalled(_ view: WKWebView) async -> Bool {
-        await evaluateBool(
-            view,
-            "(() => { const v = document.querySelector('video'); return !!v && !v.paused && v.readyState === 0; })()"
-        )
+        // a stuck HLS stream still has metadata
+        await evaluateBool(view, """
+            (() => {
+                const v = document.querySelector('video');
+                if (!v || v.paused) { return false; }
+                const isStuckHLS = v.readyState === 1 && v.currentTime === 0 && !v.currentSrc.startsWith('blob:');
+                return v.readyState === 0 || isStuckHLS;
+            })()
+            """)
     }
 
     @MainActor
@@ -274,35 +275,6 @@ struct PlayerWebView: PlatformViewRepresentable {
 
     func makeCoordinator() -> PlayerWebViewCoordinator {
         PlayerWebViewCoordinator(self)
-    }
-
-    static func customAirPlayCompatibilityUserAgent(_ userAgent: String?) -> String {
-        // user agent:
-        // Mozilla/5.0 (iPhone; CPU iPhone OS 18_3 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.3 Mobile/15E148 Safari/604.1
-        // ---
-        // user agent request desktop:
-        // Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.3 Safari/605.1.15
-
-        var osVersion = "18_3"
-        var webKitVersion = "605.1.15"
-
-        if let userAgent = userAgent {
-            if let range = userAgent.range(of: "AppleWebKit/") {
-                let webKitVersionStart = userAgent[range.upperBound...]
-                if let endRange = webKitVersionStart.range(of: " ") {
-                    webKitVersion = String(webKitVersionStart[..<endRange.lowerBound])
-                }
-            }
-            if let range = userAgent.range(of: "OS ") {
-                let osVersionStart = userAgent[range.upperBound...]
-                if let endRange = osVersionStart.range(of: " ") {
-                    osVersion = String(osVersionStart[..<endRange.lowerBound])
-                }
-            }
-        }
-
-        // swiftlint:disable:next line_length
-        return "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/\(webKitVersion) (KHTML, like Gecko) Version/\(osVersion.replacing("_", with: ".")) Safari/\(webKitVersion)"
     }
 }
 

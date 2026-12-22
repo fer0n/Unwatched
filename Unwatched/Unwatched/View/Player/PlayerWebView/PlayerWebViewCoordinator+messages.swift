@@ -352,25 +352,9 @@ extension PlayerWebViewCoordinator {
         #if os(iOS)
         // the embed's error text is localized, so only the native player's InnerTube fetch can say
         // *why* this failed — and hand an age gate on to the YouTube page from there
-        if switchToNativePlayer() { return }
+        if parent.player.standInWithNativePlayer() { return }
         #endif
         Log.player.info("videoPlayer: embedded error, switching to the YouTube page")
         parent.player.swapToWebsitePlayer()
     }
-
-    #if os(iOS)
-    /// `PlayerView` only renders `.native` on iOS, so other platforms keep the website fallback.
-    /// Returns whether it took the error; `false` leaves it to the caller's website swap.
-    private func switchToNativePlayer() -> Bool {
-        let current = PlayerTypeSetting.stored
-        // already there: the erroring embed is on its way out
-        guard !current.playsNatively else { return true }
-        guard PlayerManager.nativeFallbackEnabled else { return false }
-        Log.player.info("videoPlayer: embedded error, switching to the native player")
-        PlayerTypeSetting.select(.native)
-        parent.player.nativeFallbackActive = true
-        PlayerSwitchManager.shared.handleSettingChanged()
-        return true
-    }
-    #endif
 }

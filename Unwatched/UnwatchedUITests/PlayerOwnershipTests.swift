@@ -135,6 +135,14 @@ final class NativePlayerOwnershipTests: XCTestCase {
         XCTAssertNil(viewModel.loadedVideoId)
     }
 
+    func testAReloadLetsGoOfTheLoadedVideoWhileAViewIsLive() {
+        let viewModel = playingEpisode(owners: live, phantom)
+
+        viewModel.reload()
+
+        XCTAssertNotEqual(viewModel.loadedVideoId, "pod-episode")
+    }
+
     private func playingEpisode(owners: UUID...) -> AVPlayerViewModel {
         let viewModel = AVPlayerViewModel()
         owners.forEach { viewModel.takeOwnership($0) }

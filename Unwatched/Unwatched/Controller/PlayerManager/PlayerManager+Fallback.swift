@@ -78,6 +78,23 @@ extension PlayerManager {
         defaults.set(PlayerTypeSetting.storedPrevious.rawValue, forKey: Const.playerType)
     }
 
+    @MainActor
+    func startNativeFallback() {
+        PlayerTypeSetting.select(.native)
+        nativeFallbackActive = true
+        PlayerSwitchManager.shared.handleSettingChanged()
+    }
+
+    /// Returns whether the native player took over, or already had.
+    @MainActor
+    func standInWithNativePlayer() -> Bool {
+        guard !PlayerTypeSetting.stored.playsNatively else { return true }
+        guard Self.nativeFallbackEnabled else { return false }
+        Log.player.info("nativeFallback: the web player failed, switching to the native player")
+        startNativeFallback()
+        return true
+    }
+
     /// Hands a video set in the background to the native player: the web player is a `WKWebView`
     /// and can't load a new one without a screen, so continuous play would go quiet.
     /// `.playWhenReady` is left out — `BackgroundPlaybackManager` switches itself.
@@ -91,9 +108,7 @@ extension PlayerManager {
             return
         }
         Log.player.info("nativeFallback: background video change, switching to the native player")
-        PlayerTypeSetting.select(.native)
-        nativeFallbackActive = true
-        PlayerSwitchManager.shared.handleSettingChanged()
+        startNativeFallback()
     }
     #endif
 }

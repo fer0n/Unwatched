@@ -35,57 +35,21 @@ enum AirPlayPicker {
 }
 
 struct AirPlayButton: View {
-    var body: some View {
-        AirPlayView()
-            .help("airPlay")
-            .accessibilityElement()
-            .accessibilityAddTraits(.isButton)
-            .accessibilityLabel(String(localized: "airPlay"))
-    }
-}
-
-struct AirPlayView: View {
-    @Environment(PlayerManager.self) var player
-
-    @State var hapticToggle = false
+    @State private var hapticToggle = false
 
     var body: some View {
-        Image(systemName: "airplay.audio")
-            .fontWeight(.black)
-            .playerToggleModifier(
-                isOn: isOn,
-                isSmall: true
-            )
-            .buttonWithMenu(
-                accessibilityLabel: String(localized: "airPlay"),
-                groups: menuGroups,
-                onTap: handlePress
-            )
-            .sensoryFeedback(Const.sensoryFeedback, trigger: hapticToggle)
-    }
-
-    func handlePress() {
-        hapticToggle.toggle()
-        AirPlayPicker.present()
-    }
-
-    var menuGroups: [MenuActionGroup] {
-        guard player.airplayHDApplies else { return [] }
-        return [
-            MenuActionGroup(title: String(localized: "autoAirplayHDHelperShort"), [
-                MenuAction(
-                    isOn
-                        ? String(localized: "airplayHDOn")
-                        : String(localized: "airplayHDOff")
-                ) {
-                    player.setAirplayHD(!isOn)
-                }
-            ])
-        ]
-    }
-
-    var isOn: Bool {
-        player.airplayHD && player.airplayHDApplies
+        Button {
+            hapticToggle.toggle()
+            AirPlayPicker.present()
+        } label: {
+            Image(systemName: "airplay.audio")
+                .fontWeight(.black)
+                .playerToggleModifier(isOn: false, isSmall: true)
+        }
+        .buttonStyle(.plain)
+        .help("airPlay")
+        .accessibilityLabel("airPlay")
+        .sensoryFeedback(Const.sensoryFeedback, trigger: hapticToggle)
     }
 }
 #endif

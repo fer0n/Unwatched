@@ -207,9 +207,7 @@ final class AVPlayerPrefetchManager {
     @MainActor
     private func startWarming(_ asset: AVURLAsset, videoId: String, at time: Double?) {
         let player = warmupPlayer ?? {
-            let new = AVPlayer()
-            new.isMuted = true
-            new.volume = 0
+            let new = AVPlayer.forWarming()
             warmupPlayer = new
             return new
         }()

@@ -48,34 +48,16 @@ struct WatchNotificationHandlerViewModifier: ViewModifier {
             }
             .onReceive(
                 NotificationCenter.default.publisher(for: AVAudioSession.routeChangeNotification)
+                    .receive(on: DispatchQueue.main)
             ) { _ in
-                handleRouteChange()
+                player.reloadWebPlayerIfRouteChanged()
             }
-            .onAppear {
-                handleRouteChange()
+            .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+                // the page can't be reloaded in the background
+                player.reloadWebPlayerIfRouteChanged()
             }
         #endif
     }
-
-    #if os(iOS)
-    private func handleRouteChange() {
-        guard UserDefaults.standard.bool(forKey: Const.autoAirplayHD) else {
-            Log.sync.info("autoAirplayHD off")
-            return
-        }
-        let currentRoute = getCurrentRoute()
-        Log.sync.info("autoAirplayHD route: \(currentRoute.rawValue)")
-        player.setAirplayHD(currentRoute == .airplay)
-    }
-
-    private func getCurrentRoute() -> AudioRoute {
-        let outputs = AVAudioSession.sharedInstance().currentRoute.outputs
-        guard let portType = outputs.first?.portType.rawValue else {
-            return .unknown
-        }
-        return AudioRoute(rawValue: portType) ?? .unknown
-    }
-    #endif
 
     func handle(_ action: QuickAction) {
         Signal.log("QuickAction", parameters: ["type": action.rawValue])
@@ -163,11 +145,4 @@ extension View {
     func watchNotificationHandler() -> some View {
         self.modifier(WatchNotificationHandlerViewModifier())
     }
-}
-
-enum AudioRoute: String {
-    case airplay = "AirPlay"
-    case bluetooth = "BluetoothA2DPOutput"
-    case speaker = "Speaker"
-    case unknown = "Unknown"
 }

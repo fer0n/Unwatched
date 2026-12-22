@@ -15,7 +15,6 @@ struct PlaybackSettingsView: View {
     @AppStorage(Const.playVideoFullscreen) var playVideoFullscreen: Bool = false
     @AppStorage(Const.returnToQueue) var returnToQueue: Bool = true
     @AppStorage(Const.rotateOnPlay) var rotateOnPlay: Bool = false
-    @AppStorage(Const.autoAirplayHD) var autoAirplayHD: Bool = false
     @AppStorage(Const.originalAudio) var originalAudio: Bool = true
     @AppStorage(Const.playerType) var playerType: PlayerTypeSetting = .defaultValue
     @AppStorage(Const.preferPlayerType) var preferPlayerType: Bool = false
@@ -148,15 +147,6 @@ struct PlaybackSettingsView: View {
                 SwipeGestureSettings()
 
                 TemporaryPlaybackSpeedSettings()
-
-                #if os(iOS)
-                MySection(footer: "autoAirplayHDHelper") {
-                    Toggle(isOn: $autoAirplayHD) {
-                        Text("autoAirplayHD")
-                    }
-                    .disabled(playerType.playsNatively && !player.nativeFallbackActive)
-                }
-                #endif
             }
             .myNavigationTitle("playback")
         }
