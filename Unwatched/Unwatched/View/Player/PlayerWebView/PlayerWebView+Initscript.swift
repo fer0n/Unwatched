@@ -446,7 +446,7 @@ extension PlayerWebView {
             debouncedHideOverlay(1000);
         }
         function onVideoRatechange() {
-            if (!video || Math.abs(video.playbackRate - playbackRate) <= 0.01) {
+            if (Math.abs(video.playbackRate - playbackRate) <= 0.01) {
                 return;
             }
             if (ownsPlaybackRate) {
@@ -456,8 +456,6 @@ extension PlayerWebView {
                 applyPlaybackRate();
                 return;
             }
-            playbackRate = video.playbackRate;
-            video.defaultPlaybackRate = video.playbackRate;
             sendMessage('playbackRate', video.playbackRate);
         }
         function addVideoListeners() {
@@ -1013,9 +1011,6 @@ extension PlayerWebView {
         var touchStartEvent;
 
         function isVideoElement(event) {
-            if (!(event.target instanceof Element)) {
-                return false;
-            }
             return event.target.matches('video')
                 || event.target.matches('.player-controls-background')
                 || event.target.matches('.fullscreen-action-menu')
@@ -1023,15 +1018,6 @@ extension PlayerWebView {
                 || event.target.matches('.ytwPlayerMiddleControlsHost')
                 || event.target.matches('.player-controls-bottom')
                 || event.target.matches('.ytmCuedOverlayHost')
-        }
-
-        function endLongTouch() {
-            clearTimeout(touchTimeout);
-            touchTimeout = null;
-            if (longTouchSent) {
-                longTouchSent = false;
-                sendMessage("longTouchEnd");
-            }
         }
 
         function addTouchEventListener(eventType, handler) {
@@ -1043,17 +1029,15 @@ extension PlayerWebView {
         }
 
         addTouchEventListener('touchstart', event => {
+            if (event.isReTriggering) {
+                return;
+            }
             touchStartEvent = event;
-            if (event.touches.length > 1) {
-                isPinching = true;
+            event.stopPropagation();
+            if (blockOverlay) {
+                event.preventDefault();
             }
-            if (!event.isReTriggering) {
-                event.stopPropagation();
-                if (blockOverlay) {
-                    event.preventDefault();
-                }
-                handleTouchStart(event);
-            }
+            handleTouchStart(event);
         });
 
         addTouchEventListener('touchmove', event => {
@@ -1067,9 +1051,6 @@ extension PlayerWebView {
         });
 
         addTouchEventListener('touchend', event => {
-            if (event.touches.length === 0) {
-                isPinching = false;
-            }
             if (!event.isReTriggering) {
                 event.stopPropagation();
                 if (blockOverlay) {
@@ -1080,9 +1061,6 @@ extension PlayerWebView {
         });
 
         addTouchEventListener('touchcancel', event => {
-            if (event.touches.length === 0) {
-                isPinching = false;
-            }
             if (!event.isReTriggering) {
                 handleTouchEnd(event);
                 event.stopPropagation();
@@ -1090,17 +1068,6 @@ extension PlayerWebView {
                     event.preventDefault();
                 }
             }
-        });
-
-        // A touch that began on the video can end on another element (e.g. an overlay appearing
-        // mid-press); clear any pending timer or active temporary speed when all fingers lift.
-        ['touchend', 'touchcancel'].forEach(eventType => {
-            window.addEventListener(eventType, event => {
-                if (!event.isReTriggering && !isVideoElement(event) && event.touches.length === 0) {
-                    endLongTouch();
-                    isPinching = false;
-                }
-            }, { passive: true, capture: true });
         });
 
         function togglePlay() {
@@ -1120,16 +1087,25 @@ extension PlayerWebView {
             hideOverlay();
         }
 
+        function endLongTouch() {
+            clearTimeout(touchTimeout);
+            if (longTouchSent) {
+                longTouchSent = false;
+                sendMessage("longTouchEnd");
+            }
+        }
+
         function handleTouchStart(event) {
             endLongTouch();
+            isPinching = event.touches.length > 1;
+            isSwiping = false;
+            centerTouch = false;
             if (isPinching) {
                 return;
             }
             touchStartTime = Date.now();
             touchStartX = event.touches[0].clientX;
             touchStartY = event.touches[0].clientY;
-            isSwiping = false;
-            centerTouch = false;
 
             const screenWidth = window.innerWidth;
             const screenHeight = window.innerHeight;
@@ -1144,8 +1120,7 @@ extension PlayerWebView {
             }
 
             touchTimeout = setTimeout(function() {
-                touchTimeout = null;
-                if (!isSwiping && !isPinching) {
+                if (!isSwiping) {
                     const side = touch.clientX < screenWidth / 2 ? "left" : "right";
                     sendMessage("longTouch", side);
                     longTouchSent = true;
@@ -1165,20 +1140,17 @@ extension PlayerWebView {
             if (Math.abs(deltaX) > 10 || Math.abs(deltaY) > 10) {
                 isSwiping = true;
                 clearTimeout(touchTimeout);
-                touchTimeout = null;
             }
         }
 
         function handleTouchEnd(event) {
-            triggerTouchEvent(event);
-            const wasLongTouch = longTouchSent;
-            endLongTouch();
-            let preventDefault = true;
             if (isPinching) {
-                // nothing
-                preventDefault = false;
-            } else if (wasLongTouch) {
-                // already ended above
+                return;
+            }
+            triggerTouchEvent(event);
+            clearTimeout(touchTimeout);
+            if (longTouchSent) {
+                endLongTouch();
             } else if (isSwiping) {
                 handleSwipe(event);
             } else if (centerTouch) {
@@ -1188,10 +1160,8 @@ extension PlayerWebView {
                 handleOverlayTap();
             }
 
-            if (preventDefault && event) {
-                event.preventDefault();
-                event.stopPropagation();
-            }
+            event.preventDefault();
+            event.stopPropagation();
         }
 
         function handleOverlayTap() {

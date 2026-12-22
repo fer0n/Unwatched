@@ -171,10 +171,8 @@ extension PlayerWebView {
         playbackRate = \(rate);
         // defaultPlaybackRate is what the element resets to when YouTube reloads the media
         // (e.g. resuming from background); keep it in sync so the speed survives the reload.
-        if (video) {
-            video.defaultPlaybackRate = \(rate);
-            video.playbackRate = \(rate);
-        }
+        video.defaultPlaybackRate = \(rate);
+        video.playbackRate = \(rate);
         """
     }
 
