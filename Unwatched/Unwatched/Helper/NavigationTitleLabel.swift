@@ -16,6 +16,8 @@ struct NavigationTitleLabel: View {
     let menuIndicator: Bool
     let isPlaying: Bool
 
+    private static let notPlayingUpperChevronOpacity: Double = 0.3
+
     /// Two texts that trade roles: a single `Text` with a changing `.id` leaves the outgoing copy
     /// drawing at its stale frame, over the toolbar buttons.
     @State private var slotA: LocalizedStringKey?
@@ -93,10 +95,11 @@ struct NavigationTitleLabel: View {
                     .contentTransition(.numericText())
             }
             if menuIndicator {
-                Image(systemName: isPlaying ? "chevron.up.chevron.down" : "chevron.down")
+                Image("custom.chevron.up.chevron.down")
+                    .symbolRenderingMode(.palette)
                     .font(.caption2)
                     .fontWeight(.bold)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.secondary, .secondary.opacity(isPlaying ? 1 : Self.notPlayingUpperChevronOpacity))
             }
         }
         .fixedSize()
