@@ -1,12 +1,12 @@
 //
 //  SeriesTitle.swift
-//  Unwatched
+//  UnwatchedShared
 //
 
 import Foundation
 
 /// A series' name is the stretch between punctuation that its titles share: "Titanic: The Tragedy Begins (Part 1)"
-struct SeriesTitle {
+public struct SeriesTitle {
     struct Word {
         let key: String
         let range: Range<String.Index>
@@ -53,7 +53,7 @@ struct SeriesTitle {
         self.words = words
     }
 
-    static func sharedName(of titles: [String], maxLength: Int) -> String? {
+    public static func sharedName(of titles: [String], maxLength: Int) -> String? {
         let titles = titles.map(SeriesTitle.init)
         guard titles.count > 1, let first = titles.first,
               let run = first.sharedRun(with: titles.dropFirst(), maxLength: maxLength) else {

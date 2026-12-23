@@ -2748,31 +2748,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Videos dieses Kanals, die du einreihst, kommen in seinen Stapel."
+            "value" : "Videos dieses Kanals, die du einreihst, kommen in seinen Stapel. Serien bekommen einen eigenen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Videos of this channel you queue join its stack."
+            "value" : "Videos of this channel you queue join its stack. Series get their own."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los vídeos de este canal que añadas a la cola se unen a su pila."
+            "value" : "Los vídeos de este canal que añadas a la cola se unen a su pila. Las series tienen la suya propia."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les vidéos de cette chaîne que tu ajoutes à la file rejoignent sa pile."
+            "value" : "Les vidéos de cette chaîne que tu ajoutes à la file rejoignent sa pile. Les séries ont la leur."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Filmy tego kanału dodane do kolejki trafiają do jego stosu."
+            "value" : "Filmy tego kanału dodane do kolejki trafiają do jego stosu. Serie mają własne stosy."
           }
         }
       }

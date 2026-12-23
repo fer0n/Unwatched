@@ -6,7 +6,7 @@
 import Foundation
 import SwiftData
 
-/// What queueing a video of a channel with `Subscription.autoStack` does with the channel's stack.
+/// What queueing a video of a channel with `Subscription.autoStack` does with the stack it belongs in.
 public enum AutoStacking: Sendable {
     /// Leaves stacks alone, for undoing and for stacks made on purpose.
     case off
@@ -16,23 +16,25 @@ public enum AutoStacking: Sendable {
     case joinInPlace
 }
 
-/// Entries joining a channel's stack during one insertion.
+/// Entries joining one of a channel's stacks during one insertion.
 struct AutoStackJoin {
     let stack: QueueStack
-    var entries: [QueueEntry]
+    let entries: [QueueEntry]
     let staysPut: Bool
 }
 
 extension QueueStackService {
-    /// The stack the channel's queued videos join: its topmost one.
-    public static func autoStack(of subscription: Subscription) -> QueueStack? {
-        let stacks = (subscription.queueStacks ?? []).filter { !$0.isGone }
+    static func channelStacks(of subscription: Subscription) -> [QueueStack] {
+        (subscription.queueStacks ?? []).filter { !$0.isGone }
+    }
+
+    static func topmost(_ stacks: [QueueStack]) -> QueueStack? {
         let tops = stacks.compactMap { stack in members(of: stack).first.map { (stack, $0.order) } }
         return tops.min { $0.1 < $1.1 }?.0 ?? stacks.first
     }
 
-    /// Turning it on gathers the channel's queued videos that aren't in a stack into its stack,
-    /// `preferred` if given.
+    /// Turning it on gathers the channel's queued videos that aren't in a stack: the parts of a series
+    /// into its stack, the others into the channel's, `preferred` if given.
     public static func setAutoStack(
         _ isOn: Bool,
         for subscription: Subscription,
@@ -41,134 +43,70 @@ extension QueueStackService {
     ) {
         subscription.autoStack = isOn
         guard isOn else {
-            for stack in subscription.queueStacks ?? [] where !stack.isGone && !stack.isAutoFilling {
+            for stack in channelStacks(of: subscription) where !stack.isAutoFilling {
                 stack.subscription = nil
                 deleteIfEmpty(stack, modelContext: modelContext)
             }
             return
         }
         preferred?.subscription = subscription
-        let loose = fullQueue(modelContext).filter { $0.stack == nil && $0.video?.subscription === subscription }
-        if let stack = preferred ?? autoStack(of: subscription) {
-            gather(loose, into: stack, modelContext: modelContext)
-        } else if !loose.isEmpty {
-            createStack(with: loose, modelContext: modelContext)?.subscription = subscription
+        let queue = fullQueue(modelContext)
+        let stacks = ChannelStacks(of: subscription, in: queue, modelContext: modelContext)
+        if let preferred, !preferred.hasFixedName, !stacks.isSeriesStack(preferred) {
+            preferred.name = nil
         }
+        stacks.splitOffSeries(in: queue)
+
+        let loose = queue.filter { $0.stack == nil && $0.video?.subscription === subscription }
+        for (series, entries) in Dictionary(grouping: loose, by: stacks.series(of:)) {
+            if let stack = stacks.stack(for: series) {
+                gather(entries.filter { $0 !== queue.first }, into: stack, modelContext: modelContext)
+            } else if let stack = createStack(with: entries, modelContext: modelContext) {
+                stacks.claim(stack, for: series)
+            }
+        }
+        mergeDuplicates(of: subscription, modelContext: modelContext)
     }
 
-    /// Puts entries of auto-stacked channels into their channel's stack, before they're placed. A
-    /// stack holding the queue's top, the playing video, stays put.
+    /// Gives a series stack its series' name back, as an unnamed one counts as the channel's.
+    public static func nameSeriesStack(_ stack: QueueStack, modelContext: ModelContext) {
+        guard !stack.isGone, stack.name == nil, stack.isAutoStack, let subscription = stack.subscription else { return }
+        _ = ChannelStacks(of: subscription, in: members(of: stack), modelContext: modelContext)
+    }
+
+    /// Puts entries of auto-stacked channels into their series' or channel's stack, before they're
+    /// placed. A stack holding `playing` stays put.
     static func joinAutoStacks(
         _ entries: [QueueEntry],
+        in queue: [QueueEntry],
         inPlace: Bool,
         modelContext: ModelContext
     ) -> (toPlace: [QueueEntry], joins: [AutoStackJoin]) {
-        var toPlace = [QueueEntry]()
+        let joining = entries.filter { entry in
+            guard entry.stack == nil, let subscription = entry.video?.subscription else { return false }
+            return subscription.autoStack && !subscription.isWatchLater
+        }
         var joins = [AutoStackJoin]()
-        var queueTop: QueueEntry??
-        for entry in entries {
-            guard entry.stack == nil,
-                  let subscription = entry.video?.subscription,
-                  subscription.autoStack,
-                  !subscription.isWatchLater else {
-                toPlace.append(entry)
-                continue
-            }
-            if !joins.contains(where: { $0.stack.subscription === subscription }) {
-                let existing = autoStack(of: subscription)
-                let members = existing.map(members(of:)) ?? []
-                let top = queueTop ?? fullQueue(modelContext).first
-                queueTop = top
+        for (subscription, entries) in Dictionary(grouping: joining, by: \.video?.subscription) {
+            guard let subscription else { continue }
+            let stacks = ChannelStacks(of: subscription, in: queue + entries, modelContext: modelContext)
+            let groups = Dictionary(grouping: entries, by: stacks.series(of:))
+            stacks.splitOffSeries(groups.keys.compactMap { $0 }, in: queue)
+
+            for (series, entries) in groups {
+                let stack = stacks.stack(for: series) ?? stacks.newStack(for: series)
+                let members = members(of: stack)
                 joins.append(AutoStackJoin(
-                    stack: existing ?? newAutoStack(for: subscription, modelContext: modelContext),
-                    entries: [],
-                    staysPut: !members.isEmpty && (inPlace || members.contains { $0 === top })
+                    stack: stack,
+                    entries: entries,
+                    staysPut: !members.isEmpty && (inPlace || members.first === queue.first)
                 ))
             }
-            guard let index = joins.firstIndex(where: { $0.stack.subscription === subscription }) else { continue }
-            joins[index].entries.append(entry)
-            entry.stack = joins[index].stack
-            if !joins[index].staysPut {
-                toPlace.append(entry)
-            }
         }
-        return (toPlace, joins)
-    }
-
-    private static func newAutoStack(for subscription: Subscription, modelContext: ModelContext) -> QueueStack {
-        let stack = QueueStack(subscription: subscription)
-        modelContext.insert(stack)
-        return stack
-    }
-
-    /// Moves `entries`, members of `stack`, to where their dates put them among the others, touching
-    /// only their own orders.
-    public static func settle(_ entries: [QueueEntry], in stack: QueueStack, modelContext: ModelContext) {
-        let settling = Set(entries.map(ObjectIdentifier.init))
-        let base = members(of: stack).filter { !settling.contains(ObjectIdentifier($0)) }
-        guard let bottom = base.last else { return }
-        let newestFirst = switch stack.order {
-        case .oldestFirst: false
-        case .newestFirst: true
-        case .manual: listsNewestFirst(base)
+        for join in joins {
+            for entry in join.entries { entry.stack = join.stack }
         }
-        var result = base
-        for entry in entries {
-            result.insert(entry, at: dateSlot(of: entry, among: result, newestFirst: newestFirst, keepsUndatedLast: stack.order != .manual))
-        }
-        var below: QueueEntry?
-        for entry in result.reversed() {
-            if settling.contains(ObjectIdentifier(entry)) {
-                let queue = fullQueue(modelContext)
-                let position = below.map { position(of: $0, in: queue, excluding: [entry]) }
-                    ?? position(of: bottom, in: queue, excluding: [entry]) + 1
-                place([entry], at: position, in: queue, modelContext: modelContext)
-            }
-            below = entry
-        }
-    }
-
-    private static func dateSlot(
-        of entry: QueueEntry,
-        among others: [QueueEntry],
-        newestFirst: Bool,
-        keepsUndatedLast: Bool
-    ) -> Int {
-        guard let date = entry.video?.publishedDate else { return others.count }
-        return others.firstIndex { member in
-            guard let memberDate = member.video?.publishedDate else { return keepsUndatedLast }
-            return newestFirst ? memberDate < date : memberDate > date
-        } ?? others.count
-    }
-
-    /// Sync can make two stacks for one channel, one on each device. Auto-filling ones stay.
-    static func mergeAutoStacks(_ stacks: [QueueStack], modelContext: ModelContext) -> Bool {
-        var seen = Set<PersistentIdentifier>()
-        var changed = false
-        for stack in stacks where !stack.isGone && stack.isAutoStack {
-            guard let subscription = stack.subscription,
-                  seen.insert(subscription.persistentModelID).inserted,
-                  let target = autoStack(of: subscription) else {
-                continue
-            }
-            changed = gather([], into: target, modelContext: modelContext) || changed
-        }
-        return changed
-    }
-
-    /// Adds `loose` and the members of the channel's other stacks that don't auto-fill to `target`.
-    @discardableResult
-    private static func gather(_ loose: [QueueEntry], into target: QueueStack, modelContext: ModelContext) -> Bool {
-        let others = (target.subscription?.queueStacks ?? [])
-            .filter { $0 !== target && !$0.isGone && !$0.isAutoFilling }
-        let moving = loose + others.flatMap(members(of:))
-        if !moving.isEmpty {
-            add(moving, to: target, modelContext: modelContext)
-            settle(moving, in: target, modelContext: modelContext)
-        }
-        for other in others where !other.isGone {
-            modelContext.delete(other)
-        }
-        return !moving.isEmpty || !others.isEmpty
+        let staying = Set(joins.filter(\.staysPut).flatMap(\.entries).map(ObjectIdentifier.init))
+        return (entries.filter { !staying.contains(ObjectIdentifier($0)) }, joins)
     }
 }

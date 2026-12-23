@@ -9,7 +9,7 @@ import SwiftUI
 import UnwatchedShared
 
 /// Names stacks after what their titles share, else after their topic; until then they go by their
-/// channels. One that follows a channel keeps the channel's name.
+/// channels. Ones that follow a channel are named by `ChannelStacks`.
 @MainActor final class QueueStackNamer {
     static let shared = QueueStackNamer()
 

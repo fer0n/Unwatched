@@ -1,22 +1,27 @@
 //
 //  SeriesFinder.swift
-//  Unwatched
+//  UnwatchedShared
 //
 
 import Foundation
-import UnwatchedShared
 
 /// Keeps what it parsed, so a list can ask again as it grows.
-final class SeriesFinder {
-    struct Release: Equatable {
+public final class SeriesFinder {
+    public struct Release: Equatable {
         let id: String
         let title: String
         let date: Date?
+
+        public init(id: String, title: String, date: Date?) {
+            self.id = id
+            self.title = title
+            self.date = date
+        }
     }
 
-    struct Series: Equatable, Sendable {
-        let name: String?
-        let ids: [String]
+    public struct Series: Equatable, Sendable {
+        public let name: String?
+        public let ids: [String]
     }
 
     private struct Match {
@@ -26,7 +31,7 @@ final class SeriesFinder {
     }
 
     private static let day: TimeInterval = 24 * 60 * 60
-    private static let maxGap = 60 * day
+    static let maxGap = 60 * day
     private static let maxGapByNumber = 15 * day
     private static let maxSharing = 40
 
@@ -40,7 +45,9 @@ final class SeriesFinder {
     private var isTaken = [Bool]()
     private var labels = [String: Bool]()
 
-    func series(in releases: [Release]) -> [Series] {
+    public init() {}
+
+    public func series(in releases: [Release]) -> [Series] {
         guard releases != last.releases else { return last.series }
         load(releases)
 
@@ -188,7 +195,7 @@ final class SeriesFinder {
 }
 
 extension SeriesFinder.Release {
-    init(_ video: some VideoData) {
+    public init(_ video: some VideoData) {
         self.init(id: video.youtubeId, title: video.title, date: video.publishedDate)
     }
 }

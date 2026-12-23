@@ -95,7 +95,7 @@ public final class QueueStack: CustomStringConvertible {
     }
 
     public func resetGeneratedName() {
-        if !hasFixedName {
+        if !hasFixedName && subscription == nil {
             name = nil
         }
     }

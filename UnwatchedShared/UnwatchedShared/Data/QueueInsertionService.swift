@@ -47,19 +47,22 @@ public enum QueueInsertionService {
                 }
             }
 
+            let playing = queue.first
             var joins = [AutoStackJoin]()
             if autoStacking != .off && startIndex != 0 {
                 let joined = QueueStackService.joinAutoStacks(
                     entries,
+                    in: queue,
                     inPlace: autoStacking == .joinInPlace,
                     modelContext: modelContext
                 )
                 entries = joined.toPlace
+                queue.sort { $0.order < $1.order }
                 joins = joined.joins
             }
             defer {
                 for join in joins {
-                    QueueStackService.settle(join.entries, in: join.stack, modelContext: modelContext)
+                    QueueStackService.settle(join.entries, in: join.stack, below: playing, modelContext: modelContext)
                 }
                 VideoService.syncPodcastDownloads(for: videos.first { $0.mediaUrl != nil })
             }

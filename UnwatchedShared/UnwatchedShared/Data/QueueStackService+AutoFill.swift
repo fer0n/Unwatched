@@ -11,7 +11,9 @@ extension QueueStackService {
         stack.fillsNewestFirst = fillOrder(of: stack) == .newestFirst
         stack.subscription = subscription
         stack.keepReady = keepReady
-        stack.resetGeneratedName()
+        if !stack.hasFixedName {
+            stack.name = nil
+        }
         restartWalk(of: stack)
     }
 
@@ -33,6 +35,7 @@ extension QueueStackService {
         if !isSorted(members(of: stack), by: stack.order) {
             stack.order = .manual
         }
+        nameSeriesStack(stack, modelContext: modelContext)
         deleteIfEmpty(stack, modelContext: modelContext)
     }
 

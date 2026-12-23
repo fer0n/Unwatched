@@ -6,7 +6,7 @@
 import SwiftUI
 import UnwatchedShared
 
-/// Keeps the channel's queued videos together in one queue stack.
+/// Keeps the channel's queued videos together in queue stacks, one for each series.
 struct SubscriptionAutoStackSetting: View {
     @Environment(\.modelContext) private var modelContext
 

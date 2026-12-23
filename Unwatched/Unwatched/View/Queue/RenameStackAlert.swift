@@ -36,6 +36,7 @@ private struct RenameStackAlert: ViewModifier {
         guard !stack.isGone else { return }
         withAnimation {
             stack.rename(to: name)
+            QueueStackService.nameSeriesStack(stack, modelContext: modelContext)
         }
         try? modelContext.save()
         QueueStackNamer.shared.schedule(modelContext)
