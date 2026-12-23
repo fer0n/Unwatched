@@ -38,6 +38,7 @@ final class WatchAudioPlayer {
     /// How far the seek controls move in the current item. Resolved per item rather than per read:
     /// the tag lookup fetches, and the controls read this once a second while playing.
     private(set) var seekIntervals = WatchSeek.default
+    @ObservationIgnored private var tagSeekSeconds: Double?
 
     @ObservationIgnored private(set) var player: AVPlayer?
     @ObservationIgnored private var speedSync: AnyCancellable?
@@ -96,8 +97,8 @@ final class WatchAudioPlayer {
         self.video = video
         chapters = video.sortedChapterData
         loadChapters(for: video)
-        seekIntervals = WatchSeek(tagSeconds: Tag.seekSecondsTag(for: video)?.seekSeconds)
-        applySeekIntervals()
+        tagSeekSeconds = Tag.seekSecondsTag(for: video)?.seekSeconds
+        refreshSeekIntervals()
         applyTagContinuousPlay(for: video)
         lastPersisted = 0
         lastReported = 0
@@ -310,9 +311,15 @@ final class WatchAudioPlayer {
         teardownPlayer()
         video = nil
         chapters = []
-        seekIntervals = .default
+        tagSeekSeconds = nil
+        refreshSeekIntervals()
         isPlaying = false
         MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
+    }
+
+    func refreshSeekIntervals() {
+        seekIntervals = WatchSeek(seconds: tagSeekSeconds)
+        applySeekIntervals()
     }
 
     /// The next entry of the tag the wearer is looking at, so continuous play stays in the filter.

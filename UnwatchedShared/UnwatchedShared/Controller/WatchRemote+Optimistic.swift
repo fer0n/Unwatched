@@ -61,6 +61,7 @@ public extension WatchRemoteState {
             trimSilence: current?.trimSilence ?? false,
             theme: current?.theme,
             seekSeconds: Tag.seekSecondsTag(for: video)?.seekSeconds,
+            defaultSeekSeconds: current?.defaultSeekSeconds,
             seekButtonsShowNumber: current?.seekButtonsShowNumber
         )
     }

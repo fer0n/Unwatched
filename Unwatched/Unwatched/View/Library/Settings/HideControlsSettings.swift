@@ -50,6 +50,9 @@ struct HideControlsSettings: View {
             LabeledContent("seekBy", value: "\(Int(doubleTapSeekDuration))s")
         }
         .onChange(of: doubleTapSeekDuration) { _, _ in
+            #if os(iOS)
+            WatchQueueProvider.pushRemoteState()
+            #endif
             seekReloadTask?.cancel()
             seekReloadTask = Task {
                 do {

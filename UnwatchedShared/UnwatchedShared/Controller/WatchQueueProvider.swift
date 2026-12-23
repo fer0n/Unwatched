@@ -154,6 +154,7 @@ public final class WatchQueueProvider: NSObject, WCSessionDelegate {
         let isReachable = session.isReachable
         Task { @MainActor in
             Self.observeVolume(while: isReachable)
+            Self.pushRemoteState()
         }
     }
 

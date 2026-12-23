@@ -35,9 +35,10 @@ public struct WatchRemoteState: WatchPayload {
     public var canTrimSilence: Bool
     /// `ThemeColor.rawValue`, which syncs nowhere else. Optional so an older context still decodes.
     public var theme: Int?
-    /// How far a seek moves in what is playing, where a tag decided; `nil` leaves the watch its
-    /// own defaults. Sent so the watch's buttons and the seek the phone performs are one number.
+    /// The tag's duration; `nil` follows `defaultSeekSeconds`.
     public var seekSeconds: Double?
+    /// The phone's global seek duration.
+    public var defaultSeekSeconds: Double?
     /// Optional so an older context still decodes.
     public var seekButtonsShowNumber: Bool?
     /// For the watch's chapter list. Optional so an older context still decodes.
@@ -68,6 +69,7 @@ public struct WatchRemoteState: WatchPayload {
         canTrimSilence: Bool = false,
         theme: Int? = nil,
         seekSeconds: Double? = nil,
+        defaultSeekSeconds: Double? = nil,
         seekButtonsShowNumber: Bool? = nil,
         chapters: [WatchRemoteChapter]? = nil
     ) {
@@ -95,6 +97,7 @@ public struct WatchRemoteState: WatchPayload {
         self.canTrimSilence = canTrimSilence
         self.theme = theme
         self.seekSeconds = seekSeconds
+        self.defaultSeekSeconds = defaultSeekSeconds
         self.seekButtonsShowNumber = seekButtonsShowNumber
         self.chapters = chapters
     }

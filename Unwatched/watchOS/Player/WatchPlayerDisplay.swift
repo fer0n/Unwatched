@@ -37,7 +37,7 @@ struct WatchPlayerDisplay {
         chapters = state.chapters ?? []
         hasChapters = state.hasChapters || !chapters.isEmpty
         hasNextChapter = state.hasNextChapter
-        seek = WatchSeek(tagSeconds: state.seekSeconds)
+        seek = WatchSeek(seconds: state.seekSeconds ?? state.defaultSeekSeconds)
     }
 
     @MainActor
@@ -64,7 +64,7 @@ struct WatchPlayerDisplay {
         // What is playing was resolved when it started; nothing is playing yet in the up-next
         // state, so that one is looked up here, where no timeline is running.
         seek = isUpNext
-            ? WatchSeek(tagSeconds: video.flatMap(Tag.seekSecondsTag(for:))?.seekSeconds)
+            ? WatchSeek(seconds: video.flatMap(Tag.seekSecondsTag(for:))?.seekSeconds)
             : player.seekIntervals
     }
 
@@ -131,27 +131,27 @@ enum WatchTimeline {
 }
 
 /// How far the seek buttons move, in either direction.
-///
-/// A tag's own duration is one number that applies both ways, as it does on the phone. Where no tag
-/// decided, the watch keeps the asymmetric pair its controls have always used: a step back is for
-/// catching what was missed, a step forward for skipping past something.
 struct WatchSeek: Equatable {
     var back: Double
     var forward: Double
 
-    static let `default` = WatchSeek(back: 15, forward: 30)
+    /// 15/30 only until the phone has sent a duration.
+    static var `default`: WatchSeek {
+        let seconds = UserDefaults.standard.double(forKey: Const.doubleTapSeekDuration)
+        return seconds > 0 ? WatchSeek(back: seconds, forward: seconds) : WatchSeek(back: 15, forward: 30)
+    }
 
     init(back: Double, forward: Double) {
         self.back = back
         self.forward = forward
     }
 
-    init(tagSeconds: Double?) {
-        guard let tagSeconds, tagSeconds > 0 else {
+    init(seconds: Double?) {
+        guard let seconds, seconds > 0 else {
             self = .default
             return
         }
-        self.init(back: tagSeconds, forward: tagSeconds)
+        self.init(back: seconds, forward: seconds)
     }
 
     /// The numbered symbol where one exists for the duration, and the bare arrow otherwise: SF

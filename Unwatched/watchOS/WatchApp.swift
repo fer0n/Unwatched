@@ -98,6 +98,7 @@ struct UnwatchedWatchApp: App {
     @AppStorage(Const.watchQueueFromPhone) private var queueFromPhone = true
     /// The phone's own theme, written here by `WatchQueueClient` whenever the phone sends state.
     @AppStorage(Const.themeColor) private var theme: ThemeColor = .defaultTheme
+    @AppStorage(Const.doubleTapSeekDuration) private var phoneSeekSeconds: Double = 0
     @State private var player = WatchAudioPlayer()
     @State private var imageCacheManager = ImageCacheManager.shared
     @State private var syncer = SyncManager()
@@ -193,6 +194,9 @@ struct UnwatchedWatchApp: App {
                     return
                 }
                 navigator.showPlayer()
+            }
+            .onChange(of: phoneSeekSeconds) {
+                player.refreshSeekIntervals()
             }
             // The video the player holds belongs to the store that is going away.
             .onChange(of: usesSnapshot) { _, usesSnapshot in
