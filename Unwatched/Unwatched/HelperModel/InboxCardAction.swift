@@ -34,6 +34,15 @@ enum InboxCardAction: String, Identifiable, CaseIterable {
         }
     }
 
+    var placement: VideoPlacement? {
+        switch self {
+        case .queueNext: .queueNext
+        case .queueLast: .queueLast
+        case .skip: nil
+        case .clear: .nothing
+        }
+    }
+
     /// Shared with the video list actions, see `Signal.videoAction`
     var analyticsAction: String {
         switch self {

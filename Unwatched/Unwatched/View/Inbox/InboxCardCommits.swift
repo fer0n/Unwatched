@@ -83,6 +83,9 @@ final class InboxCardCommits {
         let addsToQueue = action == .queueNext || action == .queueLast
         let requiresQueueChange = player.isTopOfQueue(order: video.queueEntry?.order, modelContext)
             || (addsToQueue && player.isQueueEmpty(modelContext))
+        if let placement = action.placement {
+            PlacementSuggestion.shared.willFile(video, to: placement, modelContext)
+        }
 
         switch action {
         case .skip:

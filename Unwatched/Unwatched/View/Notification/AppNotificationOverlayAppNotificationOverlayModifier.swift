@@ -25,7 +25,8 @@ struct AppNotificationOverlay: ViewModifier {
             .overlay(alignment: .top) {
                 AppNotificationView(
                     notification: appNotificationVM.currentNotification,
-                    onDismiss: { appNotificationVM.isPresented = false }
+                    onDismiss: { appNotificationVM.isPresented = false },
+                    onHold: { appNotificationVM.setHeld($0) }
                 )
                 .padding(.top, topPadding)
                 .offset(y: appNotificationVM.isPresented ? 0 : -150)

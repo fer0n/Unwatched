@@ -109,9 +109,15 @@ extension VideoListItemSwipeActionsModifier {
         navManager.queueFilter(modelContext)
     }
 
+    private func willFile(to placement: VideoPlacement?) {
+        guard listContext == .inbox, let video = getVideo() else { return }
+        PlacementSuggestion.shared.willFile(video, to: placement, modelContext)
+    }
+
     func addVideoToTopQueue(via: String) {
         Log.info("addVideoTop")
         Signal.videoAction("queueTop", listContext, via: via)
+        willFile(to: .queueNext)
         if let onQueue {
             queueAction { onQueue(1) }
             return
@@ -143,6 +149,7 @@ extension VideoListItemSwipeActionsModifier {
     func addVideoToBottomQueue(via: String) {
         Log.info("addVideoBottom")
         Signal.videoAction("queueBottom", listContext, via: via)
+        willFile(to: .queueLast)
         if let onQueue {
             queueAction { onQueue(-1) }
             return
@@ -169,6 +176,7 @@ extension VideoListItemSwipeActionsModifier {
 
     func addToStack(_ target: QueueStackTarget) {
         Signal.videoAction("stack", listContext)
+        willFile(to: nil)
         let filter = currentQueueFilter
         queueAction {
             withAnimation {
@@ -286,6 +294,7 @@ extension VideoListItemSwipeActionsModifier {
 
     func clearVideoEverywhere() {
         Signal.videoAction("clear", listContext)
+        willFile(to: .nothing)
         performVideoAction(
             isNew: false,
             asyncAction: { videoId in

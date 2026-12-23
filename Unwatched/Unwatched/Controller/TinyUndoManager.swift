@@ -100,16 +100,7 @@ class TinyUndoManager {
 
         switch undoAction {
         case .moveToInbox(let ids):
-            for id in ids {
-                if let video: Video = context.existingModel(for: id) {
-                    if !hasNowPlayingVideo {
-                        hasNowPlayingVideo = PlayerManager.shared.isTopOfQueue(videoId: id, context)
-                    }
-                    withAnimation {
-                        VideoService.moveVideoToInbox(video, modelContext: context)
-                    }
-                }
-            }
+            hasNowPlayingVideo = moveToInbox(ids, context)
         case .moveToQueue(let ids, let position):
             if position == 0 {
                 hasNowPlayingVideo = true
@@ -140,6 +131,24 @@ class TinyUndoManager {
         if hasNowPlayingVideo {
             PlayerManager.shared.loadTopmostVideoFromQueue()
         }
+    }
+
+    @MainActor
+    private func moveToInbox(_ ids: [PersistentIdentifier], _ context: ModelContext) -> Bool {
+        var hasNowPlayingVideo = false
+        var videos = [Video]()
+        for id in ids {
+            guard let video: Video = context.existingModel(for: id) else { continue }
+            if !hasNowPlayingVideo {
+                hasNowPlayingVideo = PlayerManager.shared.isTopOfQueue(videoId: id, context)
+            }
+            withAnimation {
+                VideoService.moveVideoToInbox(video, modelContext: context)
+            }
+            videos.append(video)
+        }
+        PlacementSuggestion.shared.handleUndo(videos)
+        return hasNowPlayingVideo
     }
 
     @MainActor

@@ -8,6 +8,7 @@ import UnwatchedShared
 
 struct AppNotificationData {
     let title: LocalizedStringKey
+    var subtitle: String?
     var error: Error?
     var isError: Bool = false
     var icon: String?

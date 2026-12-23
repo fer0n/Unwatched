@@ -12,6 +12,7 @@ import UnwatchedShared
     var isLoading: Bool = false
     private var hideTask: Task<Void, Never>?
     private var showTask: Task<Void, Never>?
+    @ObservationIgnored private var isHeld = false
 
     @MainActor
     func show(_ notification: AppNotificationData) {
@@ -64,14 +65,25 @@ import UnwatchedShared
             }
         }
 
-        if notification.timeout > 0 {
-            hideTask = Task {
-                try? await Task.sleep(for: .seconds(notification.timeout))
-                guard !Task.isCancelled else { return }
+        scheduleHide()
+    }
 
-                withAnimation(.spring()) {
-                    self.isPresented = false
-                }
+    @MainActor
+    func setHeld(_ held: Bool) {
+        isHeld = held
+        scheduleHide()
+    }
+
+    @MainActor
+    private func scheduleHide() {
+        hideTask?.cancel()
+        guard !isHeld, let timeout = currentNotification?.timeout, timeout > 0 else { return }
+        hideTask = Task {
+            try? await Task.sleep(for: .seconds(timeout))
+            guard !Task.isCancelled else { return }
+
+            withAnimation(.spring()) {
+                self.isPresented = false
             }
         }
     }

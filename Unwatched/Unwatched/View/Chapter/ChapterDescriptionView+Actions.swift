@@ -110,7 +110,13 @@ extension ChapterDescriptionView {
         navManager.handlePlay()
     }
 
+    private func willFile(to placement: VideoPlacement?) {
+        guard navManager.tab == .inbox else { return }
+        PlacementSuggestion.shared.willFile(video, to: placement, modelContext)
+    }
+
     func addToQueueNext() {
+        willFile(to: .queueNext)
         let requiresQueueChange = requiresQueueChange(adding: true)
         VideoService.insertQueueEntries(
             at: 1,
@@ -126,6 +132,7 @@ extension ChapterDescriptionView {
     }
 
     func addToQueueLast() {
+        willFile(to: .queueLast)
         let requiresQueueChange = requiresQueueChange(adding: true)
         VideoService.addToBottomQueue(
             video: video,
@@ -139,6 +146,7 @@ extension ChapterDescriptionView {
     }
 
     func addToStack(_ target: QueueStackTarget) {
+        willFile(to: nil)
         let requiresQueueChange = requiresQueueChange(adding: true)
         VideoService.addToStack(
             video,
@@ -154,6 +162,7 @@ extension ChapterDescriptionView {
     }
 
     func clearVideo() {
+        willFile(to: .nothing)
         let requiresQueueChange = requiresQueueChange()
         VideoService.clearEntries(from: video, modelContext: modelContext)
         if requiresQueueChange {

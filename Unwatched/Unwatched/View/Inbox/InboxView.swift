@@ -22,7 +22,18 @@ struct InboxView: View {
             InboxContent(oldestFirst: oldestFirst)
         }
         .tint(.neutralAccentColor)
+        .placementSuggestion()
+        // the sheet can cover the root's overlay
+        .appNotificationOverlay(topPadding: Self.belowNavigationBarPadding)
     }
+
+    private static let belowNavigationBarPadding: CGFloat = {
+        #if os(macOS)
+        10
+        #else
+        82
+        #endif
+    }()
 }
 
 private struct InboxContent: View {

@@ -11,6 +11,9 @@ struct AppNotificationView: View {
 
     let notification: AppNotificationData?
     let onDismiss: () -> Void
+    var onHold: (Bool) -> Void = { _ in }
+
+    @GestureState private var isTouched = false
 
     var body: some View {
         VStack(spacing: 5) {
@@ -22,10 +25,19 @@ struct AppNotificationView: View {
                     )
                 }
 
-                Text(notification?.title ?? "")
-                    .foregroundStyle(.primary)
-                    .fontWeight(.semibold)
-                    .multilineTextAlignment(.leading)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(notification?.title ?? "")
+                        .foregroundStyle(.primary)
+                        .fontWeight(.semibold)
+                        .multilineTextAlignment(.leading)
+
+                    if let subtitle = notification?.subtitle {
+                        Text(verbatim: subtitle)
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                    }
+                }
 
                 if let action = notification?.action {
                     Button {
@@ -66,7 +78,10 @@ struct AppNotificationView: View {
         .fixedSize(horizontal: false, vertical: true)
         .padding(.horizontal)
         .simultaneousGesture(
-            DragGesture()
+            DragGesture(minimumDistance: 0)
+                .updating($isTouched) { _, isTouched, _ in
+                    isTouched = true
+                }
                 .onEnded { value in
                     if value.translation.height < -20 {
                         withAnimation {
@@ -75,6 +90,9 @@ struct AppNotificationView: View {
                     }
                 }
         )
+        .onChange(of: isTouched) {
+            onHold(isTouched)
+        }
     }
 
     var hasError: Bool {
