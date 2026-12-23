@@ -1,12 +1,6 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "Seek buttons" : {
-
-    },
-    "Size" : {
-
-    },
     "skipIntro" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1335,9 +1329,6 @@
           }
         }
       }
-    },
-    "Weight" : {
-
     }
   },
   "version" : "1.0"

@@ -12,8 +12,6 @@ struct WatchSyncView: View {
     @Environment(SyncManager.self) private var syncer
     @AppStorage(Const.watchFullSync) private var fullSync = false
     @AppStorage(Const.watchQueueFromPhone) private var queueFromPhone = true
-    @AppStorage(WatchSeekNumberSize.key) private var seekSize = WatchSeekNumberSize.medium.rawValue
-    @AppStorage(WatchSeekNumberWeight.key) private var seekWeight = WatchSeekNumberWeight.black.rawValue
 
     @Environment(SyncProgress.self) private var progress
     @Environment(WatchAudioPlayer.self) private var player
@@ -28,15 +26,6 @@ struct WatchSyncView: View {
                     Text("watchQueueEmpty")
                         .font(.caption2)
                         .foregroundStyle(.secondary)
-                }
-            }
-
-            Section("Seek buttons") {
-                Picker("Size", selection: $seekSize) {
-                    ForEach(WatchSeekNumberSize.allCases) { Text($0.title).tag($0.rawValue) }
-                }
-                Picker("Weight", selection: $seekWeight) {
-                    ForEach(WatchSeekNumberWeight.allCases) { Text($0.title).tag($0.rawValue) }
                 }
             }
 
