@@ -55,7 +55,7 @@ struct SearchResultsList: View {
 
                     if vm.isLoadingMore {
                         ProgressView()
-                            .frame(maxWidth: .infinity)
+                            .frame(maxWidth: .infinity, minHeight: 30)
                             .listRowSeparator(.hidden)
                             .myListRowBackground()
                     }
@@ -64,6 +64,7 @@ struct SearchResultsList: View {
         }
         .scrollContentBackground(.hidden)
         .listStyle(.plain)
+        .environment(\.defaultMinListRowHeight, 1)
         .environment(\.videoListContext, .search)
         .onChange(of: vm.activeQuery) {
             expandedSources = []
@@ -84,13 +85,7 @@ struct SearchResultsList: View {
     ) -> some View {
         Section {
             if showSectionHeaders {
-                source.label
-                    .font(.subheadline)
-                    .fontWeight(.semibold)
-                    .foregroundStyle(.secondary)
-                    .padding(.horizontal, 10)
-                    .padding(.top, 10)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                sectionHeader(source)
                     .listRowInsets(EdgeInsets())
                     .listRowSeparator(.hidden)
                     .myListRowBackground()
@@ -100,6 +95,40 @@ struct SearchResultsList: View {
     }
 
     @ViewBuilder
+    func sectionHeader(_ source: SearchSource) -> some View {
+        if isExpandable(source) {
+            Button {
+                withAnimation { expandedSources.formSymmetricDifference([source]) }
+            } label: {
+                sectionHeaderLabel(source)
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(expandedSources.contains(source) ? Text("showLessResults") : Text("showMoreResults"))
+        } else {
+            sectionHeaderLabel(source)
+        }
+    }
+
+    func sectionHeaderLabel(_ source: SearchSource) -> some View {
+        HStack(spacing: 4) {
+            source.label
+            if isExpandable(source) {
+                Image(systemName: "chevron.down")
+                    .imageScale(.small)
+                    .rotationEffect(.degrees(expandedSources.contains(source) ? 180 : 0))
+                    .accessibilityHidden(true)
+            }
+        }
+        .font(.subheadline)
+        .fontWeight(.semibold)
+        .foregroundStyle(.secondary)
+        .padding(.horizontal, 10)
+        .padding(.top, 18)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(Rectangle())
+        .accessibilityAddTraits(.isHeader)
+    }
+
     var podcastRows: some View {
         ForEach(collapsed(vm.podcastResults, in: .podcasts), id: \.link) { sub in
             NavigationLink(value: SearchRoute.subscription(sub)) {
@@ -107,14 +136,10 @@ struct SearchResultsList: View {
             }
         }
         .myListRowBackground()
-
-        showMoreButton(for: .podcasts, total: vm.podcastResults.count)
     }
 
-    @ViewBuilder
     var libraryRows: some View {
         videoRows(collapsed(vm.localResults.videos, in: .library))
-        showMoreButton(for: .library, total: vm.localResults.videos.count)
     }
 
     func collapsedCount(for source: SearchSource) -> Int {
@@ -125,20 +150,14 @@ struct SearchResultsList: View {
         expandedSources.contains(source) ? items : Array(items.prefix(collapsedCount(for: source)))
     }
 
-    @ViewBuilder
-    func showMoreButton(for source: SearchSource, total: Int) -> some View {
-        if !expandedSources.contains(source) && total > collapsedCount(for: source) {
-            Button {
-                withAnimation { _ = expandedSources.insert(source) }
-            } label: {
-                HStack(spacing: 4) {
-                    Text("showMoreResults")
-                    Image(systemName: "chevron.down")
-                }
-                .padding(.vertical, 5)
-            }
-            .showMoreRow()
+    func isExpandable(_ source: SearchSource) -> Bool {
+        let total: Int
+        switch source {
+        case .podcasts: total = vm.podcastResults.count
+        case .library: total = vm.localResults.videos.count
+        case .subscriptions, .bookmarks, .youtube: return false
         }
+        return total > collapsedCount(for: source)
     }
 
     @ViewBuilder
@@ -156,6 +175,7 @@ struct SearchResultsList: View {
                 Divider()
                     .padding(.horizontal)
             }
+            .frame(minHeight: 30)
             .videoListItemEntry()
             .myListRowBackground()
         }
