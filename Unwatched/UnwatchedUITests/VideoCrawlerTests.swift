@@ -247,6 +247,16 @@ class LiveStreamFilterTests: XCTestCase {
         try requireNetworkTests()
     }
 
+    func testFetchAutoChapters() async throws {
+        let generated = try await InnerTubeAPI().fetchAutoChapters(videoId: "UF8uR6Z6KLc")
+        XCTAssertGreaterThan(generated.count, 1)
+        XCTAssertEqual(generated.first?.startTime, 0)
+
+        // has chapters, but from its description
+        let described = try await InnerTubeAPI().fetchAutoChapters(videoId: "aircAruvnKk")
+        XCTAssertTrue(described.isEmpty)
+    }
+
     func testLiveTabHoldsNoRegularVideos() async throws {
         let lofiGirl = "UCSJ4gkVC6NrvII8umztf0Ow"
         let liveIds = try await InnerTubeAPI().fetchChannelLiveStreamIds(channelId: lofiGirl)

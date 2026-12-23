@@ -327,7 +327,9 @@ extension PlayerManager {
             // the engine draws its own markers, and the set it has is now out of date
             backend.setChapterMarkers(force: false)
         }
-        if let video, !isPodcast, CloudKeyValueStore.shared.bool(forKey: Const.mergeSponsorBlockChapters) {
+        guard let video, !isPodcast else { return }
+        Task { await ChapterService.loadAutoChapters(for: video) }
+        if CloudKeyValueStore.shared.bool(forKey: Const.mergeSponsorBlockChapters) {
             refreshSponsorBlock(for: video, forceRefresh: forceRefresh)
         }
     }
@@ -335,7 +337,8 @@ extension PlayerManager {
     @MainActor
     private func refreshSponsorBlock(for video: Video, forceRefresh: Bool) {
         let youtubeId = video.youtubeId
-        let sendableChapters = video.ownChapterData
+        // SponsorBlock's own chapters are preferred over YouTube's generated ones
+        let sendableChapters = video.hasOnlyAutoChapters ? [] : video.ownChapterData
         let duration = video.duration
         let settings = video.sponsorBlockSettings
         let categories = SponsorBlockSegmentSetting.requestedCategories(
@@ -366,6 +369,9 @@ extension PlayerManager {
                     return
                 }
                 Log.player.info("SponsorBlock: Refreshed")
+                if let withAutoChapters = ChapterService.mergeIntoAutoChapters(newChapters, of: video) {
+                    newChapters = withAutoChapters
+                }
                 ChapterService.skipSponsorBlockSegments(in: &newChapters, settings: settings)
 
                 ChapterService.updateIfNeeded(newChapters, video)

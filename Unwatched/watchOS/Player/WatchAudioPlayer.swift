@@ -60,7 +60,7 @@ final class WatchAudioPlayer {
         }
         PodcastDownloadManager.shared.onEpisodeDownloaded = { [weak self] youtubeId in
             guard let self, let video, video.youtubeId == youtubeId else { return }
-            loadPodcastChapters(for: video)
+            loadChapters(for: video)
         }
     }
 
@@ -95,7 +95,7 @@ final class WatchAudioPlayer {
 
         self.video = video
         chapters = video.sortedChapterData
-        loadPodcastChapters(for: video)
+        loadChapters(for: video)
         seekIntervals = WatchSeek(tagSeconds: Tag.seekSecondsTag(for: video)?.seekSeconds)
         applySeekIntervals()
         applyTagContinuousPlay(for: video)
@@ -125,11 +125,13 @@ final class WatchAudioPlayer {
         }
     }
 
-    private func loadPodcastChapters(for video: Video) {
-        guard video.isPodcast else { return }
+    private func loadChapters(for video: Video) {
         let youtubeId = video.youtubeId
         Task {
-            guard await ChapterService.fetchPodcastChapters(for: video),
+            let found = video.isPodcast
+                ? await ChapterService.fetchPodcastChapters(for: video)
+                : await ChapterService.fetchAutoChapters(for: video)
+            guard found,
                   let current = self.video, current.youtubeId == youtubeId else { return }
             current.chaptersDidChange()
             chapters = current.sortedChapterData

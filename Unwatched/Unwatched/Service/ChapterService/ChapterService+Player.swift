@@ -8,6 +8,7 @@
 
 import Foundation
 import SwiftData
+import SwiftUI
 import UnwatchedShared
 
 extension ChapterService {
@@ -127,12 +128,42 @@ extension ChapterService {
                 return
             }
             // the cache publishes nothing of its own, and neither does the player
-            video.chaptersDidChange()
+            withAnimation { video.chaptersDidChange() }
             notifyPlayer(of: video, refresh: true)
         }
     }
 
-    /// Same, for an episode that isn't loaded — the download manager knows only the id.
+    @MainActor
+    static func loadAutoChapters(for video: Video) async {
+        let context = video.modelContext
+        let videoId = video.persistentModelID
+        guard await fetchAutoChapters(for: video),
+              let video: Video = context?.existingModel(for: videoId) else {
+            return
+        }
+        withAnimation {
+            let merged = video.mergedChapters?.map(\.toExport) ?? []
+            if let chapters = mergeIntoAutoChapters(merged, of: video) {
+                updateIfNeeded(chapters, video)
+                try? context?.save()
+            }
+            video.chaptersDidChange()
+        }
+        notifyPlayer(of: video)
+    }
+
+    /// `nil` when there are no segments to merge, or `merged` has chapters that win over the generated ones.
+    static func mergeIntoAutoChapters(_ merged: [SendableChapter], of video: Video) -> [SendableChapter]? {
+        let segments = merged.filter { $0.category != .generated }
+        guard video.hasOnlyAutoChapters,
+              !segments.isEmpty,
+              segments.allSatisfy({ $0.category != nil && $0.category != .chapter }) else {
+            return nil
+        }
+        return mergeSponsorSegments(video.ownChapterData, sponsorSegments: segments, duration: video.duration)
+    }
+
+    /// Same as `loadPodcastChapters(for:)`, for an episode that isn't loaded — the download manager knows only the id.
     @MainActor
     static func loadPodcastChapters(youtubeId: String) {
         var fetch = FetchDescriptor<Video>(predicate: #Predicate { $0.youtubeId == youtubeId })

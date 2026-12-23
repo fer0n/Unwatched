@@ -40,7 +40,7 @@ public extension ChapterService {
 
         let hash = sourceHash(videoDescription, duration)
 
-        if let stored = loadCached(youtubeId: youtubeId, hash: hash) {
+        if let stored = loadCached(key: youtubeId, videoId: youtubeId, hash: hash) {
             derivedChapterCache[youtubeId] = DerivedChapters(
                 source: videoDescription, duration: duration, chapters: stored
             )
@@ -67,7 +67,7 @@ public extension ChapterService {
             guard cached.isFetched else { return nil }
             return completingTimeline(cached.chapters, videoDuration: duration)
         }
-        guard let stored = loadCached(youtubeId: youtubeId, hash: fetchedSourceHash) else {
+        guard let stored = loadCached(key: youtubeId, videoId: youtubeId, hash: fetchedSourceHash) else {
             return nil
         }
         derivedChapterCache[youtubeId] = DerivedChapters(
@@ -78,14 +78,18 @@ public extension ChapterService {
 
     /// Caches what was fetched for a podcast episode, replacing whatever was cached for it before.
     static func cachePodcastChapters(_ chapters: [SendableChapter], youtubeId: String) {
+        cacheFetched(chapters, key: youtubeId, videoId: youtubeId, hash: fetchedSourceHash)
+    }
+
+    internal static func cacheFetched(_ chapters: [SendableChapter], key: String, videoId: String, hash: String) {
         var chapters = chapters.sorted { $0.startTime < $1.startTime }
         for index in chapters.indices {
-            chapters[index].videoId = youtubeId
+            chapters[index].videoId = videoId
         }
-        derivedChapterCache[youtubeId] = DerivedChapters(
+        derivedChapterCache[key] = DerivedChapters(
             source: nil, duration: nil, chapters: chapters, isFetched: true
         )
-        store(chapters, youtubeId: youtubeId, hash: fetchedSourceHash)
+        store(chapters, youtubeId: key, hash: hash)
     }
 
     /// Marks a cache entry as fetched rather than parsed. The suffix is a version: chapter artwork read
@@ -172,10 +176,10 @@ public extension ChapterService {
         return digest.compactMap { String(format: "%02x", $0) }.joined()
     }
 
-    private static func loadCached(youtubeId: String, hash: String) -> [SendableChapter]? {
+    internal static func loadCached(key: String, videoId: String, hash: String) -> [SendableChapter]? {
         let context = ModelContext(DataProvider.shared.localCacheContainer)
         var fetch = FetchDescriptor<CachedChapters>(predicate: #Predicate {
-            $0.youtubeId == youtubeId
+            $0.youtubeId == key
         })
         fetch.fetchLimit = 1
 
@@ -183,11 +187,11 @@ public extension ChapterService {
             return nil
         }
         guard var chapters = try? JSONDecoder().decode([SendableChapter].self, from: entry.data) else {
-            Log.chapters.error("loadCached: couldn't decode chapters for \(youtubeId)")
+            Log.chapters.error("loadCached: couldn't decode chapters for \(key)")
             return nil
         }
         for index in chapters.indices {
-            chapters[index].videoId = youtubeId
+            chapters[index].videoId = videoId
         }
         return chapters
     }

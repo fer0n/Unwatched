@@ -23,6 +23,8 @@ struct GetChapters: AppIntent {
         ChapterAutomationProgress.shared.shortcutRead(video.youtubeId)
         if video.isPodcast {
             _ = await ChapterService.fetchPodcastChapters(for: video)
+        } else {
+            await ChapterService.loadAutoChapters(for: video)
         }
 
         let rows = video.sortedChapters

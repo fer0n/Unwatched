@@ -149,6 +149,7 @@ enum ChapterAutomation {
         isOnExternalPower = whileCharging
         if mode == .withoutChapters {
             await fetchUpcomingPodcastChapters()
+            await fetchUpcomingAutoChapters()
         }
         if canTranscribe {
             await transcribeUpcoming(whileCharging: whileCharging)
@@ -163,6 +164,14 @@ enum ChapterAutomation {
         let queued = QueueFilter.all.videos(DataProvider.mainContext)
             .filter { $0.youtubeId != current?.youtubeId }
         return [current].compactMap { $0 } + queued
+    }
+
+    private static func fetchUpcomingAutoChapters() async {
+        for videoId in upcomingVideos().prefix(videoScope.itemCount).map(\.persistentModelID) {
+            guard let video: Video = DataProvider.mainContext.existingModel(for: videoId),
+                  video.watchedDate == nil else { continue }
+            await ChapterService.loadAutoChapters(for: video)
+        }
     }
 
     private static func automationCandidates() -> [PersistentIdentifier] {

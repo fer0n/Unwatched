@@ -2496,6 +2496,125 @@ final class PodcastChapterCacheTests: XCTestCase {
     }
 }
 
+/// YouTube's generated chapters only fill in where a video has none of its own.
+final class AutoChapterTests: XCTestCase {
+
+    private var youtubeId = ""
+    private var created = [Video]()
+
+    private static let auto: [SendableChapter] = [
+        .init(title: "Intro", startTime: 0),
+        .init(title: "College", startTime: 110),
+        .init(title: "Death", startTime: 544)
+    ]
+
+    override func setUp() {
+        super.setUp()
+        youtubeId = "autoChapterTest-\(UUID().uuidString.prefix(8))"
+    }
+
+    override func tearDown() {
+        ChapterService.invalidateDerivedChapters(youtubeId: youtubeId)
+        ChapterService.invalidateDerivedChapters(youtubeId: ChapterService.autoChaptersKey(youtubeId))
+        for video in created where !video.isDeleted {
+            guard let context = video.modelContext else { continue }
+            for chapter in video.allChapterRows {
+                context.delete(chapter)
+            }
+            context.delete(video)
+            try? context.save()
+        }
+        created.removeAll()
+        super.tearDown()
+    }
+
+    private func makeVideo(description: String? = "No timestamps here", in context: ModelContext) -> Video {
+        let video = Video(
+            title: "video", url: nil, youtubeId: youtubeId, duration: 900, videoDescription: description
+        )
+        context.insert(video)
+        try? context.save()
+        created.append(video)
+        return video
+    }
+
+    private func response(key: String) -> [String: Any] {
+        let json = """
+        {"playerOverlays":{"playerOverlayRenderer":{"decoratedPlayerBarRenderer":{"decoratedPlayerBarRenderer":
+        {"playerBar":{"multiMarkersPlayerBarRenderer":{"markersMap":[
+        {"key":"QUIZ_MARKERS","value":{}},
+        {"key":"\(key)","value":{"chapters":[
+        {"chapterRenderer":{"title":{"simpleText":"My procrastination journey"},"timeRangeStartMillis":0}},
+        {"chapterRenderer":{"title":{"simpleText":"The procrastinator's brain"},"timeRangeStartMillis":176239}}
+        ]}}]}}}}}}}
+        """
+        return (try? JSONSerialization.jsonObject(with: Data(json.utf8))) as? [String: Any] ?? [:]
+    }
+
+    func testParsesOnlyGeneratedChapters() {
+        let chapters = InnerTubeAPI.parseAutoChapters(from: response(key: "AUTO_CHAPTERS"))
+        XCTAssertEqual(chapters.map(\.title), ["My procrastination journey", "The procrastinator's brain"])
+        XCTAssertEqual(chapters.map(\.startTime), [0, 176.239])
+
+        XCTAssertTrue(InnerTubeAPI.parseAutoChapters(from: response(key: "DESCRIPTION_CHAPTERS")).isEmpty)
+        XCTAssertTrue(InnerTubeAPI.parseAutoChapters(from: [:]).isEmpty)
+    }
+
+    @MainActor
+    func testFillInWithoutWritingRows() {
+        let video = makeVideo(in: DataProvider.newContext())
+        XCTAssertTrue(video.sortedChapterData.isEmpty)
+
+        ChapterService.cacheAutoChapters(Self.auto, youtubeId: youtubeId)
+
+        let shown = video.sortedChapterData
+        XCTAssertEqual(shown.map(\.title), ["Intro", "College", "Death"])
+        XCTAssertEqual(shown.map(\.endTime), [110, 544, 900])
+        XCTAssertEqual(shown.first?.videoId, youtubeId)
+        XCTAssertTrue(video.chapters?.isEmpty ?? true)
+        XCTAssertTrue(video.hasOnlyAutoChapters)
+    }
+
+    @MainActor
+    func testTheDescriptionWins() {
+        let video = makeVideo(description: "0:00 Mine\n5:00 Also mine", in: DataProvider.newContext())
+        ChapterService.cacheAutoChapters(Self.auto, youtubeId: youtubeId)
+
+        XCTAssertEqual(video.sortedChapterData.map(\.title), ["Mine", "Also mine"])
+    }
+
+    @MainActor
+    func testSegmentsAreMergedInButOtherChaptersWin() {
+        let video = makeVideo(in: DataProvider.newContext())
+        let sponsor = SendableChapter(title: "Ad", startTime: 200, endTime: 260, category: .sponsor)
+        let filler = SendableChapter(title: nil, startTime: 0, endTime: 200, category: .generated)
+        XCTAssertNil(ChapterService.mergeIntoAutoChapters([filler, sponsor], of: video), "nothing generated yet")
+
+        ChapterService.cacheAutoChapters(Self.auto, youtubeId: youtubeId)
+
+        let merged = ChapterService.mergeIntoAutoChapters([filler, sponsor], of: video)
+        XCTAssertEqual(merged?.map(\.title), ["Intro", "College", "Ad", "College", "Death"])
+        XCTAssertEqual(merged?.map(\.startTime), [0, 110, 200, 260, 544])
+
+        let submitted = SendableChapter(title: "By hand", startTime: 0, endTime: 200, category: .chapter)
+        XCTAssertNil(ChapterService.mergeIntoAutoChapters([submitted, sponsor], of: video))
+        XCTAssertNil(ChapterService.mergeIntoAutoChapters([], of: video))
+    }
+
+    @MainActor
+    func testEditingMaterializesThem() {
+        let video = makeVideo(in: DataProvider.newContext())
+        ChapterService.cacheAutoChapters(Self.auto, youtubeId: youtubeId)
+
+        let row = ChapterService.materialize(video.sortedChapterData[1], of: video)
+
+        XCTAssertEqual(row?.title, "College")
+        XCTAssertEqual(video.chapters?.count, 3)
+        row?.isActive = false
+        XCTAssertEqual(video.sortedChapterData.filter { !$0.isActive }.map(\.title), ["College"])
+    }
+}
+
 final class ChapterOrderTests: XCTestCase {
 
     private var youtubeId = ""

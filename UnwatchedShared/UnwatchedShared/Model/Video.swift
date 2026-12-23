@@ -200,15 +200,29 @@ public final class Video: VideoData, CustomStringConvertible, Exportable {
 
     /// Cached rather than stored as rows.
     public var derivedChapters: [SendableChapter] {
+        var chapters = parsedChapters
+        if chapters.isEmpty, !isPodcast {
+            chapters = Video.getSortedChapters(
+                nil, ChapterService.autoChapters(youtubeId: youtubeId, duration: duration)
+            )
+        }
+        return ChapterService.applySkipFilter(to: chapters)
+    }
+
+    /// Whether all it has are the chapters YouTube generated.
+    public var hasOnlyAutoChapters: Bool {
+        chapters?.isEmpty ?? true && parsedChapters.isEmpty && !derivedChapters.isEmpty
+    }
+
+    private var parsedChapters: [SendableChapter] {
         let cached: [SendableChapter]? = isPodcast
             ? ChapterService.fetchedChapters(youtubeId: youtubeId, duration: duration)
             : nil
-        let parsed = cached ?? ChapterService.derivedChapters(
+        return Video.getSortedChapters(nil, cached ?? ChapterService.derivedChapters(
             youtubeId: youtubeId,
             videoDescription: videoDescription,
             duration: duration
-        )
-        return ChapterService.applySkipFilter(to: Video.getSortedChapters(nil, parsed))
+        ))
     }
 
     public var hasInboxEntry: Bool? {
