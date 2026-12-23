@@ -7,75 +7,32 @@ import SwiftUI
 import UnwatchedShared
 
 struct StackHeader<Title: View, MenuItems: View>: View {
-    @AppStorage(Const.videoListFormat) private var videoListFormat: VideoListFormat = .compact
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
     let onCollapse: () -> Void
     @ViewBuilder let title: Title
     @ViewBuilder let menuItems: MenuItems
 
-    /// Row padding from `videoListItemEntry()` (5) less the header's -2 bottom padding.
-    private static var railBridge: CGFloat { 3 }
-    private static var sideWidth: CGFloat { 84 }
-
     var body: some View {
-        ZStack {
-            Button(action: onCollapse) {
+        HStack(spacing: 0) {
+            StackCollapseButton(outerEdge: .top, onCollapse: onCollapse) {
                 title
-                    .modifier(QueueStackCapsule())
+                    .font(.subheadline.weight(.semibold))
             }
-            .accessibilityHint("collapseStack")
-            .alignedWithThumbnail(isExtending: true)
-            // centered when the thumbnail spans the whole row
-            .padding(isCompact ? .trailing : .horizontal, Self.sideWidth)
 
-            buttons
-                .frame(maxWidth: .infinity, alignment: .trailing)
-        }
-        .background(alignment: .bottom) {
-            Rectangle()
-                .fill(Color.neutralAccentColor.opacity(0.3))
-                .frame(width: 3, height: Self.railBridge)
-                .alignedWithThumbnail()
-                .offset(y: Self.railBridge)
-                .accessibilityHidden(true)
-                .allowsHitTesting(false)
-        }
-        .font(.footnote.weight(.semibold))
-        .buttonStyle(.plain)
-        .foregroundStyle(Color.neutralAccentColor)
-        .tint(Color.neutralAccentColor)
-        .padding(.top, 4)
-        .padding(.bottom, -2)
-    }
-
-    private var isCompact: Bool {
-        VideoListItemLayout.isCompact(videoListFormat, dynamicTypeSize)
-    }
-
-    private var buttons: some View {
-        HStack(spacing: 8) {
             Menu {
                 menuItems
             } label: {
-                icon("ellipsis")
+                Image(systemName: "ellipsis")
+                    .font(.footnote.weight(.semibold))
+                    .frame(width: 44, height: 32)
+                    .contentShape(Rectangle())
             }
             .menuIndicator(.hidden)
+            .buttonStyle(.plain)
             .accessibilityLabel("moreOptions")
-
-            Button(action: onCollapse) {
-                icon("chevron.up")
-            }
-            .accessibilityLabel("collapseStack")
         }
-    }
-
-    private func icon(_ systemImage: String) -> some View {
-        Image(systemName: systemImage)
-            .fontWeight(.listRow)
-            .frame(width: QueueStackCapsule.height, height: QueueStackCapsule.height)
-            .background(QueueStackCapsule.background, in: Circle())
-            .contentShape(Circle())
+        .foregroundStyle(.secondary)
+        .tint(Color.neutralAccentColor)
+        .padding(.bottom, -StackEnd.overlap)
     }
 }
 
@@ -84,25 +41,69 @@ struct StackFooter: View {
     let onCollapse: () -> Void
 
     var body: some View {
-        Button(action: onCollapse) {
+        StackCollapseButton(outerEdge: .bottom, onCollapse: onCollapse) {
             Text(text)
-                .modifier(QueueStackCapsule())
+                .font(.footnote.weight(.medium))
         }
-        .accessibilityHint("collapseStack")
-        .opacity(text.isEmpty ? 0 : 1)
-        .allowsHitTesting(!text.isEmpty)
-        .buttonStyle(.plain)
-        .font(.footnote.weight(.semibold))
-        .foregroundStyle(Color.neutralAccentColor)
-        .alignedWithThumbnail()
-        // meets the rail above
-        .padding(.top, -5)
-        .padding(.bottom, -2)
+        .foregroundStyle(.secondary)
+        .padding(.top, -StackEnd.overlap)
     }
 
-    nonisolated static func duration(of durations: [Double]) -> String {
+    nonisolated static func count(_ count: Int, arePodcasts: Bool) -> String {
+        arePodcasts
+            ? String(localized: "yearReviewFinishedEpisodes \(count)")
+            : String(localized: "yearReviewFinishedVideos \(count)")
+    }
+
+    nonisolated static func summary(count: String, durations: [Double]) -> String {
         let duration = durations.reduce(0, +)
-        guard duration > 0 else { return "" }
-        return Duration.seconds(duration).formatted(.units(allowed: [.hours, .minutes], width: .abbreviated))
+        guard duration > 0 else { return count }
+        let formatted = Duration.seconds(duration)
+            .formatted(.units(allowed: [.hours, .minutes], width: .abbreviated))
+        return "\(count) · \(formatted)"
+    }
+}
+
+private enum StackEnd {
+    static let dotSize: CGFloat = 8
+    static let tapPadding: CGFloat = 7
+    static let overlap = VideoListItemLayout.rowPadding + tapPadding + 1
+}
+
+private struct StackCollapseButton<Label: View>: View {
+    let outerEdge: Edge.Set
+    let onCollapse: () -> Void
+    @ViewBuilder let label: Label
+
+    var body: some View {
+        Button(action: onCollapse) {
+            HStack(spacing: 9) {
+                Circle()
+                    .frame(width: StackEnd.dotSize, height: StackEnd.dotSize)
+                    .accessibilityHidden(true)
+                label
+                    .fontWidth(.condensed)
+                    .lineLimit(1)
+            }
+            .padding(.vertical, StackEnd.tapPadding)
+            .padding(outerEdge, VideoListItemLayout.rowPadding)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint("collapseStack")
+        .padding(outerEdge, -VideoListItemLayout.rowPadding)
+        .padding(.leading, QueueStackLine.centerX - StackEnd.dotSize / 2)
+    }
+}
+
+extension ScrollViewProxy {
+    /// Collapsed from its footer, a long stack's top is above what's on screen.
+    func revealCollapsedStack(_ id: some Hashable & Sendable) {
+        Task { @MainActor in
+            withAnimation(.snappy) {
+                scrollTo(id)
+            }
+        }
     }
 }

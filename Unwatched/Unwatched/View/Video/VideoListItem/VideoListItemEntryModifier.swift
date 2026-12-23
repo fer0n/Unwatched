@@ -16,7 +16,7 @@ extension View {
                 bottom: 0,
                 trailing: 5
             ))
-            .padding(5)
+            .padding(VideoListItemLayout.rowPadding)
             #else
             .listRowInsets(.init(
             top: 0,

@@ -21,6 +21,7 @@ struct QueueListView: View {
     @Environment(NavigationManager.self) private var navManager
     @Environment(\.modelContext) private var modelContext
     @Environment(PlayerManager.self) private var player
+    @Environment(\.scrollViewProxy) private var scrollProxy
 
     @State private var expandedStacks = Set<PersistentIdentifier>()
     /// Until `@Query` catches up with a drop.
@@ -170,13 +171,14 @@ struct QueueListView: View {
             case .stackFooter(let stack, let members, _):
                 QueueStackFooter(stack: stack, members: members) {
                     toggle(stack)
+                    scrollProxy?.revealCollapsedStack(QueueListRow.ID.entry(members[0].persistentModelID))
                 }
             }
         }
         .videoListItemEntry()
         .background {
-            if row.isStackMember {
-                QueueStackRail()
+            if case .stackMember = row {
+                QueueStackLine()
             }
         }
     }

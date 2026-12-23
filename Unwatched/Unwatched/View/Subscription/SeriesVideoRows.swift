@@ -12,6 +12,7 @@ struct SeriesVideoRows: View {
     @AppStorage(Const.stackSeries) private var stackSeries: Bool = true
     @Environment(\.modelContext) private var modelContext
     @Environment(PlayerManager.self) private var player
+    @Environment(\.scrollViewProxy) private var scrollProxy
     @State private var finder = SeriesFinder()
     /// Any part's id, so a stack stays open when it gets more of them
     @State private var expanded = Set<String>()
@@ -74,15 +75,16 @@ struct SeriesVideoRows: View {
                         Button("queueLast", systemImage: Const.queueLastSF) { queue(stack, at: -1) }
                     }
                 case .footer(let stack):
-                    StackFooter(text: stack.duration) {
+                    StackFooter(text: stack.summary) {
                         toggle(stack)
+                        scrollProxy?.revealCollapsedStack(stack.top.id)
                     }
                 }
             }
             .videoListItemEntry()
             .background {
                 if case .part = row {
-                    QueueStackRail()
+                    QueueStackLine()
                 }
             }
             .onAppear {

@@ -42,10 +42,6 @@ enum QueueListRow: Identifiable {
         }
     }
 
-    var isStackMember: Bool {
-        if case .stackMember = self { true } else { false }
-    }
-
     var deckStack: QueueStack? {
         if case .deck(let stack, _) = self { stack } else { nil }
     }

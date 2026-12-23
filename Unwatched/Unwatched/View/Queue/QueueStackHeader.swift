@@ -44,7 +44,7 @@ struct QueueStackHeader: View {
         Button("renameStack", systemImage: "pencil") {
             navManager.renamedStack = stack
         }
-        Button("ungroupStack", systemImage: Const.queueStackSF) {
+        Button("ungroupStack", systemImage: "square.stack.3d.up.slash.fill") {
             withAnimation {
                 QueueStackService.dissolve(stack, modelContext: modelContext)
                 try? modelContext.save()

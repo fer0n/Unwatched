@@ -664,9 +664,7 @@
 		889AF9622C50ED05001CEDE6 /* VideoActor+Subscriptions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88EF34BE2B7C0B5F007D33D4 /* VideoActor+Subscriptions.swift */; };
 		889AF9692C50ED33001CEDE6 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 88DFC0B42B44843C001895C8 /* Assets.xcassets */; };
 		889D61682D521EF30070389D /* VideoListItemEntryModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = 889D61672D521EF30070389D /* VideoListItemEntryModifier.swift */; };
-		88AA11310000000000000030 /* ThumbnailColumn.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88AA11300000000000000030 /* ThumbnailColumn.swift */; };
 		889D61692D521EF30070389D /* VideoListItemEntryModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = 889D61672D521EF30070389D /* VideoListItemEntryModifier.swift */; };
-		88AA11310000000000000031 /* ThumbnailColumn.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88AA11300000000000000030 /* ThumbnailColumn.swift */; };
 		889DFB642E0225FD00D694E0 /* TinyUndoManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 889DFB632E0225FD00D694E0 /* TinyUndoManager.swift */; };
 		889DFB652E0225FD00D694E0 /* TinyUndoManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 889DFB632E0225FD00D694E0 /* TinyUndoManager.swift */; };
 		889F760D2E461B9B00EB55E4 /* AutoRemoveNewViewModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = 889F760C2E461B9B00EB55E4 /* AutoRemoveNewViewModifier.swift */; };
@@ -1790,7 +1788,6 @@
 		889931DC2D732635009096AB /* ClipboardService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClipboardService.swift; sourceTree = "<group>"; };
 		889A84E62E6C198E006F210A /* DeleteEverythingExceptSubsButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeleteEverythingExceptSubsButton.swift; sourceTree = "<group>"; };
 		889D61672D521EF30070389D /* VideoListItemEntryModifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoListItemEntryModifier.swift; sourceTree = "<group>"; };
-		88AA11300000000000000030 /* ThumbnailColumn.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThumbnailColumn.swift; sourceTree = "<group>"; };
 		889DFB632E0225FD00D694E0 /* TinyUndoManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TinyUndoManager.swift; sourceTree = "<group>"; };
 		889F760C2E461B9B00EB55E4 /* AutoRemoveNewViewModifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutoRemoveNewViewModifier.swift; sourceTree = "<group>"; };
 		88A161102FFABBCF00DF192E /* SearchSuggestionsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchSuggestionsView.swift; sourceTree = "<group>"; };
@@ -2304,7 +2301,6 @@
 				F8A5583BC2F29B2682368552 /* VideoListItemSwipeActionsModifier+Actions.swift */,
 				88A1F0C12F9A3B5400C0FFEE /* VideoListItemSwipeActionsView.swift */,
 				889D61672D521EF30070389D /* VideoListItemEntryModifier.swift */,
-				88AA11300000000000000030 /* ThumbnailColumn.swift */,
 				8804A3EE2B8B88A000D3F4F1 /* VideoListItemDetails.swift */,
 				8804A3F12B8B898000D3F4F1 /* VideoListItemStatus.swift */,
 				8899246C2C480112001185A6 /* HandleVideoListItemTap.swift */,
@@ -4066,7 +4062,6 @@
 				889AF92C2C50ECEE001CEDE6 /* FullscreenPlayerControls.swift in Sources */,
 				A1C0B7D32F9E000100C0FFEE /* FullscreenControlBand.swift in Sources */,
 				889D61692D521EF30070389D /* VideoListItemEntryModifier.swift in Sources */,
-				88AA11310000000000000031 /* ThumbnailColumn.swift in Sources */,
 				88D2B0B12E190E600024F8C0 /* FetchVideoData.swift in Sources */,
 				889AF92D2C50ECEE001CEDE6 /* FullscreenSpeedControl.swift in Sources */,
 				889AF92E2C50ECEE001CEDE6 /* PlayerWebView+Scripts.swift in Sources */,
@@ -4534,7 +4529,6 @@
 				886996742FE2B1A80082E717 /* YoutubeApiKeyView.swift in Sources */,
 				8801CBC73067B097007E4C90 /* ChapterDescriptionView+Actions.swift in Sources */,
 				889D61682D521EF30070389D /* VideoListItemEntryModifier.swift in Sources */,
-				88AA11310000000000000030 /* ThumbnailColumn.swift in Sources */,
 				88D127C12D927C370052F42D /* PlayerShortcut.swift in Sources */,
 				AB1CDE012ED0000000000013 /* KeyboardShortcut+Help.swift in Sources */,
 				889924692C47F4D4001185A6 /* VerticalSwipeGesture.swift in Sources */,

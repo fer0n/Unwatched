@@ -25,8 +25,11 @@ struct SeriesStack {
         name ?? String(localized: "stack")
     }
 
-    var duration: String {
-        StackFooter.duration(of: parts.compactMap { $0.config.videoDuration ?? $0.video.duration })
+    var summary: String {
+        StackFooter.summary(
+            count: StackFooter.count(parts.count, arePodcasts: parts.allSatisfy { $0.video.isPodcast }),
+            durations: parts.compactMap { $0.config.videoDuration ?? $0.video.duration }
+        )
     }
 
     var upcoming: [QueueStackDeckCard] {

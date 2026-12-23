@@ -77,7 +77,7 @@ struct VideoListItem: View, Equatable {
                 }
             }
             #endif
-            .padding(layout.thumbnailInsets, 5)
+            .padding(layout.thumbnailInsets, VideoListItemLayout.thumbnailInset)
             .background(alignment: .top) {
                 if let deck {
                     QueueStackDeckCards(
@@ -85,7 +85,7 @@ struct VideoListItem: View, Equatable {
                         size: layout.thumbnailSize,
                         imageSize: layout.isCompact ? .small : .large
                     )
-                    .padding(layout.thumbnailInsets, 5)
+                    .padding(layout.thumbnailInsets, VideoListItemLayout.thumbnailInset)
                 }
             }
             .overlay(alignment: .topLeading) {
@@ -157,6 +157,16 @@ private struct TappedFlash: View {
 #endif
 
 struct VideoListItemLayout {
+    static let thumbnailInset: CGFloat = 5
+
+    static var rowPadding: CGFloat {
+        #if os(iOS) || os(visionOS)
+        5
+        #else
+        0
+        #endif
+    }
+
     let format: VideoListFormat
     let dynamicTypeSize: DynamicTypeSize
 
@@ -208,7 +218,7 @@ struct VideoListItemPlaceholder: View {
                 size: layout.thumbnailSize,
                 largeThumbnail: !layout.isCompact
             )
-            .padding(layout.thumbnailInsets, 5)
+            .padding(layout.thumbnailInsets, VideoListItemLayout.thumbnailInset)
 
             VideoListItemDetails(video: Self.video)
                 .redacted(reason: .placeholder)
