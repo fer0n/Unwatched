@@ -11,6 +11,8 @@ struct QueueStackHeader: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(NavigationManager.self) private var navManager
 
+    @State private var fillMemory = QueueStackFillMemory()
+
     let stack: QueueStack
     let onCollapse: () -> Void
 
@@ -34,12 +36,9 @@ struct QueueStackHeader: View {
     }
 
     @ViewBuilder private var menuItems: some View {
-        orderPicker
-        if let source = stack.autoFillSource {
+        QueueStackOrderMenu(order: orderBinding)
+        if let source = autoFillSource {
             autoFillMenu(source)
-        }
-        if let channel = stack.autoStackSource {
-            SubscriptionAutoStackSetting(subscription: channel, preferring: stack)
         }
         Button("renameStack", systemImage: "pencil") {
             navManager.renamedStack = stack
@@ -52,51 +51,34 @@ struct QueueStackHeader: View {
         }
     }
 
-    private var orderPicker: some View {
-        Picker(selection: orderBinding) {
-            ForEach(QueueStackOrder.allCases) { order in
-                Label(order.title, systemImage: order.systemImage).tag(order)
-            }
-        } label: {
-            Label("stackOrder", systemImage: "arrow.up.arrow.down")
-        }
-        .pickerStyle(.menu)
+    private func autoFillMenu(_ source: Subscription) -> some View {
+        QueueStackAutoFillMenu(
+            isOn: isAutoFillingBinding(source),
+            keepReady: keepReadyBinding(source),
+            skipWatched: skipWatchedBinding,
+            newestFirstInManualOrder: fillDirectionBinding(source),
+            order: stack.order
+        )
     }
 
-    private func autoFillMenu(_ source: Subscription) -> some View {
-        Menu {
-            Picker("autoFill", selection: autoFillBinding(source)) {
-                Text("off").tag(Int?.none)
-                ForEach(Const.stackKeepReadyOptions, id: \.self) { count in
-                    Text("keepReadyCount \(count)").tag(Optional(count))
-                }
-            }
-            .pickerStyle(.inline)
-            .labelsHidden()
+    private var autoFillSource: Subscription? {
+        stack.isAutoFilling ? stack.subscription : fillMemory.source(modelContext) ?? stack.autoFillSource
+    }
 
-            if stack.isAutoFilling {
-                Section {
-                    Toggle("autoFillSkipWatched", isOn: skipWatchedBinding)
-                    if stack.order == .manual {
-                        Picker(selection: fillDirectionBinding) {
-                            Text(QueueStackOrder.oldestFirst.title).tag(false)
-                            Text(QueueStackOrder.newestFirst.title).tag(true)
-                        } label: {
-                            Label("autoFillDirection", systemImage: "arrow.up.arrow.down")
-                        }
-                        .pickerStyle(.menu)
-                    }
-                }
-            }
+    private var keepReady: Int {
+        stack.keepReady ?? fillMemory.keepReady ?? Const.stackKeepReadyDefault
+    }
 
-            Section {
-                Text(QueueStackService.fillOrder(of: stack) == .newestFirst
-                        ? "autoFillNewestFirstInfo"
-                        : "autoFillOldestFirstInfo")
-            }
-        } label: {
-            Label("autoFill", systemImage: "arrow.down.circle")
-        }
+    private var fillsNewestFirst: Bool {
+        fillMemory.keepReady == nil
+            ? QueueStackService.fillOrder(of: stack) == .newestFirst
+            : stack.fillsNewestFirst
+    }
+
+    private func changeFilling(_ change: () -> Void) {
+        fillMemory.change(stack, change)
+        try? modelContext.save()
+        QueueStackFiller.shared.schedule(modelContext)
     }
 
     private var orderBinding: Binding<QueueStackOrder> {
@@ -104,38 +86,57 @@ struct QueueStackHeader: View {
             stack.order
         } set: { order in
             withAnimation {
-                QueueStackService.setOrder(order, of: stack, modelContext: modelContext)
-                try? modelContext.save()
+                changeFilling {
+                    QueueStackService.setOrder(order, of: stack, modelContext: modelContext)
+                }
             }
-            QueueStackFiller.shared.schedule(modelContext)
         }
     }
 
-    private func autoFillBinding(_ source: Subscription) -> Binding<Int?> {
+    private func isAutoFillingBinding(_ source: Subscription) -> Binding<Bool> {
         Binding {
-            stack.isAutoFilling ? stack.keepReady : nil
+            stack.isAutoFilling
+        } set: { isOn in
+            guard isOn != stack.isAutoFilling else { return }
+            if isOn {
+                startFilling(from: source, keepReady: keepReady, newestFirst: fillsNewestFirst)
+            } else {
+                changeFilling {
+                    QueueStackService.stopFilling(stack, modelContext: modelContext)
+                }
+            }
+        }
+    }
+
+    private func keepReadyBinding(_ source: Subscription) -> Binding<Int> {
+        Binding {
+            keepReady
         } set: { count in
-            if let count {
-                if stack.isAutoFilling {
-                    stack.keepReady = count
-                } else {
-                    QueueStackService.startFilling(stack, from: source, keepReady: count)
+            if stack.isAutoFilling {
+                changeFilling { stack.keepReady = count }
+            } else {
+                startFilling(from: source, keepReady: count, newestFirst: fillsNewestFirst)
+            }
+        }
+    }
+
+    private func fillDirectionBinding(_ source: Subscription) -> Binding<Bool> {
+        Binding {
+            fillsNewestFirst
+        } set: { newestFirst in
+            if stack.isAutoFilling {
+                changeFilling {
+                    QueueStackService.setFillDirection(newestFirst: newestFirst, of: stack)
                 }
             } else {
-                QueueStackService.stopFilling(stack, modelContext: modelContext)
+                startFilling(from: source, keepReady: keepReady, newestFirst: newestFirst)
             }
-            try? modelContext.save()
-            QueueStackFiller.shared.schedule(modelContext)
         }
     }
 
-    private var fillDirectionBinding: Binding<Bool> {
-        Binding {
-            stack.fillsNewestFirst
-        } set: { newestFirst in
-            QueueStackService.setFillDirection(newestFirst: newestFirst, of: stack)
-            try? modelContext.save()
-            QueueStackFiller.shared.schedule(modelContext)
+    private func startFilling(from source: Subscription, keepReady: Int, newestFirst: Bool) {
+        changeFilling {
+            QueueStackService.startFilling(stack, from: source, keepReady: keepReady, newestFirst: newestFirst)
         }
     }
 
@@ -143,9 +144,10 @@ struct QueueStackHeader: View {
         Binding {
             stack.skipWatched
         } set: { skipWatched in
-            stack.skipWatched = skipWatched
-            try? modelContext.save()
-            QueueStackFiller.shared.schedule(modelContext)
+            changeFilling {
+                stack.skipWatched = skipWatched
+                stack.remainingCount = nil
+            }
         }
     }
 }

@@ -61,7 +61,7 @@ import UnwatchedShared
         let plan = QueueStackFill.plan(
             catalogue.map(\.candidate),
             for: stack,
-            excluding: excludedIds(for: stack, modelContext: modelContext)
+            excluding: excludedIds(for: stack, in: catalogue.map(\.candidate.youtubeId), modelContext: modelContext)
         )
         let byId = Dictionary(catalogue.map { ($0.candidate.youtubeId, $0.video) }, uniquingKeysWith: { first, _ in first })
         let videos = plan.picked.compactMap { candidate in
@@ -81,13 +81,19 @@ import UnwatchedShared
         return videos.count
     }
 
-    private func excludedIds(for stack: QueueStack, modelContext: ModelContext) -> Set<String> {
+    func excludedIds(
+        for stack: QueueStack,
+        in ids: [String],
+        modelContext: ModelContext
+    ) -> Set<String> {
         let queued = ((try? modelContext.fetch(FetchDescriptor<QueueEntry>())) ?? []).compactMap(\.video?.youtubeId)
         var excluded = Set(queued)
-        if stack.skipWatched {
-            let watched = (stack.subscription?.videos ?? []).filter { $0.watchedDate != nil }.map(\.youtubeId)
-            excluded.formUnion(watched)
-        }
+        let fetch = FetchDescriptor<Video>(predicate: #Predicate {
+            $0.watchedDate != nil && ids.contains($0.youtubeId)
+        })
+        let watched = (try? modelContext.fetch(fetch)) ?? []
+        let watchedSince = stack.skipWatched ? .distantPast : stack.createdDate ?? .distantFuture
+        excluded.formUnion(watched.filter { ($0.watchedDate ?? .distantPast) >= watchedSince }.map(\.youtubeId))
         return excluded
     }
 
@@ -151,10 +157,13 @@ import UnwatchedShared
         let needed = QueueStackFill.needed(stack)
         let startDate = stack.fillCursorDate
 
+        var isChannel: Bool { if case .channel = source { true } else { false } }
+
         func reachesStart() -> Bool {
             let videos = loader.remoteVideos
             if let cursorId = stack.fillCursorId {
-                return videos.contains { backwards ? $0.youtubeId == cursorId : markers.contains($0.youtubeId) }
+                return videos.contains { $0.youtubeId == cursorId }
+                    || isChannel && QueueStackFill.isPastCursor(videos.compactMap(\.publishedDate).min(), of: stack)
             }
             if backwards || videos.contains(where: { markers.contains($0.youtubeId) }) { return true }
             guard let start = startDate, let oldest = videos.compactMap(\.publishedDate).min() else {

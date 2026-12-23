@@ -43,6 +43,7 @@ private actor SharedContextRollback: SharedContextActor {
 func wipeStore() throws {
     let context = DataProvider.newContext()
     try context.delete(model: QueueEntry.self)
+    try context.delete(model: QueueStack.self)
     try context.delete(model: InboxEntry.self)
     try context.delete(model: Chapter.self)
     try context.delete(model: Video.self)

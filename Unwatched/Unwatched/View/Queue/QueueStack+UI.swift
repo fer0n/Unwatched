@@ -11,15 +11,9 @@ extension QueueStack {
         if isAutoFilling { return subscription }
         return QueueStackService.commonSubscription(of: self).flatMap { $0.canAutoFill ? $0 : nil }
     }
-
-    /// The channel whose videos it can keep together.
-    var autoStackSource: Subscription? {
-        let source = subscription ?? QueueStackService.commonSubscription(of: self)
-        return source.flatMap { $0.isWatchLater ? nil : $0 }
-    }
 }
 
-private extension Subscription {
+extension Subscription {
     var canAutoFill: Bool {
         guard !isWatchLater else { return false }
         if isPodcast { return link != nil }
@@ -28,7 +22,7 @@ private extension Subscription {
 }
 
 extension QueueStackOrder {
-    var title: LocalizedStringKey {
+    var title: LocalizedStringResource {
         switch self {
         case .manual: "stackOrderManual"
         case .oldestFirst: "stackOrderOldestFirst"

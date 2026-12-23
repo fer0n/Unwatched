@@ -717,6 +717,8 @@
 		88AA10082F0000000000A008 /* QueueFilterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88AA10072F0000000000A007 /* QueueFilterTests.swift */; };
 		88AA10082F0000000000A0F8 /* FilteredQueueWriteTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88AA10072F0000000000A0F7 /* FilteredQueueWriteTests.swift */; };
 		88AA10F22F0000000000B002 /* QueueStackTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88AA10F12F0000000000B001 /* QueueStackTests.swift */; };
+		88AA10F22F0000000000F002 /* QueueStackFillTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88AA10F12F0000000000F001 /* QueueStackFillTests.swift */; };
+		88AA10F22F0000000000F004 /* QueueStackWalkTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88AA10F12F0000000000F003 /* QueueStackWalkTests.swift */; };
 		29E93F45D9626A53143EE2C6 /* QueueAutoStackTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D67AB71F5B1310B67B73B8EA /* QueueAutoStackTests.swift */; };
 		C84C43A62AA9248E0472FAC2 /* WatchQueueSelectionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12B331C770B70A5230C48D89 /* WatchQueueSelectionTests.swift */; };
 		88AA100A2F0000000000A00A /* SearchMaterializeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88AA10092F0000000000A009 /* SearchMaterializeTests.swift */; };
@@ -741,8 +743,12 @@
 		88AA10822F0000000000A082 /* TagEditChannels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88AA10802F0000000000A080 /* TagEditChannels.swift */; };
 		88AA10912F0000000000A091 /* QueueListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88AA10902F0000000000A090 /* QueueListView.swift */; };
 		88AA11212F0000000000C201 /* QueueStackMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88AA11202F0000000000C200 /* QueueStackMenu.swift */; };
+		88AA11212F0000000000D201 /* CreateStackMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88AA11202F0000000000D200 /* CreateStackMenu.swift */; };
+		88AA11212F0000000000E201 /* QueueStackOptions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88AA11202F0000000000E200 /* QueueStackOptions.swift */; };
 		2B853F720A6E46BB321E5FAC /* RenameStackAlert.swift in Sources */ = {isa = PBXBuildFile; fileRef = 58F82BC566A522F32BA33045 /* RenameStackAlert.swift */; };
 		88AA11222F0000000000C202 /* QueueStackMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88AA11202F0000000000C200 /* QueueStackMenu.swift */; };
+		88AA11222F0000000000D202 /* CreateStackMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88AA11202F0000000000D200 /* CreateStackMenu.swift */; };
+		88AA11222F0000000000E202 /* QueueStackOptions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88AA11202F0000000000E200 /* QueueStackOptions.swift */; };
 		AA468073723242545F4EEFDD /* RenameStackAlert.swift in Sources */ = {isa = PBXBuildFile; fileRef = 58F82BC566A522F32BA33045 /* RenameStackAlert.swift */; };
 		88AA11112F0000000000C101 /* QueueStackRows.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88AA11102F0000000000C100 /* QueueStackRows.swift */; };
 		5A7C1E90B2D34F6A8C1D2F02 /* StackHeader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A7C1E90B2D34F6A8C1D2F01 /* StackHeader.swift */; };
@@ -1819,6 +1825,8 @@
 		88AA10072F0000000000A007 /* QueueFilterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QueueFilterTests.swift; sourceTree = "<group>"; };
 		88AA10072F0000000000A0F7 /* FilteredQueueWriteTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilteredQueueWriteTests.swift; sourceTree = "<group>"; };
 		88AA10F12F0000000000B001 /* QueueStackTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QueueStackTests.swift; sourceTree = "<group>"; };
+		88AA10F12F0000000000F001 /* QueueStackFillTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QueueStackFillTests.swift; sourceTree = "<group>"; };
+		88AA10F12F0000000000F003 /* QueueStackWalkTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QueueStackWalkTests.swift; sourceTree = "<group>"; };
 		D67AB71F5B1310B67B73B8EA /* QueueAutoStackTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QueueAutoStackTests.swift; sourceTree = "<group>"; };
 		12B331C770B70A5230C48D89 /* WatchQueueSelectionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchQueueSelectionTests.swift; sourceTree = "<group>"; };
 		88AA10072F0000000000E101 /* TagExclusionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TagExclusionTests.swift; sourceTree = "<group>"; };
@@ -1835,6 +1843,8 @@
 		88AA10802F0000000000A080 /* TagEditChannels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TagEditChannels.swift; sourceTree = "<group>"; };
 		88AA10902F0000000000A090 /* QueueListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QueueListView.swift; sourceTree = "<group>"; };
 		88AA11202F0000000000C200 /* QueueStackMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QueueStackMenu.swift; sourceTree = "<group>"; };
+		88AA11202F0000000000D200 /* CreateStackMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreateStackMenu.swift; sourceTree = "<group>"; };
+		88AA11202F0000000000E200 /* QueueStackOptions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QueueStackOptions.swift; sourceTree = "<group>"; };
 		58F82BC566A522F32BA33045 /* RenameStackAlert.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RenameStackAlert.swift; sourceTree = "<group>"; };
 		88AA11102F0000000000C100 /* QueueStackRows.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QueueStackRows.swift; sourceTree = "<group>"; };
 		5A7C1E90B2D34F6A8C1D2F01 /* StackHeader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StackHeader.swift; sourceTree = "<group>"; };
@@ -2462,6 +2472,8 @@
 				7312325F1E1B583FD0972991 /* ChapterAutomationTests.swift */,
 				88AA10072F0000000000A0F7 /* FilteredQueueWriteTests.swift */,
 				88AA10F12F0000000000B001 /* QueueStackTests.swift */,
+				88AA10F12F0000000000F001 /* QueueStackFillTests.swift */,
+				88AA10F12F0000000000F003 /* QueueStackWalkTests.swift */,
 				D67AB71F5B1310B67B73B8EA /* QueueAutoStackTests.swift */,
 				12B331C770B70A5230C48D89 /* WatchQueueSelectionTests.swift */,
 				88AA1F012F0000000000B001 /* LatchedTagTopVideoTests.swift */,
@@ -2630,6 +2642,8 @@
 				886E79B62B46E0F900554E1F /* QueueView.swift */,
 				88AA10902F0000000000A090 /* QueueListView.swift */,
 				88AA11202F0000000000C200 /* QueueStackMenu.swift */,
+				88AA11202F0000000000D200 /* CreateStackMenu.swift */,
+				88AA11202F0000000000E200 /* QueueStackOptions.swift */,
 				58F82BC566A522F32BA33045 /* RenameStackAlert.swift */,
 				88AA11102F0000000000C100 /* QueueStackRows.swift */,
 				5A7C1E90B2D34F6A8C1D2F01 /* StackHeader.swift */,
@@ -3898,6 +3912,8 @@
 				4079F10962C9A8E5A75115DE /* ChapterAutomationTests.swift in Sources */,
 				88AA10082F0000000000A0F8 /* FilteredQueueWriteTests.swift in Sources */,
 				88AA10F22F0000000000B002 /* QueueStackTests.swift in Sources */,
+				88AA10F22F0000000000F002 /* QueueStackFillTests.swift in Sources */,
+				88AA10F22F0000000000F004 /* QueueStackWalkTests.swift in Sources */,
 				29E93F45D9626A53143EE2C6 /* QueueAutoStackTests.swift in Sources */,
 				C84C43A62AA9248E0472FAC2 /* WatchQueueSelectionTests.swift in Sources */,
 				88AA1F022F0000000000B002 /* LatchedTagTopVideoTests.swift in Sources */,
@@ -4117,6 +4133,8 @@
 				889AF90D2C50ECDE001CEDE6 /* QueueView.swift in Sources */,
 				88AA10922F0000000000A092 /* QueueListView.swift in Sources */,
 				88AA11222F0000000000C202 /* QueueStackMenu.swift in Sources */,
+				88AA11222F0000000000D202 /* CreateStackMenu.swift in Sources */,
+				88AA11222F0000000000E202 /* QueueStackOptions.swift in Sources */,
 				AA468073723242545F4EEFDD /* RenameStackAlert.swift in Sources */,
 				88AA11122F0000000000C102 /* QueueStackRows.swift in Sources */,
 				5A7C1E90B2D34F6A8C1D2F03 /* StackHeader.swift in Sources */,
@@ -4947,6 +4965,8 @@
 				886E79B72B46E0F900554E1F /* QueueView.swift in Sources */,
 				88AA10912F0000000000A091 /* QueueListView.swift in Sources */,
 				88AA11212F0000000000C201 /* QueueStackMenu.swift in Sources */,
+				88AA11212F0000000000D201 /* CreateStackMenu.swift in Sources */,
+				88AA11212F0000000000E201 /* QueueStackOptions.swift in Sources */,
 				2B853F720A6E46BB321E5FAC /* RenameStackAlert.swift in Sources */,
 				88AA11112F0000000000C101 /* QueueStackRows.swift in Sources */,
 				5A7C1E90B2D34F6A8C1D2F02 /* StackHeader.swift in Sources */,

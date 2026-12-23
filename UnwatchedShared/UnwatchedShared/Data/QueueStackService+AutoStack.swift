@@ -34,13 +34,8 @@ extension QueueStackService {
     }
 
     /// Turning it on gathers the channel's queued videos that aren't in a stack: the parts of a series
-    /// into its stack, the others into the channel's, `preferred` if given.
-    public static func setAutoStack(
-        _ isOn: Bool,
-        for subscription: Subscription,
-        preferring preferred: QueueStack? = nil,
-        modelContext: ModelContext
-    ) {
+    /// into its stack, the others into the channel's.
+    public static func setAutoStack(_ isOn: Bool, for subscription: Subscription, modelContext: ModelContext) {
         subscription.autoStack = isOn
         guard isOn else {
             for stack in channelStacks(of: subscription) where !stack.isAutoFilling {
@@ -49,12 +44,8 @@ extension QueueStackService {
             }
             return
         }
-        preferred?.subscription = subscription
         let queue = fullQueue(modelContext)
         let stacks = ChannelStacks(of: subscription, in: queue, modelContext: modelContext)
-        if let preferred, !preferred.hasFixedName, !stacks.isSeriesStack(preferred) {
-            preferred.name = nil
-        }
         stacks.splitOffSeries(in: queue)
 
         let loose = queue.filter { $0.stack == nil && $0.video?.subscription === subscription }

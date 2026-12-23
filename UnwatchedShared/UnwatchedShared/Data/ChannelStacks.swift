@@ -94,7 +94,7 @@ struct ChannelStacks {
             || (stack.name != nil && parts * 2 > members.count)
     }
 
-    func isSeriesStack(_ stack: QueueStack) -> Bool {
+    private func isSeriesStack(_ stack: QueueStack) -> Bool {
         seriesParts(in: stack).contains { isStack(stack, of: $0) }
     }
 

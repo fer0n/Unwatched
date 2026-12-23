@@ -412,7 +412,7 @@ actor CleanupActor: SharedContextActor {
     func removeEmptySubscriptions() {
         let fetch = FetchDescriptor<Subscription>(predicate: #Predicate { $0.isArchived })
         if var subs = try? modelContext.fetch(fetch) {
-            subs = subs.filter({ $0.videos?.isEmpty ?? true })
+            subs = subs.filter({ $0.videos?.isEmpty ?? true && !$0.isFillingStack })
             for sub in subs {
                 modelContext.delete(sub)
             }

@@ -64,6 +64,8 @@ struct SubscriptionDetailView: View {
             }
             videoSection
         }
+        .environment(\.videoListContext, .subscription)
+        .environment(\.autoFillSource, subscription.canAutoFill ? subscription.persistentModelID : nil)
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         #if !os(visionOS)

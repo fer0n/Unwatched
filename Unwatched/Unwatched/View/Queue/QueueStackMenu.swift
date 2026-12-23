@@ -9,7 +9,7 @@ import UnwatchedShared
 
 enum QueueStackTarget {
     case existing(PersistentIdentifier)
-    case new(QueueEnd)
+    case new(QueueEnd, order: QueueStackOrder = .manual, autoFill: QueueStackAutoFill? = nil)
 
     enum QueueEnd {
         case next, last
@@ -37,14 +37,7 @@ struct QueueStackMenu: View {
             let stacks = stacks
             Menu {
                 Section {
-                    Menu("createStack", systemImage: "plus") {
-                        Button("queueNext", systemImage: Const.queueNextSF) {
-                            addToStack(.new(.next))
-                        }
-                        Button("queueLast", systemImage: Const.queueLastSF) {
-                            addToStack(.new(.last))
-                        }
-                    }
+                    CreateStackMenu(addToStack: addToStack)
                     if listContext == .queue, let entry {
                         Button("stackWithAbove", systemImage: "square.2.layers.3d.top.filled") {
                             stackWithAbove(entry)

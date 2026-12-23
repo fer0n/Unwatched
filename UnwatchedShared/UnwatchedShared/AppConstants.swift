@@ -235,6 +235,7 @@ public struct Const {
     public static let subscriptionFailureThreshold = 3
     public static let episodeLimits = 1...5
     public static let stackKeepReadyOptions = Array(1...5)
+    public static let stackKeepReadyDefault = 3
 
     public static let earliestBackgroundBeginSeconds: Double = 30 * 60
     public static let backgroundAppRefreshId = "com.pentlandFirth.Unwatched.refreshVideos"
@@ -449,6 +450,11 @@ public struct Const {
     public static let requireClearConfirmation = "requireClearConfirmation"
     public static let showClearQueueButton = "showClearQueueButton"
     public static let stackSeries = "stackSeries"
+    public static let createStackAutoFill = "createStackAutoFill"
+    public static let createStackOrder = "createStackOrder"
+    public static let createStackKeepReady = "createStackKeepReady"
+    public static let createStackSkipWatched = "createStackSkipWatched"
+    public static let createStackFillsNewestFirst = "createStackFillsNewestFirst"
     public static let useNoCookieUrl = "useNoCookieUrl"
     public static let enableQueueContextMenu = "enableQueueContextMenu"
 

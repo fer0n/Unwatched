@@ -2301,74 +2301,6 @@
         }
       }
     },
-    "autoFillNewestFirstInfo" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fügt ältere Videos hinzu, ab dem ältesten im Stapel."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Adds older videos, continuing from the oldest one in the stack."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Añade vídeos más antiguos, a partir del más antiguo de la pila."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ajoute des vidéos plus anciennes, à partir de la plus ancienne de la pile."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dodaje starsze filmy, zaczynając od najstarszego w stosie."
-          }
-        }
-      }
-    },
-    "autoFillOldestFirstInfo" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fügt neuere Videos hinzu, ab dem neuesten im Stapel."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Adds newer videos, continuing from the newest one in the stack."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Añade vídeos más nuevos, a partir del más reciente de la pila."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ajoute des vidéos plus récentes, à partir de la plus récente de la pile."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dodaje nowsze filmy, zaczynając od najnowszego w stosie."
-          }
-        }
-      }
-    },
     "autoFillSkipWatched" : {
       "localizations" : {
         "de" : {
@@ -2380,19 +2312,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Skip Watched Videos"
+            "value" : "Skip Watched"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Omitir vídeos vistos"
+            "value" : "Omitir vistos"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ignorer les vidéos vues"
+            "value" : "Ignorer les vus"
           }
         },
         "pl" : {
@@ -12932,6 +12864,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ten link jest nieprawidłowy."
+          }
+        }
+      }
+    },
+    "keepReady" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bereithalten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep Ready"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantener listos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Garder prêts"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trzymaj gotowe"
           }
         }
       }

@@ -20,7 +20,7 @@ public struct QueueStackFillCandidate: Sendable, Equatable {
     }
 }
 
-/// An auto-filling stack walks its show's list past its furthest member or `fillCursorId`, else from
+/// An auto-filling stack walks its show's list past `fillCursorId` or its furthest member, else from
 /// `fillCursorDate` or the start.
 public enum QueueStackFill {
     public struct Plan: Equatable {
@@ -37,13 +37,23 @@ public enum QueueStackFill {
         Set(QueueStackService.members(of: stack).compactMap(\.video?.youtubeId) + [stack.fillCursorId].compactMap { $0 })
     }
 
+    /// Whether a channel's list is loaded well past `fillCursorId`'s date, so it must be gone from it.
+    /// List dates are rounded down to as little as half the age.
+    public static func isPastCursor(_ oldestLoaded: Date?, of stack: QueueStack, now: Date = .now) -> Bool {
+        guard !stack.fillsNewestFirst, let oldestLoaded, let cursorDate = stack.fillCursorDate else { return false }
+        let day: TimeInterval = 24 * 60 * 60
+        return now.timeIntervalSince(oldestLoaded) > 2 * now.timeIntervalSince(cursorDate) + 2 * day
+    }
+
     /// - Parameter catalogue: oldest first. Returns walk order.
     public static func ahead(in catalogue: [QueueStackFillCandidate], of stack: QueueStack) -> [QueueStackFillCandidate] {
         let backwards = stack.fillsNewestFirst
         var seen = Set<String>()
         var walk = (backwards ? Array(catalogue.reversed()) : catalogue).filter { seen.insert($0.youtubeId).inserted }
         let markers = markers(of: stack)
-        if let last = walk.lastIndex(where: { markers.contains($0.youtubeId) }) {
+        if let cursor = walk.firstIndex(where: { $0.youtubeId == stack.fillCursorId }) {
+            walk.removeFirst(cursor + 1)
+        } else if let last = walk.lastIndex(where: { markers.contains($0.youtubeId) }) {
             walk.removeFirst(last + 1)
         } else if let start = stack.fillCursorDate {
             walk.removeAll { backwards ? $0.publishedDate > start : $0.publishedDate < start }
@@ -88,6 +98,7 @@ public enum QueueStackFill {
         }
         if let last = videos.last {
             stack.fillCursorId = last.youtubeId
+            stack.fillCursorDate = last.publishedDate ?? stack.fillCursorDate
         }
         stack.remainingCount = complete ? remaining : max(remaining, 1)
         QueueStackService.deleteIfEmpty(stack, modelContext: modelContext)

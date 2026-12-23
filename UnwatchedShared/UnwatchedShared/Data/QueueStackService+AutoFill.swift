@@ -6,9 +6,22 @@
 import Foundation
 import SwiftData
 
+extension Subscription {
+    public var isFillingStack: Bool {
+        queueStacks?.contains(where: \.isAutoFilling) ?? false
+    }
+}
+
 extension QueueStackService {
-    public static func startFilling(_ stack: QueueStack, from subscription: Subscription, keepReady: Int) {
-        stack.fillsNewestFirst = fillOrder(of: stack) == .newestFirst
+    /// - Parameter newestFirst: for a stack in manual order, `nil` goes by its videos' dates.
+    public static func startFilling(
+        _ stack: QueueStack,
+        from subscription: Subscription,
+        keepReady: Int,
+        newestFirst: Bool? = nil
+    ) {
+        let datesRunNewestFirst = fillOrder(of: stack) == .newestFirst
+        stack.fillsNewestFirst = stack.order == .manual ? newestFirst ?? datesRunNewestFirst : datesRunNewestFirst
         stack.subscription = subscription
         stack.keepReady = keepReady
         if !stack.hasFixedName {
@@ -47,8 +60,12 @@ extension QueueStackService {
 
     /// Continues past the furthest member, also once the stack has run empty.
     private static func restartWalk(of stack: QueueStack) {
-        let ownMembers = members(of: stack).filter { $0.video?.subscription === stack.subscription }
-        let videos = sortedByDate(ownMembers, stack.fillsNewestFirst ? .newestFirst : .oldestFirst).compactMap(\.video)
+        let members = members(of: stack)
+        let ownMembers = members.filter { $0.video?.subscription === stack.subscription }
+        let isPlaylist = stack.subscription?.youtubePlaylistId != nil
+        let isStarting = ownMembers.isEmpty && stack.fillCursorId == nil
+        let walked = isPlaylist || isStarting ? members : ownMembers
+        let videos = sortedByDate(walked, stack.fillsNewestFirst ? .newestFirst : .oldestFirst).compactMap(\.video)
         guard let furthest = videos.last(where: { $0.publishedDate != nil }) ?? videos.last else { return }
         stack.fillCursorId = furthest.youtubeId
         stack.fillCursorDate = furthest.publishedDate

@@ -347,18 +347,40 @@ extension VideoService {
         case .existing(let stackId):
             guard let stack: QueueStack = modelContext.existingModel(for: stackId) else { return }
             QueueStackService.add(video, to: stack, modelContext: modelContext)
-        case .new(let end):
-            switch end {
-            case .next:
-                insertQueueEntries(at: 1, videos: [video], filter: filter, autoStacking: .off, modelContext: modelContext)
-            case .last:
-                insertQueueEntries(at: -1, videos: [video], autoStacking: .off, modelContext: modelContext)
+        case .new(let end, let order, let autoFill):
+            let stack = createStack(with: video, at: end, filter: filter, modelContext: modelContext)
+            stack?.order = order
+            if let stack, let autoFill,
+               let source: Subscription = modelContext.existingModel(for: autoFill.sourceId) {
+                stack.skipWatched = autoFill.skipWatched
+                QueueStackService.startFilling(
+                    stack,
+                    from: source,
+                    keepReady: autoFill.keepReady,
+                    newestFirst: autoFill.newestFirstInManualOrder
+                )
+                QueueStackFiller.shared.schedule(modelContext)
             }
-            guard let entry = video.queueEntry else { return }
-            QueueStackService.createStack(with: [entry], modelContext: modelContext)
         }
         try? modelContext.save()
         QueueStackNamer.shared.schedule(modelContext)
+    }
+
+    @MainActor
+    private static func createStack(
+        with video: Video,
+        at end: QueueStackTarget.QueueEnd,
+        filter: QueueFilter,
+        modelContext: ModelContext
+    ) -> QueueStack? {
+        switch end {
+        case .next:
+            if let entry = video.queueEntry, filter.isTopOfQueue(order: entry.order, modelContext) { break }
+            insertQueueEntries(at: 1, videos: [video], filter: filter, autoStacking: .off, modelContext: modelContext)
+        case .last:
+            insertQueueEntries(at: -1, videos: [video], autoStacking: .off, modelContext: modelContext)
+        }
+        return video.queueEntry.flatMap { QueueStackService.createStack(with: [$0], modelContext: modelContext) }
     }
 
     @MainActor

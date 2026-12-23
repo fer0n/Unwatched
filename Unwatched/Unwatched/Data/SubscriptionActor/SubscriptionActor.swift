@@ -368,7 +368,7 @@ actor SubscriptionActor: SharedContextActor {
             if subscription.youtubePlaylistId == nil, let channelId = subscription.youtubeChannelId {
                 _ = FeedFallbackState.finish(channelId: channelId)
             }
-            var hasVideosLeft = false
+            var isInUse = subscription.isFillingStack
             var videosToDelete: [Video] = []
             for video in subscription.videos ?? [] {
                 if video.queueEntry == nil &&
@@ -376,11 +376,11 @@ actor SubscriptionActor: SharedContextActor {
                     video.bookmarkedDate == nil {
                     videosToDelete.append(video)
                 } else {
-                    hasVideosLeft = true
+                    isInUse = true
                 }
             }
             CleanupService.deleteVideos(videosToDelete, save: false, modelContext)
-            if hasVideosLeft {
+            if isInUse {
                 subscription.mostRecentVideoDate = nil
                 subscription.isArchived = true
             } else {

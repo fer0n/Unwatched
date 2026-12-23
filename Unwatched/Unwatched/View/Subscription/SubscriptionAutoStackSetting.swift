@@ -11,7 +11,6 @@ struct SubscriptionAutoStackSetting: View {
     @Environment(\.modelContext) private var modelContext
 
     let subscription: Subscription
-    var preferring: QueueStack?
 
     var body: some View {
         let isOn = subscription.autoStack
@@ -32,7 +31,7 @@ struct SubscriptionAutoStackSetting: View {
 
     private func setAutoStack(_ isOn: Bool) {
         withAnimation {
-            QueueStackService.setAutoStack(isOn, for: subscription, preferring: preferring, modelContext: modelContext)
+            QueueStackService.setAutoStack(isOn, for: subscription, modelContext: modelContext)
             try? modelContext.save()
         }
     }

@@ -315,7 +315,8 @@ extension QueueStackTests {
             with: [entry("Bonus"), entry("Live")], modelContext: context
         ))
         entry("a").video?.subscription = channel
-        QueueStackService.setAutoStack(true, for: channel, preferring: stack, modelContext: context)
+        stack.subscription = channel
+        QueueStackService.setAutoStack(true, for: channel, modelContext: context)
         try context.save()
         XCTAssertEqual(ids(), ["a", "b", "c", "d", "e", "Bonus", "Live"])
         XCTAssertEqual(members(stack), ["Bonus", "Live"])
@@ -391,8 +392,8 @@ extension QueueStackTests {
         let parts = Array(nelson.prefix(2)) + titanic
         try queue(parts + ["Bonus"], of: channel)
         let mixed = try XCTUnwrap(QueueStackService.createStack(with: parts.map(entry), modelContext: context))
-        mixed.name = "Ships"
-        QueueStackService.setAutoStack(true, for: channel, preferring: mixed, modelContext: context)
+        mixed.subscription = channel
+        QueueStackService.setAutoStack(true, for: channel, modelContext: context)
         QueueStackService.repair(modelContext: context)
         XCTAssertEqual(members(stack(nelson[0])), Array(nelson.prefix(2)))
         XCTAssertEqual(members(stack(titanic[0])), titanic)
