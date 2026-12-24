@@ -192,6 +192,7 @@ final class WatchAudioPlayer {
             Task { @MainActor [weak self] in
                 guard let self, self.player?.currentItem === item else { return }
                 Log.player.info("watch playback: candidate failed (\(item.error?.localizedDescription ?? "unknown"))")
+                if self.currentTime > 0 { self.startSeconds = self.currentTime }
                 self.teardownPlayer()
                 await self.playNextCandidate()
             }

@@ -14,14 +14,8 @@ import UnwatchedShared
 /// browser session (visitor data, a signature timestamp, a proof-of-origin token minted by YouTube's
 /// own JavaScript) that a device with no WKWebView cannot produce.
 ///
-/// **Why the muxed file first, and why a list at all:** the adaptive audio-only format looks like
-/// the obvious pick — at ~130 kbps it is a sixth of the bytes and the radio time of the 360p muxed
-/// file, and this app throws the picture away regardless. It does not work. Those CDN URLs are the
-/// ones the tvOS resolver describes as refusing requests without a closed byte range, and
-/// AVFoundation does not send one: measured on watchOS 26.5, the item goes to `.failed` with
-/// `unknown error` about 200 ms in, every time. So the muxed file leads, exactly as on tvOS, and
-/// audio-only follows as a candidate in case a given video or a real device disagrees — a failed
-/// candidate costs the fraction of a second it takes the item to fail.
+/// Adaptive audio-only URLs go last: they refuse requests without a closed byte range, which
+/// AVFoundation doesn't send.
 enum WatchStreamResolver {
     /// One instance for the app: it holds the session, the visitor data and a network-path monitor
     /// that resets it, all of which are worth keeping across videos.
@@ -40,21 +34,24 @@ enum WatchStreamResolver {
     }
 
     static func youtubeCandidates(for youtubeId: String) async throws -> [URL] {
-        // The iOS client resolves the most videos, so it goes first even though it rarely has a
-        // muxed format; Android is what usually supplies one.
         let attempts: [(client: String, fetch: () async throws -> PlayerInfo)] = [
+            ("VisionOS", { try await api.fetchPlayerInfoVisionOS(videoId: youtubeId) }),
             ("iOS", { try await api.fetchPlayerInfo(videoId: youtubeId) }),
             ("Android", { try await api.fetchPlayerInfoAndroid(videoId: youtubeId) }),
             ("Android VR", { try await api.fetchPlayerInfoAndroidVR(videoId: youtubeId) })
         ]
 
-        var firstError: Error?
+        var errors: [WatchPlaybackError] = []
         var muxed: [URL] = []
         var audioOnly: [URL] = []
 
         for attempt in attempts {
             do {
                 let info = try await attempt.fetch()
+                if let master = info.hlsURL, let audio = try await audioPlaylist(of: master) {
+                    Log.player.info("\(attempt.client) client: HLS audio for \(youtubeId)")
+                    return [audio, master]
+                }
                 if let url = info.preferredStreamURL { muxed.append(url) }
                 if let url = info.bestAdaptiveAudioURL { audioOnly.append(url) }
                 Log.player.info(
@@ -66,9 +63,7 @@ enum WatchStreamResolver {
                 if !muxed.isEmpty { break }
             } catch {
                 Log.player.info("\(attempt.client) client failed for \(youtubeId): \(error.localizedDescription)")
-                // The iOS client's error is the one worth surfacing: it's the only one that
-                // reports on the video itself rather than on its own restrictions.
-                firstError = firstError ?? error
+                errors.append(WatchPlaybackError(error))
             }
         }
 
@@ -76,7 +71,15 @@ enum WatchStreamResolver {
         if !candidates.isEmpty {
             return candidates
         }
-        throw WatchPlaybackError(firstError)
+        throw errors.first { !$0.isGeneric } ?? .noStream
+    }
+
+    private static func audioPlaylist(of master: URL) async throws -> URL? {
+        let (data, response) = try await URLSession.app.data(from: master)
+        guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
+            throw URLError(.badServerResponse)
+        }
+        return hlsAudioPlaylistURL(in: String(decoding: data, as: UTF8.self))
     }
 }
 
@@ -87,7 +90,7 @@ enum WatchPlaybackError: LocalizedError {
     case unavailable(String)
     case noStream
 
-    init(_ error: Error?) {
+    init(_ error: Error) {
         switch error as? APIError {
         case .signInRequired, .ageRestricted:
             self = .signInRequired
@@ -97,6 +100,11 @@ enum WatchPlaybackError: LocalizedError {
         default:
             self = .noStream
         }
+    }
+
+    var isGeneric: Bool {
+        if case .noStream = self { return true }
+        return false
     }
 
     var errorDescription: String? {

@@ -69,7 +69,8 @@ public func filterHLSMasterManifest(
     return output.joined(separator: "\n")
 }
 
-private func hlsMediaLineIsOriginalAudio(_ line: String) -> Bool {
+// Unwatched: internal
+func hlsMediaLineIsOriginalAudio(_ line: String) -> Bool {
     if line.localizedCaseInsensitiveContains("original")
         && !line.localizedCaseInsensitiveContains("dubbed")
     {

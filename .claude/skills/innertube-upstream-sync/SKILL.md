@@ -48,7 +48,8 @@ gh api repos/yt-dlp/yt-dlp/contents/yt_dlp/extractor/youtube/_video.py --jq .con
   SABR-only, 403s).
 - `_DEFAULT_JSLESS_CLIENTS` (`_video.py`) is the closest match to what Unwatched can use: it runs no
   JS challenges. A client yt-dlp promotes or drops belongs in, or out of, `primaryFetch` /
-  `retryClients` (`AVPlayerViewModel+Loading.swift`) and `fetchAllClients` (`AVPlayerPrefetchManager.swift`).
+  `retryClients` (`AVPlayerViewModel+Loading.swift`) and `fetchAllClients` (`AVPlayerPrefetchManager.swift`),
+  and the client lists in `TvStreamResolver.swift` and `WatchStreamResolver.swift`.
 - Probe before shipping a client change: the native-player probe recipe is in memory (a throwaway
   `XCTestCase` running a client or `exhaustiveRetry` against recent video ids). That is how
   visionOS was found to be the only working client on 2026-12-11.
@@ -94,6 +95,8 @@ params from `PlaybackTrackingURLs` plus `lengthSeconds` since upstream PR #152).
     subreason) so the error screen says why; keyword checks still use `reason`. Any other
     `ERROR` throws `removed` (no page hand-off, offers to clear the video).
   - The log line prints `detail=`.
+- **`HLSManifestParser.swift`:** `hlsMediaLineIsOriginalAudio` is internal (`hlsAudioPlaylistURL` in
+  `InnerTube/HLS/` uses it).
 - **`InnerTubeAPI+Search.swift`:** `parseSearchPage(from:)` is internal (the home feed in
   `InnerTube/HomeFeed/` reuses it). `parseLockupViewModel` reads the duration from the thumbnail
   badge, and tells views from date by content, not row: the date is the first part

@@ -82,7 +82,8 @@ first-choice JS-less client, no PO token. Since 2026-12-10 YouTube sends every o
 web page included, formats without URLs (`serverAbrStreamingUrl` only); visionOS still returns HLS
 (18 of 18 videos that failed everywhere else, H.264 to 1080p, VP9 above). It goes first everywhere:
 `primaryFetch`, `retryClients`, the prefetch, `backgroundQualityUpgrade`, and tvOS's
-`TvStreamResolver.hdItem`. Both rewrite the master through `HLSMasterLoader` (UnwatchedShared,
+`TvStreamResolver.hdItem`, and the watch's `WatchStreamResolver`, which has no resource loader and plays the
+master's audio playlist directly (`hlsAudioPlaylistURL`). iOS and tvOS rewrite the master through `HLSMasterLoader` (UnwatchedShared,
 a custom-scheme resource loader). tvOS keeps `avc1` ≤ 1080p (`filterHLSMasterManifest`). iOS lets
 AVPlayer pick the variants and adds an audio-only one (`addingAudioOnlyVariant`, via `HLSAsset.make`)
 for the screen off. AVPlayer never picks it by itself (device log, 2026-12-11): in the background
