@@ -60,6 +60,7 @@ enum RefreshSource {
     @ObservationIgnored var pendingQuickCleanup = false
     @ObservationIgnored var syncStartedAt: Date?
     @ObservationIgnored var syncIncludedImport = false
+    @ObservationIgnored var lastImportStart: Date?
     @ObservationIgnored var isActive = false
     @ObservationIgnored var isBackingUp = false
 

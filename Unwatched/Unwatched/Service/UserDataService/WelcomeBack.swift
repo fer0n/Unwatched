@@ -212,7 +212,7 @@ extension WelcomeBack {
             try UserDataService.decodeBackup(Data(contentsOf: url))
         }.value
         UserDataService.restoreSettings(settings, includeSynced: false)
-        try UserDataService.restoreVideoData(from: backup)
+        try await UserDataService.restoreVideoData(from: backup, mode: .addMissing)
         finishRestore(action: "restore", step: step)
     }
 

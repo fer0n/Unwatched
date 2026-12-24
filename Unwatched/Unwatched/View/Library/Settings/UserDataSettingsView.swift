@@ -20,6 +20,7 @@ struct UserDataSettingsView: View {
     @State var isDeletingEverythingTask: Task<(), Never>?
     @State var hasicloudDirectory = true
     @State var isExporting = false
+    @State var isRestoring = false
     @State var showRestoreFailed = false
     @State var restoreError: String?
 
@@ -49,9 +50,15 @@ struct UserDataSettingsView: View {
                     Button {
                         showFileImporter = true
                     } label: {
-                        Text("importBackup")
-                            .frame(maxWidth: .infinity, alignment: .leading)
+                        if isRestoring {
+                            ProgressView()
+                                .frame(maxWidth: .infinity, alignment: .center)
+                        } else {
+                            Text("importBackup")
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                        }
                     }
+                    .disabled(isRestoring)
 
                     let item = AsyncSharableFile(
                         getFile: exportFile,
@@ -261,17 +268,29 @@ struct UserDataSettingsView: View {
     func restoreBackup(_ file: URL) {
         Signal.log("Backup.Restore")
         Task {
-            // Reads the whole backup before deleting anything: one that can't be read leaves the data as is
-            guard let backup = readBackup(file) else { return }
-            await deleteEverything().value
-            restore(backup)
+            guard !isRestoring, let backup = readBackup(file) else { return }
+            isRestoring = true
+            defer { isRestoring = false }
+            unloadPlayer()
+            _ = await CleanupService.cleanupDuplicatesAndInboxDate(quickCheck: false, videoOnly: false).value
+            unloadPlayer()
+            await restore(backup)
+            PodcastDownloadManager.shared.scheduleSync()
         }
+    }
+
+    /// Keeps the player from saving its position over the restored one. `clearVideo` would change the queue.
+    private func unloadPlayer() {
+        withAnimation {
+            player.video = nil
+        }
+        VideoService.commitPendingVideoUpdates()
     }
 
     func restoreSettingsFromBackup(_ file: URL) {
         Task {
             guard let backup = readBackup(file) else { return }
-            restore(backup, settingsOnly: true)
+            await restore(backup, settingsOnly: true)
         }
     }
 
@@ -334,9 +353,11 @@ struct UserDataSettingsView: View {
         }
     }
 
-    func restore(_ backup: UnwatchedBackup, settingsOnly: Bool = false) {
+    func restore(_ backup: UnwatchedBackup, settingsOnly: Bool = false) async {
+        UserDataService.restoreSettings(backup.settings)
+        guard !settingsOnly else { return }
         do {
-            try UserDataService.restore(backup, settingsOnly: settingsOnly)
+            try await UserDataService.restoreVideoData(from: backup, mode: .replaceAll)
         } catch {
             Log.data.error("error restoring backup: \(error)")
             Signal.error("backupRestoreFailed")

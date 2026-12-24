@@ -53,22 +53,9 @@ public final class QueueEntry: QueueEntryData, CustomStringConvertible, Exportab
     }
 }
 
-public struct SendableQueueEntry: QueueEntryData, Sendable, Codable, ModelConvertable, Hashable {
-    public typealias ModelType = QueueEntry
-
+public struct SendableQueueEntry: QueueEntryData, Sendable, Codable, Hashable {
     public var videoId: Int
     public var order: Int
-
-    public var toModel: QueueEntry {
-        QueueEntry(video: nil, order: order)
-    }
-}
-
-public protocol ModelConvertable where ModelType: PersistentModel & HasVideo {
-    associatedtype ModelType
-
-    var toModel: ModelType { get }
-    var videoId: Int { get set }
 }
 
 public protocol HasVideo {

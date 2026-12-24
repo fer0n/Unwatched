@@ -34,6 +34,14 @@ public extension SubscriptionData {
         youtubeChannelId ?? youtubePlaylistId ?? link?.absoluteString
     }
 
+    /// Unlike `subscriptionKey` it tells a playlist from its channel.
+    var duplicateKey: String? {
+        if !isPodcast, let youtubeKey = youtubePlaylistId ?? youtubeChannelId, !youtubeKey.isEmpty {
+            return youtubeKey
+        }
+        return link.map { "link:" + $0.absoluteString }
+    }
+
     var isWatchLater: Bool {
         youtubePlaylistId == YoutubeUrlParser.watchLaterPlaylistId
     }

@@ -925,6 +925,7 @@
 		88CD909E2E2BA56300CD756D /* getTranscript.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88CD909D2E2BA56300CD756D /* getTranscript.swift */; };
 		88CD90A02E2BC74400CD756D /* setChapters.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88CD909F2E2BC74400CD756D /* setChapters.swift */; };
 		88D0DE5B2F10000000000001 /* SubscriptionDedupeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88D0DE5B2F10000000000002 /* SubscriptionDedupeTests.swift */; };
+		B5C7E1A02F60000000000020 /* BackupRestorerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5C7E1A02F60000000000002 /* BackupRestorerTests.swift */; };
 		88D127C12D927C370052F42D /* PlayerShortcut.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88D127C02D927C370052F42D /* PlayerShortcut.swift */; };
 		88D127C22D927C370052F42D /* PlayerShortcut.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88D127C02D927C370052F42D /* PlayerShortcut.swift */; };
 		88D29AE72B751B6900BDBFDF /* VideoSorting.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88D29AE62B751B6900BDBFDF /* VideoSorting.swift */; };
@@ -1953,6 +1954,7 @@
 		88CD909D2E2BA56300CD756D /* getTranscript.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = getTranscript.swift; sourceTree = "<group>"; };
 		88CD909F2E2BC74400CD756D /* setChapters.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = setChapters.swift; sourceTree = "<group>"; };
 		88D0DE5B2F10000000000002 /* SubscriptionDedupeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubscriptionDedupeTests.swift; sourceTree = "<group>"; };
+		B5C7E1A02F60000000000002 /* BackupRestorerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupRestorerTests.swift; sourceTree = "<group>"; };
 		88D127C02D927C370052F42D /* PlayerShortcut.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerShortcut.swift; sourceTree = "<group>"; };
 		88D29AE62B751B6900BDBFDF /* VideoSorting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoSorting.swift; sourceTree = "<group>"; };
 		88D29AEC2B757E5700BDBFDF /* DebouncedText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DebouncedText.swift; sourceTree = "<group>"; };
@@ -2491,6 +2493,7 @@
 				8843AE572C8843E7001A740A /* CleanupServiceTests.swift */,
 				88B0C0102FFABBCF00DF192E /* LocalSearchServiceTests.swift */,
 				88D0DE5B2F10000000000002 /* SubscriptionDedupeTests.swift */,
+				B5C7E1A02F60000000000002 /* BackupRestorerTests.swift */,
 				88146F502C74EDDC00704B91 /* SharedContextActorTests.swift */,
 				B47E0000000000000000A002 /* BatteryWriteTests.swift */,
 				AA11C0DE5E1F00D1C0FFEE04 /* DefaultPodcastTagsTests.swift */,
@@ -3934,6 +3937,7 @@
 				8843AE582C8843E7001A740A /* CleanupServiceTests.swift in Sources */,
 				88B0C0112FFABBCF00DF192E /* LocalSearchServiceTests.swift in Sources */,
 				88D0DE5B2F10000000000001 /* SubscriptionDedupeTests.swift in Sources */,
+				B5C7E1A02F60000000000020 /* BackupRestorerTests.swift in Sources */,
 				88146F512C74EDDC00704B91 /* SharedContextActorTests.swift in Sources */,
 				B47E0000000000000000A001 /* BatteryWriteTests.swift in Sources */,
 				AA11C0DE5E1F00D1C0FFEE05 /* DefaultPodcastTagsTests.swift in Sources */,

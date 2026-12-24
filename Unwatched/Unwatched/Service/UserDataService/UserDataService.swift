@@ -122,100 +122,9 @@ struct UserDataService {
         return nil
     }
 
-    static func restoreVideoData(from backup: UnwatchedBackup) throws {
-        var videoIdDict = [Int: Video]()
-        let context = DataProvider.newContext()
-
-        // Videos, get id mapping
-        for video in backup.videos {
-            let videoModel = video.createVideo()
-            context.insert(videoModel)
-            if let id = video.videoId {
-                videoIdDict[id] = videoModel
-            }
-        }
-
-        // Use the extracted functions
-        insertModelsFor(backup.queueEntries, videoIdDict: videoIdDict, context: context)
-        insertModelsFor(backup.inboxEntries, videoIdDict: videoIdDict, context: context)
-        migrateWatchEntries(backup.watchEntries, videoIdDict: &videoIdDict)
-
-        // Statistics
-        for channelStat in backup.channelStatistics ?? [] {
-            for entry in channelStat.entries {
-                context.insert(WatchTimeEntry(
-                    date: entry.date,
-                    channelId: channelStat.channelId,
-                    watchTime: entry.time,
-                    channelName: channelStat.channelName,
-                    finishedCount: entry.finished ?? 0
-                ))
-            }
-        }
-
-        // Subscriptions
-        for subscription in backup.subscriptions {
-            let subscriptionModel = subscription.toModel
-            context.insert(subscriptionModel)
-            let videos = subscription.videosIds.compactMap { videoIdDict[$0] }
-            subscriptionModel.videos = videos
-        }
-
-        // after the subscriptions and videos: membership is re-linked to rows
-        if let tags = backup.tags, !tags.isEmpty {
-            let subscriptionsByKey = Dictionary(
-                ((try? context.fetch(FetchDescriptor<Subscription>())) ?? [])
-                    .compactMap { sub in sub.subscriptionKey.map { ($0, sub) } },
-                uniquingKeysWith: { first, _ in first }
-            )
-            let videosById = Dictionary(
-                ((try? context.fetch(FetchDescriptor<Video>())) ?? []).map { ($0.youtubeId, $0) },
-                uniquingKeysWith: { first, _ in first }
-            )
-            for tag in tags {
-                let model = tag.toModel
-                context.insert(model)
-                model.subscriptions = tag.subscriptionKeys.compactMap { subscriptionsByKey[$0] }
-                model.videos = (tag.videoIds ?? []).compactMap { videosById[$0] }
-                model.excludedVideos = (tag.excludedVideoIds ?? []).compactMap { videosById[$0] }
-            }
-        }
-
-        try context.save()
-    }
-
-    static private func insertModelsFor<T: ModelConvertable>(
-        _ entries: [T],
-        videoIdDict: [Int: Video],
-        context: ModelContext
-    ) {
-        for entry in entries {
-            if let video = videoIdDict[entry.videoId] {
-                var modelEntry = entry.toModel
-                context.insert(modelEntry)
-                modelEntry.video = video
-            }
-        }
-    }
-
-    static private func migrateWatchEntries(
-        _ entries: [SendableWatchEntry],
-        videoIdDict: inout [Int: Video]
-    ) {
-        let videoEntries = Dictionary(grouping: entries, by: { $0.videoId })
-        for (_, entries) in videoEntries {
-            let entries = entries.sorted(by: {
-                $0.date ?? .distantPast > $1.date ?? .distantPast
-            })
-            guard let first = entries.first,
-                  let lastEntryDate = first.date,
-                  let video = videoIdDict[first.videoId] else {
-                continue
-            }
-
-            video.watchedDate = lastEntryDate
-            videoIdDict[first.videoId] = video
-        }
+    static func restoreVideoData(from backup: UnwatchedBackup, mode: BackupRestorer.Mode) async throws {
+        try await RestoreActor().restore(backup, mode: mode)
+        UserDefaults.standard.set(Date.now, forKey: Const.cleanupPendingSinceRestore)
     }
 
     static func exportFile() throws -> Data {
@@ -383,17 +292,14 @@ extension UserDataService {
         try JSONDecoder().decode(BackupSummary.self, from: decompress(data))
     }
 
-    static func restore(_ backup: UnwatchedBackup, settingsOnly: Bool = false, includeSynced: Bool = true) throws {
-        restoreSettings(backup.settings, includeSynced: includeSynced)
-        if !settingsOnly {
-            try restoreVideoData(from: backup)
-        }
-    }
-
-    static func importBackup(_ data: Data, settingsOnly: Bool = false) {
+    /// Only adds to what is there, for previews and tests.
+    static func importBackup(_ data: Data) {
         Log.data.info("importBackup, userdataservice")
         do {
-            try restore(decodeBackup(data), settingsOnly: settingsOnly)
+            let backup = try decodeBackup(data)
+            restoreSettings(backup.settings)
+            var restorer = BackupRestorer(context: DataProvider.newContext(), mode: .addMissing)
+            try restorer.restore(backup)
         } catch {
             Log.data.error("error decoding: \(error)")
             Signal.error("backupRestoreFailed")

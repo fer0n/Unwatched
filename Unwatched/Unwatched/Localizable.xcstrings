@@ -23629,31 +23629,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ersetzt alle aktuellen Daten. Wenn du iCloud-Sync nutzt, wähle stattdessen „Nur Einstellungen wiederherstellen“, da eine vollständige Wiederherstellung wahrscheinlich Duplikate verursacht und die Synchronisierung verlangsamt."
+            "value" : "Deine Mediathek entspricht danach dem Backup, und alles, was seitdem hinzugekommen ist, wird entfernt. Wenn du iCloud-Sync nutzt, gilt das für alle deine Geräte. Stelle das Backup nur auf einem Gerät wieder her und lass die Synchronisierung abschließen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Replaces all current data. If you use iCloud sync, choose \"Restore Settings Only\" instead, as a full restore will likely cause duplicates and slow down syncing."
+            "value" : "Your library will match the backup, and anything added since will be removed. If you use iCloud sync, this applies to all your devices. Restore on one device only and let it finish syncing."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reemplaza todos los datos actuales. Si usas la sincronización con iCloud, elige «Restaurar solo la configuración», ya que una restauración completa probablemente creará duplicados y ralentizará la sincronización."
+            "value" : "Tu biblioteca quedará igual que la copia de seguridad y se eliminará todo lo añadido desde entonces. Si usas la sincronización con iCloud, esto afecta a todos tus dispositivos. Restaura solo en un dispositivo y deja que termine de sincronizar."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Remplace toutes les données actuelles. Si vous utilisez la synchronisation iCloud, choisissez plutôt « Restaurer uniquement les paramètres », car une restauration complète risque de créer des doublons et de ralentir la synchronisation."
+            "value" : "Votre bibliothèque correspondra à la sauvegarde et tout ce qui a été ajouté depuis sera supprimé. Si vous utilisez la synchronisation iCloud, cela s’applique à tous vos appareils. Restaurez sur un seul appareil et laissez la synchronisation se terminer."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zastępuje wszystkie obecne dane. Jeśli używasz synchronizacji iCloud, wybierz „Przywróć tylko ustawienia”, ponieważ pełne przywrócenie prawdopodobnie utworzy duplikaty i spowolni synchronizację."
+            "value" : "Biblioteka będzie zgodna z kopią zapasową, a wszystko, co dodano później, zostanie usunięte. Jeśli używasz synchronizacji iCloud, dotyczy to wszystkich urządzeń. Przywróć kopię tylko na jednym urządzeniu i poczekaj na zakończenie synchronizacji."
           }
         }
       }

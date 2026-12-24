@@ -76,7 +76,7 @@ public struct SendableTag: Sendable, Codable, Hashable {
         self.playerType = playerType
     }
 
-    /// Membership is re-linked by `UserDataService`, once the rows it names exist.
+    /// Membership is re-linked by `BackupRestorer`, once the rows it names exist.
     public var toModel: Tag {
         Tag(
             name: name,

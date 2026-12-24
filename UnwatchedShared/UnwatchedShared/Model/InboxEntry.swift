@@ -39,11 +39,6 @@ public final class InboxEntry: CustomStringConvertible, Exportable, HasVideo {
     }
 }
 
-public struct SendableInboxEntry: Codable, ModelConvertable {
-    public typealias ModelType = InboxEntry
+public struct SendableInboxEntry: Codable {
     public var videoId: Int
-
-    public var toModel: InboxEntry {
-        return InboxEntry(nil)
-    }
 }

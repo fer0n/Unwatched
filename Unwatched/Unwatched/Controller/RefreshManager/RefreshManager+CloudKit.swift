@@ -34,9 +34,11 @@ extension RefreshManager {
                     }
                 } else {
                     let isImport = event.type == .import
+                    let startDate = event.startDate
                     syncDoneTask = Task {
                         if isImport {
                             self.syncIncludedImport = true
+                            self.lastImportStart = startDate
                         }
                         do {
                             try await Task.sleep(for: .seconds(3))
@@ -61,7 +63,9 @@ extension RefreshManager {
         PlayerManager.shared.handlePotentialUpdate()
         HistoryMaintenance.pruneConsumedHistoryIfDue()
         let importMayHaveDuplicates = autoRefreshIgnoresSync && includedImport
-        if pendingQuickCleanup || importMayHaveDuplicates {
+        if hasImportedSinceRestore {
+            await cleanupAfterRestore()
+        } else if pendingQuickCleanup || importMayHaveDuplicates {
             await quickCleanup()
         }
         if !autoRefreshIgnoresSync {
@@ -78,6 +82,22 @@ extension RefreshManager {
         } else {
             await quickCleanup()
         }
+    }
+
+    private var hasImportedSinceRestore: Bool {
+        guard let restoreDate = UserDefaults.standard.object(forKey: Const.cleanupPendingSinceRestore) as? Date,
+              let lastImportStart else {
+            return false
+        }
+        return lastImportStart > restoreDate
+    }
+
+    /// The quick cleanup only checks recent videos.
+    private func cleanupAfterRestore() async {
+        Log.sync.info("cleanupAfterRestore")
+        pendingQuickCleanup = false
+        await cleanup(hardRefresh: true)
+        UserDefaults.standard.removeObject(forKey: Const.cleanupPendingSinceRestore)
     }
 
     private func quickCleanup() async {

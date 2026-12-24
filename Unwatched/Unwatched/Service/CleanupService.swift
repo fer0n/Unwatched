@@ -382,7 +382,9 @@ actor CleanupActor: SharedContextActor {
             return
         }
         // grouped, not `getDuplicates`, so each duplicate is paired with its keeper
-        let grouped = Dictionary(grouping: subs, by: duplicateKey)
+        let grouped = Dictionary(grouping: subs) {
+            $0.duplicateKey ?? "id:\($0.persistentModelID.hashValue)"
+        }
         var removedCount = 0
         for (_, group) in grouped where group.count > 1 {
             let sortedGroup = sortSubscriptions(group)
@@ -399,14 +401,6 @@ actor CleanupActor: SharedContextActor {
             }
         }
         duplicateInfo.countSubscriptions = removedCount
-    }
-
-    private func duplicateKey(_ sub: Subscription) -> String {
-        let youtubeKey = sub.youtubePlaylistId ?? sub.youtubeChannelId ?? ""
-        if !sub.isPodcast && !youtubeKey.isEmpty {
-            return youtubeKey
-        }
-        return "link:" + (sub.link?.absoluteString ?? "\(sub.persistentModelID.hashValue)")
     }
 
     func removeEmptySubscriptions() {
