@@ -50,6 +50,7 @@ struct BackupRestorer {
         }
 
         let restoredSubscriptions = restoreSubscriptions(backup, existing: subscriptions)
+        try restoreStacks(backup, restoredSubscriptions, restoredToQueue: queuedVideos)
         try restoreTags(backup, restoredSubscriptions)
         try restoreStatistics(backup)
         try repairQueue()
@@ -165,7 +166,7 @@ struct BackupRestorer {
         let taggedInBackup = Set((backup.tags ?? []).flatMap { ($0.videoIds ?? []) + ($0.excludedVideoIds ?? []) })
         let backupSubKeys = Set(backup.subscriptions.compactMap(\.duplicateKey))
         let removedSubs = Set(subscriptions.filter { sub in
-            !Self.isKeptWithoutBackup(sub) && !(sub.duplicateKey.map(backupSubKeys.contains) ?? false)
+            !Self.isKept(sub, without: backup) && !(sub.duplicateKey.map(backupSubKeys.contains) ?? false)
         }.map(\.persistentModelID))
 
         var withState = Set(queueEntries.compactMap { $0.video?.persistentModelID })

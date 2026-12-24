@@ -10,8 +10,8 @@ import UnwatchedShared
 extension BackupRestorer {
     // MARK: - Subscriptions
 
-    static func isKeptWithoutBackup(_ sub: Subscription) -> Bool {
-        sub.isArchived && sub.isFillingStack
+    static func isKept(_ sub: Subscription, without backup: UnwatchedBackup) -> Bool {
+        backup.stacks == nil && sub.isArchived && sub.isFillingStack
     }
 
     func restoreSubscriptions(_ backup: UnwatchedBackup, existing: [Subscription]) -> [Subscription] {
@@ -48,7 +48,7 @@ extension BackupRestorer {
         }
 
         if mode == .replaceAll {
-            removeSubscriptions(remaining, restored)
+            removeSubscriptions(remaining, restored, backup)
         }
         return all.filter { !$0.isDeleted }
     }
@@ -57,7 +57,11 @@ extension BackupRestorer {
         subs?.max { ($0.videos?.count ?? 0) < ($1.videos?.count ?? 0) }
     }
 
-    private func removeSubscriptions(_ missing: [String?: [Subscription]], _ restored: [String: Subscription]) {
+    private func removeSubscriptions(
+        _ missing: [String?: [Subscription]],
+        _ restored: [String: Subscription],
+        _ backup: UnwatchedBackup
+    ) {
         for (key, subs) in missing {
             let restoredCopy = key.flatMap { restored[$0] }
             for sub in subs {
@@ -65,7 +69,10 @@ extension BackupRestorer {
                     for video in sub.videos ?? [] {
                         video.subscription = restoredCopy
                     }
-                } else if Self.isKeptWithoutBackup(sub) {
+                    for stack in sub.queueStacks ?? [] {
+                        stack.subscription = restoredCopy
+                    }
+                } else if Self.isKept(sub, without: backup) {
                     continue
                 }
                 context.delete(sub)

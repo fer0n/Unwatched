@@ -13,18 +13,10 @@ class BackupRestorerTests: XCTestCase {
 
     override func setUp() async throws {
         await CleanupService.deleteEverything()
-        try deleteStacks()
     }
 
     override func tearDown() async throws {
         await CleanupService.deleteEverything()
-        try deleteStacks()
-    }
-
-    private func deleteStacks() throws {
-        let context = DataProvider.newContext()
-        try context.fetch(FetchDescriptor<QueueStack>()).forEach(context.delete)
-        try context.save()
     }
 
     @discardableResult
@@ -250,6 +242,148 @@ class BackupRestorerTests: XCTestCase {
         let after = DataProvider.newContext()
         XCTAssertNotNil(try video("oldTagged", after))
         XCTAssertEqual(try after.fetch(FetchDescriptor<QueueStack>()).first?.entries?.count, 2)
+    }
+
+    @discardableResult
+    private func makeStack(_ name: String, _ ids: [String], _ context: ModelContext) throws -> QueueStack {
+        let stack = QueueStack(name: name)
+        context.insert(stack)
+        for id in ids {
+            try XCTUnwrap(video(id, context)?.queueEntry).stack = stack
+        }
+        return stack
+    }
+
+    private func stacks(_ context: ModelContext) throws -> [String: [String]] {
+        let stacks = try context.fetch(FetchDescriptor<QueueStack>())
+        return Dictionary(uniqueKeysWithValues: stacks.map { stack in
+            (stack.name ?? "", QueueStackService.members(of: stack).compactMap { $0.video?.youtubeId })
+        })
+    }
+
+    func testStacksSurviveDeletingEverything() async throws {
+        try makeLibrary()
+        let context = DataProvider.newContext()
+        let show = Subscription(link: URL(string: "https://example.com/s"), title: "Show", isArchived: true, youtubeChannelId: "show")
+        context.insert(show)
+        let filling = try makeStack("Filling", [], context)
+        filling.subscription = show
+        filling.keepReady = 3
+        filling.order = .oldestFirst
+        filling.fillCursorId = "cursor"
+        filling.fillCursorDate = day
+        filling.remainingCount = 7
+        try makeStack("Stack", ["queued1", "queued2"], context)
+        try context.save()
+        let backup = try makeBackup()
+
+        await CleanupService.deleteEverything()
+        XCTAssertEqual(try stacks(DataProvider.newContext()), [:])
+        try restore(backup)
+
+        let after = DataProvider.newContext()
+        XCTAssertEqual(try stacks(after), ["Filling": [], "Stack": ["queued1", "queued2"]])
+        let restored = try XCTUnwrap(after.fetch(FetchDescriptor<QueueStack>()).first { $0.name == "Filling" })
+        XCTAssertEqual(restored.subscription?.title, "Show")
+        XCTAssertTrue(restored.isAutoFilling)
+        XCTAssertEqual(restored.keepReady, 3)
+        XCTAssertEqual(restored.order, .oldestFirst)
+        XCTAssertEqual(restored.fillCursorId, "cursor")
+        XCTAssertEqual(restored.fillCursorDate, day)
+        XCTAssertEqual(restored.remainingCount, 7)
+        XCTAssertFalse(try restore(backup))
+    }
+
+    func testRestoreRevertsStacks() throws {
+        try makeLibrary()
+        let context = DataProvider.newContext()
+        queue(makeVideo("queued3", context), 20, context)
+        queue(makeVideo("queued4", context), 30, context)
+        let stack = try makeStack("Stack", ["queued1", "queued2"], context)
+        try context.save()
+        let backup = try makeBackup()
+        let id = stack.persistentModelID
+
+        stack.name = "Renamed"
+        try XCTUnwrap(video("queued3", context)?.queueEntry).stack = stack
+        try makeStack("New", ["queued2", "queued4"], context)
+        try context.save()
+
+        try restore(backup)
+        let after = DataProvider.newContext()
+        XCTAssertEqual(try stacks(after), ["Stack": ["queued1", "queued2"]])
+        XCTAssertEqual(try after.fetch(FetchDescriptor<QueueStack>()).first?.persistentModelID, id)
+        XCTAssertEqual(try queueIds(after), ["queued1", "queued2", "queued3", "queued4"])
+    }
+
+    func testBackupFromBeforeStacksKeepsThem() throws {
+        try makeLibrary()
+        let context = DataProvider.newContext()
+        try makeStack("Stack", ["queued1", "queued2"], context)
+        try context.save()
+        var backup = try makeBackup()
+        backup.stacks = nil
+        XCTAssertFalse(try restore(backup))
+        XCTAssertEqual(try stacks(DataProvider.newContext()), ["Stack": ["queued1", "queued2"]])
+    }
+
+    func testAddMissingLeavesExistingStacksAlone() throws {
+        try makeLibrary()
+        let context = DataProvider.newContext()
+        let stack = try makeStack("Stack", ["queued1", "queued2"], context)
+        try context.save()
+        let backup = try makeBackup()
+        stack.name = "Renamed"
+        try context.save()
+
+        XCTAssertFalse(try restore(backup, mode: .addMissing))
+        XCTAssertEqual(try stacks(DataProvider.newContext()), ["Renamed": ["queued1", "queued2"]])
+    }
+
+    func testAddMissingLeavesUnstackedVideosAlone() throws {
+        try makeLibrary()
+        let context = DataProvider.newContext()
+        let stack = try makeStack("Stack", ["queued1", "queued2"], context)
+        try context.save()
+        let backup = try makeBackup()
+        QueueStackService.dissolve(stack, modelContext: context)
+        try context.save()
+
+        XCTAssertFalse(try restore(backup, mode: .addMissing))
+        XCTAssertEqual(try stacks(DataProvider.newContext()), [:])
+    }
+
+    func testStacksAreMatchedByShowOrVideosWithoutTheDate() throws {
+        try makeLibrary()
+        let context = DataProvider.newContext()
+        let filling = try makeStack("Filling", [], context)
+        filling.subscription = try XCTUnwrap(context.fetch(FetchDescriptor<Subscription>()).first)
+        filling.keepReady = 3
+        try makeStack("Stack", ["queued1", "queued2"], context)
+        try context.save()
+        let ids = Set(try context.fetchIdentifiers(FetchDescriptor<QueueStack>()))
+        var backup = try makeBackup()
+        backup.stacks = backup.stacks?.map { var stack = $0; stack.createdDate = day; return stack }
+
+        try restore(backup)
+        XCTAssertEqual(Set(try DataProvider.newContext().fetchIdentifiers(FetchDescriptor<QueueStack>())), ids)
+    }
+
+    func testRestoreRemovesShowOfAStackAddedAfterwards() throws {
+        try makeLibrary()
+        let backup = try makeBackup()
+        let context = DataProvider.newContext()
+        let show = Subscription(link: URL(string: "https://example.com/s"), title: "Show", isArchived: true, youtubeChannelId: "show")
+        context.insert(show)
+        let stack = try makeStack("Filling", [], context)
+        stack.subscription = show
+        stack.keepReady = 2
+        try context.save()
+
+        try restore(backup)
+        let after = DataProvider.newContext()
+        XCTAssertEqual(try stacks(after), [:])
+        XCTAssertFalse(try after.fetch(FetchDescriptor<Subscription>()).contains { $0.title == "Show" })
     }
 
     func testRestoreKeepsTagsOfPlaylistAndChannelApart() throws {

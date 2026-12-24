@@ -185,6 +185,7 @@ struct CleanupService {
         do {
             if model != QueueEntry.self {
                 try context.delete(model: QueueEntry.self)
+                try context.delete(model: QueueStack.self)
             }
             if model != InboxEntry.self {
                 try context.delete(model: InboxEntry.self)
@@ -395,6 +396,9 @@ actor CleanupActor: SharedContextActor {
                 VideoMerge.moveTags(from: duplicate, to: keeper, \.tags)
                 for video in duplicate.videos ?? [] {
                     video.subscription = keeper
+                }
+                for stack in duplicate.queueStacks ?? [] {
+                    stack.subscription = keeper
                 }
                 modelContext.delete(duplicate)
                 removedCount += 1

@@ -16,7 +16,9 @@ import SwiftData
 
 /// Queue entries kept next to each other in `QueueEntry.order`, shown as one row.
 @Model
-public final class QueueStack: CustomStringConvertible {
+public final class QueueStack: CustomStringConvertible, Exportable {
+    public typealias ExportType = SendableQueueStack
+
     public var name: String?
     /// Typed by the user or taken from a playlist, so new entries don't reset it.
     public var hasFixedName: Bool = false
@@ -121,4 +123,42 @@ public final class QueueStack: CustomStringConvertible {
     public var description: String {
         "QueueStack(\(displayName), \(entries?.count ?? 0) entries)"
     }
+
+    public var videoIds: [String] {
+        QueueStackService.members(of: self).compactMap { $0.youtubeId ?? $0.video?.youtubeId }
+    }
+
+    public var toExport: SendableQueueStack? {
+        let videoIds = videoIds
+        guard !videoIds.isEmpty || isAutoFilling else { return nil }
+        return SendableQueueStack(
+            name: name,
+            hasFixedName: hasFixedName,
+            createdDate: createdDate,
+            videoIds: videoIds,
+            subscriptionDuplicateKey: subscription?.duplicateKey,
+            order: _order,
+            keepReady: keepReady,
+            skipWatched: skipWatched,
+            fillsNewestFirst: fillsNewestFirst,
+            fillCursorDate: fillCursorDate,
+            fillCursorId: fillCursorId,
+            remainingCount: remainingCount
+        )
+    }
+}
+
+public struct SendableQueueStack: Sendable, Codable, Hashable {
+    public var name: String?
+    public var hasFixedName: Bool
+    public var createdDate: Date?
+    public var videoIds: [String]
+    public var subscriptionDuplicateKey: String?
+    public var order: Int
+    public var keepReady: Int?
+    public var skipWatched: Bool
+    public var fillsNewestFirst: Bool
+    public var fillCursorDate: Date?
+    public var fillCursorId: String?
+    public var remainingCount: Int?
 }

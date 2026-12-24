@@ -65,7 +65,11 @@ struct UserDataService {
         backup.inboxEntries     = fetchMapExportable(InboxEntry.self, prefetching: [\.video])
         var subs                = fetchMapExportable(Subscription.self, export: \.toBackupExport)
         subs = subs.map { var sub = $0; sub.persistentId = nil; return sub }
-        backup.subscriptions = subs.filter({ !$0.isArchived || !$0.videosIds.isEmpty })
+        backup.stacks           = fetchMapExportable(QueueStack.self, prefetching: [\.entries, \.subscription])
+        let stackSources        = Set((backup.stacks ?? []).compactMap(\.subscriptionDuplicateKey))
+        backup.subscriptions = subs.filter {
+            !$0.isArchived || !$0.videosIds.isEmpty || $0.duplicateKey.map(stackSources.contains) == true
+        }
         backup.tags             = fetchMapExportable(Tag.self)
 
         if backup.isEmpty {
@@ -314,6 +318,7 @@ struct UnwatchedBackup: Codable {
     var videos          = [SendableVideo]()
     var queueEntries    = [SendableQueueEntry]()
     var inboxEntries    = [SendableInboxEntry]()
+    var stacks: [SendableQueueStack]?
     var channelStatistics: [SendableChannelStatistics]? = []
     var deviceId: String?
     var deviceKind: String?
@@ -332,7 +337,8 @@ struct UnwatchedBackup: Codable {
 
 extension UnwatchedBackup {
     enum CodingKeys: String, CodingKey {
-        case settings, subscriptions, tags, videos, queueEntries, inboxEntries, channelStatistics, deviceId, deviceKind, watchEntries
+        case settings, subscriptions, tags, videos, queueEntries, inboxEntries, stacks, channelStatistics,
+             deviceId, deviceKind, watchEntries
     }
 
     /// One unreadable row is skipped so it can't make the whole backup unrestorable.
@@ -345,6 +351,7 @@ extension UnwatchedBackup {
         videos = try Self.lossy(container, .videos)
         queueEntries = try Self.lossy(container, .queueEntries)
         inboxEntries = try Self.lossy(container, .inboxEntries)
+        stacks = try Self.lossyIfPresent(container, .stacks)
         channelStatistics = try Self.lossyIfPresent(container, .channelStatistics)
         deviceId = try? container.decodeIfPresent(String.self, forKey: .deviceId)
         deviceKind = try? container.decodeIfPresent(String.self, forKey: .deviceKind)
