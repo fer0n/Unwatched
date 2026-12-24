@@ -33,8 +33,7 @@ struct NowPlayingControls: View {
             Button(intent: NowPlayingWidgetOpenAndPlayIntent()) { playLabel(isPlaying: false) }
                 .accessibilityLabel("play")
         } else {
-            // not a `Toggle`: it got stuck on the old symbol
-            Button(intent: NowPlayingWidgetIntent(isPlaying ? .pause : .play)) { playLabel(isPlaying: isPlaying) }
+            NowPlayingButton(action: isPlaying ? .pause : .play) { playLabel(isPlaying: isPlaying) }
                 .accessibilityLabel(isPlaying ? "pause" : "play")
         }
     }
@@ -55,7 +54,7 @@ struct NowPlayingControls: View {
     private func sideButton(forward: Bool) -> some View {
         let action = sideAction(forward: forward)
 
-        return Button(intent: NowPlayingWidgetIntent(action)) {
+        return NowPlayingButton(action: action) {
             sideLabel(forward: forward)
                 .foregroundStyle(color)
                 .frame(width: Self.sideSize, height: Self.sideSize)
@@ -83,7 +82,7 @@ struct NowPlayingControls: View {
     private func sideLabel(forward: Bool) -> some View {
         if showsChapters {
             Image(systemName: forward ? Const.nextChapterSF : Const.previousChapterSF)
-                .font(.system(size: 19, weight: .black))
+                .font(.system(size: 19, weight: .bold))
         } else if state.seekButtonsShowNumber {
             Text(verbatim: "\(Int(state.seekSeconds.rounded()))")
                 .font(.system(size: 21, weight: .black))
@@ -107,6 +106,25 @@ struct NowPlayingControls: View {
         case .play: "play"
         case .pause: "pause"
         }
+    }
+}
+
+/// A `Toggle` dims right on tap, a `Button` doesn't.
+private struct NowPlayingButton<Label: View>: View {
+    let action: NowPlayingWidgetAction
+    @ViewBuilder let label: Label
+
+    var body: some View {
+        Toggle(isOn: false, intent: NowPlayingWidgetIntent(action)) { label }
+            .toggleStyle(LabelOnlyStyle())
+            .accessibilityRemoveTraits(.isToggle)
+            .accessibilityAddTraits(.isButton)
+    }
+}
+
+private struct LabelOnlyStyle: ToggleStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
     }
 }
 #endif

@@ -23,6 +23,7 @@ enum NowPlayingSideButtons: String, AppEnum {
 }
 
 enum NowPlayingWidgetColor: String, AppEnum {
+    case system
     case neutral
     case theme
     case channel
@@ -42,6 +43,7 @@ enum NowPlayingWidgetColor: String, AppEnum {
 
     static var caseDisplayRepresentations: [NowPlayingWidgetColor: DisplayRepresentation] {
         [
+            .system: "system",
             .neutral: "neutral",
             .theme: "appTheme",
             .channel: "channel",
@@ -75,7 +77,7 @@ enum NowPlayingWidgetColor: String, AppEnum {
     func color(for state: NowPlayingWidgetState?, code: String?, in colorScheme: ColorScheme) -> Color? {
         let theme = state?.themeColor ?? .defaultTheme
         return switch self {
-        case .neutral: nil
+        case .system, .neutral: nil
         case .theme: theme.color
         case .channel: state?.channelColor?.color(in: colorScheme) ?? theme.color
         case .custom: code.flatMap(Color.init(colorCode:))
@@ -104,7 +106,7 @@ struct NowPlayingWidgetConfiguration: WidgetConfigurationIntent {
     @Parameter(title: "sideButtons", default: .chapters)
     var sideButtons: NowPlayingSideButtons
 
-    @Parameter(title: "widgetColor", default: .neutral)
+    @Parameter(title: "widgetColor", default: .system)
     var color: NowPlayingWidgetColor
 
     @Parameter(
@@ -122,7 +124,7 @@ struct NowPlayingWidgetConfiguration: WidgetConfigurationIntent {
     var colorStyle: NowPlayingWidgetColorStyle
 
     static var parameterSummary: some ParameterSummary {
-        When(\.$color, .equalTo, .neutral) {
+        When(\.$color, .oneOf, [.system, .neutral]) {
             Summary {
                 \.$sideButtons
                 \.$color

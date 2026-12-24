@@ -33,6 +33,9 @@ struct NowPlayingWidgetBackground: View {
                 startPoint: .top,
                 endPoint: .bottom
             )
+        } else if entry.color != .neutral, colorScheme == .dark {
+            // matches dark app icons
+            Color.black
         } else {
             Color(.systemBackground)
         }

@@ -39,7 +39,7 @@ struct NowPlayingEntry: TimelineEntry {
     var content: Content = .player
     var artwork: UIImage?
     var sideButtons: NowPlayingSideButtons = .chapters
-    var color: NowPlayingWidgetColor = .neutral
+    var color: NowPlayingWidgetColor = .system
     var colorCode: String?
     var colorStyle: NowPlayingWidgetColorStyle = .background
 
