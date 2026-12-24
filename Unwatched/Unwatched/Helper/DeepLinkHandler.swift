@@ -17,10 +17,8 @@ struct DeepLinkHandler: ViewModifier {
     }
 
     func handleDeepLink(url: URL) {
-        if url == NowPlayingWidgetStore.playerUrl {
-            if guardPremium("nowPlayingWidget") {
-                SheetPositionReader.shared.setDetentMinimumSheet()
-            }
+        if url == NowPlayingWidgetStore.premiumUrl {
+            _ = guardPremium("nowPlayingWidget")
             return
         }
         let isWebLink = AppLink.isAppLink(url)

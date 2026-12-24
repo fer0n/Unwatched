@@ -7,7 +7,7 @@ import Foundation
 
 public enum NowPlayingWidgetStore {
     public static let kind = "com.unwatched.nowPlayingWidget"
-    public static let playerUrl = URL(string: "unwatched://player")
+    public static let premiumUrl = URL(string: "unwatched://premium")
 
     private static let artworkUrlKey = "nowPlayingWidgetArtworkUrl"
 

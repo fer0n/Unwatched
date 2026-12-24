@@ -20,7 +20,7 @@ struct NowPlayingWidget: Widget {
                 .containerBackground(for: .widget) {
                     NowPlayingWidgetBackground(entry: entry)
                 }
-                .widgetURL(NowPlayingWidgetStore.playerUrl)
+                .widgetURL(entry.content == .locked ? NowPlayingWidgetStore.premiumUrl : nil)
         }
         .configurationDisplayName("nowPlaying")
         .description("nowPlayingWidgetDescription")
