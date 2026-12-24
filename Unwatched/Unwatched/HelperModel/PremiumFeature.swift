@@ -41,6 +41,7 @@ enum PremiumFeature: String, CaseIterable {
     case customTheme,
          statistics,
          tags,
+         stacks,
          generateChaptersFromTranscript,
          trimSilence,
          customTemporaryPlaybackSpeed,
@@ -65,6 +66,8 @@ enum PremiumFeature: String, CaseIterable {
             return String(localized: "trimSilence")
         case .tags:
             return String(localized: "tags")
+        case .stacks:
+            return String(localized: "stacksPremiumTitle")
         case .videoTitleFilter:
             return String(localized: "videoTitleFilter")
         case .liveStreamFilter:
@@ -96,6 +99,8 @@ enum PremiumFeature: String, CaseIterable {
             return "waveform"
         case .tags:
             return Const.tagSF
+        case .stacks:
+            return Const.queueStackSF
         case .videoTitleFilter:
             return Const.filterSF
         case .liveStreamFilter:

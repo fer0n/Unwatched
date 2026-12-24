@@ -12,6 +12,7 @@ struct GeneralSettingsView: View {
     @AppStorage(Const.autoClearNew) var autoClearNew: Bool = false
     @AppStorage(Const.requireClearConfirmation) var requireClearConfirmation: Bool = true
     @AppStorage(Const.stackSeries) var stackSeries: Bool = true
+    @CloudStorage(Const.unwatchedPremiumAcknowledged) var premium: Bool = false
     @AppStorage(Const.copyAppUrl) var copyAppUrl: Bool = false
     @AppStorage(Const.suggestVideos) var suggestVideos: Bool = false
     @AppStorage(Const.shareExtensionAction, store: .appGroup)
@@ -53,10 +54,15 @@ struct GeneralSettingsView: View {
                 }
 
                 MySection(footer: "stackSeriesFooter") {
-                    Toggle(isOn: $stackSeries) {
-                        Text("stackSeries")
+                    Toggle(isOn: premium ? $stackSeries : .constant(false)) {
+                        HStack {
+                            Text("stackSeries")
+                            PremiumIndicator()
+                                .foregroundStyle(.secondary)
+                        }
                     }
                 }
+                .requiresPremium(feature: "stacks")
 
                 #if os(iOS)
                 MySection(footer: "suggestVideosHelper") {

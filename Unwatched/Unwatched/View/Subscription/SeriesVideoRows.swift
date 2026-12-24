@@ -10,6 +10,7 @@ import UnwatchedShared
 /// A show's videos, the parts of a series stacked where its newest part is.
 struct SeriesVideoRows: View {
     @AppStorage(Const.stackSeries) private var stackSeries: Bool = true
+    @CloudStorage(Const.unwatchedPremiumAcknowledged) private var premium: Bool = false
     @Environment(\.modelContext) private var modelContext
     @Environment(PlayerManager.self) private var player
     @Environment(\.scrollViewProxy) private var scrollProxy
@@ -115,7 +116,7 @@ struct SeriesVideoRows: View {
     }
 
     private var rows: [SeriesRow] {
-        guard isStacked, stackSeries else { return items.filter(isMatch).map(SeriesRow.video) }
+        guard isStacked, stackSeries, premium else { return items.filter(isMatch).map(SeriesRow.video) }
         let series = series ?? finder.series(in: items.map { SeriesFinder.Release($0.video) })
         guard !series.isEmpty else { return items.filter(isMatch).map(SeriesRow.video) }
 

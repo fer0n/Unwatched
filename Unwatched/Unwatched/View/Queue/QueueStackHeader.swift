@@ -8,6 +8,7 @@ import SwiftData
 import UnwatchedShared
 
 struct QueueStackHeader: View {
+    @CloudStorage(Const.unwatchedPremiumAcknowledged) private var premium: Bool = false
     @Environment(\.modelContext) private var modelContext
     @Environment(NavigationManager.self) private var navManager
 
@@ -38,7 +39,16 @@ struct QueueStackHeader: View {
     @ViewBuilder private var menuItems: some View {
         QueueStackOrderMenu(order: orderBinding)
         if let source = autoFillSource {
-            autoFillMenu(source)
+            if premium || stack.isAutoFilling {
+                autoFillMenu(source)
+            } else {
+                Button {
+                    _ = guardPremium("stacks")
+                } label: {
+                    MenuItemLabel(title: "autoFill", value: String(localized: "off"), systemImage: "arrow.down.circle")
+                }
+                .containsPremium()
+            }
         }
         Button("renameStack", systemImage: "pencil") {
             navManager.renamedStack = stack
@@ -135,6 +145,7 @@ struct QueueStackHeader: View {
     }
 
     private func startFilling(from source: Subscription, keepReady: Int, newestFirst: Bool) {
+        guard guardPremium("stacks") else { return }
         changeFilling {
             QueueStackService.startFilling(stack, from: source, keepReady: keepReady, newestFirst: newestFirst)
         }

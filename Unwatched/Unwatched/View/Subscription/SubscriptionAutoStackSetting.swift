@@ -8,6 +8,7 @@ import UnwatchedShared
 
 /// Keeps the channel's queued videos together in queue stacks, one for each series.
 struct SubscriptionAutoStackSetting: View {
+    @CloudStorage(Const.unwatchedPremiumAcknowledged) private var premium: Bool = false
     @Environment(\.modelContext) private var modelContext
 
     let subscription: Subscription
@@ -15,6 +16,7 @@ struct SubscriptionAutoStackSetting: View {
     var body: some View {
         let isOn = subscription.autoStack
         Button {
+            guard isOn || guardPremium("stacks") else { return }
             setAutoStack(!isOn)
         } label: {
             MenuItemLabel(
@@ -24,9 +26,10 @@ struct SubscriptionAutoStackSetting: View {
             )
         }
         #if !os(macOS)
-        .menuActionDismissBehavior(.disabled)
+        .menuActionDismissBehavior(isOn || premium ? .disabled : .automatic)
         #endif
         .accessibilityHint("autoStackInfo")
+        .containsPremium(!isOn)
     }
 
     private func setAutoStack(_ isOn: Bool) {

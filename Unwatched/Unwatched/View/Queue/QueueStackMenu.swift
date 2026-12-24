@@ -17,6 +17,7 @@ enum QueueStackTarget {
 }
 
 struct QueueStackMenu: View {
+    @CloudStorage(Const.unwatchedPremiumAcknowledged) private var premium: Bool = false
     @Environment(\.modelContext) private var modelContext
     @Environment(\.queueFilter) private var queueFilter
     @Environment(\.videoListContext) private var listContext
@@ -33,6 +34,13 @@ struct QueueStackMenu: View {
                     try? modelContext.save()
                 }
             }
+        } else if !premium {
+            Button {
+                _ = guardPremium("stacks")
+            } label: {
+                addToStackLabel
+            }
+            .containsPremium()
         } else {
             let stacks = stacks
             Menu {
@@ -53,12 +61,16 @@ struct QueueStackMenu: View {
                     }
                 }
             } label: {
-                Label {
-                    Text("addToStack")
-                } icon: {
-                    Image("custom.square.stack.3d.up.fill.badge.plus")
-                }
+                addToStackLabel
             }
+        }
+    }
+
+    private var addToStackLabel: some View {
+        Label {
+            Text("addToStack")
+        } icon: {
+            Image("custom.square.stack.3d.up.fill.badge.plus")
         }
     }
 
