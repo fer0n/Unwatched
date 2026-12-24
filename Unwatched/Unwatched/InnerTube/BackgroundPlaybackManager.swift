@@ -167,7 +167,9 @@ extension AVPlayerViewModel {
         backgroundStartTask?.cancel()
         backgroundStartTask = nil
         guard UIApplication.shared.applicationState != .active else { return }
-        let hold = BackgroundTaskHold(name: "StartPlayback", videoId: videoId)
+        let hold = BackgroundTaskHold(name: "StartPlayback") {
+            Log.player.info("[AVPlayerView] background start: out of background time for \(videoId)")
+        }
         guard hold.isHeld else { return }
         Log.player.info("[AVPlayerView] background start: keeping the app awake for \(videoId)")
         backgroundStartTask = Task { @MainActor [weak self] in
@@ -185,29 +187,6 @@ extension AVPlayerViewModel {
                 + "isLoading: \(player.isLoading != nil), isPlaying: \(player.isPlaying), "
                 + "timeControlStatus: \(status), waiting: \(waiting)")
         }
-    }
-}
-
-/// A background task that ends exactly once, by its owner or by expiring.
-@MainActor
-private final class BackgroundTaskHold {
-    private var id: UIBackgroundTaskIdentifier = .invalid
-
-    var isHeld: Bool { id != .invalid }
-
-    init(name: String, videoId: String) {
-        id = UIApplication.shared.beginBackgroundTask(withName: name) { [weak self] in
-            MainActor.assumeIsolated {
-                Log.player.info("[AVPlayerView] background start: out of background time for \(videoId)")
-                self?.end()
-            }
-        }
-    }
-
-    func end() {
-        guard id != .invalid else { return }
-        UIApplication.shared.endBackgroundTask(id)
-        id = .invalid
     }
 }
 #endif

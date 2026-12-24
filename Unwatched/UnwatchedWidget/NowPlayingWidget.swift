@@ -99,6 +99,7 @@ struct NowPlayingProvider: AppIntentTimelineProvider {
         }
         let now = Date.now
         let state = NowPlayingWidgetStore.load()
+        Log.player.info("now playing widget: timeline, isPlaying: \(state?.isPlaying ?? false)")
         let artwork = artwork(for: state)
         let entries = (state?.refreshDates(from: now) ?? [now]).map {
             entry(at: $0, state: state, artwork: artwork, configuration: configuration)

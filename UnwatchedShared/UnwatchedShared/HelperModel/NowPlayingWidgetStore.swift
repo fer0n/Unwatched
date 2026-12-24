@@ -9,22 +9,40 @@ public enum NowPlayingWidgetStore {
     public static let kind = "com.unwatched.nowPlayingWidget"
     public static let playerUrl = URL(string: "unwatched://player")
 
-    private static let stateKey = "nowPlayingWidgetState"
     private static let artworkUrlKey = "nowPlayingWidgetArtworkUrl"
 
-    private static var artworkFile: URL? {
+    private static let readableWhileLocked: Data.WritingOptions = [
+        .atomic, .completeFileProtectionUntilFirstUserAuthentication
+    ]
+
+    private static var artworkFile: URL? { file("nowPlayingWidgetArtwork.jpg") }
+
+    /// `UserDefaults` may reach the widget late.
+    private static var stateFile: URL? { file("nowPlayingWidgetState.json") }
+
+    private static func file(_ name: String) -> URL? {
         FileManager.default
             .containerURL(forSecurityApplicationGroupIdentifier: DataProvider.appGroupIdentifier)?
-            .appending(path: "nowPlayingWidgetArtwork.jpg")
+            .appending(path: name)
     }
 
     public static func load() -> NowPlayingWidgetState? {
-        UserDefaults.appGroup.data(forKey: stateKey)
+        stateFile
+            .flatMap { try? Data(contentsOf: $0) }
             .flatMap { try? JSONDecoder().decode(NowPlayingWidgetState.self, from: $0) }
     }
 
     public static func save(_ state: NowPlayingWidgetState?) {
-        UserDefaults.appGroup.set(state.flatMap { try? JSONEncoder().encode($0) }, forKey: stateKey)
+        guard let stateFile else { return }
+        guard let state else {
+            try? FileManager.default.removeItem(at: stateFile)
+            return
+        }
+        do {
+            try JSONEncoder().encode(state).write(to: stateFile, options: readableWhileLocked)
+        } catch {
+            Log.player.error("now playing widget: saving failed: \(error.localizedDescription)")
+        }
     }
 
     public static func artwork(for url: URL?) -> Data? {
@@ -38,8 +56,7 @@ public enum NowPlayingWidgetStore {
 
     public static func saveArtwork(_ data: Data, for url: URL) throws {
         guard let artworkFile else { return }
-        // readable while locked
-        try data.write(to: artworkFile, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+        try data.write(to: artworkFile, options: readableWhileLocked)
         UserDefaults.appGroup.set(url.absoluteString, forKey: artworkUrlKey)
     }
 }

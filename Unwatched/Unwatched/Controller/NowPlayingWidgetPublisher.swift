@@ -15,6 +15,9 @@ enum NowPlayingWidgetPublisher {
     /// The system reloads after an intent; a second reload would delay it.
     private static var runningActions = 0
     private static var publishedPremium: Bool?
+    private static var publishedIsPlaying: Bool?
+    private static var repeatedReload: Task<Void, Never>?
+    private static var publishHold: BackgroundTaskHold?
 
     static func setup() {
         guard Device.isIphone else { return }
@@ -35,6 +38,9 @@ enum NowPlayingWidgetPublisher {
     static func schedulePublish() {
         guard Device.isIphone else { return }
         pendingPublish?.cancel()
+        if publishHold?.isHeld != true {
+            publishHold = BackgroundTaskHold(name: "PublishWidget")
+        }
         pendingPublish = Task {
             try? await Task.sleep(for: .milliseconds(300))
             guard !Task.isCancelled else { return }
@@ -42,16 +48,19 @@ enum NowPlayingWidgetPublisher {
         }
     }
 
-    static func publish(isLeavingApp: Bool = false, isTerminating: Bool = false) {
+    static func publish(isLeavingApp: Bool = false, isTerminating: Bool = false, isActionResult: Bool = false) {
         pendingPublish?.cancel()
+        defer { publishHold?.end() }
         let previous = NowPlayingWidgetStore.load()
         let hasPremium = CloudKeyValueStore.hasPremium
         let premiumChanged = hasPremium != publishedPremium
         publishedPremium = hasPremium
+        publishedIsPlaying = PlayerManager.shared.isPlayingOrStarting
         guard hasPremium, let video = PlayerManager.shared.video else {
             if previous != nil || premiumChanged {
                 NowPlayingWidgetStore.save(nil)
                 reload()
+                repeatReload()
             }
             return
         }
@@ -62,20 +71,48 @@ enum NowPlayingWidgetPublisher {
         }
         if previous.map({ state.isEquivalent(to: $0) }) != true {
             NowPlayingWidgetStore.save(state)
+            let duringAction = previous?.isPlaying == true && !state.isPlaying && !isActionResult
+            Log.player.info("now playing widget: saved, isPlaying: \(state.isPlaying), actions: \(runningActions)")
+            reload(duringAction: duringAction)
+            if previous?.isPlaying != state.isPlaying {
+                repeatReload(duringAction: duringAction)
+            }
+        } else if isLeavingApp {
             reload()
         }
         NowPlayingWidgetImages.load(for: video, needsColor: state.channelColor == nil, isLeavingApp: isLeavingApp)
     }
 
-    static func reload() {
-        guard runningActions == 0 else { return }
+    static func reload(duringAction: Bool = false) {
+        guard duringAction || runningActions == 0 else { return }
         WidgetCenter.shared.reloadTimelines(ofKind: NowPlayingWidgetStore.kind)
+    }
+
+    /// iOS drops a reload requested during a draw.
+    private static func repeatReload(duringAction: Bool = false) {
+        repeatedReload?.cancel()
+        let hold = BackgroundTaskHold(name: "RepeatWidgetReload")
+        repeatedReload = Task {
+            defer { hold.end() }
+            try? await Task.sleep(for: .seconds(1))
+            guard !Task.isCancelled else { return }
+            reload(duringAction: duringAction)
+        }
+    }
+
+    /// iOS redraws the widget right after playback changes.
+    private static func playerChanged() {
+        if PlayerManager.shared.isPlayingOrStarting != publishedIsPlaying {
+            publish()
+        } else {
+            schedulePublish()
+        }
     }
 
     private static func observe() {
         withObservationTracking {
             let player = PlayerManager.shared
-            _ = player.isPlaying
+            _ = player.isPlayingOrStarting
             _ = player.playbackSpeed
             _ = player.speedCap
             _ = player.video?.youtubeId
@@ -87,7 +124,7 @@ enum NowPlayingWidgetPublisher {
             _ = player.currentChapter?.imageUrl
         } onChange: {
             Task { @MainActor in
-                schedulePublish()
+                playerChanged()
                 observe()
             }
         }
@@ -98,7 +135,7 @@ enum NowPlayingWidgetPublisher {
         return NowPlayingWidgetState(
             title: video.title,
             channelTitle: video.sourceName,
-            isPlaying: player.isPlaying,
+            isPlaying: player.isPlayingOrStarting,
             position: player.currentTime ?? video.elapsedSeconds ?? 0,
             speed: min(player.playbackSpeed, player.speedCap ?? .infinity),
             duration: video.duration,
@@ -122,7 +159,7 @@ enum NowPlayingWidgetPublisher {
         runningActions += 1
         // must be saved before the intent returns
         defer {
-            publish()
+            publish(isActionResult: true)
             runningActions -= 1
         }
         guard CloudKeyValueStore.hasPremium else { return }

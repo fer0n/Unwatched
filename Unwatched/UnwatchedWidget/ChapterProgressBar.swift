@@ -10,7 +10,6 @@ import WidgetKit
 
 struct ChapterProgressBar: View {
     private static let maxSegments = 24
-    private static let spacing: CGFloat = 1.5
 
     let state: NowPlayingWidgetState
     let position: Double
@@ -46,9 +45,10 @@ struct ChapterProgressBar: View {
         GeometryReader { geometry in
             let segments = segments
             let total = segments.reduce(0) { $0 + $1.end - $1.start }
-            let available = geometry.size.width - Self.spacing * CGFloat(max(0, segments.count - 1))
+            let spacing: CGFloat = geometry.size.width < CGFloat(segments.count) * 10 ? 1 : 2
+            let available = geometry.size.width - spacing * CGFloat(max(0, segments.count - 1))
 
-            HStack(spacing: Self.spacing) {
+            HStack(alignment: .bottom, spacing: spacing) {
                 ForEach(segments.indices, id: \.self) { index in
                     let segment = segments[index]
                     let length = segment.end - segment.start
@@ -62,11 +62,11 @@ struct ChapterProgressBar: View {
                                 .widgetAccentable()
                                 .animation(.smooth, value: position)
                         }
-                        .frame(width: width)
+                        .frame(width: width, height: geometry.size.height / (segment.isActive ? 1 : 2))
                         .clipped()
-                        .opacity(segment.isActive ? 1 : 0.4)
                 }
             }
+            .frame(height: geometry.size.height, alignment: .bottom)
         }
         .clipShape(.capsule)
         .accessibilityHidden(true)
