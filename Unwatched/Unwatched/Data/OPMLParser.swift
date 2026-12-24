@@ -21,8 +21,7 @@ class OPMLParser: NSObject, XMLParserDelegate {
                 file.stopAccessingSecurityScopedResource()
             }
         }
-        let data = try Data(contentsOf: file)
-        return OPMLParser(data: data).parse().sorted { $0.title < $1.title }
+        return OPMLParser(data: try Data(contentsOf: file)).parse().sorted { $0.title < $1.title }
     }
 
     func parse() -> [SendableSubscription] {
@@ -41,8 +40,14 @@ class OPMLParser: NSObject, XMLParserDelegate {
             return
         }
         let title = attributes["title"] ?? attributes["text"]
-        if let channelId = components.queryItems?.first(where: { $0.name == "channel_id" })?.value {
+        func queryValue(_ name: String) -> String? {
+            components.queryItems?.first { $0.name == name }?.value
+        }
+        if let channelId = queryValue("channel_id") {
             result.append(SendableSubscription(title: title ?? channelId, youtubeChannelId: channelId))
+        } else if let feedUrl = components.url, UrlService.isYoutubeFeedUrl(url: feedUrl),
+                  let playlistId = queryValue("playlist_id") {
+            result.append(SendableSubscription(title: title ?? playlistId, youtubePlaylistId: playlistId))
         } else if let feedUrl = components.url {
             result.append(SendableSubscription(link: feedUrl, title: title ?? xmlUrl, isPodcast: true))
         }

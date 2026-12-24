@@ -71,7 +71,9 @@ struct ExportSubscriptionsShareLink<Content: View>: View {
             }
             let fileName = kind.fileName
             let task = Task.detached(priority: .userInitiated) {
-                try generateOPMLFile(from: urls, fileName: fileName)
+                let url = FileManager.default.temporaryDirectory.appendingPathComponent(fileName)
+                try OPMLWriter.data(for: urls).write(to: url, options: .atomic)
+                return url
             }
             if let fileURL = try? await task.value {
                 await MainActor.run { presentShare(url: fileURL) }
@@ -105,28 +107,4 @@ struct ExportSubscriptionsShareLink<Content: View>: View {
         }
         #endif
     }
-}
-
-private func generateOPMLFile(from urls: [(title: String, link: URL?)], fileName: String) throws -> URL {
-    let outlines = urls
-        .compactMap { sub -> String? in
-            guard let xmlUrl = sub.link?.absoluteString else { return nil }
-            let title = sub.title
-                .replacingOccurrences(of: "&", with: "&amp;")
-                .replacingOccurrences(of: "\"", with: "&quot;")
-            return "    <outline text=\"\(title)\" title=\"\(title)\" type=\"rss\" xmlUrl=\"\(xmlUrl)\"/>"
-        }
-        .joined(separator: "\n")
-    let opml = """
-        <?xml version="1.0" encoding="UTF-8"?>
-        <opml version="1.1">
-          <head><title>Subscriptions</title></head>
-          <body>
-        \(outlines)
-          </body>
-        </opml>
-        """
-    let url = FileManager.default.temporaryDirectory.appendingPathComponent(fileName)
-    try opml.write(to: url, atomically: true, encoding: .utf8)
-    return url
 }

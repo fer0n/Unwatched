@@ -180,7 +180,7 @@ struct SubscriptionService {
     }
 }
 
-enum SubscriptionExportKind: CaseIterable, Sendable {
+enum SubscriptionExportKind: String, CaseIterable, Sendable {
     case all, youtube, podcasts
 
     var fileName: String {

@@ -109,7 +109,7 @@ struct BackupRestorer {
         return result
     }
 
-    private static func preferredCopy(_ videos: [Video]) -> Video? {
+    static func preferredCopy(_ videos: [Video]) -> Video? {
         guard videos.count > 1 else { return videos.first }
         return videos.first { $0.queueEntry != nil }
             ?? videos.first { $0.inboxEntry != nil }
