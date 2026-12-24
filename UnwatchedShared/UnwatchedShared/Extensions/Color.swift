@@ -40,6 +40,13 @@ extension Color {
         )
     }
 
+    /// Eight digits are ambiguous: ARGB or RGBA.
+    public init?(colorCode: String) {
+        let digits = colorCode.trimmingCharacters(in: CharacterSet.alphanumerics.inverted)
+        guard digits.count == 3 || digits.count == 6 else { return nil }
+        self.init(hex: digits)
+    }
+
     /// Always six digits: components outside sRGB (extended or P3 colors) are clamped
     func toHex() -> String {
         let resolved = resolve(in: EnvironmentValues())

@@ -28,8 +28,7 @@ public enum ChapterImageStore {
 #if os(iOS)
     /// Small enough to send to the watch.
     public static func watchData(for url: URL) async -> Data? {
-        guard let data = await ImageService.imageData(for: url) else { return nil }
-        return PlatformImage(downsampling: data, maxPixelSize: 240)?.jpegData(compressionQuality: 0.7)
+        await ImageService.jpegData(for: url, maxPixelSize: 240, quality: 0.7)
     }
 #endif
 }

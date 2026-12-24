@@ -214,8 +214,8 @@ extension CarPlayQueueList {
             playPause.isEnabled = first.map(BackgroundPlaybackManager.shared.canStart) == true
             return [playPause]
         }
-        let seconds = Int(player.userSeekSeconds)
-        let seekImage = UIImage(systemName: "goforward.\(seconds)") ?? UIImage(systemName: "goforward") ?? UIImage()
+        let symbol = SeekSymbol.name(forward: true, seconds: player.userSeekSeconds)
+        let seekImage = UIImage(systemName: symbol) ?? UIImage()
         let seek = CPBarButton(image: seekImage) { _ in
             MainActor.assumeIsolated {
                 Log.info("carPlay: seek forward")

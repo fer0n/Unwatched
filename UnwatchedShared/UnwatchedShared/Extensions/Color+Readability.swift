@@ -7,6 +7,7 @@ import SwiftUI
 
 public enum ColorUsage {
     case fill
+    case accent
     case foreground
 }
 
@@ -44,9 +45,15 @@ public extension Color {
         switch (usage, colorScheme) {
         case (.fill, .dark): luminance >= 0.3
         case (.fill, _): luminance <= 0.85
+        case (.accent, .dark): luminance >= 0.46
+        case (.accent, _): luminance <= 0.54
         case (.foreground, .dark): luminance >= 0.6
         case (.foreground, _): luminance <= 0.42
         }
+    }
+
+    func readable(in colorScheme: ColorScheme, as usage: ColorUsage = .fill) -> Color {
+        isReadable(in: colorScheme, as: usage) ? self : shiftedToBeReadable(in: colorScheme, as: usage) ?? self
     }
 
     func shiftedToBeReadable(in colorScheme: ColorScheme, as usage: ColorUsage = .fill) -> Color? {

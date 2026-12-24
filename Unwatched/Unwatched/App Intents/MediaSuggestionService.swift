@@ -182,9 +182,7 @@ enum MediaSuggestionService {
 
     private static func artwork(for url: URL?) async -> INImage? {
         guard let url,
-              let data = await ImageService.imageData(for: url),
-              let image = PlatformImage(downsampling: data, maxPixelSize: artworkPixelSize),
-              let jpeg = image.jpegData(compressionQuality: 0.8) else {
+              let jpeg = await ImageService.jpegData(for: url, maxPixelSize: artworkPixelSize, quality: 0.8) else {
             return nil
         }
         return INImage(imageData: jpeg)

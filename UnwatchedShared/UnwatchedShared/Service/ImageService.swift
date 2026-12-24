@@ -175,6 +175,13 @@ public struct ImageService {
         return try? await loadImageData(url: url)
     }
 
+    #if os(iOS)
+    public static func jpegData(for url: URL, maxPixelSize: CGFloat, quality: CGFloat) async -> Data? {
+        guard let data = await imageData(for: url) else { return nil }
+        return PlatformImage(downsampling: data, maxPixelSize: maxPixelSize)?.jpegData(compressionQuality: quality)
+    }
+    #endif
+
     private static let missingUrls = OSAllocatedUnfairLock(initialState: Set<URL>())
 
     public static func loadImageData(url: URL) async throws -> Data {

@@ -153,17 +153,6 @@ struct WatchSeek: Equatable {
         }
         self.init(back: seconds, forward: seconds)
     }
-
-    /// The numbered symbol where one exists for the duration, and the bare arrow otherwise: SF
-    /// Symbols draws `gobackward.15` but nothing for, say, 23 seconds.
-    static func symbol(forward: Bool, seconds: Double) -> String {
-        let base = forward ? "goforward" : "gobackward"
-        let rounded = Int(seconds.rounded())
-        guard Double(rounded) == seconds, numberedSymbols.contains(rounded) else { return base }
-        return "\(base).\(rounded)"
-    }
-
-    private static let numberedSymbols: Set<Int> = [5, 10, 15, 30, 45, 60, 75, 90]
 }
 
 /// The controls, as something both players can be asked for.

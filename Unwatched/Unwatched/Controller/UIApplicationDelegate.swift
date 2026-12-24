@@ -30,6 +30,7 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
         #if os(iOS)
         MediaSuggestionService.setup()
         WatchRemoteBridge.setup()
+        NowPlayingWidgetPublisher.setup()
         #endif
         LaunchTrace.mark(LaunchTrace.Phase.didFinishLaunchingEnd)
         return true

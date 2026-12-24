@@ -30,21 +30,13 @@ struct CoreSeekButton<Content>: View where Content: View {
             _ = forward ? player.seekForward() : player.seekBackward()
             hapticToggle.toggle()
         } label: {
-            contentImage(Image(systemName: seekSymbol), hapticToggle)
+            let symbol = SeekSymbol.name(forward: forward, seconds: player.userSeekSeconds)
+            contentImage(Image(systemName: symbol), hapticToggle)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
         .help(label, shortcut: forward ? .seekForwardCustom : .seekBackwardCustom)
         .sensoryFeedback(Const.sensoryFeedback, trigger: hapticToggle)
-    }
-
-    /// The numbered symbols only exist for a handful of values; any other seek length falls back to the plain arrow
-    /// rather than to a number that isn't the one being seeked.
-    private var seekSymbol: String {
-        let base = forward ? "goforward" : "gobackward"
-        let seconds = Int(player.userSeekSeconds)
-        let available: Set<Int> = [5, 10, 15, 30, 45, 60, 75, 90]
-        return available.contains(seconds) ? "\(base).\(seconds)" : base
     }
 }
 

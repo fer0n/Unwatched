@@ -53,7 +53,7 @@ struct PremiumOfferView: View {
 
                             Spacer()
 
-                            ForEach(PremiumFeature.allCases, id: \.self) { feature in
+                            ForEach(PremiumFeature.available, id: \.self) { feature in
                                 HStack(alignment: .center) {
                                     Image(systemName: feature.icon)
                                         .frame(maxWidth: 40, alignment: .center)

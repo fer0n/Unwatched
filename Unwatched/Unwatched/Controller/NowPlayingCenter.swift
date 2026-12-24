@@ -143,7 +143,7 @@ final class NowPlayingCenter {
             guard let position = (event as? MPChangePlaybackPositionCommandEvent)?.positionTime else {
                 return .commandFailed
             }
-            Task { @MainActor in NowPlayingCenter.shared.source?.remoteSeek(to: position) }
+            Task { @MainActor in NowPlayingCenter.shared.seek(to: position) }
             return .success
         }
     }
@@ -151,7 +151,14 @@ final class NowPlayingCenter {
     /// A skip covers the same ground from outside the app as it does in it, in the source's timeline.
     private func skip(by interval: Double) {
         guard let source else { return }
-        source.remoteSeek(to: max(0, source.nowPlayingPlayhead + interval))
+        seek(to: max(0, source.nowPlayingPlayhead + interval))
+    }
+
+    private func seek(to time: Double) {
+        source?.remoteSeek(to: time)
+        #if os(iOS)
+        NowPlayingWidgetPublisher.schedulePublish()
+        #endif
     }
 
     private func tearDownCommands() {
@@ -247,13 +254,5 @@ final class NowPlayingCenter {
                 return
             }
         }
-    }
-
-    /// Updates only the elapsed time in the existing now playing info dict.
-    /// Used from remote command handlers (non-isolated) to avoid a full rebuild.
-    nonisolated static func patchElapsedTime(_ elapsed: Double) {
-        var info = MPNowPlayingInfoCenter.default().nowPlayingInfo ?? [:]
-        info[MPNowPlayingInfoPropertyElapsedPlaybackTime] = elapsed
-        MPNowPlayingInfoCenter.default().nowPlayingInfo = info
     }
 }

@@ -75,11 +75,6 @@ extension AVPlayerViewModel: NowPlayingSource {
 
     func remoteSeek(to time: Double) {
         Log.player.info("[AVPlayerView] remote seek to \(Int(time))s, hidden: \(self.isVideoHidden)")
-        guard isUsingPodcastEngine else {
-            seek(to: time)
-            return
-        }
-        podcastEngine.seek(to: time)
-        NowPlayingCenter.patchElapsedTime(time)
+        seek(to: time)
     }
 }

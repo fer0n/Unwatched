@@ -94,6 +94,9 @@ extension PlayerWebViewCoordinator {
             parent.player.currentTime = time
         }
         parent.player.clearVideoEnded()
+        #if os(iOS)
+        NowPlayingWidgetPublisher.schedulePublish()
+        #endif
     }
 }
 

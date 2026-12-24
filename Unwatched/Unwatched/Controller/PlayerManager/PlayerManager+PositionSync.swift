@@ -20,6 +20,9 @@ extension PlayerManager {
         if seek {
             backend.seek(to: seconds)
         }
+        #if os(iOS)
+        NowPlayingWidgetPublisher.schedulePublish()
+        #endif
     }
 
     @MainActor
@@ -38,6 +41,9 @@ extension PlayerManager {
     @MainActor
     func handleLocalSeek(_ target: Double) {
         PlaybackHandoff.shared.update(self, time: target)
+        #if os(iOS)
+        NowPlayingWidgetPublisher.schedulePublish()
+        #endif
         if isPlaying {
             noteLocalInteraction()
         } else {

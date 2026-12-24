@@ -63,7 +63,7 @@ struct WatchPlayerControls: View {
     @ViewBuilder
     private func seekLabel(forward: Bool, seconds: Double) -> some View {
         if !showNumber {
-            Image(systemName: WatchSeek.symbol(forward: forward, seconds: seconds))
+            Image(systemName: SeekSymbol.name(forward: forward, seconds: seconds))
                 .font(.system(size: 25, weight: .semibold))
         } else {
             SeekNumberLabel(

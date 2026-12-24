@@ -126,6 +126,11 @@ public extension CloudKeyValueStore {
         shared.bool(forKey: Const.unwatchedPremiumAcknowledged)
     }
 
+    /// For extensions without the iCloud entitlement.
+    static var hasMirroredPremium: Bool {
+        UserDefaults.appGroup.bool(forKey: mirrorKey(Const.unwatchedPremiumAcknowledged))
+    }
+
     static func premiumBool(forKey key: String, default defaultValue: Bool) -> Bool {
         premiumGated(shared.object(forKey: key) as? Bool ?? defaultValue, premium: hasPremium)
     }

@@ -49,7 +49,13 @@ enum PremiumFeature: String, CaseIterable {
          seeVideoDuration,
          generateTranscript,
          chapterFilter,
-         skipIntroOutro
+         skipIntroOutro,
+         nowPlayingWidget
+
+    @MainActor
+    static var available: [PremiumFeature] {
+        allCases.filter { $0 != .nowPlayingWidget || Device.isIphone }
+    }
 
     var title: String {
         switch self {
@@ -77,6 +83,8 @@ enum PremiumFeature: String, CaseIterable {
             return String(localized: "customTheme")
         case .statistics:
             return String(localized: "statisticsTitle")
+        case .nowPlayingWidget:
+            return String(localized: "nowPlayingWidgetTitle")
         }
     }
 
@@ -106,6 +114,8 @@ enum PremiumFeature: String, CaseIterable {
             return "paintbrush.fill"
         case .statistics:
             return "chart.pie.fill"
+        case .nowPlayingWidget:
+            return "widget.small"
         }
     }
 }

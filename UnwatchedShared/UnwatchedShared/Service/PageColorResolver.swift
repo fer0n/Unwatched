@@ -40,17 +40,11 @@ public struct PageColorResolver {
     }
 
     public func iconColor(for pageColor: Color?) -> Color? {
-        pageColor.map { Self.readable($0, in: colorScheme, as: .foreground) }
+        pageColor.map { $0.readable(in: colorScheme, as: .foreground) }
     }
 
     public func readable(_ color: Color) -> Color {
-        Self.readable(color, in: colorScheme)
-    }
-
-    static func readable(_ color: Color, in colorScheme: ColorScheme, as usage: ColorUsage = .fill) -> Color {
-        color.isReadable(in: colorScheme, as: usage)
-            ? color
-            : color.shiftedToBeReadable(in: colorScheme, as: usage) ?? color
+        color.readable(in: colorScheme)
     }
 
     private func accentInfo(for imageUrl: URL) async -> ImageCacheInfo? {
