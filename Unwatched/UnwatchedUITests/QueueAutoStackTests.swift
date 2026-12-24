@@ -461,6 +461,10 @@ extension QueueStackTests {
         XCTAssertEqual(name("The Assassination of Martin Luther King, Jr. | Memphis | 1",
                             "The Assassination of Martin Luther King, Jr. | Manhunt | 2"),
                        "The Assassination of Martin Luther King, Jr")
+        for (first, second) in [("Episode 1/3", "Episode 2/3"), ("Episode 1 of 3", "Episode 2 of 3"),
+                                ("Chapter 1/3", "Chapter 2/3"), ("Part 1/3", "Part 2/3")] {
+            XCTAssertEqual(name("Agentic Coding (\(first))", "Agentic Coding (\(second))"), "Agentic Coding", first)
+        }
         XCTAssertNil(name("The War in Vietnam", "The War of the Roses"))
         XCTAssertNil(name("Dr. Phil", "Dr. Bob"))
         XCTAssertNil(name("The Nazis' Road to War (Part 2)", "The Nazis: Triumph (Part 3)"))
@@ -493,6 +497,8 @@ extension QueueStackTests {
             [["Nelson: Youth (Part 1)", "Nelson: The Nile (Part 2)"],
              ["Titanic: Dawn (Part 1)", "Titanic: Dusk (Part 2)"]]
         )
+        // a year isn't a total
+        XCTAssertEqual(series([(0, "Anna Smith | Folge 5/2024"), (7, "Bob Jones | Folge 6/2024")]), [])
         // a year later
         XCTAssertEqual(series([(0, "Nelson: The Nile (Part 5)"), (400, "Nelson: Trafalgar (Part 6)")]), [])
         // a label that's on everything

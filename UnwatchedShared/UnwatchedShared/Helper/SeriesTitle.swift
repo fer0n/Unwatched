@@ -135,22 +135,32 @@ public struct SeriesTitle {
                 && title[words[index].range.upperBound..<words[index + 1].range.lowerBound] == "/"
         }
 
+        func endOfCount(at index: Int) -> Int {
+            if isSlash(after: index) { return index + 2 }
+            let hasTotal = index + 2 < words.count && words[index + 1].key == "of" && Int(words[index + 2].key) != nil
+            return hasTotal ? index + 3 : index + 1
+        }
+
         // "Part 1", "Pt. II", "Part One", "Part 1/2", "Part 1 of 2"
         for index in words.indices.dropLast() where partWords.contains(words[index].key) {
             let next = words[index + 1]
             guard let number = number(next, in: title) ?? numberWords[next.key] else { continue }
-            var end = index + 2
-            if isSlash(after: index + 1) {
-                end += 1
-            } else if end + 1 < words.count, words[end].key == "of", Int(words[end + 1].key) != nil {
-                end += 2
-            }
+            let end = endOfCount(at: index + 1)
             return Marker(
                 words: index..<end,
                 number: number,
                 total: end > index + 2 ? Int(words[end - 1].key) : nil,
                 style: words[index].key
             )
+        }
+        // "Episode 1/3", "Episode 1 of 3"
+        for index in words.indices.dropLast() where episodeWords.contains(words[index].key) {
+            let end = endOfCount(at: index + 1)
+            if end > index + 2, end == words.count || words[end].startsSegment,
+               let number = number(words[index + 1], in: title), let total = Int(words[end - 1].key),
+               number <= total, total < 100 {
+                return Marker(words: index..<end, number: number, total: total, style: "/\(total)")
+            }
         }
         // "(2/4)"
         for index in words.indices where isSlash(after: index) {
