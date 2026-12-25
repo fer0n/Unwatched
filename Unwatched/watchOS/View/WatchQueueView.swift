@@ -15,6 +15,7 @@ struct WatchQueueView: View {
     /// The name rather than the model: it survives relaunch, and a missing tag falls back to "all".
     @AppStorage(Const.watchSelectedTagName) private var selectedTagName = ""
     @State private var isPickingTag = false
+    @State private var isPickingDevice = false
 
     private var selectedTag: Tag? {
         tags.first { $0.name == selectedTagName }
@@ -27,6 +28,17 @@ struct WatchQueueView: View {
         )
     }
 
+    private var device: PlaybackDevice {
+        navigator.controlsPhone ? .phone : .watch
+    }
+
+    private var deviceBinding: Binding<PlaybackDevice> {
+        Binding(
+            get: { device },
+            set: { navigator.controlsPhone = $0 == .phone }
+        )
+    }
+
     var body: some View {
         // Re-created when the tag changes so `@Query` picks up the new descriptor.
         QueueList(filter: QueueFilter(tag: selectedTag, in: tags), tagName: selectedTag?.name)
@@ -35,10 +47,12 @@ struct WatchQueueView: View {
                 // Here rather than on the player page because it decides what a tapped row does.
                 ToolbarItem(placement: .topBarLeading) {
                     Button {
-                        navigator.controlsPhone.toggle()
+                        isPickingDevice = true
                     } label: {
-                        Image(systemName: navigator.controlsPhone ? "iphone" : "applewatch")
+                        Image(systemName: device.symbol)
                     }
+                    .accessibilityLabel("watchPlayOn")
+                    .accessibilityValue(device.name)
                     .tint(nil)
                 }
 
@@ -49,6 +63,8 @@ struct WatchQueueView: View {
                         } label: {
                             Image(systemName: selectedTag?.displaySymbol ?? "line.3.horizontal.decrease")
                         }
+                        .accessibilityLabel("watchFilter")
+                        .accessibilityValue(selectedTag?.name ?? String(localized: "watchAllVideos"))
                         .tint(nil)
                     }
                 }
@@ -57,38 +73,9 @@ struct WatchQueueView: View {
                 // watchOS has no `Menu`, so the tags get a list of their own.
                 TagPicker(tags: tags, selected: selectedTagBinding)
             }
-    }
-}
-
-private struct TagPicker: View {
-    let tags: [Tag]
-    @Binding var selected: Tag?
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        List {
-            row(nil, name: String(localized: "watchAllVideos"), symbol: "list.bullet")
-            ForEach(tags) { tag in
-                row(tag, name: tag.name, symbol: tag.displaySymbol)
+            .sheet(isPresented: $isPickingDevice) {
+                DevicePicker(selected: deviceBinding)
             }
-        }
-        .navigationTitle("watchFilter")
-    }
-
-    private func row(_ tag: Tag?, name: String, symbol: String) -> some View {
-        Button {
-            selected = tag
-            dismiss()
-        } label: {
-            HStack {
-                Label(name, systemImage: symbol)
-                Spacer(minLength: 0)
-                if tag?.persistentModelID == selected?.persistentModelID {
-                    Image(systemName: "checkmark")
-                        .foregroundStyle(.tint)
-                }
-            }
-        }
     }
 }
 
