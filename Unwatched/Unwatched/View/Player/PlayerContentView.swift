@@ -181,6 +181,11 @@ struct PlayerContentView: View {
                     // centered while it fills, pinned up as the mini bar
                     .frame(maxHeight: fillsHeight ? .infinity : nil,
                            alignment: hideMiniPlayer ? .center : .top)
+                    .verticalSwipeGesture(
+                        disableGesture: !hideMiniPlayer,
+                        onSwipeUp: player.setShowMenu,
+                        onSwipeDown: { }
+                    )
                     .playerSurface(in: surfaceNamespace)
             }
 
