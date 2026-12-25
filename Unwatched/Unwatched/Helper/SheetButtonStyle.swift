@@ -1,17 +1,17 @@
 //
-//  DeferDateButtonStyle.swift
+//  SheetButtonStyle.swift
 //  Unwatched
 //
 
 import SwiftUI
 
 extension View {
-    func deferDateButtonStyle(prominent: Bool, tint: Color, contrast: Color) -> some View {
-        modifier(DeferDateButtonStyle(prominent: prominent, tint: tint, contrast: contrast))
+    func sheetButtonStyle(prominent: Bool, tint: Color, contrast: Color) -> some View {
+        modifier(SheetButtonStyle(prominent: prominent, tint: tint, contrast: contrast))
     }
 }
 
-private struct DeferDateButtonStyle: ViewModifier {
+private struct SheetButtonStyle: ViewModifier {
     let prominent: Bool
     let tint: Color
     let contrast: Color

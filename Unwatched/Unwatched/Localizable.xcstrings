@@ -30239,31 +30239,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eigene Reihenfolge"
+            "value" : "Eigene"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "My Order"
+            "value" : "Custom"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mi orden"
+            "value" : "Personalizado"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mon ordre"
+            "value" : "Personnalisé"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Własna kolejność"
+            "value" : "Własna"
           }
         }
       }

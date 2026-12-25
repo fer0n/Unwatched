@@ -11,7 +11,12 @@ struct QueueStackOrderMenu: View {
 
     var body: some View {
         Menu {
-            picker
+            KeepOpenMenuPicker(
+                selection: $order,
+                values: QueueStackOrder.allCases,
+                name: { String(localized: $0.title) },
+                systemImage: \.systemImage
+            )
         } label: {
             MenuItemLabel(
                 title: "stackOrder",
@@ -20,25 +25,6 @@ struct QueueStackOrderMenu: View {
             )
         }
     }
-
-    private var picker: LiveMenuPicker<QueueStackOrder> {
-        LiveMenuPicker(
-            selection: $order,
-            values: QueueStackOrder.allCases,
-            name: { String(localized: $0.title) },
-            systemImage: \.systemImage
-        )
-    }
-
-    #if !os(macOS)
-    var menu: UIMenu {
-        UIMenu(
-            title: String(localized: "stackOrder"),
-            subtitle: String(localized: order.title),
-            children: [picker.element]
-        )
-    }
-    #endif
 }
 
 struct QueueStackAutoFillMenu: View {
@@ -56,7 +42,8 @@ struct QueueStackAutoFillMenu: View {
                 directionPicker
             }
             Section {
-                skipWatchedToggle
+                Toggle("autoFillSkipWatched", isOn: $skipWatched)
+                    .keepsMenuOpen()
             }
         } label: {
             MenuItemLabel(title: "autoFill", value: value, systemImage: "arrow.down.circle")
@@ -67,12 +54,12 @@ struct QueueStackAutoFillMenu: View {
         isOn ? String(localized: "keepReadyCount \(keepReady)") : String(localized: "off")
     }
 
-    private var onOffPicker: LiveMenuPicker<Bool> {
-        LiveMenuPicker(selection: $isOn, values: [true, false], name: { String(localized: $0 ? "on" : "off") })
+    private var onOffPicker: some View {
+        KeepOpenMenuPicker(selection: $isOn, values: [true, false], name: { String(localized: $0 ? "on" : "off") })
     }
 
-    private var keepReadyPicker: LiveMenuPicker<Int> {
-        LiveMenuPicker(
+    private var keepReadyPicker: some View {
+        KeepOpenMenuPicker(
             title: "keepReady",
             selection: $keepReady,
             values: Const.stackKeepReadyOptions,
@@ -80,27 +67,12 @@ struct QueueStackAutoFillMenu: View {
         )
     }
 
-    private var directionPicker: LiveMenuPicker<Bool> {
-        LiveMenuPicker(
+    private var directionPicker: some View {
+        KeepOpenMenuPicker(
             title: "autoFillDirection",
             selection: $newestFirstInManualOrder,
             values: [false, true],
             name: { String(localized: ($0 ? QueueStackOrder.newestFirst : .oldestFirst).title) }
         )
     }
-
-    private var skipWatchedToggle: LiveMenuToggle {
-        LiveMenuToggle(title: "autoFillSkipWatched", isOn: $skipWatched)
-    }
-
-    #if !os(macOS)
-    var menu: UIMenu {
-        var children = [onOffPicker.element, keepReadyPicker.element]
-        if order == .manual {
-            children.append(directionPicker.element)
-        }
-        children.append(UIMenu(options: .displayInline, children: [skipWatchedToggle.element]))
-        return UIMenu(title: String(localized: "autoFill"), subtitle: value, children: children)
-    }
-    #endif
 }

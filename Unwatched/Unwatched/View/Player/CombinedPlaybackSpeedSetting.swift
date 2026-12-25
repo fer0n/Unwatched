@@ -309,9 +309,7 @@ struct SpeedMenu<Label: View>: View {
         }
         .menuIndicator(.hidden)
         .environment(\.menuOrder, .fixed)
-        #if !os(macOS)
-        .menuActionDismissBehavior(.disabled)
-        #endif
+        .keepsMenuOpen()
     }
 }
 

@@ -33,9 +33,7 @@ struct SubscriptionTintSetting: View {
                 EmptyView()
             }
             .pickerStyle(.inline)
-            #if !os(macOS)
-            .menuActionDismissBehavior(.disabled)
-            #endif
+            .keepsMenuOpen()
         } label: {
             MenuItemLabel(
                 title: "channelTint",

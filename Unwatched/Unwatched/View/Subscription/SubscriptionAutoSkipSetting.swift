@@ -22,9 +22,7 @@ struct SubscriptionAutoSkipSetting: View {
                         Button(title, role: .destructive) {
                             subscription.setAutoSkip(title, false)
                         }
-                        #if !os(macOS)
-                        .menuActionDismissBehavior(.disabled)
-                        #endif
+                        .keepsMenuOpen()
                     }
                 }
             } label: {

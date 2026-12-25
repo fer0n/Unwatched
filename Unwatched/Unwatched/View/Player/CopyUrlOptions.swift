@@ -48,7 +48,7 @@ struct CopyUrlOptions: View {
     }
 
     var appUrlToggle: some View {
-        let toggle = Button {
+        Button {
             copyAppUrl.toggle()
         } label: {
             Text("appUrlMenu")
@@ -56,11 +56,7 @@ struct CopyUrlOptions: View {
             Image(systemName: copyAppUrl ? "checkmark.square.fill" : "square")
         }
         .accessibilityAddTraits(copyAppUrl ? .isSelected : [])
-        #if os(macOS)
-        return toggle
-        #else
-        return toggle.menuActionDismissBehavior(.disabled)
-        #endif
+        .keepsMenuOpen()
     }
 
     @ViewBuilder

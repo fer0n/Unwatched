@@ -21,6 +21,7 @@ import UnwatchedShared
     var columnVisibility: NavigationSplitViewVisibility = .automatic
     var showDeferDateSelector = false
     var deferRequest: DeferRequest?
+    var createStackRequest: CreateStackRequest?
     var showPremiumOffer = false
     var editedTag: TagEdit?
     var renamedStack: QueueStack?

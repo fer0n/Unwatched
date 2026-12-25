@@ -75,9 +75,7 @@ struct CapsulePicker<T: Hashable>: View {
             onDecrement: stepAction(by: -1, selection: selection, step: step),
             onIncrement: stepAction(by: 1, selection: selection, step: step)
         )
-        #if !os(macOS)
-        .menuActionDismissBehavior(premiumLockedFeature == nil && !hidesPremiumEntries ? .disabled : .automatic)
-        #endif
+        .keepsMenuOpen(premiumLockedFeature == nil && !hidesPremiumEntries)
     }
 
     private func stepAction(

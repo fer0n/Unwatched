@@ -204,8 +204,8 @@
 		880A7545D98E3827FD055B84 /* MenuTabBarController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 886331A0A5EF090301A1F0C9 /* MenuTabBarController.swift */; };
 		880C211A2D7ECE5A00E859A5 /* DismissSheetButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 880C21192D7ECE5A00E859A5 /* DismissSheetButton.swift */; };
 		880C211B2D7ECE5A00E859A5 /* DismissSheetButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 880C21192D7ECE5A00E859A5 /* DismissSheetButton.swift */; };
-		880C211E2D7ECEB500E859A5 /* DeferDateButtonStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 880C211D2D7ECEB500E859A5 /* DeferDateButtonStyle.swift */; };
-		880C211F2D7ECEB500E859A5 /* DeferDateButtonStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 880C211D2D7ECEB500E859A5 /* DeferDateButtonStyle.swift */; };
+		880C211E2D7ECEB500E859A5 /* SheetButtonStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 880C211D2D7ECEB500E859A5 /* SheetButtonStyle.swift */; };
+		880C211F2D7ECEB500E859A5 /* SheetButtonStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 880C211D2D7ECEB500E859A5 /* SheetButtonStyle.swift */; };
 		880C21212D7ECEDE00E859A5 /* DateSelectorSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 880C21202D7ECEDE00E859A5 /* DateSelectorSheet.swift */; };
 		880C21222D7ECEDE00E859A5 /* DateSelectorSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 880C21202D7ECEDE00E859A5 /* DateSelectorSheet.swift */; };
 		880C28647E6C2BDDA11624A2 /* MenuTabBarCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88624DE699CAF49A1F248A23 /* MenuTabBarCoordinator.swift */; };
@@ -780,11 +780,13 @@
 		88AA11112F0000000000C101 /* QueueStackRows.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88AA11102F0000000000C100 /* QueueStackRows.swift */; };
 		88AA11122F0000000000C102 /* QueueStackRows.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88AA11102F0000000000C100 /* QueueStackRows.swift */; };
 		88AA11212F0000000000C201 /* QueueStackMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88AA11202F0000000000C200 /* QueueStackMenu.swift */; };
-		88AA11212F0000000000D201 /* CreateStackMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88AA11202F0000000000D200 /* CreateStackMenu.swift */; };
+		88AA11212F0000000000D201 /* CreateStackSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88AA11202F0000000000D200 /* CreateStackSheet.swift */; };
 		88AA11212F0000000000E201 /* QueueStackOptions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88AA11202F0000000000E200 /* QueueStackOptions.swift */; };
+		88AA11212F0000000000F201 /* CreateStackView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88AA11202F0000000000F200 /* CreateStackView.swift */; };
 		88AA11222F0000000000C202 /* QueueStackMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88AA11202F0000000000C200 /* QueueStackMenu.swift */; };
-		88AA11222F0000000000D202 /* CreateStackMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88AA11202F0000000000D200 /* CreateStackMenu.swift */; };
+		88AA11222F0000000000D202 /* CreateStackSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88AA11202F0000000000D200 /* CreateStackSheet.swift */; };
 		88AA11222F0000000000E202 /* QueueStackOptions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88AA11202F0000000000E200 /* QueueStackOptions.swift */; };
+		88AA11222F0000000000F202 /* CreateStackView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88AA11202F0000000000F200 /* CreateStackView.swift */; };
 		88AA11310000000000000010 /* QueueStackHeader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88AA11300000000000000010 /* QueueStackHeader.swift */; };
 		88AA11310000000000000011 /* QueueStackHeader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88AA11300000000000000010 /* QueueStackHeader.swift */; };
 		88AA11310000000000000020 /* QueueStack+UI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88AA11300000000000000020 /* QueueStack+UI.swift */; };
@@ -1595,7 +1597,7 @@
 		880A0BF82E6D9C3200264C03 /* NowPlayingWidgetStateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NowPlayingWidgetStateTests.swift; sourceTree = "<group>"; };
 		880A0BFB2E6D9C3200264C03 /* NowPlayingWidgetImages.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NowPlayingWidgetImages.swift; sourceTree = "<group>"; };
 		880C21192D7ECE5A00E859A5 /* DismissSheetButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DismissSheetButton.swift; sourceTree = "<group>"; };
-		880C211D2D7ECEB500E859A5 /* DeferDateButtonStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeferDateButtonStyle.swift; sourceTree = "<group>"; };
+		880C211D2D7ECEB500E859A5 /* SheetButtonStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SheetButtonStyle.swift; sourceTree = "<group>"; };
 		880C21202D7ECEDE00E859A5 /* DateSelectorSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DateSelectorSheet.swift; sourceTree = "<group>"; };
 		880E85D22F655B88001DAAE8 /* TrailingSwipeMoreMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrailingSwipeMoreMenu.swift; sourceTree = "<group>"; };
 		880E86FF2F6562F2001DAAE8 /* VideoListItemActions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoListItemActions.swift; sourceTree = "<group>"; };
@@ -1876,8 +1878,9 @@
 		88AA11102F0000000000D100 /* QueueStackDeck.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QueueStackDeck.swift; sourceTree = "<group>"; };
 		88AA11102F0000000000E100 /* QueueListMove.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QueueListMove.swift; sourceTree = "<group>"; };
 		88AA11202F0000000000C200 /* QueueStackMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QueueStackMenu.swift; sourceTree = "<group>"; };
-		88AA11202F0000000000D200 /* CreateStackMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreateStackMenu.swift; sourceTree = "<group>"; };
+		88AA11202F0000000000D200 /* CreateStackSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreateStackSheet.swift; sourceTree = "<group>"; };
 		88AA11202F0000000000E200 /* QueueStackOptions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QueueStackOptions.swift; sourceTree = "<group>"; };
+		88AA11202F0000000000F200 /* CreateStackView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreateStackView.swift; sourceTree = "<group>"; };
 		88AA11300000000000000010 /* QueueStackHeader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QueueStackHeader.swift; sourceTree = "<group>"; };
 		88AA11300000000000000020 /* QueueStack+UI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "QueueStack+UI.swift"; sourceTree = "<group>"; };
 		88AA12002F0000000000D000 /* QueueStackFiller.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QueueStackFiller.swift; sourceTree = "<group>"; };
@@ -2387,7 +2390,6 @@
 			isa = PBXGroup;
 			children = (
 				888050C12D3E5576002D02EB /* DeferDateSelector.swift */,
-				880C211D2D7ECEB500E859A5 /* DeferDateButtonStyle.swift */,
 				880C21202D7ECEDE00E859A5 /* DateSelectorSheet.swift */,
 				7D78BD093FF9BC8D97D8E082 /* DeferRequestSheet.swift */,
 			);
@@ -2422,6 +2424,7 @@
 				880C21192D7ECE5A00E859A5 /* DismissSheetButton.swift */,
 				888C49CA2B602B4500CDEC76 /* CapsulePicker.swift */,
 				24EB98A6B9324001ABEE8DE1 /* CapsuleLabel.swift */,
+				880C211D2D7ECEB500E859A5 /* SheetButtonStyle.swift */,
 				A7EB98A6B9324001ABEE8DE1 /* MenuValueStepper.swift */,
 				A0C99D870F964FB8714AE40E /* SubscribeErrorPopover.swift */,
 				88D34D742B58F86800533B74 /* Alerter.swift */,
@@ -2683,7 +2686,8 @@
 				886E79B62B46E0F900554E1F /* QueueView.swift */,
 				88AA10902F0000000000A090 /* QueueListView.swift */,
 				88AA11202F0000000000C200 /* QueueStackMenu.swift */,
-				88AA11202F0000000000D200 /* CreateStackMenu.swift */,
+				88AA11202F0000000000D200 /* CreateStackSheet.swift */,
+				88AA11202F0000000000F200 /* CreateStackView.swift */,
 				88AA11202F0000000000E200 /* QueueStackOptions.swift */,
 				58F82BC566A522F32BA33045 /* RenameStackAlert.swift */,
 				88AA11102F0000000000C100 /* QueueStackRows.swift */,
@@ -4146,7 +4150,7 @@
 				88358A7B2C64EBAC00AF71F8 /* UNNotificationAttachment.swift in Sources */,
 				889AF9312C50ECEE001CEDE6 /* VideoPlayer.swift in Sources */,
 				88A4F40C2E6F89650074126C /* AnimatableDetents.swift in Sources */,
-				880C211E2D7ECEB500E859A5 /* DeferDateButtonStyle.swift in Sources */,
+				880C211E2D7ECEB500E859A5 /* SheetButtonStyle.swift in Sources */,
 				880C21222D7ECEDE00E859A5 /* DateSelectorSheet.swift in Sources */,
 				274BC5738463B2AB77989936 /* DeferRequestSheet.swift in Sources */,
 				88F3AA8C2C998B040030B2EA /* Color.swift in Sources */,
@@ -4183,7 +4187,8 @@
 				889AF90D2C50ECDE001CEDE6 /* QueueView.swift in Sources */,
 				88AA10922F0000000000A092 /* QueueListView.swift in Sources */,
 				88AA11222F0000000000C202 /* QueueStackMenu.swift in Sources */,
-				88AA11222F0000000000D202 /* CreateStackMenu.swift in Sources */,
+				88AA11222F0000000000D202 /* CreateStackSheet.swift in Sources */,
+				88AA11222F0000000000F202 /* CreateStackView.swift in Sources */,
 				88AA11222F0000000000E202 /* QueueStackOptions.swift in Sources */,
 				AA468073723242545F4EEFDD /* RenameStackAlert.swift in Sources */,
 				88AA11122F0000000000C102 /* QueueStackRows.swift in Sources */,
@@ -5023,7 +5028,8 @@
 				886E79B72B46E0F900554E1F /* QueueView.swift in Sources */,
 				88AA10912F0000000000A091 /* QueueListView.swift in Sources */,
 				88AA11212F0000000000C201 /* QueueStackMenu.swift in Sources */,
-				88AA11212F0000000000D201 /* CreateStackMenu.swift in Sources */,
+				88AA11212F0000000000D201 /* CreateStackSheet.swift in Sources */,
+				88AA11212F0000000000F201 /* CreateStackView.swift in Sources */,
 				88AA11212F0000000000E201 /* QueueStackOptions.swift in Sources */,
 				2B853F720A6E46BB321E5FAC /* RenameStackAlert.swift in Sources */,
 				88AA11112F0000000000C101 /* QueueStackRows.swift in Sources */,
@@ -5036,7 +5042,7 @@
 				88AA10122F0000000000A012 /* QueueTagMenu.swift in Sources */,
 				8808A9112B928CD8004D7CE2 /* ChapterList.swift in Sources */,
 				888322522B872EE1004E2DE4 /* BrowserUrl.swift in Sources */,
-				880C211F2D7ECEB500E859A5 /* DeferDateButtonStyle.swift in Sources */,
+				880C211F2D7ECEB500E859A5 /* SheetButtonStyle.swift in Sources */,
 				8897E94D2C599031006093B5 /* FullscreenOverlayControls.swift in Sources */,
 				88ABDF452D64F0A400DBD7F8 /* CustomSettingsToggleStyle.swift in Sources */,
 				8827557C301E4BF10033352A /* InboxCardChapters.swift in Sources */,

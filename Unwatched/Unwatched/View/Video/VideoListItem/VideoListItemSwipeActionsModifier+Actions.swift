@@ -51,9 +51,10 @@ extension VideoListItemSwipeActionsModifier {
         var order = videoData.queueEntryData?.order
         let fillsEmptyQueue = addsToQueue && player.isQueueEmpty(modelContext)
         // asked before the action runs — afterwards the entry is gone and can't be recognised
-        var wasTopOfQueue = player.isTopOfQueue(order: order, modelContext)
+        let wasTopOfQueue: Bool
         var task: Task<Void, Error>?
         if config.async, let videoId = videoData.persistentId {
+            wasTopOfQueue = player.isTopOfQueue(videoId: videoId, modelContext)
             let isNewTask = handleIsNewAsync(videoId, isNew)
             task = asyncAction?(videoId)
             Task {

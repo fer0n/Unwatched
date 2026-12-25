@@ -25,9 +25,7 @@ struct SubscriptionAutoStackSetting: View {
                 systemImage: Const.queueStackSF
             )
         }
-        #if !os(macOS)
-        .menuActionDismissBehavior(isOn || premium ? .disabled : .automatic)
-        #endif
+        .keepsMenuOpen(isOn || premium)
         .accessibilityHint("autoStackInfo")
         .containsPremium(!isOn)
     }

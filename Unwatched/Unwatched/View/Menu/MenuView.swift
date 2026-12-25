@@ -22,6 +22,7 @@ struct MenuView: View {
             .premiumOfferSheet()
             .tagEditSheet()
             .deferRequestSheet()
+            .createStackSheet()
             .renameStackAlert()
             // not on the root: an alert there can't present while the menu sheet is up
             .acceptsSyncRequests()

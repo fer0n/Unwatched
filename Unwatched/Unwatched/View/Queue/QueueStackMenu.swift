@@ -16,11 +16,20 @@ enum QueueStackTarget {
     }
 }
 
+struct QueueStackAutoFill {
+    let sourceId: PersistentIdentifier
+    var keepReady = Const.stackKeepReadyDefault
+    var skipWatched = true
+    var newestFirstInManualOrder = false
+}
+
 struct QueueStackMenu: View {
     @CloudStorage(Const.unwatchedPremiumAcknowledged) private var premium: Bool = false
     @Environment(\.modelContext) private var modelContext
     @Environment(\.queueFilter) private var queueFilter
     @Environment(\.videoListContext) private var listContext
+    @Environment(\.autoFillSourceOverride) private var autoFillSourceOverride
+    @Environment(NavigationManager.self) private var navManager
 
     let videoData: VideoData
     let addToStack: (QueueStackTarget) -> Void
@@ -45,7 +54,7 @@ struct QueueStackMenu: View {
             let stacks = stacks
             Menu {
                 Section {
-                    CreateStackMenu(addToStack: addToStack)
+                    Button("createStack", systemImage: "plus", action: createStack)
                     if listContext == .queue, let entry {
                         Button("stackWithAbove", systemImage: "square.2.layers.3d.top.filled") {
                             stackWithAbove(entry)
@@ -84,9 +93,27 @@ struct QueueStackMenu: View {
         }
     }
 
-    private var entry: QueueEntry? {
-        let video = VideoService.existingVideoModel(from: videoData, modelContext: modelContext)
+    private func createStack() {
+        let subscription = video?.subscription ?? knownChannel
+        let ownSource = subscription.flatMap { $0.canAutoFill ? $0.persistentModelID : nil }
+        navManager.createStackRequest = CreateStackRequest(
+            sourceId: autoFillSourceOverride ?? ownSource,
+            addToStackAfterDismiss: addToStack
+        )
+    }
+
+    private var knownChannel: Subscription? {
+        (videoData as? SendableVideo)?.youtubeChannelId.flatMap {
+            ChannelLookup.fetchRegularChannel($0, in: modelContext)
+        }
+    }
+
+    private var video: Video? {
+        VideoService.existingVideoModel(from: videoData, modelContext: modelContext)
             ?? VideoService.getVideo(for: videoData.youtubeId, modelContext: modelContext)
+    }
+
+    private var entry: QueueEntry? {
         guard let video else { return nil }
         return (try? modelContext.fetch(QueueEntry.descriptor(for: video.persistentModelID)))?.first
     }
