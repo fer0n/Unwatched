@@ -31,6 +31,7 @@ struct PlayerContentView: View {
     @State var minHeight: CGFloat?
     @Environment(\.playerFitsSideBySide) private var fitsSideBySide
     @State private var scrolledPage: ControlNavigationTab?
+    @State private var edgeEffectLink = EdgeEffectLink()
     @Binding var autoHideVM: AutoHideVM
 
     /// Stands in until the controls have measured themselves in *this* instance: rotating to
@@ -238,13 +239,14 @@ struct PlayerContentView: View {
             video: video,
             bottomSpacer: descriptionBottomSpacer,
             showThumbnail: false,
-            showActions: false
+            showActions: false,
+            edgeEffectLink: edgeEffectLink
         )
         #if !os(visionOS)
-        .softSafeAreaBarSpacer(edge: .top)
+        .softSafeAreaBarSpacer(edge: .top, link: edgeEffectLink)
         #endif
         #if os(iOS)
-        .softSafeAreaBarSpacer(edge: .bottom, padding: aboveSheetPadding)
+        .softSafeAreaBarSpacer(edge: .bottom, padding: aboveSheetPadding, link: edgeEffectLink)
         #endif
     }
 

@@ -26,7 +26,7 @@ struct ScrollViewInteractionDetector: UIViewRepresentable {
         override func didMoveToWindow() {
             super.didMoveToWindow()
             guard !gestureAdded, window != nil else { return }
-            if let scrollView = findParentScrollView() {
+            if let scrollView = enclosingScrollView {
                 let gesture = UIPanGestureRecognizer(target: self, action: #selector(handlePan))
                 gesture.delegate = self
                 scrollView.addGestureRecognizer(gesture)
@@ -46,17 +46,12 @@ struct ScrollViewInteractionDetector: UIViewRepresentable {
         ) -> Bool {
             true
         }
+    }
+}
 
-        private func findParentScrollView() -> UIScrollView? {
-            var current = superview
-            while let view = current {
-                if let scrollView = view as? UIScrollView {
-                    return scrollView
-                }
-                current = view.superview
-            }
-            return nil
-        }
+extension UIView {
+    var enclosingScrollView: UIScrollView? {
+        superview as? UIScrollView ?? superview?.enclosingScrollView
     }
 }
 #elseif os(macOS)

@@ -32,6 +32,7 @@ struct ChapterDescriptionView: View {
     var isTransparent = false
     var showThumbnail = true
     var showActions = true
+    var edgeEffectLink: EdgeEffectLink?
 
     var body: some View {
         let hasChapters = video.sortedChapterData.isEmpty == false
@@ -93,6 +94,7 @@ struct ChapterDescriptionView: View {
                 .padding(.top, showThumbnail ? 15 : isCompact ? 15 : 30)
                 .frame(idealWidth: 500, maxWidth: 800, alignment: .leading)
                 .id(Self.pageTopId)
+                .linkEnclosingScrollView(to: edgeEffectLink)
 
                 Spacer()
                     .frame(height: bottomSpacer)

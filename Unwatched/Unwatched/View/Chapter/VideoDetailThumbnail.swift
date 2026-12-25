@@ -213,7 +213,8 @@ private struct SwipeDownDrag: UIGestureRecognizerRepresentable {
             guard let pan = gestureRecognizer as? UIPanGestureRecognizer else { return false }
             let translation = pan.translation(in: nil)
             guard translation.y > 0, translation.y > abs(translation.x) else { return false }
-            let scrollView = Self.enclosingScrollView(of: Self.touchedView(of: pan))
+            let touched = Self.touchedView(of: pan)
+            let scrollView = touched as? UIScrollView ?? touched?.enclosingScrollView
             return scrollView.map(Self.isAtTop) ?? true
         }
 
@@ -232,17 +233,6 @@ private struct SwipeDownDrag: UIGestureRecognizerRepresentable {
         private static func touchedView(of recognizer: UIGestureRecognizer) -> UIView? {
             guard let view = recognizer.view else { return nil }
             return view.hitTest(recognizer.location(in: view), with: nil)
-        }
-
-        private static func enclosingScrollView(of view: UIView?) -> UIScrollView? {
-            var current = view
-            while let candidate = current {
-                if let scrollView = candidate as? UIScrollView {
-                    return scrollView
-                }
-                current = candidate.superview
-            }
-            return nil
         }
 
         private static func isAtTop(_ scrollView: UIScrollView) -> Bool {
