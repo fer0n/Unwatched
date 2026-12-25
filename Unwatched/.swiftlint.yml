@@ -4,3 +4,7 @@ excluded:
 identifier_name:
   allowed_symbols: ["_"]
   validates_start_with_lowercase: false
+
+disabled_rules:
+  # `--fix` turns `let _ =` into `_ =`, which doesn't compile in a view builder
+  - redundant_discardable_let
