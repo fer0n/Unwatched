@@ -84,8 +84,9 @@ struct PlayerScrubber: View {
 
                     Spacer()
 
-                    Text(formattedDuration)
-                        .matchedGeometryEffect(id: "totalTime", in: namespace)
+                    Text(formattedRemainingTime)
+                        .animation(nil, value: formattedRemainingTime)
+                        .matchedGeometryEffect(id: "remainingTime", in: namespace)
                 }
                 .padding(.horizontal, scrubbingPadding)
                 .foregroundStyle(timeColor)
@@ -194,11 +195,12 @@ struct PlayerScrubber: View {
                 #endif
 
                 if inlineTime {
-                    Text(formattedDuration)
+                    Text(formattedRemainingTime)
+                        .animation(nil, value: formattedRemainingTime)
                         .foregroundStyle(timeColor)
                         .font(.caption.monospacedDigit())
                         .fixedSize()
-                        .matchedGeometryEffect(id: "totalTime", in: namespace)
+                        .matchedGeometryEffect(id: "remainingTime", in: namespace)
                 }
             }
         }
@@ -275,19 +277,24 @@ struct PlayerScrubber: View {
         offScreenTime ?? player.currentTime
     }
 
-    var formattedDuration: String {
-        player.video?.duration?.formattedSecondsColon ?? ""
+    var formattedRemainingTime: String {
+        guard let duration = player.video?.duration else { return "" }
+        // rounded separately so both labels tick together
+        let elapsed = (currentTime ?? 0).rounded(.toNearestOrEven)
+        let remaining = max(duration.rounded(.toNearestOrEven) - elapsed, 0)
+        return "-\(formatTime(remaining))"
     }
 
     var formattedCurrentTime: String {
+        guard player.video != nil, let currentTime else { return "" }
+        return formatTime(currentTime)
+    }
+
+    private func formatTime(_ time: Double) -> String {
         #if os(visionOS)
-        player.video != nil
-            ? currentTime?.getFormattedSecondsColon(
-                player.video?.duration ?? currentTime ?? 0
-            ) ?? ""
-            : ""
+        time.getFormattedSecondsColon(player.video?.duration ?? time)
         #else
-        player.video != nil ? currentTime?.formattedSecondsColon ?? "" : ""
+        time.formattedSecondsColon
         #endif
     }
 
