@@ -6,6 +6,7 @@
 import Foundation
 
 private let aacLowComplexity = "mp4a.40.2"
+private let aacHighEfficiency = "mp4a.40.5"
 
 /// What the added AAC-LC variant declares: a peak bit rate just above it selects it.
 public let hlsAudioOnlyBandwidth = 160_000
@@ -45,18 +46,19 @@ public func addingAudioOnlyVariant(to manifest: String) -> String {
     return trimmed + "\n" + variant + "\n"
 }
 
-/// Prefers AAC-LC and the original language. Nil when the audio is muxed with the video.
-public func hlsAudioPlaylistURL(in manifest: String) -> URL? {
+/// Prefers the original language, at ~130 kbps or ~50 kbps. Nil when the audio is muxed with the video.
+public func hlsAudioPlaylistURL(in manifest: String, lowBitrate: Bool = false) -> URL? {
+    let codec = lowBitrate ? aacHighEfficiency : aacLowComplexity
     let lines = manifest.components(separatedBy: .newlines)
-    let lowComplexityGroups = Set(
+    let codecGroups = Set(
         lines
-            .filter { $0.hasPrefix("#EXT-X-STREAM-INF:") && hlsAudioCodec(in: $0) == aacLowComplexity }
+            .filter { $0.hasPrefix("#EXT-X-STREAM-INF:") && hlsAudioCodec(in: $0) == codec }
             .compactMap { hlsAttribute("AUDIO", in: $0) }
     )
     let renditions = lines.filter {
         $0.hasPrefix("#EXT-X-MEDIA:") && hlsAttribute("TYPE", in: $0) == "AUDIO" && hlsAttribute("URI", in: $0) != nil
     }
-    let preferred = renditions.filter { hlsAttribute("GROUP-ID", in: $0).map(lowComplexityGroups.contains) == true }
+    let preferred = renditions.filter { hlsAttribute("GROUP-ID", in: $0).map(codecGroups.contains) == true }
     let candidates = preferred.isEmpty ? renditions : preferred
     let rendition = candidates.first(where: hlsMediaLineIsOriginalAudio)
         ?? candidates.first { hlsAttribute("DEFAULT", in: $0) == "YES" }

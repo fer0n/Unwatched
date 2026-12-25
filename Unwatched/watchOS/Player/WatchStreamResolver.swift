@@ -75,11 +75,14 @@ enum WatchStreamResolver {
     }
 
     private static func audioPlaylist(of master: URL) async throws -> URL? {
-        let (data, response) = try await URLSession.app.data(from: master)
+        let probe = NetworkCostProbe()
+        let (data, response) = try await URLSession.app.data(from: master, delegate: probe)
         guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
             throw URLError(.badServerResponse)
         }
-        return hlsAudioPlaylistURL(in: String(decoding: data, as: UTF8.self))
+        let quality = WatchAudioQuality.preferred(isMetered: probe.isMetered)
+        Log.player.info("audio quality: \(quality.rawValue), metered: \(probe.isMetered)")
+        return hlsAudioPlaylistURL(in: String(decoding: data, as: UTF8.self), lowBitrate: quality == .low)
     }
 }
 

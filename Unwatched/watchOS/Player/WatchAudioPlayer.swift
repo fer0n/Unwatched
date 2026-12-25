@@ -161,6 +161,8 @@ final class WatchAudioPlayer {
         }
 
         let item = AVPlayerItem(url: url)
+        // No picture is shown, so a stream with video plays its smallest variant.
+        item.preferredPeakBitRate = 1
         let player = AVPlayer(playerItem: item)
         // Without this the watch pauses playback whenever the stream stalls for a moment on a weak
         // Wi-Fi link, which on a wrist is most of the time.

@@ -66,6 +66,8 @@ struct WatchSyncView: View {
 
             WatchDownloadsSection()
 
+            WatchAudioQualitySection()
+
             Section {
                 Toggle("watchFullSyncSetting", isOn: $fullSync)
 
