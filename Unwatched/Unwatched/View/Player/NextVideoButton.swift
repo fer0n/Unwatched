@@ -12,7 +12,6 @@ struct CoreNextButton<Content>: View where Content: View {
     @Environment(PlayerManager.self) var player
     @AppStorage(Const.continuousPlay) var continuousPlay: Bool = false
     @AppStorage(Const.shufflePlay) var shufflePlay: Bool = false
-    @State var hapticToggle: Bool = false
 
     private let contentImage: ((Image, _ isOn: Bool) -> Content)
     let extendedContextMenu: Bool
@@ -46,7 +45,6 @@ struct CoreNextButton<Content>: View where Content: View {
             onTap: handlePress
         )
         .help(label, shortcut: .nextVideo)
-        .sensoryFeedback(Const.sensoryFeedback, trigger: hapticToggle)
     }
 
     private var iconName: String {
@@ -108,8 +106,8 @@ struct CoreNextButton<Content>: View where Content: View {
     }
 
     func handlePress() {
+        TapHaptic.play(mutingSheetHaptics: true)
         player.markVideoWatched(showMenu: false, source: .userInteraction)
-        hapticToggle.toggle()
         Signal.interaction("Player.NextVideo", parameters: [
             "source": endOverlay ? "ended" : "controls",
             "fullscreen": player.fullscreenContext

@@ -19,7 +19,6 @@ struct InboxCardChapters: View {
     @ScaledMetric private var fontSize = 13
     @ScaledMetric private var singleLineChipWidth = 160
     @ScaledMetric private var maxChipWidth = 300
-    @State private var toggleHaptic = false
 
     var body: some View {
         // read outside the `ForEach`, whose content closure isn't tracked by this body
@@ -42,8 +41,8 @@ struct InboxCardChapters: View {
             if chapter.isActive {
                 setChapter(chapter)
             } else {
+                TapHaptic.play()
                 player.toggleChapter(chapter, of: video)
-                toggleHaptic.toggle()
             }
         } label: {
             TwoRowChipLayout(singleLineWidth: singleLineChipWidth, maxWidth: maxChipWidth) {
@@ -78,7 +77,6 @@ struct InboxCardChapters: View {
                 player.toggleChapter(chapter, of: video)
             }
         }
-        .sensoryFeedback(Const.sensoryFeedback, trigger: toggleHaptic)
         .accessibilityLabel(chipLabel(for: chapter, separator: ", "))
         .accessibilityHint(chapter.isActive ? Text(verbatim: "") : Text("enable"))
         .accessibilityAddTraits(isCurrent ? .isSelected : [])

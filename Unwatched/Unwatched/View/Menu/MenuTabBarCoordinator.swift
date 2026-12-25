@@ -14,16 +14,14 @@ extension MenuTabBarController {
 
         var navManager: NavigationManager
         var player: PlayerManager
-        var onPlayPauseTapped: () -> Void
         let environment = MenuTabEnvironment()
         var scrollProxies = [NavigationTab: ScrollViewProxy]()
         private var appliedLabels: MenuTabLabels?
         private var appliedNeutralTint: Bool?
 
-        init(navManager: NavigationManager, player: PlayerManager, onPlayPauseTapped: @escaping () -> Void) {
+        init(navManager: NavigationManager, player: PlayerManager) {
             self.navManager = navManager
             self.player = player
-            self.onPlayPauseTapped = onPlayPauseTapped
         }
 
         func tab<Content: View>(_ tab: NavigationTab, @ViewBuilder content: @escaping () -> Content) -> UITab {
@@ -91,8 +89,8 @@ extension MenuTabBarController {
 
         func tabBarController(_ tabBarController: UITabBarController, shouldSelectTab tab: UITab) -> Bool {
             if tab.identifier == Self.playPauseIdentifier {
+                TapHaptic.play()
                 player.handlePlayButton()
-                onPlayPauseTapped()
                 Signal.log("Player.PlayPause.Tab", throttle: .daily)
                 return false
             }

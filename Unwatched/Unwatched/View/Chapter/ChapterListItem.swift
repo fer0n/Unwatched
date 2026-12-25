@@ -8,7 +8,6 @@ struct ChapterListItem: View {
     var spacing: CGFloat = 5
 
     @ScaledMetric var frameSize = 30
-    @State var toggleHaptic = false
 
     var body: some View {
         HStack(spacing: spacing) {
@@ -42,10 +41,7 @@ struct ChapterListItem: View {
     }
 
     var toggleChapterButton: some View {
-        Button {
-            toggleChapter(chapter)
-            toggleHaptic.toggle()
-        } label: {
+        Button(action: toggle) {
             ZStack {
                 Image(systemName: Const.circleBackgroundSF)
                     .resizable()
@@ -74,13 +70,14 @@ struct ChapterListItem: View {
             .animation(nil, value: chapter.isActive)
         }
         .buttonStyle(.plain)
-        .sensoryFeedback(Const.sensoryFeedback, trigger: toggleHaptic)
         .accessibilityElement()
         .accessibilityValue(accessibilityLabelToggle)
-        .accessibilityAction {
-            toggleChapter(chapter)
-            toggleHaptic.toggle()
-        }
+        .accessibilityAction(.default, toggle)
+    }
+
+    private func toggle() {
+        TapHaptic.play()
+        toggleChapter(chapter)
     }
 
     var accessibilityLabelToggle: String {

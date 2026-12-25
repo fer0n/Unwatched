@@ -22,9 +22,10 @@ struct PreviousChapterButton<Content>: View where Content: View {
         let label = String(localized: "previousChapter")
 
         Button {
-            if player.goToPreviousChapter() {
-                actionToggle.toggle()
-            }
+            guard player.currentChapter != nil else { return }
+            TapHaptic.play()
+            _ = player.goToPreviousChapter()
+            actionToggle.toggle()
         } label: {
             contentImage(
                 Image(systemName: Const.previousChapterSF)
@@ -32,7 +33,6 @@ struct PreviousChapterButton<Content>: View where Content: View {
             .symbolEffect(.bounce.down, value: actionToggle)
         }
         .help(label, shortcut: .previousChapter)
-        .sensoryFeedback(Const.sensoryFeedback, trigger: actionToggle)
         .accessibilityLabel(label)
     }
 }

@@ -11,7 +11,7 @@ import SwiftData
 struct WatchedButton: View {
     @Environment(\.modelContext) var modelContext
     @Environment(PlayerManager.self) var player
-    @State var hapticToggle: Bool = false
+    @State var bounceToggle: Bool = false
 
     var isSmall = false
     var backgroundColor: Color?
@@ -26,7 +26,7 @@ struct WatchedButton: View {
                 isSmall: isSmall,
                 backgroundColor: backgroundColor
             )
-            .symbolEffect(.bounce.down, value: hapticToggle)
+            .symbolEffect(.bounce.down, value: bounceToggle)
             .buttonWithMenu(
                 accessibilityLabel: label,
                 groups: menuGroups,
@@ -34,7 +34,6 @@ struct WatchedButton: View {
             )
             .help(label, shortcut: .markWatched)
             .fontWeight(.bold)
-            .sensoryFeedback(Const.sensoryFeedback, trigger: hapticToggle)
             .geometryGroup()
     }
 
@@ -50,8 +49,9 @@ struct WatchedButton: View {
     }
 
     func handlePress() {
+        TapHaptic.play(mutingSheetHaptics: true)
         player.markVideoWatched(showMenu: true, source: .nextUp)
-        hapticToggle.toggle()
+        bounceToggle.toggle()
         try? modelContext.save()
         Signal.log("Player.WatchedVideo")
     }

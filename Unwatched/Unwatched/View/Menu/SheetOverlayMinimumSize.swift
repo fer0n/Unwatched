@@ -9,7 +9,6 @@ import UnwatchedShared
 struct SheetOverlayMinimumSize: View {
     @Environment(PlayerManager.self) var player
     @Environment(SheetPositionReader.self) var sheetPos
-    @State private var hapticToggle = false
 
     var body: some View {
         NavigationStack {
@@ -35,8 +34,8 @@ struct SheetOverlayMinimumSize: View {
 
     var playButton: some View {
         Button {
+            TapHaptic.play()
             player.handlePlayButton()
-            hapticToggle.toggle()
             Signal.interaction("Player.PlayPause.Sheet")
         } label: {
             // resizable pins the circle to the frame; with a font size, .black grows it past the glass
@@ -56,7 +55,6 @@ struct SheetOverlayMinimumSize: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(player.playPauseLabel)
-        .sensoryFeedback(Const.sensoryFeedback, trigger: hapticToggle)
     }
 
     var show: Bool {

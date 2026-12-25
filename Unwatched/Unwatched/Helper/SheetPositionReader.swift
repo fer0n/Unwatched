@@ -43,6 +43,7 @@ import UnwatchedShared
     var selectedDetent: PresentationDetent = .height(Const.minSheetDetent)
     @ObservationIgnored var sheetHeight: CGFloat = .zero
     @ObservationIgnored private var sheetDistanceToTop: CGFloat = .zero
+    @ObservationIgnored private var hapticsMutedUntil: ContinuousClock.Instant?
 
     @ObservationIgnored var debouncedPlayerControlHeight: Task<(), Never>?
 
@@ -216,19 +217,19 @@ import UnwatchedShared
     }
 
     func detentChangeHasFeedback(from old: PresentationDetent, to new: PresentationDetent) -> Bool {
-        ![old, new].contains(.height(maxSheetHeight)) && allowMinSheet
+        ![old, new].contains(.height(maxSheetHeight)) && allowMinSheet && !hapticsMuted
     }
 
     func swipedBelowChangeHasFeedback(landscapeFullscreen: Bool) -> Bool {
-        !landscapeFullscreen
+        !landscapeFullscreen && !hapticsMuted
     }
 
-    func sheetPlaysHaptic(during change: () -> Void) -> Bool {
-        let detent = selectedDetent
-        let below = swipedBelow
-        change()
-        return (detent != selectedDetent && detentChangeHasFeedback(from: detent, to: selectedDetent))
-            || (below != swipedBelow && swipedBelowChangeHasFeedback(landscapeFullscreen: landscapeFullscreen))
+    private var hapticsMuted: Bool {
+        hapticsMutedUntil.map { ContinuousClock.now < $0 } ?? false
+    }
+
+    func muteHapticsAfterTap() {
+        hapticsMutedUntil = .now + .seconds(1)
     }
 }
 

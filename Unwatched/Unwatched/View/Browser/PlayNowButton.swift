@@ -10,7 +10,6 @@ import UnwatchedShared
 struct PlayNowButton: View {
     @State private var avm = AddVideoViewModel()
     @State private var isLoading = false
-    @State private var hapticToggle = false
 
     @Environment(PlayerManager.self) var player
     @Environment(NavigationManager.self) var navManager
@@ -21,7 +20,7 @@ struct PlayNowButton: View {
 
     var body: some View {
         Button {
-            hapticToggle.toggle()
+            TapHaptic.play()
             isLoading = true
 
             // play now
@@ -52,7 +51,6 @@ struct PlayNowButton: View {
         }
         .buttonStyle(.plain)
         .myButtonStyle(size)
-        .sensoryFeedback(Const.sensoryFeedback, trigger: hapticToggle)
     }
 
     var buttonSymbol: String {

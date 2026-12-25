@@ -20,8 +20,6 @@ struct MenuTabBar: View {
     @Query(InboxTabItemViewModifier.descriptorAny) var anyInboxEntry: [InboxEntry]
     @Query(sort: \Tag.order) var tags: [Tag]
 
-    @State private var playPauseHaptic = false
-
     var body: some View {
         let queueBadge = showTabBarBadge && !newQueueEntry.isEmpty
         MenuTabBarController(
@@ -36,10 +34,8 @@ struct MenuTabBar: View {
                 inboxValue: InboxTabLabel.accessibilityValue(isEmpty: anyInboxEntry.isEmpty),
                 isPlaying: player.isPlaying && !player.videoEnded
             ),
-            neutralTint: !navManager.visibleChannelPages.isEmpty,
-            onPlayPauseTapped: { playPauseHaptic.toggle() }
+            neutralTint: !navManager.visibleChannelPages.isEmpty
         )
-        .sensoryFeedback(Const.sensoryFeedback, trigger: playPauseHaptic)
     }
 }
 

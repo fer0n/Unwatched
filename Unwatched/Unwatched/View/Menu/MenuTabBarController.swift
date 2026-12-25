@@ -18,7 +18,6 @@ struct MenuTabBarController: UIViewControllerRepresentable {
     let selection: NavigationTab
     let labels: MenuTabLabels
     let neutralTint: Bool
-    let onPlayPauseTapped: () -> Void
 
     /// Prominent tabs are only supported on iOS 27+, and only look right on iPhone's compact bar.
     static var usesProminentPlayButton: Bool {
@@ -27,7 +26,7 @@ struct MenuTabBarController: UIViewControllerRepresentable {
     }
 
     func makeCoordinator() -> Coordinator {
-        Coordinator(navManager: navManager, player: player, onPlayPauseTapped: onPlayPauseTapped)
+        Coordinator(navManager: navManager, player: player)
     }
 
     func makeUIViewController(context: Context) -> UITabBarController {
@@ -60,7 +59,6 @@ struct MenuTabBarController: UIViewControllerRepresentable {
         let coordinator = context.coordinator
         coordinator.navManager = navManager
         coordinator.player = player
-        coordinator.onPlayPauseTapped = onPlayPauseTapped
         coordinator.updateEnvironment(context.environment)
         coordinator.apply(labels, to: controller)
         coordinator.select(selection, in: controller)

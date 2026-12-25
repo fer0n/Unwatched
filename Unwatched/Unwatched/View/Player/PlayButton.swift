@@ -25,7 +25,6 @@ extension PlayerManager {
 
 struct CorePlayButton<Content>: View where Content: View {
     @Environment(PlayerManager.self) var player
-    @State var hapticToggle: Bool = false
 
     private let contentImage: ((Image) -> Content)
     private let circleVariant: Bool
@@ -66,7 +65,6 @@ struct CorePlayButton<Content>: View where Content: View {
                 .keyboardShortcut(PlayerShortcut.playPause.primary)
                 .opacity(0)
         }
-        .sensoryFeedback(Const.sensoryFeedback, trigger: hapticToggle)
     }
 
     var menuGroups: [MenuActionGroup] {
@@ -85,11 +83,11 @@ struct CorePlayButton<Content>: View where Content: View {
     }
 
     func handlePress() {
+        if enableHaptics {
+            TapHaptic.play()
+        }
         player.handlePlayButton()
         Signal.log("Player.PlayPause", throttle: .daily)
-        if enableHaptics {
-            hapticToggle.toggle()
-        }
     }
 }
 

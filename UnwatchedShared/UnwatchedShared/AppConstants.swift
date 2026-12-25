@@ -59,7 +59,8 @@ public struct Const {
     public static let bundleId = "com.pentlandFirth.Unwatched"
 
     public static let dotString = "•"
-    public static let sensoryFeedback = SensoryFeedback.impact(intensity: 0.6)
+    public static let hapticIntensity = 0.6
+    public static let sensoryFeedback = SensoryFeedback.impact(intensity: hapticIntensity)
     public static let deniedFeedback = SensoryFeedback.error
 
     public static let playerAboveSheetHeight: CGFloat = 75

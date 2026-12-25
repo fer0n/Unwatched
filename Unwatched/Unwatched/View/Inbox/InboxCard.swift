@@ -228,6 +228,7 @@ struct InboxCard: View, Equatable {
     }
 
     private func playVideo() {
+        TapHaptic.play(mutingSheetHaptics: true)
         VideoService.insertQueueEntries(videos: [video], modelContext: modelContext)
         player.playVideo(video)
         navManager.handlePlay()

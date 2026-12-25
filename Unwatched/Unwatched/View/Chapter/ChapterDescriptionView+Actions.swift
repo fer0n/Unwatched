@@ -102,6 +102,7 @@ extension ChapterDescriptionView {
     }
 
     func playVideo() {
+        TapHaptic.play(mutingSheetHaptics: true)
         navManager.popVideoDetail()
         VideoService.insertQueueEntries(videos: [video], modelContext: modelContext)
         player.playVideo(video)

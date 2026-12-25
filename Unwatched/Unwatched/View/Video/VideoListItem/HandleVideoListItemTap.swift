@@ -22,14 +22,12 @@ struct HandleVideoListItemTap: ViewModifier {
     #if os(macOS)
     @Environment(\.videoListShowsUploader) private var showsUploader
     #endif
-    @State private var playHaptic = 0
 
     func body(content: Content) -> some View {
         #if os(iOS) || os(visionOS)
         let tappable = content
             .contentShape(Rectangle())
             .onTapGesture(perform: handleTap)
-            .sensoryFeedback(Const.sensoryFeedback, trigger: playHaptic)
         if action == .openDetail {
             tappable
                 .accessibilityAction(.default, onDetailTap ?? openDetail)
@@ -76,6 +74,7 @@ struct HandleVideoListItemTap: ViewModifier {
     }
 
     private func play() {
+        TapHaptic.play(mutingSheetHaptics: true)
         guard let video else { return }
         Signal.videoAction("play", listContext)
         Signal.playbackStarted(listContext.rawValue)
@@ -85,15 +84,8 @@ struct HandleVideoListItemTap: ViewModifier {
         Task {
             VideoService.insertQueueEntries(videos: [video], modelContext: modelContext)
         }
-        let sheetPos = SheetPositionReader.shared
-        let sheetPlayedHaptic = sheetPos.sheetPlaysHaptic {
-            player.playVideo(video)
-            navManager.handlePlay()
-        }
-        let sheetShown = navManager.showMenu && !sheetPos.bigScreen
-        if !(sheetPlayedHaptic && sheetShown) {
-            playHaptic += 1
-        }
+        player.playVideo(video)
+        navManager.handlePlay()
     }
 }
 

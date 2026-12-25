@@ -25,16 +25,16 @@ struct NextChapterButton<Content>: View where Content: View {
         let label = String(localized: "nextChapter")
 
         Button {
-            if player.goToNextChapter() {
-                actionToggle.toggle()
-            }
+            guard player.nextChapter != nil else { return }
+            TapHaptic.play()
+            _ = player.goToNextChapter()
+            actionToggle.toggle()
         } label: {
             contentImage(
                 innerImage
             )
             .symbolEffect(.bounce.down, value: actionToggle)
         }
-        .sensoryFeedback(Const.sensoryFeedback, trigger: actionToggle)
         .help(label, shortcut: .nextChapter)
         .accessibilityLabel(label)
     }

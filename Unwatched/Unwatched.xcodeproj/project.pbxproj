@@ -457,8 +457,10 @@
 		887255F92D9420A2008F1DE1 /* NSApplicationDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 887255F72D94209D008F1DE1 /* NSApplicationDelegate.swift */; };
 		8874BF332F20DB9B007202E2 /* DeepLinkHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8874BF322F20DB9B007202E2 /* DeepLinkHandler.swift */; };
 		8874BF332F20DB9BA0D0F002 /* PlaybackHandoff.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8874BF322F20DB9BA0D0F001 /* PlaybackHandoff.swift */; };
+		88D7A9022F31C40000A1B002 /* TapHaptic.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88D7A9012F31C40000A1B001 /* TapHaptic.swift */; };
 		8874BF342F20DB9B007202E2 /* DeepLinkHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8874BF322F20DB9B007202E2 /* DeepLinkHandler.swift */; };
 		8874BF342F20DB9BA0D0F003 /* PlaybackHandoff.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8874BF322F20DB9BA0D0F001 /* PlaybackHandoff.swift */; };
+		88D7A9032F31C40000A1B003 /* TapHaptic.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88D7A9012F31C40000A1B001 /* TapHaptic.swift */; };
 		8874F4BD2E04A9B600AA5B3D /* backup-legacy.json in Resources */ = {isa = PBXBuildFile; fileRef = 8874F4BC2E04A9B600AA5B3D /* backup-legacy.json */; };
 		88758A1A2F76A1FA00643CE1 /* OPMLParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88758A192F76A1FA00643CE1 /* OPMLParser.swift */; };
 		88758A1B2F76A1FA00643CE1 /* OPMLParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88758A192F76A1FA00643CE1 /* OPMLParser.swift */; };
@@ -1747,6 +1749,7 @@
 		887255F72D94209D008F1DE1 /* NSApplicationDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NSApplicationDelegate.swift; sourceTree = "<group>"; };
 		8874BF322F20DB9B007202E2 /* DeepLinkHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeepLinkHandler.swift; sourceTree = "<group>"; };
 		8874BF322F20DB9BA0D0F001 /* PlaybackHandoff.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackHandoff.swift; sourceTree = "<group>"; };
+		88D7A9012F31C40000A1B001 /* TapHaptic.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TapHaptic.swift; sourceTree = "<group>"; };
 		8874F4BC2E04A9B600AA5B3D /* backup-legacy.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "backup-legacy.json"; sourceTree = "<group>"; };
 		88753A6147C4E5846DAE6938 /* PlayerManager+ChapterBoundary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PlayerManager+ChapterBoundary.swift"; sourceTree = "<group>"; };
 		88758A192F76A1FA00643CE1 /* OPMLParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OPMLParser.swift; sourceTree = "<group>"; };
@@ -2404,6 +2407,7 @@
 				880A0BE32E6D9C3200264C03 /* BackgroundTaskHold.swift */,
 				8874BF322F20DB9B007202E2 /* DeepLinkHandler.swift */,
 				8874BF322F20DB9BA0D0F001 /* PlaybackHandoff.swift */,
+				88D7A9012F31C40000A1B001 /* TapHaptic.swift */,
 				CD00F49B2E6B6DBC00DADB96 /* CustomAlerter.swift */,
 				885723012E6596F6006D1EE9 /* Signal.swift */,
 				88190EF42EC235EE00C1C321 /* MyTint.swift */,
@@ -3914,6 +3918,7 @@
 				8851D8552EC0AE6F006D3310 /* PlayerControlsOrnament.swift in Sources */,
 				8874BF342F20DB9B007202E2 /* DeepLinkHandler.swift in Sources */,
 				8874BF342F20DB9BA0D0F003 /* PlaybackHandoff.swift in Sources */,
+				88D7A9032F31C40000A1B003 /* TapHaptic.swift in Sources */,
 				889AF8FB2C50ECCD001CEDE6 /* RefreshManager.swift in Sources */,
 				88F901F82EA8C3FB001E0579 /* BackgroundMonitor.swift in Sources */,
 				889AF8FC2C50ECCD001CEDE6 /* NotificationManager.swift in Sources */,
@@ -4782,6 +4787,7 @@
 				FCA2BC461F954555A5700E6A /* PodcastEpisodeListView.swift in Sources */,
 				8874BF332F20DB9B007202E2 /* DeepLinkHandler.swift in Sources */,
 				8874BF332F20DB9BA0D0F002 /* PlaybackHandoff.swift in Sources */,
+				88D7A9022F31C40000A1B002 /* TapHaptic.swift in Sources */,
 				88F1AC2B2E70D5F800676C26 /* IntentError.swift in Sources */,
 				88C4F6982F24CAD4005893C5 /* SubscriptionVideoPlacementSetting.swift in Sources */,
 				88AA10332F0000000000A033 /* SubscriptionTagsSetting.swift in Sources */,
