@@ -4,6 +4,7 @@
 //
 
 import SwiftUI
+import UnwatchedShared
 
 struct PlayerToggleStyle: ToggleStyle {
     var isSmall: Bool = false
@@ -44,7 +45,7 @@ struct PlayerToggleModifier: ViewModifier {
             #endif
             .fontWeight(.regular)
             .frame(width: size, height: size)
-            .foregroundStyle(color, color.opacity(0.4))
+            .foregroundStyle(color, color.opacity(Const.secondarySymbolOpacity))
             .opacity(isEnabled ? 1 : 0.3)
             .background(background.padding(-5))
             .clipShape(Circle())

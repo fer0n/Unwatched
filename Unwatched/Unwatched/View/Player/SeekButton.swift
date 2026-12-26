@@ -71,6 +71,8 @@ struct SeekButtonLabel: View {
 }
 
 struct SeekButton: View {
+    private static let contentScale: CGFloat = 0.9
+
     let forward: Bool
     var isSmall: Bool = false
 
@@ -79,7 +81,7 @@ struct SeekButton: View {
 
     var body: some View {
         CoreSeekButton(forward: forward) { image, tapTrigger in
-            SeekButtonLabel(image: image, forward: forward, size: size, tapTrigger: tapTrigger)
+            SeekButtonLabel(image: image, forward: forward, size: size * Self.contentScale, tapTrigger: tapTrigger)
                 .playerToggleModifier(isOn: false, isSmall: isSmall)
         }
         .geometryGroup()

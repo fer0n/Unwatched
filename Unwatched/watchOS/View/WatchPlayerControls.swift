@@ -48,6 +48,7 @@ struct WatchPlayerControls: View {
 
     private func seekButton(forward: Bool) -> some View {
         let seconds = forward ? display.seek.forward : display.seek.back
+        let label: LocalizedStringKey = forward ? "seekForward\(Int(seconds))" : "seekBackward\(Int(seconds))"
         return Button {
             tapped.toggle()
             if forward { forwardTapped.toggle() } else { backTapped.toggle() }
@@ -57,6 +58,7 @@ struct WatchPlayerControls: View {
                 .frame(width: 40, height: Self.height)
                 .contentShape(.rect)
         }
+        .accessibilityLabel(label)
         .disabled(display.isUpNext)
     }
 
@@ -69,8 +71,7 @@ struct WatchPlayerControls: View {
             SeekNumberLabel(
                 seconds: seconds,
                 forward: forward,
-                size: 20,
-                weight: .black,
+                size: 16,
                 tapTrigger: forward ? forwardTapped : backTapped
             )
         }

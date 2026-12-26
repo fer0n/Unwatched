@@ -46,10 +46,11 @@ import UnwatchedShared
             withAnimation(.snappy(duration: 0.25)) {
                 seekTotal += seconds
             }
+            // a single seek hides before the animation ends
+            seekTrigger.toggle()
         } else {
             seekTotal = seconds
         }
-        seekTrigger.toggle()
         lastSeek = now
     }
 
@@ -89,7 +90,9 @@ struct FullscreenOverlayControls: View {
             size: Self.size * SeekButtonLabel.textRatio,
             tapTrigger: overlayVM.seekTrigger
         )
-        .foregroundStyle(Color.white.opacity(0.7))
+        .id(overlayVM.icon == .seekForward)
+        .foregroundStyle(.white)
+        .opacity(0.7)
         .frame(width: Self.size, height: Self.size)
     }
 

@@ -510,6 +510,7 @@ public struct Const {
     public static let blockDeadMediaHosts = "blockDeadMediaHosts"
     public static let seekButtonsShowNumber = "seekButtonsShowNumber"
     public static let seekButtonsShowNumberDefault = true
+    public static let secondarySymbolOpacity: Double = 0.4
     public static let badgeCount = "badgeCount"
     public static let showNotificationBadge = "showNotificationBadge"
 

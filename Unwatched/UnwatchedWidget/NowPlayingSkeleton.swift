@@ -25,7 +25,9 @@ struct NowPlayingSkeleton: View {
             HStack {
                 sideButton
                 Spacer()
-                Circle().frame(width: NowPlayingControls.playSize, height: NowPlayingControls.playSize)
+                Circle()
+                    .frame(width: NowPlayingControls.playSymbolSize, height: NowPlayingControls.playSymbolSize)
+                    .frame(width: NowPlayingControls.playSize, height: NowPlayingControls.playSize)
                 Spacer()
                 sideButton
             }

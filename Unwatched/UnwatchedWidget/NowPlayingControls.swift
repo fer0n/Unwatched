@@ -10,6 +10,7 @@ import UnwatchedShared
 
 struct NowPlayingControls: View {
     static let playSize: CGFloat = 46
+    static let playSymbolSize: CGFloat = 28
     static let sideSize: CGFloat = 36
 
     let state: NowPlayingWidgetState
@@ -39,11 +40,9 @@ struct NowPlayingControls: View {
     }
 
     private func playLabel(isPlaying: Bool) -> some View {
-        Image(systemName: isPlaying ? "pause.circle.fill" : "play.circle.fill")
-            .resizable()
-            .symbolRenderingMode(.palette)
-            .foregroundStyle(color, color.opacity(0.22))
-            .fontWeight(.black)
+        Image(systemName: isPlaying ? "pause.fill" : "play.fill")
+            .font(.system(size: Self.playSymbolSize, weight: .black))
+            .foregroundStyle(color)
             .contentTransition(.symbolEffect(.replace))
             .animation(.snappy, value: isPlaying)
             .frame(width: Self.playSize, height: Self.playSize)
@@ -84,12 +83,7 @@ struct NowPlayingControls: View {
             Image(systemName: forward ? Const.nextChapterSF : Const.previousChapterSF)
                 .font(.system(size: 19, weight: .bold))
         } else if state.seekButtonsShowNumber {
-            Text(verbatim: "\(Int(state.seekSeconds.rounded()))")
-                .font(.system(size: 21, weight: .black))
-                .fontWidth(.compressed)
-                .monospacedDigit()
-                .lineLimit(1)
-                .scaleEffect(x: forward ? 1 : -1, y: 1)
+            SeekNumberLabel(seconds: state.seekSeconds, forward: forward, size: 14)
         } else {
             Image(systemName: SeekSymbol.name(forward: forward, seconds: state.seekSeconds))
                 .font(.system(size: 22, weight: .semibold))
