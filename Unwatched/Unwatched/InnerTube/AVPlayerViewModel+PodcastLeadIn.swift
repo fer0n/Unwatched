@@ -17,6 +17,8 @@ extension AVPlayerViewModel {
     private static let longestLengthDifference: Double = 3
     static let audibleDrift: Double = 0.08
     private static let crossFade: Double = 0.2
+    /// AVPlayer starts too far along when scheduled further ahead at any speed but 1.
+    private static let longestSchedule: Double = 0.2
 
     /// False when the file can't lead in, which leaves the video to load on its own.
     @MainActor
@@ -118,11 +120,17 @@ extension AVPlayerViewModel {
             }
             guard isBuffered, !Task.isCancelled else { return false }
             guard isUnchanged(since: start) else { continue }
-            let wait = (target - podcastEngine.currentTime) / start.rate
+            var wait = (target - podcastEngine.currentTime) / start.rate
             guard wait > 0.1 else {
                 misses += 1
                 lead *= 2
                 continue
+            }
+            if wait > Self.longestSchedule {
+                try? await Task.sleep(for: .seconds(wait - Self.longestSchedule))
+                guard !Task.isCancelled, isLeadingIn(item) else { return false }
+                guard isUnchanged(since: start) else { continue }
+                wait = max(0, (target - podcastEngine.currentTime) / start.rate)
             }
             updateSpeedCap()
             startVideo(at: target, in: wait)
