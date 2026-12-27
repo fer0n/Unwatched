@@ -414,31 +414,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verbindung zum Video nicht gefunden. Möglicherweise wird auf Synchronisierung gewartet oder ein Fehler ist aufgetreten."
+            "value" : "Dieser Eintrag wurde nicht gefunden. Vielleicht wird er noch synchronisiert."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Connection to video not found. Possibly waiting on sync or an error."
+            "value" : "This item couldn’t be found. It may still be syncing."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conexión al video no encontrada. Posiblemente esperando sincronización o un error."
+            "value" : "No se encontró este elemento. Puede que aún se esté sincronizando."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Connexion à la vidéo non trouvée. En attente possible de synchronisation ou une erreur s'est produite."
+            "value" : "Cet élément est introuvable. Il est peut-être encore en cours de synchronisation."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie znaleziono połączenia z filmem. Prawdopodobnie oczekiwanie na synchronizację lub wystąpił błąd."
+            "value" : "Nie znaleziono tego elementu. Być może nadal trwa synchronizacja."
           }
         }
       }
@@ -556,7 +556,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mark video as watched when selecting it"
+            "value" : "Marks a video as watched when you select it"
           }
         },
         "es" : {
@@ -828,7 +828,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choose how videos are played when selecting them"
+            "value" : "Where a video plays when you select it"
           }
         },
         "es" : {
@@ -1375,7 +1375,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No playable stream found for this video"
+            "value" : "This video can’t be played here"
           }
         },
         "es" : {
@@ -1477,7 +1477,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "To see videos, open Unwatched on your iOS/iPadOS device and add Videos to your Queue.  Make sure you have iCloud sync enabled (under Library → Settings → User Data)."
+            "value" : "To see videos here, add them to your Queue in Unwatched on your iPhone, iPad or Mac.\n\niCloud sync has to be turned on there (Library → Settings → User Data)."
           }
         },
         "es" : {
@@ -1511,7 +1511,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "YouTube App is required to watch videos"
+            "value" : "You need the YouTube app to watch videos"
           }
         },
         "es" : {

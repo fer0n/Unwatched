@@ -32,7 +32,7 @@ private extension KeyEquivalent {
 }
 
 extension View {
-    /// Tooltip with the shortcuts appended, e.g. "Mark Watched (⇧W)"
+    /// Tooltip with the shortcuts appended, e.g. "Mark as Watched (⇧W)"
     func help(_ title: String, shortcuts: [KeyboardShortcut?]) -> some View {
         let symbols = shortcuts.compactMap { $0?.symbol }
         let text = symbols.isEmpty ? title : "\(title) (\(symbols.joined(separator: " ")))"

@@ -43,7 +43,7 @@ struct DebugLoggerView: View {
             isPresented: $showConfirmation,
             titleVisibility: .visible,
             actions: {
-                Button("confirm", role: .destructive) {
+                Button("delete", role: .destructive) {
                     Log.deleteLogFile()
                 }
                 Button("cancel", role: .cancel) { }

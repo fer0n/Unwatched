@@ -30,7 +30,7 @@ struct DeleteEverythingExceptSubsButton: View {
                             isPresented: $showConfirmation,
                             titleVisibility: .visible,
                             actions: {
-                                Button("confirm", role: .destructive) {
+                                Button("delete", role: .destructive) {
                                     deleteEverythingExceptSubs()
                                 }
                                 Button("cancel", role: .cancel) { }

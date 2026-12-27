@@ -708,31 +708,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Video erfolgreich gequeued"
+            "value" : "Zur Queue hinzugefügt"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Queued Successfully"
+            "value" : "Added to Queue"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Encolado con éxito"
+            "value" : "Añadido a la cola"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ajouté à la file d’attente avec succès"
+            "value" : "Ajouté à la file d’attente"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pomyślnie dodano do kolejki"
+            "value" : "Dodano do kolejki"
           }
         }
       }
@@ -748,7 +748,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Queueing Video…"
+            "value" : "Adding to Queue…"
           }
         },
         "es" : {
@@ -782,7 +782,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mark New"
+            "value" : "Mark as New"
           }
         },
         "es" : {
@@ -1020,7 +1020,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Always use this button to add a channel to this App. The YouTube \"subscribe\" button only works for the YouTube website/App."
+            "value" : "Use this button to add a channel to Unwatched. YouTube’s own “Subscribe” button only subscribes you on YouTube."
           }
         },
         "es" : {
@@ -1394,25 +1394,25 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Refreshing while the device is syncing may lead to duplicate videos. They should be automatically cleaned up after the sync is done."
+            "value" : "Refreshing during a sync can create duplicates. They should be removed automatically once the sync is done."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Actualizar mientras el dispositivo se está sincronizando puede llevar a videos duplicados. Deberían eliminarse automáticamente después de que finalice la sincronización."
+            "value" : "Actualizar mientras el dispositivo se está sincronizando puede crear duplicados. Deberían eliminarse automáticamente después de que finalice la sincronización."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Actualiser pendant que l'appareil se synchronise peut entraîner des vidéos en double. Elles devraient être automatiquement nettoyées une fois la synchronisation terminée."
+            "value" : "Actualiser pendant que l'appareil se synchronise peut créer des doublons. Ils devraient être automatiquement supprimés une fois la synchronisation terminée."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Odświeżanie podczas synchronizacji może prowadzić do zduplikowania filmów. Duplikaty powinny zniknąć po zakończeniu synchronizacji."
+            "value" : "Odświeżanie podczas synchronizacji może powodować duplikaty. Powinny zniknąć po zakończeniu synchronizacji."
           }
         }
       }
@@ -1938,7 +1938,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Auto Remove “New”"
+            "value" : "Remove “New” Automatically"
           }
         },
         "es" : {
@@ -1972,7 +1972,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Clears the “New” badge in your Inbox and Queue when you switch tabs."
+            "value" : "Removes the “New” badge from your Inbox and Queue when you switch tabs."
           }
         },
         "es" : {
@@ -2000,31 +2000,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Backups automatisch löschen"
+            "value" : "Ältere Backups automatisch löschen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Auto Delete Backups"
+            "value" : "Delete Older Backups Automatically"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eliminar copias de seguridad automáticamente"
+            "value" : "Eliminar copias antiguas automáticamente"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Suppression automatique des sauvegardes"
+            "value" : "Supprimer automatiquement les anciennes sauvegardes"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Automatyczne usuwanie kopii zapasowych"
+            "value" : "Automatycznie usuwaj starsze kopie zapasowe"
           }
         }
       }
@@ -2034,31 +2034,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Backups jetzt automatisch löschen"
+            "value" : "Ältere Backups jetzt löschen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Auto Delete Backups Now"
+            "value" : "Delete Older Backups Now"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eliminar copias de seguridad ahora"
+            "value" : "Eliminar copias antiguas ahora"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Supprimer automatiquement les sauvegardes maintenant"
+            "value" : "Supprimer les anciennes sauvegardes maintenant"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usuń automatyczne kopie zapasowe"
+            "value" : "Usuń starsze kopie zapasowe teraz"
           }
         }
       }
@@ -2108,7 +2108,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Auto delete will keep: - All manual backups - All backups within the last week - One backup per week within the last 6 months - One backup per month within the last year - One backup per 6 months after that Uncompressed backups will also be compressed to save space"
+            "value" : "These backups are always kept: - All manual backups - All backups within the last week - One backup per week within the last 6 months - One backup per month within the last year - One backup per 6 months after that Uncompressed backups will also be compressed to save space"
           }
         },
         "es" : {
@@ -2414,7 +2414,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Unwatched will automatically store a daily snapshot of your user data to iCloud Drive every day you open the app."
+            "value" : "Unwatched saves a backup of your data to iCloud Drive every day you open the app."
           }
         },
         "es" : {
@@ -2822,7 +2822,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Backup to iCloud Drive"
+            "value" : "Back Up to iCloud Drive"
           }
         },
         "es" : {
@@ -2856,7 +2856,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Backup to iCloud Drive"
+            "value" : "Back Up to iCloud Drive"
           }
         },
         "es" : {
@@ -5408,7 +5408,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Clear all Media"
+            "value" : "Clear All Media"
           }
         },
         "es" : {
@@ -5776,31 +5776,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Backups automatisch löschen?"
+            "value" : "Ältere Backups löschen?"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Auto Delete Backups?"
+            "value" : "Delete Older Backups?"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¿Borrar copias de seguridad automáticamente?"
+            "value" : "¿Eliminar copias antiguas?"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Supprimer automatiquement les sauvegardes ?"
+            "value" : "Supprimer les anciennes sauvegardes ?"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usunąć automatyczne kopie zapasowe?"
+            "value" : "Usunąć starsze kopie zapasowe?"
           }
         }
       }
@@ -5810,31 +5810,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alles entfernen Bestätigen"
+            "value" : "Diese Einträge entfernen?"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Confirm Clear All"
+            "value" : "Clear These Entries?"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Confirmar borrar todo"
+            "value" : "¿Borrar estas entradas?"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Confirmer l'effacement total"
+            "value" : "Effacer ces entrées ?"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Potwierdź wyczyszczenie wszystkiego"
+            "value" : "Wyczyścić te wpisy?"
           }
         }
       }
@@ -5850,7 +5850,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Really Delete Everything?"
+            "value" : "Delete Everything?"
           }
         },
         "es" : {
@@ -5884,7 +5884,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This cannot be undone. You can create a backup if you wish to restore the data in the future."
+            "value" : "This can’t be undone. If you might want your data back later, create a backup first."
           }
         },
         "es" : {
@@ -6360,7 +6360,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Added Date"
+            "value" : "Date Added"
           }
         },
         "es" : {
@@ -7275,31 +7275,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Videos mit Aufschubdatum erscheinen zum festgelegten Datum entweder in der Inbox oder in der Queue, je nach Kanal-Einstellungen."
+            "value" : "Medien mit Aufschubdatum erscheinen zum festgelegten Datum entweder in der Inbox oder in der Queue, je nach Kanal-Einstellungen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deferred videos will re-appear at the specified date in either Inbox or Queue per subscription settings."
+            "value" : "It comes back on this date, in your Inbox or Queue depending on the channel’s settings."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los videos aplazados volverán a aparecer en la fecha especificada, ya sea en la bandeja de entrada o en la cola, según la configuración de la suscripción."
+            "value" : "El contenido aplazado volverá a aparecer en la fecha especificada, ya sea en la bandeja de entrada o en la cola, según la configuración de la suscripción."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les vidéos reportées réapparaîtront à la date spécifiée dans l'Inbox ou la file d'attente selon les paramètres d'abonnement."
+            "value" : "Les médias reportés réapparaîtront à la date spécifiée dans l'Inbox ou la file d'attente selon les paramètres d'abonnement."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Odroczone filmy pojawią się ponownie w określonym dniu w Skrzynce lub Kolejce zgodnie z ustawieniami subskrypcji."
+            "value" : "Odroczone multimedia pojawią się ponownie w określonym dniu w Skrzynce lub Kolejce zgodnie z ustawieniami subskrypcji."
           }
         }
       }
@@ -8234,7 +8234,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Add subscriptions via the search or from a channel detail page."
+            "value" : "Add subscriptions from Search or from a channel’s page."
           }
         },
         "es" : {
@@ -8370,7 +8370,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Add Media To Queue"
+            "value" : "Add Media to Queue"
           }
         },
         "es" : {
@@ -8398,25 +8398,25 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Duplikate können bei aktivem iCloud-Sync nicht verhindert werden, sollten aber automatisch nach der Aktualisierung entfernt werden.\n\nFalls nicht, drücke lange auf den „Neu laden“-Button und wähle „Neu laden & deduplizieren“. Sind danach immer noch Duplikate vorhanden, bitte Bescheid geben."
+            "value" : "Duplikate können bei aktivem iCloud-Sync nicht verhindert werden, sollten aber automatisch nach der Aktualisierung entfernt werden.\n\nFalls nicht, drücke lange auf den „Neu laden“-Button und wähle „Neu laden & Duplikate entfernen“. Sind danach immer noch Duplikate vorhanden, bitte Bescheid geben."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "If iCloud sync is enabled, duplicates can’t currently be avoided. However, they should automatically clean up after refresh.\n\nIf still visible, long press the refresh button and select “Reload & Dedupe.” If they remain, please let me know."
+            "value" : "If iCloud sync is enabled, duplicates can’t currently be avoided. However, they should automatically clean up after refresh.\n\nIf still visible, long press the refresh button and select “Reload & Remove Duplicates.” If they remain, please let me know."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Si la sincronización con iCloud está activada, actualmente no se pueden evitar los duplicados. Sin embargo, deberían eliminarse automáticamente después de actualizar.\n\nSi aún son visibles, mantén presionado el botón de actualizar y selecciona “Recargar y quitar duplicados”. Si siguen apareciendo, por favor avísame."
+            "value" : "Si la sincronización con iCloud está activada, actualmente no se pueden evitar los duplicados. Sin embargo, deberían eliminarse automáticamente después de actualizar.\n\nSi aún son visibles, mantén presionado el botón de actualizar y selecciona “Recargar y eliminar duplicados”. Si siguen apareciendo, por favor avísame."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Si la synchronisation iCloud est activée, les doublons ne peuvent actuellement pas être évités. Cependant, ils devraient être automatiquement nettoyés après l'actualisation.\n\nSi toujours visible, appuyez sur le bouton d’actualization pour un certain temps et selectionnez “Rechargez et Dédupliquer”. Si le problème persistent, veuillez me le faire savior."
+            "value" : "Si la synchronisation iCloud est activée, les doublons ne peuvent actuellement pas être évités. Cependant, ils devraient être automatiquement nettoyés après l'actualisation.\n\nSi toujours visible, appuyez sur le bouton d’actualization pour un certain temps et selectionnez “Recharger et supprimer les doublons”. Si le problème persistent, veuillez me le faire savior."
           }
         },
         "pl" : {
@@ -8636,31 +8636,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verbindung zum Video nicht gefunden. Möglicherweise wird auf Synchronisierung gewartet oder ein Fehler ist aufgetreten."
+            "value" : "Dieser Eintrag wurde nicht gefunden. Vielleicht wird er noch synchronisiert."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Connection to video not found. Possibly waiting on sync or an error."
+            "value" : "This item couldn’t be found. It may still be syncing."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conexión al video no encontrada. Posiblemente esperando sincronización o un error."
+            "value" : "No se encontró este elemento. Puede que aún se esté sincronizando."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Connexion à la vidéo non trouvée. En attente possible de synchronisation ou une erreur s'est produite."
+            "value" : "Cet élément est introuvable. Il est peut-être encore en cours de synchronisation."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie znaleziono połączenia z filmem. Prawdopodobnie oczekiwanie na synchronizację lub wystąpił błąd."
+            "value" : "Nie znaleziono tego elementu. Być może nadal trwa synchronizacja."
           }
         }
       }
@@ -8676,7 +8676,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Failed to repair"
+            "value" : "Couldn’t repair this entry"
           }
         },
         "es" : {
@@ -8807,31 +8807,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Automatische Kapitelerstellung"
+            "value" : "Kurzbefehl automatisch ausführen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chapter Generation Automation"
+            "value" : "Run Shortcut Automatically"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Automatización de generación de capítulos"
+            "value" : "Ejecutar el atajo automáticamente"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Automatisation de la génération de chapitres"
+            "value" : "Exécuter le raccourci automatiquement"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Automatyzacja generowania rozdziałów"
+            "value" : "Uruchamiaj skrót automatycznie"
           }
         }
       }
@@ -8909,31 +8909,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pip aktivieren"
+            "value" : "Bild-in-Bild starten"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enable Pip"
+            "value" : "Start Picture in Picture"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Habilitar PIP"
+            "value" : "Iniciar Picture-in-Picture"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Activer le PiP"
+            "value" : "Lancer Picture-in-Picture"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Włącz Pip"
+            "value" : "Włącz Picture-in-Picture"
           }
         }
       }
@@ -9301,7 +9301,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Error occurred"
+            "value" : "Something Went Wrong"
           }
         },
         "es" : {
@@ -9431,31 +9431,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pip deaktivieren"
+            "value" : "Bild-in-Bild beenden"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Disable Pip"
+            "value" : "Stop Picture in Picture"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deshabilitar PIP"
+            "value" : "Detener Picture-in-Picture"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Désactiver le PiP"
+            "value" : "Arrêter Picture-in-Picture"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wyłącz Pip"
+            "value" : "Wyłącz Picture-in-Picture"
           }
         }
       }
@@ -10766,7 +10766,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fullscreen controls"
+            "value" : "Fullscreen Controls"
           }
         },
         "es" : {
@@ -10800,7 +10800,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Auto hide"
+            "value" : "Auto-Hide"
           }
         },
         "es" : {
@@ -11345,7 +11345,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Get Current"
+            "value" : "Get Current Media"
           }
         },
         "es" : {
@@ -11713,13 +11713,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Neu laden & deduplizieren"
+            "value" : "Neu laden & Duplikate entfernen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reload & Dedupe"
+            "value" : "Reload & Remove Duplicates"
           }
         },
         "es" : {
@@ -11731,7 +11731,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recharger & Dédupliquer"
+            "value" : "Recharger et supprimer les doublons"
           }
         },
         "pl" : {
@@ -12266,7 +12266,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Make sure to backup everything before enabling this. Requires app restart to take effect."
+            "value" : "Back up everything before you turn this on. The change takes effect after the app restarts."
           }
         },
         "es" : {
@@ -13348,31 +13348,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Unwichtige Medien einschließen"
+            "value" : "Ältere ungesehene Medien einschließen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Include Unimportant Media"
+            "value" : "Include Older Unwatched Media"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Incluir contenido multimedia no importante"
+            "value" : "Incluir contenido antiguo no visto"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inclure les médias sans importance"
+            "value" : "Inclure les anciens médias non vus"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uwzględnij nieistotne multimedia"
+            "value" : "Uwzględnij starsze nieobejrzane multimedia"
           }
         }
       }
@@ -13897,31 +13897,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Helle Icon Alternative"
+            "value" : "Helles App-Icon"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Light App Icon Alternative"
+            "value" : "Light App Icon"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alternativa de icono de aplicación claro"
+            "value" : "Icono de app claro"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Icône Alternative Claire"
+            "value" : "Icône d’app claire"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jasna wersja ikony aplikacji"
+            "value" : "Jasna ikona aplikacji"
           }
         }
       }
@@ -14277,7 +14277,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Default behavior for YouTube live streams, including scheduled and past ones; can be overwritten for individual channels. Premieres don't count as live streams. This only affects new videos."
+            "value" : "Default for YouTube live streams, including scheduled and past ones. You can change it for individual channels. Premieres don’t count as live streams. This only affects new videos."
           }
         },
         "es" : {
@@ -14413,7 +14413,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Loading transcript..."
+            "value" : "Loading transcript…"
           }
         },
         "es" : {
@@ -14645,31 +14645,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gesehen entfernen"
+            "value" : "Als nicht gesehen markieren"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Remove Watched"
+            "value" : "Mark as Unwatched"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eliminar vistos"
+            "value" : "Marcar como no visto"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Supprimer les vidéos Vus"
+            "value" : "Marquer comme non vu"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usuń obejrzane"
+            "value" : "Oznacz jako nieobejrzane"
           }
         }
       }
@@ -14679,13 +14679,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gesehen"
+            "value" : "Als gesehen markieren"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mark Watched"
+            "value" : "Mark as Watched"
           }
         },
         "es" : {
@@ -14697,7 +14697,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Marquer comme étant Vus"
+            "value" : "Marquer comme vu"
           }
         },
         "pl" : {
@@ -14719,7 +14719,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mark Watched on Finish"
+            "value" : "Mark as Watched When Finished"
           }
         },
         "es" : {
@@ -14781,31 +14781,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Maximale Transkriptionen"
+            "value" : "Im Voraus transkribieren"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Maximum Transcriptions"
+            "value" : "Transcribe Ahead"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Transcripciones máximas"
+            "value" : "Transcribir por adelantado"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Transcriptions maximales"
+            "value" : "Transcrire à l’avance"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Maksymalna liczba transkrypcji"
+            "value" : "Transkrybuj z wyprzedzeniem"
           }
         }
       }
@@ -14821,7 +14821,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Further episodes in the queue, up to this number, are transcribed in the background while the device is charging."
+            "value" : "How many more episodes in the Queue are transcribed ahead of time. This runs in the background while the device is charging."
           }
         },
         "es" : {
@@ -15558,31 +15558,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "\"Unwichtig\" sind Videos, die nicht angesehen wurden, nicht in der Queue oder Inbox sind und älter als eine Woche sind. Am besten lässt man dies ausgeschaltet, da die Backup-Dateien so wahrscheinlich viel kleiner sind."
+            "value" : "Ältere ungesehene Medien sind älter als eine Woche, nicht angesehen und nicht in der Queue oder Inbox. Ohne sie sind Backups deutlich kleiner."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "\"Unimportant\" are videos that haven't been watched, are not in the Queue or Inbox and are older than one week. It's best to leave this off, as backup files will likely be much smaller."
+            "value" : "Older unwatched media is anything older than a week that you haven’t watched and that isn’t in your Queue or Inbox. Leaving it out keeps backups much smaller."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los videos \"no importantes\" son aquellos que no se han visto, no están en la cola ni en la bandeja de entrada y tienen más de una semana. Es mejor dejar esto desactivado, ya que los archivos de copia de seguridad probablemente serán mucho más pequeños."
+            "value" : "El contenido antiguo no visto tiene más de una semana, no lo has visto y no está en la cola ni en la bandeja de entrada. Sin él, las copias de seguridad son mucho más pequeñas."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les vidéos \"sans importance\" sont celles qui n’ont pas été vues, ne sont pas dans la file d’attente ou l’Inbox, et datent de plus d’une semaine. Il est préférable de laisser cette option désactivée, car les fichiers de sauvegarde seront probablement beaucoup plus petits."
+            "value" : "Les anciens médias non vus datent de plus d’une semaine, n’ont pas été vus et ne sont ni dans la file d’attente ni dans l’Inbox. Sans eux, les sauvegardes sont beaucoup plus petites."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "\"Nieistotne\" to filmy, które nie zostały obejrzane, nie są w kolejce ani w skrzynce i są starsze niż tydzień. Najlepiej pozostawić to wyłączone, ponieważ pliki kopii zapasowych będą prawdopodobnie znacznie mniejsze."
+            "value" : "Starsze nieobejrzane multimedia mają ponad tydzień, nie zostały obejrzane i nie są w kolejce ani w skrzynce. Bez nich kopie zapasowe są znacznie mniejsze."
           }
         }
       }
@@ -16000,31 +16000,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nativer Player als Rückfall"
+            "value" : "Bei Bedarf zum nativen Player wechseln"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Native Player Fallback"
+            "value" : "Switch to Native Player If Needed"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reproductor nativo de reserva"
+            "value" : "Cambiar al reproductor nativo si hace falta"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lecteur natif de secours"
+            "value" : "Passer au lecteur natif si nécessaire"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zapasowy natywny odtwarzacz"
+            "value" : "W razie potrzeby przełącz na natywny odtwarzacz"
           }
         }
       }
@@ -16068,31 +16068,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wiedergabe im Hintergrund erfordert den nativen Player. Aktiviere „Nativen Player erzwingen“ oder ändere den Player-Typ in den Einstellungen."
+            "value" : "Wiedergabe im Hintergrund erfordert den nativen Player. Du kannst ihn unter Einstellungen → Wiedergabe → Player-Typ auswählen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Background playback requires the native player. Turn on “Force Native Player” or switch player type in Settings."
+            "value" : "Background playback needs the native player. You can choose it in Settings → Playback → Player Type."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La reproducción en segundo plano requiere el reproductor nativo. Activa “Forzar reproductor nativo” o cambia el tipo de reproductor en los ajustes."
+            "value" : "La reproducción en segundo plano requiere el reproductor nativo. Puedes elegirlo en Configuración → Reproducción → Tipo de reproductor."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La lecture en arrière-plan nécessite le lecteur natif. Activez « Forcer le lecteur natif » ou changez le type de lecteur dans les paramètres."
+            "value" : "La lecture en arrière-plan nécessite le lecteur natif. Vous pouvez le choisir dans Paramètres → Lecture → Type de lecteur."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Odtwarzanie w tle wymaga natywnego odtwarzacza. Włącz „Wymuś natywny odtwarzacz” lub zmień typ odtwarzacza w ustawieniach."
+            "value" : "Odtwarzanie w tle wymaga natywnego odtwarzacza. Możesz go wybrać w Ustawienia → Odtwarzanie → Typ odtwarzacza."
           }
         }
       }
@@ -17089,31 +17089,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Videos manuell oder über Abos hinzufügen"
+            "value" : "Medien manuell oder über Abos hinzufügen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Add videos manually or via subscriptions."
+            "value" : "Add media yourself, or subscribe to get new media automatically."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Añade videos manualmente o añadiendo suscripciones."
+            "value" : "Añade contenido manualmente o añadiendo suscripciones."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ajoutez des vidéos manuellement ou en ajoutant des abonnements."
+            "value" : "Ajoutez des médias manuellement ou en ajoutant des abonnements."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dodaj filmy ręcznie lub dodając subskrypcje."
+            "value" : "Dodaj multimedia ręcznie lub dodając subskrypcje."
           }
         }
       }
@@ -17225,31 +17225,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keine Videos ohne Abo"
+            "value" : "Keine Medien ohne Abo"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No Unsubscribed Videos"
+            "value" : "No Media"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No hay videos sin suscribir"
+            "value" : "No hay multimedia"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aucune vidéo non-abonnée"
+            "value" : "Aucun média"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Brak filmów z niezasubskrybowanych kanałów"
+            "value" : "Brak multimediów"
           }
         }
       }
@@ -17259,31 +17259,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Videos von Kanälen denen du nicht folgst tauchen hier auf"
+            "value" : "Medien von Kanälen, denen du nicht folgst, tauchen hier auf"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Videos of channels you haven't subscribed to will show up here"
+            "value" : "Media from channels you’re not subscribed to shows up here."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los videos de canales a los que no te has suscrito aparecerán aquí"
+            "value" : "El contenido de canales a los que no te has suscrito aparecerá aquí"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les vidéos des chaînes auxquelles vous n'êtes pas abonné apparaîtront ici"
+            "value" : "Les médias des chaînes auxquelles vous n'êtes pas abonné apparaîtront ici"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Filmy z kanałów, które nie są zasubskrybowane, pojawią się tutaj"
+            "value" : "Multimedia z kanałów, które nie są zasubskrybowane, pojawią się tutaj"
           }
         }
       }
@@ -17605,7 +17605,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Notifications have been disabled for Unwatched. If you wish to receive notifications, you need to enable them in Settings first."
+            "value" : "Notifications are turned off for Unwatched. To get them, turn them on in the Settings app first."
           }
         },
         "es" : {
@@ -17639,7 +17639,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "New videos will be fetched in the background on device and trigger a notification. This will not be instant."
+            "value" : "Your device checks for new videos in the background, so notifications can arrive with a delay."
           }
         },
         "es" : {
@@ -17701,31 +17701,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keine Transkript-URL gefunden. Stelle sicher, dass das Video abgespielt wird."
+            "value" : "Kein Transkript gefunden. Starte das Video und versuche es noch einmal."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No Transcript URL found. Make sure the video has started playing."
+            "value" : "No transcript found. Start the video, then try again."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No se encontró ninguna URL de transcripción. Asegúrate de que el video haya comenzado a reproducirse."
+            "value" : "No se encontró ninguna transcripción. Inicia el video e inténtalo de nuevo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pas d’URL de transcription trouvée. Assurez-vous que la vidéo a commencé à être lue."
+            "value" : "Aucune transcription trouvée. Lancez la vidéo, puis réessayez."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie znaleziono adresu URL transkryptu. Upewnij się, że film zaczął się odtwarzać."
+            "value" : "Nie znaleziono transkryptu. Uruchom film i spróbuj ponownie."
           }
         }
       }
@@ -19009,7 +19009,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Default for all channels. Can be changed at any time and overwritten per channel"
+            "value" : "Default for all channels. You can change it at any time, also for individual channels"
           }
         },
         "es" : {
@@ -19553,7 +19553,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Why is the App suddenly really slow?"
+            "value" : "Why is the app suddenly so slow?"
           }
         },
         "es" : {
@@ -19615,31 +19615,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Unwatched versucht automatisch, Audio im Hintergrund weiterzuspielen. Falls das nicht funktioniert, kannst du Bild-in-Bild manuell starten:\n- Tippe den PiP-Button unterhalb des Videos\n- Wische auf einem laufenden Video nach unten\n- Starte den Vollbildmodus über den Button unten rechts im Video und tippe dort auf den PiP-Button oder verlasse die App\n\nMit dem nativen Player (Einstellungen → Wiedergabe → Player-Typ) kannst du den PiP-Button lange drücken und „Automatisch aktivieren“ einschalten, damit Bild-in-Bild beim Verlassen der App startet; sonst läuft nur das Audio weiter.\n\nAuf macOS ist Bild-in-Bild nur mit dem nativen Player verfügbar."
+            "value" : "Unwatched versucht automatisch, Audio im Hintergrund weiterzuspielen. Falls das nicht funktioniert, kannst du Bild-in-Bild manuell starten:\n- Tippe den PiP-Button unterhalb des Videos\n- Wische auf einem laufenden Video nach unten\n- Starte den Vollbildmodus über den Button unten rechts im Video und tippe dort auf den PiP-Button oder verlasse die App\n\nMit dem nativen Player (Einstellungen → Wiedergabe → Player-Typ) kannst du den PiP-Button lange drücken und „Automatisch starten“ einschalten, damit Bild-in-Bild beim Verlassen der App startet; sonst läuft nur das Audio weiter.\n\nAuf macOS ist Bild-in-Bild nur mit dem nativen Player verfügbar."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Unwatched tries to keep playing audio in the background automatically. If that doesn’t work, you can start Picture-in-Picture manually:\n- Tap the PiP button underneath the video\n- Swipe down on a playing video\n- Enter fullscreen with the button at the bottom right inside the video, then tap the PiP button or leave the app\n\nWith the Native player (Settings → Playback → Player type), long-press the PiP button and turn on “Auto enable” to start Picture-in-Picture whenever you leave the app; otherwise only the audio keeps playing.\n\nOn macOS, Picture-in-Picture is only available with the Native player."
+            "value" : "Unwatched tries to keep playing audio in the background automatically. If that doesn’t work, you can start Picture in Picture manually:\n- Tap the PiP button underneath the video\n- Swipe down on a playing video\n- Enter fullscreen with the button at the bottom right inside the video, then tap the PiP button or leave the app\n\nWith the Native player (Settings → Playback → Player Type), long-press the PiP button and turn on “Start Automatically” to start Picture in Picture whenever you leave the app; otherwise only the audio keeps playing.\n\nOn macOS, Picture in Picture is only available with the Native player."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Unwatched intenta seguir reproduciendo el audio en segundo plano automáticamente. Si eso no funciona, puedes iniciar Picture-in-Picture manualmente:\n- Toca el botón PiP debajo del video\n- Desliza hacia abajo sobre un video en reproducción\n- Entra en pantalla completa con el botón de la esquina inferior derecha del video y luego toca el botón PiP o sal de la aplicación\n\nCon el reproductor Nativo (Configuración → Reproducción → Tipo de reproductor), mantén pulsado el botón PiP y activa “Activar automáticamente” para iniciar Picture-in-Picture al salir de la aplicación; de lo contrario, solo sigue sonando el audio.\n\nEn macOS, Picture-in-Picture solo está disponible con el reproductor Nativo."
+            "value" : "Unwatched intenta seguir reproduciendo el audio en segundo plano automáticamente. Si eso no funciona, puedes iniciar Picture-in-Picture manualmente:\n- Toca el botón PiP debajo del video\n- Desliza hacia abajo sobre un video en reproducción\n- Entra en pantalla completa con el botón de la esquina inferior derecha del video y luego toca el botón PiP o sal de la aplicación\n\nCon el reproductor Nativo (Configuración → Reproducción → Tipo de reproductor), mantén pulsado el botón PiP y activa “Iniciar automáticamente” para iniciar Picture-in-Picture al salir de la aplicación; de lo contrario, solo sigue sonando el audio.\n\nEn macOS, Picture-in-Picture solo está disponible con el reproductor Nativo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Unwatched tente automatiquement de continuer à lire l’audio en arrière-plan. Si cela ne fonctionne pas, vous pouvez lancer Picture-in-Picture manuellement :\n- Appuyez sur le bouton PiP sous la vidéo\n- Glissez vers le bas sur une vidéo en cours de lecture\n- Passez en plein écran avec le bouton en bas à droite de la vidéo, puis appuyez sur le bouton PiP ou quittez l’application\n\nAvec le lecteur Natif (Paramètres → Lecture → Type de lecteur), maintenez le bouton PiP enfoncé et activez « Activer automatiquement » pour lancer Picture-in-Picture en quittant l’application ; sinon, seul l’audio continue.\n\nSur macOS, Picture-in-Picture n’est disponible qu’avec le lecteur Natif."
+            "value" : "Unwatched tente automatiquement de continuer à lire l’audio en arrière-plan. Si cela ne fonctionne pas, vous pouvez lancer Picture-in-Picture manuellement :\n- Appuyez sur le bouton PiP sous la vidéo\n- Glissez vers le bas sur une vidéo en cours de lecture\n- Passez en plein écran avec le bouton en bas à droite de la vidéo, puis appuyez sur le bouton PiP ou quittez l’application\n\nAvec le lecteur Natif (Paramètres → Lecture → Type de lecteur), maintenez le bouton PiP enfoncé et activez « Lancer automatiquement » pour lancer Picture-in-Picture en quittant l’application ; sinon, seul l’audio continue.\n\nSur macOS, Picture-in-Picture n’est disponible qu’avec le lecteur Natif."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Unwatched automatycznie próbuje kontynuować odtwarzanie dźwięku w tle. Jeśli to nie działa, możesz ręcznie włączyć Picture-in-Picture:\n- Kliknij przycisk PiP pod filmem\n- Przesuń palcem w dół na odtwarzanym filmie\n- Włącz tryb pełnoekranowy przyciskiem w prawym dolnym rogu filmu, a następnie kliknij przycisk PiP lub opuść aplikację\n\nW odtwarzaczu Natywnym (Ustawienia → Odtwarzanie → Typ odtwarzacza) przytrzymaj przycisk PiP i włącz „Włącz automatycznie”, aby Picture-in-Picture uruchamiało się po opuszczeniu aplikacji; w przeciwnym razie odtwarzany jest tylko dźwięk.\n\nNa macOS Picture-in-Picture jest dostępne tylko w odtwarzaczu Natywnym."
+            "value" : "Unwatched automatycznie próbuje kontynuować odtwarzanie dźwięku w tle. Jeśli to nie działa, możesz ręcznie włączyć Picture-in-Picture:\n- Kliknij przycisk PiP pod filmem\n- Przesuń palcem w dół na odtwarzanym filmie\n- Włącz tryb pełnoekranowy przyciskiem w prawym dolnym rogu filmu, a następnie kliknij przycisk PiP lub opuść aplikację\n\nW odtwarzaczu Natywnym (Ustawienia → Odtwarzanie → Typ odtwarzacza) przytrzymaj przycisk PiP i włącz „Uruchamiaj automatycznie”, aby Picture-in-Picture uruchamiało się po opuszczeniu aplikacji; w przeciwnym razie odtwarzany jest tylko dźwięk.\n\nNa macOS Picture-in-Picture jest dostępne tylko w odtwarzaczu Natywnym."
           }
         }
       }
@@ -19655,7 +19655,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "How can I continue playing in the background using Picture-in-Picture mode?"
+            "value" : "How can I continue playing in the background using Picture in Picture mode?"
           }
         },
         "es" : {
@@ -19689,7 +19689,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Picture-in-Picture & Background Play"
+            "value" : "Picture in Picture & Background Play"
           }
         },
         "es" : {
@@ -19751,31 +19751,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Automatisch aktivieren"
+            "value" : "Automatisch starten"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Auto enable"
+            "value" : "Start Automatically"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Activar automáticamente"
+            "value" : "Iniciar automáticamente"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Activer automatiquement"
+            "value" : "Lancer automatiquement"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Włącz automatycznie"
+            "value" : "Uruchamiaj automatycznie"
           }
         }
       }
@@ -19785,13 +19785,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nativer Player: Pip beim Verlassen der App starten, sonst nur Ton abspielen"
+            "value" : "Nativer Player: Bild-in-Bild starten, wenn du die App verlässt. Sonst läuft nur der Ton weiter."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Native player: enter Pip when leaving the app, otherwise play audio only"
+            "value" : "Native player: start Picture in Picture when you leave the app. Otherwise, only the audio keeps playing."
           }
         },
         "es" : {
@@ -20431,31 +20431,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Browser-Videos automatisch in der App abspielen"
+            "value" : "Browser-Videos in Unwatched abspielen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Auto-Play Browser Videos In-App"
+            "value" : "Play Browser Videos in Unwatched"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reproducción automática de videos del navegador en la app"
+            "value" : "Reproducir videos del navegador en Unwatched"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lecture automatique des vidéos du navigateur dans l’app"
+            "value" : "Lire les vidéos du navigateur dans Unwatched"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Automatyczne odtwarzanie filmów z przeglądarki w aplikacji"
+            "value" : "Odtwarzaj filmy z przeglądarki w Unwatched"
           }
         }
       }
@@ -20703,31 +20703,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Normalerweise wird YouTubes eingebetteter Player verwendet. Wenn ein Kanal das Einbetten deaktiviert, wird stattdessen die YouTube-Website angezeigt. Alle Steuerungen funktionieren weiterhin, und über YouTubes Vollbild-Button kannst du das Video im Vollbild ansehen.\n\nIst „Nativer Player als Rückfall“ aktiviert (Einstellungen → Wiedergabe), kann Unwatched stattdessen zum nativen Player wechseln, wenn der eingebettete Player ein Video nicht abspielen kann."
+            "value" : "Normalerweise wird YouTubes eingebetteter Player verwendet. Wenn ein Kanal das Einbetten deaktiviert, wird stattdessen die YouTube-Website angezeigt. Alle Steuerungen funktionieren weiterhin, und über YouTubes Vollbild-Button kannst du das Video im Vollbild ansehen.\n\nIst „Bei Bedarf zum nativen Player wechseln“ aktiviert (Einstellungen → Wiedergabe), kann Unwatched stattdessen zum nativen Player wechseln, wenn der eingebettete Player ein Video nicht abspielen kann."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The player usually uses YouTube's embedded player. If a channel disables embedding, the YouTube website is shown instead. All controls keep working, and you can use YouTube's fullscreen button to watch in fullscreen.\n\nWith “Native Player Fallback” turned on (Settings → Playback), Unwatched can switch to the native player instead when the embedded player can't play a video."
+            "value" : "The player usually uses YouTube's embedded player. If a channel disables embedding, the YouTube website is shown instead. All controls keep working, and you can use YouTube's fullscreen button to watch in fullscreen.\n\nWith “Switch to Native Player If Needed” turned on (Settings → Playback), Unwatched can switch to the native player instead when the embedded player can't play a video."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El reproductor normalmente usa el reproductor integrado de YouTube. Si un canal desactiva la inserción, se muestra el sitio web de YouTube en su lugar. Todos los controles siguen funcionando y puedes usar el botón de pantalla completa de YouTube para verlo en pantalla completa.\n\nCon “Reproductor nativo de reserva” activado (Configuración → Reproducción), Unwatched puede cambiar al reproductor nativo cuando el reproductor integrado no puede reproducir un video."
+            "value" : "El reproductor normalmente usa el reproductor integrado de YouTube. Si un canal desactiva la inserción, se muestra el sitio web de YouTube en su lugar. Todos los controles siguen funcionando y puedes usar el botón de pantalla completa de YouTube para verlo en pantalla completa.\n\nCon “Cambiar al reproductor nativo si hace falta” activado (Configuración → Reproducción), Unwatched puede cambiar al reproductor nativo cuando el reproductor integrado no puede reproducir un video."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En général, le lecteur intégré de YouTube est utilisé. Si une chaîne désactive l’intégration, le site web de YouTube s’affiche à la place. Toutes les commandes restent fonctionnelles, et vous pouvez utiliser le bouton plein écran de YouTube pour regarder en plein écran.\n\nAvec « Lecteur natif de secours » activé (Paramètres → Lecture), Unwatched peut passer au lecteur natif lorsque le lecteur intégré ne parvient pas à lire une vidéo."
+            "value" : "En général, le lecteur intégré de YouTube est utilisé. Si une chaîne désactive l’intégration, le site web de YouTube s’affiche à la place. Toutes les commandes restent fonctionnelles, et vous pouvez utiliser le bouton plein écran de YouTube pour regarder en plein écran.\n\nAvec « Passer au lecteur natif si nécessaire » activé (Paramètres → Lecture), Unwatched peut passer au lecteur natif lorsque le lecteur intégré ne parvient pas à lire une vidéo."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Domyślnie używany jest wbudowany odtwarzacz YouTube. Jeśli kanał wyłączy osadzanie, zamiast niego wyświetlana jest strona YouTube. Wszystkie funkcje sterowania nadal działają, a przycisk pełnego ekranu YouTube pozwala oglądać w trybie pełnoekranowym.\n\nGdy włączony jest „Zapasowy natywny odtwarzacz” (Ustawienia → Odtwarzanie), Unwatched może przełączyć się na natywny odtwarzacz, jeśli wbudowany odtwarzacz nie może odtworzyć filmu."
+            "value" : "Domyślnie używany jest wbudowany odtwarzacz YouTube. Jeśli kanał wyłączy osadzanie, zamiast niego wyświetlana jest strona YouTube. Wszystkie funkcje sterowania nadal działają, a przycisk pełnego ekranu YouTube pozwala oglądać w trybie pełnoekranowym.\n\nGdy włączony jest „W razie potrzeby przełącz na natywny odtwarzacz” (Ustawienia → Odtwarzanie), Unwatched może przełączyć się na natywny odtwarzacz, jeśli wbudowany odtwarzacz nie może odtworzyć filmu."
           }
         }
       }
@@ -20811,7 +20811,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Player type"
+            "value" : "Player Type"
           }
         },
         "es" : {
@@ -21758,31 +21758,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prominenter Player-Typ-Knopf"
+            "value" : "Player-Typ-Knopf anzeigen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prominent player type button"
+            "value" : "Show Player Type Button"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Botón de tipo de reproductor destacado"
+            "value" : "Mostrar botón de tipo de reproductor"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bouton de type de lecteur bien visible"
+            "value" : "Afficher le bouton de type de lecteur"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wyróżniony przycisk typu odtwarzacza"
+            "value" : "Pokaż przycisk typu odtwarzacza"
           }
         }
       }
@@ -22138,7 +22138,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Published Date"
+            "value" : "Date Published"
           }
         },
         "es" : {
@@ -22580,7 +22580,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Really Delete?"
+            "value" : "Delete This?"
           }
         },
         "es" : {
@@ -22614,7 +22614,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Really delete this?\n\nThis cannot be undone. If the entry still exists, belongs to an active subscription, and is one of the 15 most recent entries, it may reappear after the next refresh."
+            "value" : "Delete this?\n\nThis can’t be undone. If it’s one of the 15 newest entries of a channel you’re subscribed to, it may come back after the next refresh."
           }
         },
         "es" : {
@@ -23051,31 +23051,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Duplikate & Leere Objekte löschen"
+            "value" : "Duplikate entfernen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cleanup Duplicates & Models"
+            "value" : "Remove Duplicates"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Limpiar duplicados y modelos"
+            "value" : "Eliminar duplicados"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nettoyer les doublons & modèles"
+            "value" : "Supprimer les doublons"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wyczyść duplikaty i modele"
+            "value" : "Usuń duplikaty"
           }
         }
       }
@@ -23091,7 +23091,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In some cases, sync can lead to duplicates. Use this to clean them up."
+            "value" : "Syncing can sometimes create duplicates. Use this to remove them."
           }
         },
         "es" : {
@@ -23221,31 +23221,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Neu entfernen"
+            "value" : "„Neu“ entfernen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Remove New"
+            "value" : "Remove “New”"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eliminar Nuevo"
+            "value" : "Quitar “Nuevo”"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Supprimer Nouveau"
+            "value" : "Retirer « Nouveau »"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usuń Nowe"
+            "value" : "Usuń „Nowe”"
           }
         }
       }
@@ -23261,7 +23261,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "There are #shorts inside your inbox. Should they be removed?"
+            "value" : "There are #shorts in your Inbox. Remove them?"
           }
         },
         "es" : {
@@ -23765,31 +23765,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bestätigung zum Leeren erforderlich"
+            "value" : "Vor dem Leeren nachfragen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Require Clear Confirmation"
+            "value" : "Ask Before Clearing"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Requerir confirmación clara"
+            "value" : "Preguntar antes de borrar"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Exiger une confirmation"
+            "value" : "Demander avant d’effacer"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wymagaj potwierdzenia wyczyszczenia"
+            "value" : "Pytaj przed wyczyszczeniem"
           }
         }
       }
@@ -24417,7 +24417,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enter Horizontal Fullscreen"
+            "value" : "Enter Landscape Fullscreen"
           }
         },
         "es" : {
@@ -26849,7 +26849,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Default for new live streams. Can be overwritten for individual channels."
+            "value" : "Default for new live streams. You can change it for individual channels."
           }
         },
         "es" : {
@@ -28074,7 +28074,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Default behavior for YouTube #shorts; can be overwritten for individual channels. This affects new videos and lists – it does not affect the current Queue, current Inbox, or watch history."
+            "value" : "Default for YouTube #shorts. You can change it for individual channels. It affects new videos and lists, but not what’s already in your Queue, Inbox or watch history."
           }
         },
         "es" : {
@@ -28436,7 +28436,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "App Icon Badge for new Media"
+            "value" : "App Icon Badge for New Media"
           }
         },
         "es" : {
@@ -28674,7 +28674,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tab Bar Badge for new Media"
+            "value" : "Tab Bar Badge for New Media"
           }
         },
         "es" : {
@@ -28776,13 +28776,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Unsubscribed"
+            "value" : "Not Subscribed"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Desuscrito"
+            "value" : "Sin suscripción"
           }
         },
         "fr" : {
@@ -30586,7 +30586,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Start video to load transcript"
+            "value" : "Start the video to load its transcript"
           }
         },
         "es" : {
@@ -30614,31 +30614,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iOS Vollbildmodus erzwingen"
+            "value" : "iOS-Vollbildplayer verwenden"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Force Native Fullscreen Player"
+            "value" : "Use iOS Fullscreen Player"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Forzar el reproductor de pantalla completa nativo"
+            "value" : "Usar el reproductor de pantalla completa de iOS"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Forcer le lecteur plein écran natif"
+            "value" : "Utiliser le lecteur plein écran d’iOS"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wymuś natywny pełny ekran odtwarzacza"
+            "value" : "Używaj pełnoekranowego odtwarzacza iOS"
           }
         }
       }
@@ -33310,7 +33310,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Long press the video right/left to speed up/slow down playback. If the current playback speed if above 1×, it will slow down to 1× instead."
+            "value" : "Touch and hold the right side of the video to speed up, or the left side to slow down. If it’s already playing faster than 1×, it slows down to 1× instead."
           }
         },
         "es" : {
@@ -34060,7 +34060,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toggle PiP"
+            "value" : "Toggle Picture in Picture"
           }
         },
         "es" : {
@@ -39008,31 +39008,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alle Zeiten sind echte Zeit, nicht Abspielzeit."
+            "value" : "Tatsächlich verbrachte Zeit, egal bei welchem Tempo."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "All times are real time, not media time."
+            "value" : "Time you actually spent, at any playback speed."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Todos los tiempos son en tiempo real, no de reproducción."
+            "value" : "Tiempo real dedicado, a cualquier velocidad."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toutes les durées sont en temps réel, pas en temps de lecture."
+            "value" : "Temps réellement passé, quelle que soit la vitesse."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wszystkie czasy podano w czasie rzeczywistym, a nie w czasie odtwarzania."
+            "value" : "Rzeczywisty czas, niezależnie od prędkości."
           }
         }
       }
