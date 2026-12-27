@@ -27,7 +27,7 @@ struct EmptyEntry<Entry>: View where Entry: PersistentModel & HasVideo {
     var body: some View {
         ZStack {
             Button(action: toggleDetails) {
-                VideoListItemPlaceholder()
+                MediaListItemPlaceholder()
                     .opacity(showsDetails ? 0 : 1)
                     .allowsHitTesting(false)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)

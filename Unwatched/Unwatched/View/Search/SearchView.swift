@@ -9,7 +9,7 @@ import OSLog
 import UnwatchedShared
 
 /// The Search tab: searches YouTube via the InnerTube WEB client and renders the
-/// results using the same `VideoListItem` rows as the rest of the app. Tapping a
+/// results using the same `MediaListItem` rows as the rest of the app. Tapping a
 /// result (or its queue/swipe actions) materialises it into the library on demand.
 struct SearchView: View {
     @AppStorage(Const.showSearchRecommendations) var showRecommendations: Bool = false

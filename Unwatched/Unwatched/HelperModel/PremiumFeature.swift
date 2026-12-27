@@ -69,7 +69,7 @@ enum PremiumFeature: String, CaseIterable {
         case .stacks:
             return String(localized: "stacksPremiumTitle")
         case .videoTitleFilter:
-            return String(localized: "videoTitleFilter")
+            return String(localized: "mediaTitleFilter")
         case .liveStreamFilter:
             return String(localized: "liveStreamFilterTitle")
         case .chapterFilter:

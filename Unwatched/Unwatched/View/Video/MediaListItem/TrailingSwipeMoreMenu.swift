@@ -11,7 +11,7 @@ struct TrailingSwipeMoreMenu: View {
 
     var videoData: VideoData
     var color: Color
-    var config: VideoListItemConfig
+    var config: MediaListItemConfig
     var setWatched: (Bool) -> Void
     var addVideoToTopQueue: () -> Void
     var addVideoToBottomQueue: () -> Void
@@ -23,11 +23,11 @@ struct TrailingSwipeMoreMenu: View {
     var addToStack: (QueueStackTarget) -> Void
     var clearList: (ClearList, ClearDirection) -> Void
     var deleteVideo: () -> Void
-    var deferVideo: () -> Void
+    var deferMedia: () -> Void
 
     var body: some View {
         Menu {
-            VideoListItemMoreMenuView(
+            MediaListItemMoreMenuView(
                 videoData: videoData,
                 config: config,
                 setWatched: setWatched,
@@ -44,7 +44,7 @@ struct TrailingSwipeMoreMenu: View {
                 },
                 clearList: clearList,
                 deleteVideo: deleteVideo,
-                deferVideo: deferVideo
+                deferMedia: deferMedia
             )
         } label: {
             Label("moreOptions", systemImage: "ellipsis")

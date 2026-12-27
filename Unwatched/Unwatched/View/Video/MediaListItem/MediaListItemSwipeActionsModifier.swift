@@ -1,5 +1,5 @@
 //
-//  VideoListItemSwipeActionsModifier.swift
+//  MediaListItemSwipeActionsModifier.swift
 //  Unwatched
 //
 
@@ -8,7 +8,7 @@ import SwiftData
 import OSLog
 import UnwatchedShared
 
-struct VideoListItemSwipeActionsModifier: ViewModifier {
+struct MediaListItemSwipeActionsModifier: ViewModifier {
     @AppStorage(Const.themeColor) var theme = ThemeColor()
     @Environment(\.swipeActionColor) private var swipeActionColor
 
@@ -19,7 +19,7 @@ struct VideoListItemSwipeActionsModifier: ViewModifier {
     @Environment(\.queueFilter) var queueFilter
 
     let videoData: VideoData
-    var config: VideoListItemConfig
+    var config: MediaListItemConfig
     let onChange: ((_ reason: VideoChangeReason?, _ order: Int?) -> Void)?
     var onClear: (() -> Void)?
     /// Queues more than the video itself, at a position as in `insertQueueEntries`
@@ -56,14 +56,14 @@ struct VideoListItemSwipeActionsModifier: ViewModifier {
                     clearList: clearList,
                     canBeCleared: canBeCleared,
                     deleteVideo: deleteVideo,
-                    deferVideo: deferVideo
+                    deferMedia: deferMedia
                 )
             }
             .contextMenu(
                 config.showContextMenu
                     ? ContextMenu(
                         menuItems: {
-                            VideoListItemMoreMenuView(
+                            MediaListItemMoreMenuView(
                                 videoData: videoData,
                                 config: config,
                                 setWatched: setWatched,
@@ -82,7 +82,7 @@ struct VideoListItemSwipeActionsModifier: ViewModifier {
                                 deleteVideo: deleteVideo,
                                 viewChannel: viewChannel,
                                 viewPlaylist: viewPlaylist,
-                                deferVideo: deferVideo
+                                deferMedia: deferMedia
                             )
                         })
                     : nil
@@ -113,10 +113,10 @@ enum ClearDirection {
     }
 
     return List {
-        VideoListItem(
+        MediaListItem(
             video,
             video.youtubeId,
-            config: VideoListItemConfig(
+            config: MediaListItemConfig(
                 hasInboxEntry: true,
                 hasQueueEntry: true,
                 watched: true,

@@ -8,7 +8,7 @@ import UnwatchedShared
 
 struct TitleFilterContent: View {
     @Binding var filterText: String
-    @Binding var videoListVM: VideoListVM
+    @Binding var mediaListVM: MediaListVM
     @Binding var allowOnMatch: Bool
 
     var filter: Predicate<Video>?
@@ -48,9 +48,9 @@ struct TitleFilterContent: View {
         .task {
             updateFilterStrings()
             let sorting = [SortDescriptor<Video>(\.publishedDate, order: .reverse)]
-            videoListVM.setSorting(sorting)
-            videoListVM.filter = filter
-            await videoListVM.updateData()
+            mediaListVM.setSorting(sorting)
+            mediaListVM.filter = filter
+            await mediaListVM.updateData()
         }
         .onChange(of: filterText) { _, _ in
             task?.cancel()
@@ -58,24 +58,24 @@ struct TitleFilterContent: View {
                 do {
                     try await Task.sleep(for: .milliseconds(800))
                     updateFilterStrings()
-                    await videoListVM.updateData(force: true)
+                    await mediaListVM.updateData(force: true)
                 } catch { }
             }
         }
 
-        VideoListViewAsync(videoListVM: $videoListVM)
+        MediaListViewAsync(mediaListVM: $mediaListVM)
 
-        if !videoListVM.isLoading && !filterStrings.isEmpty {
-            HiddenEntriesInfo("hiddenEntriesManualFilter \(videoListVM.initialBatchSize)")
+        if !mediaListVM.isLoading && !filterStrings.isEmpty {
+            HiddenEntriesInfo("hiddenEntriesManualFilter \(mediaListVM.initialBatchSize)")
         }
 
-        AsyncPlaceholderWorkaround(videoListVM: $videoListVM)
+        AsyncPlaceholderWorkaround(mediaListVM: $mediaListVM)
             .listRowSeparator(.hidden)
     }
 
     func updateFilterStrings() {
         let filterStrings = filterStrings
-        videoListVM.manualFilter = { video in
+        mediaListVM.manualFilter = { video in
             filterStrings.contains(where: { filter in
                 video.title.localizedStandardContains(filter)
             })
@@ -92,7 +92,7 @@ struct TitleFilterFooter: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("videoTitleFilterFooter")
+            Text("mediaTitleFilterFooter")
             Text(allowOnMatch ? "titleFilterContainsFooter" : "titleFilterDoesNotContainFooter")
         }
     }

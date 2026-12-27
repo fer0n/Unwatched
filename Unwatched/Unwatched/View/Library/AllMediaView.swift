@@ -2,8 +2,8 @@ import SwiftUI
 import SwiftData
 import UnwatchedShared
 
-struct AllVideosView: View {
-    @State var videoListVM = VideoListVM(listId: "allVideos")
+struct AllMediaView: View {
+    @State var mediaListVM = MediaListVM(listId: "allVideos")
     @State var text = DebouncedText(0.5)
 
     var body: some View {
@@ -12,26 +12,26 @@ struct AllVideosView: View {
             #if os(iOS)
             SearchableVideos(text: $text)
             #endif
-            ContentUnavailableView("noVideosYet",
+            ContentUnavailableView("noMediaYet",
                                    systemImage: Const.allVideosViewSF,
                                    description: Text("noVideosYetDescription"))
-                .opacity(videoListVM.hasNoVideos ? 1 : 0)
+                .opacity(mediaListVM.hasNoVideos ? 1 : 0)
             VStack(spacing: 0) {
                 #if os(macOS)
                 SearchField(text: $text)
                 #endif
                 VideosViewAsync(
-                    videoListVM: $videoListVM,
+                    mediaListVM: $mediaListVM,
                     sorting: [SortDescriptor<Video>(\.publishedDate, order: .reverse)],
-                    filter: VideoListView.getVideoFilter()
+                    filter: MediaListView.getVideoFilter()
                 )
-                .opacity(videoListVM.hasNoVideos ? 0 : 1)
+                .opacity(mediaListVM.hasNoVideos ? 0 : 1)
             }
         }
         .onChange(of: text.debounced) {
-            videoListVM.setSearchText(text.debounced)
+            mediaListVM.setSearchText(text.debounced)
         }
-        .myNavigationTitle("allVideos")
+        .myNavigationTitle("allMedia")
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
@@ -40,7 +40,7 @@ struct AllVideosView: View {
 
 #Preview {
     NavigationStack {
-        AllVideosView()
+        AllMediaView()
             .modelContainer(DataProvider.previewContainer)
             .environment(NavigationManager())
             .environment(RefreshManager())

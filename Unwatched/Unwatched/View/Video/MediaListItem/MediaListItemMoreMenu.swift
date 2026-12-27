@@ -1,16 +1,16 @@
 //
-//  VideoListItemMoreMenu.swift
+//  MediaListItemMoreMenu.swift
 //  Unwatched
 //
 
 import SwiftUI
 import UnwatchedShared
 
-struct VideoListItemMoreMenuView: View {
+struct MediaListItemMoreMenuView: View {
     @AppStorage(Const.browserDisplayMode) var browserDisplayMode: BrowserDisplayMode = .inApp
 
     var videoData: VideoData
-    var config: VideoListItemConfig
+    var config: MediaListItemConfig
     var setWatched: (Bool) -> Void
     var addVideoToTopQueue: () -> Void
     var addVideoToBottomQueue: () -> Void
@@ -26,7 +26,7 @@ struct VideoListItemMoreMenuView: View {
     var deleteVideo: (() -> Void)?
     var viewChannel: (() -> Void)?
     var viewPlaylist: (() -> Void)?
-    var deferVideo: (() -> Void)?
+    var deferMedia: (() -> Void)?
 
     private var playlistAction: (() -> Void)? {
         videoData.subscriptionData?.youtubePlaylistId != nil ? viewPlaylist : nil
@@ -50,7 +50,7 @@ struct VideoListItemMoreMenuView: View {
         VStack {
             #if os(iOS)
             ControlGroup {
-                VideoListItemActions(
+                MediaListItemActions(
                     setWatched: setWatched,
                     addVideoToTopQueue: addVideoToTopQueue,
                     addVideoToBottomQueue: addVideoToBottomQueue,
@@ -64,7 +64,7 @@ struct VideoListItemMoreMenuView: View {
                 Divider()
             }
             #else
-            VideoListItemActions(
+            MediaListItemActions(
                 setWatched: setWatched,
                 addVideoToTopQueue: addVideoToTopQueue,
                 addVideoToBottomQueue: addVideoToBottomQueue,
@@ -111,18 +111,18 @@ struct VideoListItemMoreMenuView: View {
                 }
             }
 
-            if let deferVideo {
-                Button(action: deferVideo) {
+            if let deferMedia {
+                Button(action: deferMedia) {
                     if let deferDate = videoData.deferDate {
                         Label("deferredUntil \(deferDate.formatted(.dateTime.day().month(.abbreviated)))",
                               systemImage: "clock.fill")
                     } else {
-                        Label("deferVideo", systemImage: "clock")
+                        Label("deferDate", systemImage: "clock")
                     }
                 }
             }
 
-            VideoTagMenu(videoData: videoData)
+            MediaTagMenu(videoData: videoData)
                 .symbolVariant(.fill)
 
             QueueStackMenu(videoData: videoData, addToStack: addToStack)
@@ -153,7 +153,7 @@ struct VideoListItemMoreMenuView: View {
             if let deleteVideo, config.showDelete || videoData.subscriptionData == nil {
                 Divider()
 
-                ConfirmableMenuButton(helperText: "reallyDeleteVideo") {
+                ConfirmableMenuButton(helperText: "reallyDeleteMedia") {
                     deleteVideo()
                 } label: {
                     Label("delete", systemImage: "trash.fill")
@@ -181,7 +181,7 @@ struct ClearAboveBelowButtons: View {
     @AppStorage(Const.requireClearConfirmation) var requireClearConfirmation: Bool = true
 
     var clearList: (ClearList, ClearDirection) -> Void
-    var config: VideoListItemConfig
+    var config: MediaListItemConfig
     var videoId: String
 
     var body: some View {

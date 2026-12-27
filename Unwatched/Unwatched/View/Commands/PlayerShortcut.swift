@@ -51,7 +51,7 @@ enum PlayerShortcut: String, CaseIterable {
         case .temporarySpeedUp: return "temporarySpeedUp"
         case .temporarySlowDown: return "temporarySlowDown"
         case .markWatched: return "markWatched"
-        case .clearVideo: return "clearVideo"
+        case .clearVideo: return "clearMedia"
         case .nextVideo: return "nextVideo"
         case .toggleLike: return "like"
         case .speedUp: return "speedUp"

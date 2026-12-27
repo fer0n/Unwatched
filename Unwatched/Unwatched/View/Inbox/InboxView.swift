@@ -142,10 +142,10 @@ private struct InboxContent: View {
                         let youtubeId = video.youtubeId
                         let date = entry.date
 
-                        VideoListItem(
+                        MediaListItem(
                             video,
                             video.youtubeId,
-                            config: VideoListItemConfig(
+                            config: MediaListItemConfig(
                                 hasInboxEntry: true,
                                 isNew: video.isNew,
                                 showAllStatus: false,
@@ -171,7 +171,7 @@ private struct InboxContent: View {
                         EmptyEntry(entry)
                     }
                 }
-                .videoListItemEntry()
+                .mediaListItemEntry()
             }
             .myListRowBackground()
 

@@ -48,7 +48,7 @@ struct QueueTagMenu<MenuLabel: View>: View {
 
     @ViewBuilder
     private var tagPicker: some View {
-        row(.all, title: "allVideos", symbol: Const.allVideosViewSF)
+        row(.all, title: "allMedia", symbol: Const.allVideosViewSF)
         ForEach(tags) { tag in
             row(.tag(tag.persistentModelID), title: .verbatim(tag.name), symbol: tag.displaySymbol)
         }

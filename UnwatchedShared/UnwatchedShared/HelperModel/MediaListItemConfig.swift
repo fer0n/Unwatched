@@ -1,12 +1,12 @@
 //
-//  VideoListItemConfig.swift
+//  MediaListItemConfig.swift
 //  Unwatched
 //
 
 import SwiftUI
 
-public struct VideoListItemConfig: Equatable, Sendable {
-    public static func == (lhs: VideoListItemConfig, rhs: VideoListItemConfig) -> Bool {
+public struct MediaListItemConfig: Equatable, Sendable {
+    public static func == (lhs: MediaListItemConfig, rhs: MediaListItemConfig) -> Bool {
         lhs.hasInboxEntry == rhs.hasInboxEntry &&
         lhs.hasQueueEntry == rhs.hasQueueEntry &&
         lhs.videoDuration == rhs.videoDuration &&
@@ -73,7 +73,7 @@ public struct VideoListItemConfig: Equatable, Sendable {
     }
 }
 
-public extension VideoListItemConfig {
+public extension MediaListItemConfig {
     init(_ video: Video) {
         self.init(
             hasInboxEntry: video.inboxEntry != nil,

@@ -51,7 +51,7 @@ final class CarPlayQueueList {
             template.emptyViewTitleVariants = [String(localized: "noQueueItems")]
             template.emptyViewSubtitleVariants = [String(localized: "noQueueItemsDescription")]
         } else {
-            template.emptyViewTitleVariants = [String(localized: "noVideosYet")]
+            template.emptyViewTitleVariants = [String(localized: "noMediaYet")]
         }
     }
 

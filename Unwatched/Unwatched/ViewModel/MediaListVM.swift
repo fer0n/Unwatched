@@ -1,5 +1,5 @@
 //
-//  VideoListVM.swift
+//  MediaListVM.swift
 //  Unwatched
 //
 
@@ -8,7 +8,7 @@ import UnwatchedShared
 import SwiftUI
 import OSLog
 
-@Observable class VideoListVM: TransactionVM<Video> {
+@Observable class MediaListVM: TransactionVM<Video> {
     @ObservationIgnored private(set) var initialBatchSize: Int
     @ObservationIgnored private var pageSize: Int = 100
 
@@ -41,7 +41,7 @@ import OSLog
 
     @MainActor
     func setSearchText(_ searchText: String) {
-        filter = VideoListView.getVideoFilter(searchText: searchText)
+        filter = MediaListView.getVideoFilter(searchText: searchText)
         Task {
             cachedEpisodeMatches = await loadCachedEpisodeMatches(searchText)
             await updateData(force: true)
@@ -96,7 +96,7 @@ import OSLog
 
     @MainActor
     private func fetchVideos(skip: Int = 0, limit: Int? = nil) async {
-        Log.info("VideoListVM: fetchVideos")
+        Log.info("MediaListVM: fetchVideos")
         isLoading = true
         defer {
             isLoading = false

@@ -117,7 +117,7 @@ final class CarPlayNowPlaying: NSObject {
             PlayerManager.shared.markVideoWatched(showMenu: false, source: .nextUp)
             self?.interfaceController?.popToRootTemplate(animated: true, completion: nil)
         }
-        let clear = moreItem("clearVideo", symbol: Const.clearNoFillSF, for: id) { [weak self] in
+        let clear = moreItem("clearMedia", symbol: Const.clearNoFillSF, for: id) { [weak self] in
             Log.info("carPlay: clear video")
             PlayerManager.shared.clearVideo(DataProvider.mainContext)
             self?.interfaceController?.popTemplate(animated: true, completion: nil)

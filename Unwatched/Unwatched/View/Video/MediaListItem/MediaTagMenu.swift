@@ -1,5 +1,5 @@
 //
-//  VideoTagMenu.swift
+//  MediaTagMenu.swift
 //  Unwatched
 //
 
@@ -8,7 +8,7 @@ import SwiftData
 import UnwatchedShared
 
 /// Only the `include` tags: adding to a subtractive one would take the video out of it.
-struct VideoTagMenu: View {
+struct MediaTagMenu: View {
     @Environment(\.modelContext) private var modelContext
 
     @Query(filter: Tag.includeMode, sort: \Tag.order) private var tags: [Tag]

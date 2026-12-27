@@ -24,8 +24,8 @@ struct ShareUrlButton: View {
         }
         .buttonStyle(.plain)
         .background(ShareSheetPresenter(request: shareRequest))
-        .help(Text("shareVideo"))
-        .accessibilityLabel(Text("shareVideo"))
+        .help(Text("shareMedia"))
+        .accessibilityLabel(Text("shareMedia"))
     }
     #else
     @State var copied = false

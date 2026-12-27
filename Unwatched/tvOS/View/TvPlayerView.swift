@@ -125,7 +125,7 @@ struct TvPlayerView: View {
                         .focused($endOverlayFocus, equals: .next)
                     }
 
-                    Button("restartVideo", systemImage: "arrow.counterclockwise") {
+                    Button("restartMedia", systemImage: "arrow.counterclockwise") {
                         viewModel.restart()
                     }
                     .focused($endOverlayFocus, equals: .restart)

@@ -104,7 +104,7 @@ struct PlaybackSettingsView: View {
 
                 MySection(footer: "continuousPlayHelper") {
                     Toggle(isOn: $player.isRepeating) {
-                        Text("loopVideo")
+                        Text("loopMedia")
                     }
 
                     Toggle(isOn: $continuousPlay) {

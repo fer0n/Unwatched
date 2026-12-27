@@ -1,27 +1,27 @@
 //
-//  AutoDeleteVideosView.swift
+//  AutoDeleteMediaView.swift
 //  Unwatched
 //
 
 import SwiftUI
 import UnwatchedShared
 
-struct AutoDeleteVideosView: View {
+struct AutoDeleteMediaView: View {
     @CloudStorage(Const.autoDeleteWatchedVideos) var autoDeleteWatchedVideos: Int = 180
     @CloudStorage(Const.autoDeleteOrphanedVideos) var autoDeleteOrphanedVideos: Int = 30
 
     static let dayOptions = [0, 1, 3, 7, 30, 90, 180, 270, 365]
 
     var body: some View {
-        MySection("keepVideos", footer: "keepVideosSyncFooter") {
-            Picker("autoDeleteWatchedVideos", selection: $autoDeleteWatchedVideos) {
+        MySection("keepMedia", footer: "keepMediaSyncFooter") {
+            Picker("autoDeleteWatchedMedia", selection: $autoDeleteWatchedVideos) {
                 ForEach(Self.dayOptions, id: \.self) { days in
                     Text(Self.dayLabel(days)).tag(days)
                 }
             }
             .pickerStyle(.menu)
 
-            Picker("autoDeleteOrphanedVideos", selection: $autoDeleteOrphanedVideos) {
+            Picker("autoDeleteClearedMedia", selection: $autoDeleteOrphanedVideos) {
                 ForEach(Self.dayOptions, id: \.self) { days in
                     Text(Self.dayLabel(days)).tag(days)
                 }

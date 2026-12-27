@@ -11,7 +11,7 @@ struct GlobalTitleFilterWithPreview: View {
     @CloudStorage(Const.filterVideoTitleText) var filterVideoTitleText: String = ""
     @CloudStorage(Const.allowOnMatch) var allowOnMatch: Bool = false
 
-    @State var videoListVM = VideoListVM(listId: "globalTitleFilterPreview", initialBatchSize: 500)
+    @State var mediaListVM = MediaListVM(listId: "globalTitleFilterPreview", initialBatchSize: 500)
 
     var body: some View {
         ZStack {
@@ -20,14 +20,14 @@ struct GlobalTitleFilterWithPreview: View {
             List {
                 TitleFilterContent(
                     filterText: $filterVideoTitleText,
-                    videoListVM: $videoListVM,
+                    mediaListVM: $mediaListVM,
                     allowOnMatch: $allowOnMatch,
                     )
             }
             .listStyle(.plain)
             .scrollContentBackground(.hidden)
             .listStyle(.plain)
-            .myNavigationTitle("videoTitleFilter")
+            .myNavigationTitle("mediaTitleFilter")
         }
     }
 }

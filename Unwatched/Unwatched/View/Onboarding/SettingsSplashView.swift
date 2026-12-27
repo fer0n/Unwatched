@@ -218,20 +218,20 @@ private struct SplashSettingsPage: View {
 
             SplashCard(
                 systemName: "archivebox.fill",
-                title: "keepVideos",
+                title: "keepMedia",
                 subtitle: "settingsSplashKeepMediaHelper"
             ) {
                 EmptyView()
             } footer: {
                 VStack(spacing: 4) {
-                    SplashPickerRow(title: "autoDeleteWatchedVideos", selection: $autoDeleteWatchedVideos,
-                                    options: AutoDeleteVideosView.dayOptions, label: AutoDeleteVideosView.dayLabel)
-                    SplashPickerRow(title: "autoDeleteOrphanedVideos", selection: $autoDeleteOrphanedVideos,
-                                    options: AutoDeleteVideosView.dayOptions, label: AutoDeleteVideosView.dayLabel)
+                    SplashPickerRow(title: "autoDeleteWatchedMedia", selection: $autoDeleteWatchedVideos,
+                                    options: AutoDeleteMediaView.dayOptions, label: AutoDeleteMediaView.dayLabel)
+                    SplashPickerRow(title: "autoDeleteClearedMedia", selection: $autoDeleteOrphanedVideos,
+                                    options: AutoDeleteMediaView.dayOptions, label: AutoDeleteMediaView.dayLabel)
                     SplashPickerRow(title: "autoDeleteInboxLimit", selection: $autoDeleteInboxVideosLimit,
                                     options: InboxSettingsView.inboxLimitOptions,
                                     label: InboxSettingsView.inboxLimitLabel)
-                    Text("keepVideosSyncFooter")
+                    Text("keepMediaSyncFooter")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                         .frame(maxWidth: .infinity, alignment: .leading)

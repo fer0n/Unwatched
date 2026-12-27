@@ -1,5 +1,5 @@
 //
-//  VideoListItemEntryModifier.swift
+//  MediaListItemEntryModifier.swift
 //  Unwatched
 //
 
@@ -7,7 +7,7 @@ import SwiftUI
 import UnwatchedShared
 
 extension View {
-    func videoListItemEntry() -> some View {
+    func mediaListItemEntry() -> some View {
         self
             #if os(iOS) || os(visionOS)
             .listRowInsets(.init(
@@ -16,7 +16,7 @@ extension View {
                 bottom: 0,
                 trailing: 5
             ))
-            .padding(VideoListItemLayout.rowPadding)
+            .padding(MediaListItemLayout.rowPadding)
             #else
             .listRowInsets(.init(
             top: 0,

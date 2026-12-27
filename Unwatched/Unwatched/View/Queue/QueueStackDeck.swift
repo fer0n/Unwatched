@@ -6,17 +6,17 @@
 import SwiftUI
 import UnwatchedShared
 
-struct VideoListItemDeck: Equatable {
+struct MediaListItemDeck: Equatable {
     let label: String?
     let hiddenCount: Int
     var upcoming: [QueueStackDeckCard] = []
 }
 
 extension QueueListRow {
-    var deck: VideoListItemDeck? {
+    var deck: MediaListItemDeck? {
         guard case .deck(let stack, let members) = self else { return nil }
         let run = QueueStackRun(entries: members)
-        return VideoListItemDeck(
+        return MediaListItemDeck(
             label: stack.deckLabel(members: members),
             hiddenCount: run.hiddenCount,
             upcoming: run.upcoming

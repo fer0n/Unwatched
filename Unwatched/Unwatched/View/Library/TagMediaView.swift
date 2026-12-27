@@ -1,5 +1,5 @@
 //
-//  TagVideosView.swift
+//  TagMediaView.swift
 //  Unwatched
 //
 
@@ -8,13 +8,13 @@ import SwiftData
 import UnwatchedShared
 
 /// Every video a tag shows.
-struct TagVideosView: View {
+struct TagMediaView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(NavigationManager.self) private var navManager
 
     @Query(sort: \Tag.order) private var tags: [Tag]
 
-    @State private var videoListVM = VideoListVM(listId: "tagVideos")
+    @State private var mediaListVM = MediaListVM(listId: "tagVideos")
     @AppStorage(Const.tagShowsChannels) private var showsChannels = false
 
     let tag: Tag
@@ -27,13 +27,13 @@ struct TagVideosView: View {
 
             if showsChannels {
                 TagChannelsList(membership: membership, symbol: tag.displaySymbol)
-            } else if membership.isEmpty || videoListVM.hasNoVideos {
-                ContentUnavailableView("noVideosYet",
+            } else if membership.isEmpty || mediaListVM.hasNoVideos {
+                ContentUnavailableView("noMediaYet",
                                        systemImage: tag.displaySymbol,
                                        description: Text("noVideosForTagDescription"))
             } else {
                 VideosViewAsync(
-                    videoListVM: $videoListVM,
+                    mediaListVM: $mediaListVM,
                     sorting: [SortDescriptor<Video>(\.publishedDate, order: .reverse)],
                     filter: membership.filter
                 )
@@ -44,7 +44,7 @@ struct TagVideosView: View {
         .paneToolbar(placement: .primaryAction) {
             Menu {
                 Picker(selection: $showsChannels) {
-                    Label("videos", systemImage: Const.allVideosViewSF).tag(false)
+                    Label("mediaItems", systemImage: Const.allVideosViewSF).tag(false)
                     Label("channels", systemImage: Const.channelSF).tag(true)
                 } label: {
                     EmptyView()
@@ -61,9 +61,9 @@ struct TagVideosView: View {
             .accessibilityLabel("moreOptions")
         }
         .onChange(of: membership) { _, newMembership in
-            videoListVM.filter = newMembership.filter
+            mediaListVM.filter = newMembership.filter
             Task {
-                await videoListVM.updateData(force: true)
+                await mediaListVM.updateData(force: true)
             }
         }
     }
@@ -144,7 +144,7 @@ private struct TagChannelRow: View {
 
 /// The videos a tag names one by one, or the ones it takes out of its channels, as a regular video list.
 struct TaggedVideosList: View {
-    @State private var videoListVM = VideoListVM(listId: "taggedVideos")
+    @State private var mediaListVM = MediaListVM(listId: "taggedVideos")
 
     let title: LocalizedStringKey
     let tag: Tag
@@ -157,12 +157,12 @@ struct TaggedVideosList: View {
             MyBackgroundColor()
 
             if videoIds.isEmpty {
-                ContentUnavailableView("noVideosYet",
+                ContentUnavailableView("noMediaYet",
                                        systemImage: tag.displaySymbol,
                                        description: Text("noVideosForTagDescription"))
             } else {
                 VideosViewAsync(
-                    videoListVM: $videoListVM,
+                    mediaListVM: $mediaListVM,
                     sorting: [SortDescriptor<Video>(\.publishedDate, order: .reverse)],
                     filter: Self.filter(videoIds)
                 )
@@ -171,15 +171,15 @@ struct TaggedVideosList: View {
         .concentricMacWorkaround()
         .myNavigationTitle(title)
         .onChange(of: videoIds) { _, newIds in
-            videoListVM.filter = Self.filter(newIds)
+            mediaListVM.filter = Self.filter(newIds)
             Task {
-                await videoListVM.updateData(force: true)
+                await mediaListVM.updateData(force: true)
             }
         }
     }
 
     private static func filter(_ videoIds: [String]) -> Predicate<Video>? {
-        VideoListView.getVideoFilter(subscriptionIds: [], addedVideoIds: videoIds)
+        MediaListView.getVideoFilter(subscriptionIds: [], addedVideoIds: videoIds)
     }
 }
 
@@ -205,7 +205,7 @@ struct TagMembership: Equatable {
     }
 
     var filter: Predicate<Video>? {
-        let slice = VideoListView.getVideoFilter(
+        let slice = MediaListView.getVideoFilter(
             subscriptionIds: subscriptionIds,
             addedVideoIds: addedVideoIds,
             removedVideoIds: removedVideoIds,
@@ -225,7 +225,7 @@ struct TagMembership: Equatable {
 }
 
 #Preview {
-    TagVideosView(tag: Tag(name: "Tech"))
+    TagMediaView(tag: Tag(name: "Tech"))
         .modelContainer(DataProvider.previewContainer)
         .environment(NavigationManager())
         .environment(RefreshManager())

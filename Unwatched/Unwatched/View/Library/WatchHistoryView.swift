@@ -8,19 +8,19 @@ import SwiftData
 import UnwatchedShared
 
 struct WatchHistoryView: View {
-    @State var videoListVM = VideoListVM(listId: "watchHistory")
+    @State var mediaListVM = MediaListVM(listId: "watchHistory")
 
     var body: some View {
         ZStack {
             MyBackgroundColor()
 
-            if videoListVM.hasNoVideos {
+            if mediaListVM.hasNoVideos {
                 ContentUnavailableView("noHistoryItems",
                                        systemImage: Const.watchedSF,
                                        description: Text("noHistoryItemsDescription"))
             } else {
                 VideosViewAsync(
-                    videoListVM: $videoListVM,
+                    mediaListVM: $mediaListVM,
                     sorting: [SortDescriptor<Video>(\.watchedDate, order: .reverse)],
                     filter: #Predicate<Video> {
                         $0.watchedDate != nil

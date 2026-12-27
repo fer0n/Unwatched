@@ -17,7 +17,7 @@ struct TitleFilterView: View {
             KeywordListEditor(text: $filterVideoTitleText)
         } header: {
             HStack {
-                Text("videoTitleFilter")
+                Text("mediaTitleFilter")
                     .fontWeight(.semibold)
                 PremiumIndicator()
             }

@@ -12,7 +12,7 @@ import UnwatchedShared
 /// `hqdefault` is a 4:3 image with the frame letterboxed inside it, so filling a square or a
 /// portrait container directly scales the image by its height and puts the black bars on screen.
 /// Covering the container with a 16:9 box instead lands on the picture, which is how
-/// `VideoListItemThumbnail` crops them in the app.
+/// `MediaListItemThumbnail` crops them in the app.
 ///
 /// Podcast cover art is genuinely square, has no bars to crop, and would lose its top and bottom to
 /// that pass — so it fills the container directly.

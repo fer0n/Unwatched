@@ -153,7 +153,7 @@ struct SearchSuggestionsView: View {
 
     var homeFeedList: some View {
         List {
-            SearchVideoRows(videos: vm.homeFeed, vm: vm) { video in
+            SearchMediaRows(videos: vm.homeFeed, vm: vm) { video in
                 vm.loadMoreHomeFeedIfNeeded(currentItem: video)
             }
 

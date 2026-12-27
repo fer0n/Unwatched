@@ -67,7 +67,7 @@ struct StackFooter: View {
 private enum StackEnd {
     static let dotSize: CGFloat = 8
     static let tapPadding: CGFloat = 7
-    static let overlap = VideoListItemLayout.rowPadding + tapPadding + 1
+    static let overlap = MediaListItemLayout.rowPadding + tapPadding + 1
 }
 
 private struct StackCollapseButton<Label: View>: View {
@@ -86,13 +86,13 @@ private struct StackCollapseButton<Label: View>: View {
                     .lineLimit(1)
             }
             .padding(.vertical, StackEnd.tapPadding)
-            .padding(outerEdge, VideoListItemLayout.rowPadding)
+            .padding(outerEdge, MediaListItemLayout.rowPadding)
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityHint("collapseStack")
-        .padding(outerEdge, -VideoListItemLayout.rowPadding)
+        .padding(outerEdge, -MediaListItemLayout.rowPadding)
         .padding(.leading, QueueStackLine.centerX - StackEnd.dotSize / 2)
     }
 }

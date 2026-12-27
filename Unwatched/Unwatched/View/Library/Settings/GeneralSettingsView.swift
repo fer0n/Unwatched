@@ -67,7 +67,7 @@ struct GeneralSettingsView: View {
                 #if os(iOS)
                 MySection(footer: "suggestVideosHelper") {
                     Toggle(isOn: $suggestVideos) {
-                        Text("suggestVideos")
+                        Text("suggestMedia")
                     }
                 }
                 #endif

@@ -325,7 +325,7 @@ struct PlayerMoreMenuContent: View {
                 Text("deferredUntil \(deferDate.formatted(.dateTime.day().month(.abbreviated)))")
                 Image(systemName: "clock.fill")
             } else {
-                Text("deferVideo")
+                Text("deferDate")
                 Image(systemName: "clock")
             }
         }

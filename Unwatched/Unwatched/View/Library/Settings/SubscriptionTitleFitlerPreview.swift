@@ -7,23 +7,23 @@ import SwiftUI
 import UnwatchedShared
 
 struct SubscriptionTitleFitlerPreview: View {
-    @State var videoListVM = VideoListVM(listId: "subscriptionTitleFilterPreview", initialBatchSize: 800)
+    @State var mediaListVM = MediaListVM(listId: "subscriptionTitleFilterPreview", initialBatchSize: 800)
     @Bindable var subscription: Subscription
 
     var body: some View {
         TitleFilterContent(
             filterText: $subscription.filterText,
-            videoListVM: $videoListVM,
+            mediaListVM: $mediaListVM,
             allowOnMatch: $subscription.allowOnMatch,
             filter: videoFilter
         )
 
         Spacer()
-            .frame(height: videoListVM.hasNoVideos ? 300 : 0)
+            .frame(height: mediaListVM.hasNoVideos ? 300 : 0)
             .myListRowBackground()
     }
 
     var videoFilter: Predicate<Video>? {
-        VideoListView.getVideoFilter(subscription.persistentModelID)
+        MediaListView.getVideoFilter(subscription.persistentModelID)
     }
 }

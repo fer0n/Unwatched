@@ -1,5 +1,5 @@
 //
-//  HandleVideoListItemTab.swift
+//  HandleMediaListItemTab.swift
 //  Unwatched
 //
 
@@ -8,14 +8,14 @@ import UnwatchedShared
 import OSLog
 import SwiftData
 
-struct HandleVideoListItemTap: ViewModifier {
+struct HandleMediaListItemTap: ViewModifier {
     @Environment(NavigationManager.self) private var navManager
     @Environment(\.modelContext) var modelContext
     @Environment(PlayerManager.self) private var player
     @Environment(\.videoListContext) private var listContext
 
     let videoData: VideoData
-    let action: VideoListItemTapAction
+    let action: MediaListItemTapAction
     var onTap: (() -> Void)?
     var onDetailTap: (() -> Void)?
 
@@ -37,7 +37,7 @@ struct HandleVideoListItemTap: ViewModifier {
         }
         #else
         content
-            .modifier(VideoListItemMouseHandling(onClick: handleClick))
+            .modifier(MediaListItemMouseHandling(onClick: handleClick))
         #endif
     }
 
@@ -50,10 +50,10 @@ struct HandleVideoListItemTap: ViewModifier {
     }
 
     #if os(macOS)
-    private func handleClick(on area: VideoListItemMouseArea) {
+    private func handleClick(on area: MediaListItemMouseArea) {
         switch area {
         case .play: play()
-        case .source: VideoListItemDetails.handleSourceTap(videoData, showsUploader: showsUploader)
+        case .source: MediaListItemDetails.handleSourceTap(videoData, showsUploader: showsUploader)
         case .details: (onDetailTap ?? openDetail)()
         }
     }
@@ -89,17 +89,17 @@ struct HandleVideoListItemTap: ViewModifier {
     }
 }
 
-enum VideoListItemTapAction {
+enum MediaListItemTapAction {
     case play, openDetail
 }
 
 extension View {
-    func handleVideoListItemTap(
+    func handleMediaListItemTap(
         _ videoData: VideoData,
-        _ action: VideoListItemTapAction,
+        _ action: MediaListItemTapAction,
         onTap: (() -> Void)? = nil,
         onDetailTap: (() -> Void)? = nil
     ) -> some View {
-        self.modifier(HandleVideoListItemTap(videoData: videoData, action: action, onTap: onTap, onDetailTap: onDetailTap))
+        self.modifier(HandleMediaListItemTap(videoData: videoData, action: action, onTap: onTap, onDetailTap: onDetailTap))
     }
 }

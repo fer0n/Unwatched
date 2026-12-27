@@ -61,7 +61,7 @@ struct CoreNextButton<Content>: View where Content: View {
 
         if extendedContextMenu {
             var extended = [
-                MenuAction(String(localized: "restartVideo"), systemImage: "restart") {
+                MenuAction(String(localized: "restartMedia"), systemImage: "restart") {
                     player.restartVideo()
                 }
             ]
@@ -97,10 +97,10 @@ struct CoreNextButton<Content>: View where Content: View {
 
     private var repeatAction: MenuAction {
         player.isRepeating
-            ? MenuAction(String(localized: "loopVideoEnabled"), systemImage: "repeat.1") {
+            ? MenuAction(String(localized: "loopMediaEnabled"), systemImage: "repeat.1") {
                 player.isRepeating = false
             }
-            : MenuAction(String(localized: "loopVideo"), systemImage: "repeat") {
+            : MenuAction(String(localized: "loopMedia"), systemImage: "repeat") {
                 player.isRepeating = true
             }
     }

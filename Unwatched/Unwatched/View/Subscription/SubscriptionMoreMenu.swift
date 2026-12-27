@@ -63,7 +63,7 @@ struct SubscriptionMoreMenu: View {
                     }
                     if let shareURL = subscription.youtubeUrl(mobile: false).flatMap(URL.init(string:)) {
                         ShareLink(item: shareURL) {
-                            Label("shareVideo", systemImage: Const.shareSF)
+                            Label("shareMedia", systemImage: Const.shareSF)
                         }
                     }
                     if let rssFeedUrl = subscription.link {

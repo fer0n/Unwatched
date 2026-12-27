@@ -16,7 +16,7 @@ struct ClearAllQueueEntriesButton: View {
 
     var body: some View {
         if showClearQueueButton {
-            ClearAllVideosButton(clearAll: clearAll)
+            ClearAllMediaButton(clearAll: clearAll)
         }
     }
 

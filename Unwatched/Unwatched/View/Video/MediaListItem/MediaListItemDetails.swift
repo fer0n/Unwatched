@@ -1,12 +1,12 @@
 //
-//  VideoListItemDetails.swift
+//  MediaListItemDetails.swift
 //  Unwatched
 //
 
 import SwiftUI
 import UnwatchedShared
 
-struct VideoListItemDetails: View {
+struct MediaListItemDetails: View {
     @Environment(\.videoListShowsUploader) private var showsUploader
 
     let video: VideoData
@@ -56,10 +56,10 @@ struct VideoListItemDetails: View {
                         .textCase(.uppercase)
                         #if os(iOS)
                         .onTapGesture {
-                            VideoListItemDetails.handleSourceTap(video, showsUploader: showsUploader)
+                            MediaListItemDetails.handleSourceTap(video, showsUploader: showsUploader)
                         }
                     #elseif os(macOS)
-                    .videoListItemMouseArea(.source)
+                    .mediaListItemMouseArea(.source)
                     #endif
                 }
             }
@@ -105,7 +105,7 @@ struct VideoListItemDetails: View {
 }
 
 #Preview {
-    VideoListItemDetails(video: Video.getDummy())
+    MediaListItemDetails(video: Video.getDummy())
         .environment(NavigationManager())
         .environment(PlayerManager())
         .environment(ImageCacheManager())

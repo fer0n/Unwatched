@@ -304,13 +304,13 @@ extension TagEditView {
             }
 
             #if os(iOS)
-            MySection(footer: "suggestVideosTagHelper") {
+            MySection(footer: "suggestMediaTagHelper") {
                 Picker(selection: $tag.suggestVideos) {
                     Text("useDefault").tag(Bool?.none)
                     Text("on").tag(Bool?.some(true))
                     Text("off").tag(Bool?.some(false))
                 } label: {
-                    Text("suggestVideos")
+                    Text("suggestMedia")
                 }
             }
             #endif
@@ -319,11 +319,11 @@ extension TagEditView {
         // an untagged tag is defined by the other tags, so it has nothing to pick
         if tag.mode != .untagged {
             if tag.videos?.isEmpty == false {
-                TaggedVideosSection(title: tag.mode == .exclude ? "excludedVideos" : "videos", tag: tag)
+                TaggedVideosSection(title: tag.mode == .exclude ? "excludedMedia" : "mediaItems", tag: tag)
             }
 
             if tag.mode == .include, tag.excludedVideos?.isEmpty == false {
-                TaggedVideosSection(title: "excludedVideos", tag: tag, members: \.excludedVideos)
+                TaggedVideosSection(title: "excludedMedia", tag: tag, members: \.excludedVideos)
             }
 
             ChannelsSection(

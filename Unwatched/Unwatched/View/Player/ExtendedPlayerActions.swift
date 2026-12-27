@@ -45,7 +45,7 @@ struct ExtendedPlayerActions: View {
         }
 
         if showClear {
-            actions.append(MenuAction(String(localized: "clearVideo"), systemImage: Const.clearNoFillSF) {
+            actions.append(MenuAction(String(localized: "clearMedia"), systemImage: Const.clearNoFillSF) {
                 player.clearVideo(modelContext)
             })
         }

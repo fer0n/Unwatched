@@ -70,7 +70,7 @@ struct CorePlayButton<Content>: View where Content: View {
     var menuGroups: [MenuActionGroup] {
         [
             MenuActionGroup([
-                MenuAction(String(localized: "restartVideo"), systemImage: "restart") {
+                MenuAction(String(localized: "restartMedia"), systemImage: "restart") {
                     player.restartVideo()
                 }
             ]),

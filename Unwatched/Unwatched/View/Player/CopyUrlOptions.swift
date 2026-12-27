@@ -31,7 +31,7 @@ struct CopyUrlOptions: View {
     }
 
     var title: LocalizedStringKey {
-        share == nil ? "copyUrl" : "shareVideo"
+        share == nil ? "copyUrl" : "shareMedia"
     }
 
     @ViewBuilder

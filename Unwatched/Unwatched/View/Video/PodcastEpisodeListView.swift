@@ -71,7 +71,7 @@ struct PodcastEpisodeListView: View {
         SeriesVideoRows.Item(
             id: episode.youtubeId,
             video: video ?? episode,
-            config: VideoListItemConfig(
+            config: MediaListItemConfig(
                 hasInboxEntry: video?.inboxEntry != nil,
                 hasQueueEntry: video?.queueEntry != nil,
                 videoDuration: episode.duration,

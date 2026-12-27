@@ -175,7 +175,7 @@ struct QueueListView: View {
                 }
             }
         }
-        .videoListItemEntry()
+        .mediaListItemEntry()
         .background {
             if case .stackMember = row {
                 QueueStackLine()
@@ -185,7 +185,7 @@ struct QueueListView: View {
 
     private func entryRow(
         _ entry: QueueEntry,
-        deck: VideoListItemDeck? = nil,
+        deck: MediaListItemDeck? = nil,
         onDetailTap: (() -> Void)? = nil,
         onClear: (() -> Void)? = nil
     ) -> some View {
@@ -194,10 +194,10 @@ struct QueueListView: View {
                 let videoId = video.persistentModelID
                 let youtubeId = video.youtubeId
 
-                VideoListItem(
+                MediaListItem(
                     video,
                     video.youtubeId,
-                    config: VideoListItemConfig(
+                    config: MediaListItemConfig(
                         hasQueueEntry: true,
                         videoDuration: video.duration,
                         isNew: video.isNew,

@@ -1,12 +1,12 @@
 //
-//  ClearAllVideosButton.swift
+//  ClearAllMediaButton.swift
 //  Unwatched
 //
 
 import SwiftUI
 import UnwatchedShared
 
-struct ClearAllVideosButton: View {
+struct ClearAllMediaButton: View {
 
     @State private var triggerAction = false
     var clearAll: () -> Void
@@ -30,7 +30,7 @@ struct ClearAllVideosButton: View {
         .buttonStyle(.plain)
         .clearConfirmation(clearAll: clearAll, triggerAction: $triggerAction)
         .listRowBackground(Color.clear)
-        .accessibilityLabel("clearAllVideos")
+        .accessibilityLabel("clearAllMedia")
         .listRowSeparator(.hidden)
     }
 }
@@ -89,5 +89,5 @@ extension View {
 }
 
 #Preview {
-    ClearAllVideosButton(clearAll: {})
+    ClearAllMediaButton(clearAll: {})
 }

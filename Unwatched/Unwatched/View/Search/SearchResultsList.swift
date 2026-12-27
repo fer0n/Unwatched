@@ -169,20 +169,20 @@ struct SearchResultsList: View {
                 }
             }
             .myListRowBackground()
-            .videoListItemEntry()
+            .mediaListItemEntry()
 
             VStack {
                 Divider()
                     .padding(.horizontal)
             }
             .frame(minHeight: 30)
-            .videoListItemEntry()
+            .mediaListItemEntry()
             .myListRowBackground()
         }
     }
 
     func videoRows(_ videos: [SendableVideo], loadMore: Bool = false) -> some View {
-        SearchVideoRows(videos: videos, vm: vm) { video in
+        SearchMediaRows(videos: videos, vm: vm) { video in
             if loadMore {
                 vm.loadMoreIfNeeded(currentItem: video)
             }

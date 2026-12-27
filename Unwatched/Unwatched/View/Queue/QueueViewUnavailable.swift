@@ -73,7 +73,7 @@ struct QueueViewUnavailable: View {
                             navManager.queueTag = .all
                         }
                     } label: {
-                        Text("allVideos")
+                        Text("allMedia")
                             .padding(.horizontal, 8)
                     }
                 } else {

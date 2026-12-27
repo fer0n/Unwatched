@@ -29,8 +29,8 @@ enum InboxCardAction: String, Identifiable, CaseIterable {
         switch self {
         case .queueNext: "queueNext"
         case .queueLast: "queueLast"
-        case .skip: "skipVideo"
-        case .clear: "clearVideo"
+        case .skip: "skipMedia"
+        case .clear: "clearMedia"
         }
     }
 

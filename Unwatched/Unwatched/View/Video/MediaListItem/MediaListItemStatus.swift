@@ -1,5 +1,5 @@
 //
-//  VideoListItemStatus.swift
+//  MediaListItemStatus.swift
 //  Unwatched
 //
 
@@ -20,7 +20,7 @@ private struct StatusInfo {
     }
 }
 
-struct VideoListItemStatus: View {
+struct MediaListItemStatus: View {
     @Environment(PlayerManager.self) private var player
     @Environment(\.pageThemeColor) private var pageThemeColor
 
@@ -86,28 +86,28 @@ struct VideoListItemStatus: View {
 
 #Preview {
     VStack {
-        VideoListItemStatus(
+        MediaListItemStatus(
             youtubeId: "id",
             // hasInboxEntry: true,
             // hasQueueEntry: true,
             // watched: true,
             deferred: true,
             )
-        VideoListItemStatus(
+        MediaListItemStatus(
             youtubeId: "id",
             // hasInboxEntry: true,
             // hasQueueEntry: true,
             watched: true,
             // deferred: true,
             )
-        VideoListItemStatus(
+        MediaListItemStatus(
             youtubeId: "id",
             // hasInboxEntry: true,
             hasQueueEntry: true,
             // watched: true,
             // deferred: true,
             )
-        VideoListItemStatus(
+        MediaListItemStatus(
             youtubeId: "id",
             hasInboxEntry: true,
             // hasQueueEntry: true,

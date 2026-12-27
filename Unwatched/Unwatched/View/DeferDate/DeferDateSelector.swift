@@ -28,7 +28,7 @@ struct DeferDateSelector: View {
 
     var body: some View {
         VStack {
-            Text("deferVideo")
+            Text("deferDate")
                 .font(.headline)
                 .fontWeight(.black)
                 .frame(maxWidth: .infinity, alignment: .center)
@@ -76,7 +76,7 @@ struct DeferDateSelector: View {
             .datePickerStyle(.graphical)
             #endif
             .labelsHidden()
-            .myNavigationTitle("deferVideo")
+            .myNavigationTitle("deferDate")
             .padding(.horizontal)
             .disabled(date == nil)
 
@@ -92,7 +92,7 @@ struct DeferDateSelector: View {
             Button {
                 if let video, let videoId = video.persistentId {
                     if let date {
-                        if VideoService.deferVideo(videoId, deferDate: date) {
+                        if VideoService.deferMedia(videoId, deferDate: date) {
                             onSuccess?()
                         }
                     } else {

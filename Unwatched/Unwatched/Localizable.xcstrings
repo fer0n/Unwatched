@@ -703,7 +703,7 @@
         }
       }
     },
-    "addedVideo" : {
+    "addedToQueue" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -737,7 +737,7 @@
         }
       }
     },
-    "addingVideo" : {
+    "addingToQueue" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1349,6 +1349,40 @@
         }
       }
     },
+    "allMedia" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Medien"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All Media"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toda la multimedia"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tous les médias"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wszystkie multimedia"
+          }
+        }
+      }
+    },
     "allowNotifications" : {
       "localizations" : {
         "de" : {
@@ -1413,40 +1447,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Odświeżanie podczas synchronizacji może powodować duplikaty. Powinny zniknąć po zakończeniu synchronizacji."
-          }
-        }
-      }
-    },
-    "allVideos" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alle Medien"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "All Media"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toda la multimedia"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tous les médias"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wszystkie multimedia"
           }
         }
       }
@@ -2063,6 +2063,40 @@
         }
       }
     },
+    "autoDeleteClearedMedia" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gelöschte Medien"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cleared Media"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Multimedia eliminada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Médias effacés"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyczyszczone multimedia"
+          }
+        }
+      }
+    },
     "autoDeletedCount: %lld" : {
       "localizations" : {
         "de" : {
@@ -2165,41 +2199,7 @@
         }
       }
     },
-    "autoDeleteOrphanedVideos" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gelöschte Medien"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cleared Media"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Multimedia eliminada"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Médias effacés"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wyczyszczone multimedia"
-          }
-        }
-      }
-    },
-    "autoDeleteWatchedVideos" : {
+    "autoDeleteWatchedMedia" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5397,7 +5397,7 @@
         }
       }
     },
-    "clearAllVideos" : {
+    "clearAllMedia" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5499,6 +5499,40 @@
         }
       }
     },
+    "clearMedia" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entfernen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Borrar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Effacer"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyczyść"
+          }
+        }
+      }
+    },
     "clearRecentSearches" : {
       "localizations" : {
         "de" : {
@@ -5563,40 +5597,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wyczyść tekst"
-          }
-        }
-      }
-    },
-    "clearVideo" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Entfernen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Clear"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Borrar"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Effacer"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wyczyść"
           }
         }
       }
@@ -7270,6 +7270,40 @@
         }
       }
     },
+    "deferDate" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufschubdatum"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Defer Date"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fecha de aplazamiento"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Date de report"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data odroczenia"
+          }
+        }
+      }
+    },
     "deferDateHelper" : {
       "localizations" : {
         "de" : {
@@ -7334,40 +7368,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Odłożone do %@"
-          }
-        }
-      }
-    },
-    "deferVideo" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aufschubdatum"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Defer Date"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fecha de aplazamiento"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Date de report"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Data odroczenia"
           }
         }
       }
@@ -8223,6 +8223,40 @@
         }
       }
     },
+    "dropMediaUrlsHere" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Medien zur Warteschlange hinzufügen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Media to Queue"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agregar contenido multimedia a la cola"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter des médias à la file d'attente"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaj multimedia do kolejki"
+          }
+        }
+      }
+    },
     "dropSubscriptionHelper" : {
       "localizations" : {
         "de" : {
@@ -8355,40 +8389,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Upuść film do kolejki"
-          }
-        }
-      }
-    },
-    "dropVideoUrlsHere" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Medien zur Warteschlange hinzufügen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Add Media to Queue"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Agregar contenido multimedia a la cola"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ajouter des médias à la file d'attente"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dodaj multimedia do kolejki"
           }
         }
       }
@@ -9358,7 +9358,7 @@
         }
       }
     },
-    "excludedVideos" : {
+    "excludedMedia" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -13343,7 +13343,7 @@
         }
       }
     },
-    "includeUnimportantVideosInBackup" : {
+    "includeUnimportantMediaInBackup" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -13476,6 +13476,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ten link jest nieprawidłowy."
+          }
+        }
+      }
+    },
+    "keepMedia" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Medien behalten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep Media"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conservar multimedia"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conserver les médias"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zachowaj multimedia"
+          }
+        }
+      }
+    },
+    "keepMediaSyncFooter" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird automatisch mit deinen anderen Geräten synchronisiert."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Syncs automatically with your other devices."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se sincroniza automáticamente con tus otros dispositivos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se synchronise automatiquement avec vos autres appareils."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synchronizuje się automatycznie z innymi urządzeniami."
           }
         }
       }
@@ -13616,74 +13684,6 @@
                 }
               }
             }
-          }
-        }
-      }
-    },
-    "keepVideos" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Medien behalten"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Keep Media"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Conservar multimedia"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Conserver les médias"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zachowaj multimedia"
-          }
-        }
-      }
-    },
-    "keepVideosSyncFooter" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wird automatisch mit deinen anderen Geräten synchronisiert."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Syncs automatically with your other devices."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se sincroniza automáticamente con tus otros dispositivos."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se synchronise automatiquement avec vos autres appareils."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Synchronizuje się automatycznie z innymi urządzeniami."
           }
         }
       }
@@ -14504,7 +14504,7 @@
         }
       }
     },
-    "loopVideo" : {
+    "loopMedia" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -14538,7 +14538,7 @@
         }
       }
     },
-    "loopVideoEnabled" : {
+    "loopMediaEnabled" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -14946,6 +14946,40 @@
         }
       }
     },
+    "mediaItems" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Medien"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Media"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Multimedia"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Médias"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Multimedia"
+          }
+        }
+      }
+    },
     "mediaListLimit" : {
       "localizations" : {
         "de" : {
@@ -15116,6 +15150,40 @@
         }
       }
     },
+    "mediaPlacement" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neue Videos"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Placement"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ubicación"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Emplacement"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pozycja"
+          }
+        }
+      }
+    },
     "mediaPlacementType" : {
       "localizations" : {
         "de" : {
@@ -15146,6 +15214,108 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Miejsce"
+          }
+        }
+      }
+    },
+    "mediaSorting" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sortierung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sorting"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordenación"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tri"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sortowanie"
+          }
+        }
+      }
+    },
+    "mediaTitleFilter" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Medientitel-Filter"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Media Title Filter"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filtro de título de medios"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filtre de titre des médias"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filtr tytułu multimediów"
+          }
+        }
+      }
+    },
+    "mediaTitleFilterFooter" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prüft die Titel neuer Videos und Folgen, bevor sie zu Inbox oder Queue hinzugefügt werden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checks the titles of new videos and episodes before they’re added to your Inbox or Queue."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisa los títulos de los nuevos videos y episodios antes de añadirlos a tu Bandeja de entrada o Cola."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérifie les titres des nouvelles vidéos et des nouveaux épisodes avant leur ajout à l’Inbox ou à la file d’attente."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprawdza tytuły nowych filmów i odcinków, zanim trafią do Skrzynki lub Kolejki."
           }
         }
       }
@@ -16914,6 +17084,40 @@
         }
       }
     },
+    "noMediaYet" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Medien Gefunden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Media Found"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se encontró multimedia"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun média trouvé"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie znaleziono multimediów"
+          }
+        }
+      }
+    },
     "none" : {
       "localizations" : {
         "de" : {
@@ -17967,40 +18171,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nie znaleziono filmów na playliście."
-          }
-        }
-      }
-    },
-    "noVideosYet" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Keine Medien Gefunden"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No Media Found"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No se encontró multimedia"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aucun média trouvé"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nie znaleziono multimediów"
           }
         }
       }
@@ -22603,7 +22773,7 @@
         }
       }
     },
-    "reallyDeleteVideo" : {
+    "reallyDeleteMedia" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -23930,6 +24100,40 @@
         }
       }
     },
+    "restartMedia" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neu starten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restart"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reiniciar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Redémarrer"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odtwórz ponownie"
+          }
+        }
+      }
+    },
     "restartNow" : {
       "localizations" : {
         "de" : {
@@ -23994,40 +24198,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wymagane ponowne uruchomienie"
-          }
-        }
-      }
-    },
-    "restartVideo" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Neu starten"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Restart"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reiniciar"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Redémarrer"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Odtwórz ponownie"
           }
         }
       }
@@ -27893,6 +28063,40 @@
         }
       }
     },
+    "shareMedia" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teilen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compartir"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partager"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Udostępnij"
+          }
+        }
+      }
+    },
     "shareRssFeed" : {
       "localizations" : {
         "de" : {
@@ -27923,40 +28127,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Udostępnij kanał RSS"
-          }
-        }
-      }
-    },
-    "shareVideo" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Teilen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Share"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Compartir"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Partager"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Udostępnij"
           }
         }
       }
@@ -29006,6 +29176,40 @@
         }
       }
     },
+    "skipMedia" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Überspringen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skip"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Omitir"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passer"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pomiń"
+          }
+        }
+      }
+    },
     "skipOutro" : {
       "localizations" : {
         "de" : {
@@ -29138,40 +29342,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pomiń rozdział"
-          }
-        }
-      }
-    },
-    "skipVideo" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Überspringen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Skip"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Omitir"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Passer"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pomiń"
           }
         }
       }
@@ -31596,7 +31766,7 @@
         }
       }
     },
-    "suggestVideos" : {
+    "suggestMedia" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -31626,6 +31796,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Proponuj multimedia"
+          }
+        }
+      }
+    },
+    "suggestMediaTagHelper" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schlägt die Einträge dieses Tags im Kontrollzentrum und auf dem Sperrbildschirm vor."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suggests this tag's entries in Control Center and on the Lock Screen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sugiere las entradas de esta etiqueta en el Centro de control y en la pantalla de bloqueo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suggère les entrées de ce tag dans le Centre de contrôle et sur l'écran verrouillé."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proponuje pozycje z tym tagiem w centrum sterowania i na ekranie blokady."
           }
         }
       }
@@ -31660,40 +31864,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pozwala Centrum sterowania proponować także filmy jako dźwięk. Dotknięcie przełącza na natywny odtwarzacz — jedyny, który startuje bez otwierania aplikacji. Odcinki podcastów są proponowane zawsze."
-          }
-        }
-      }
-    },
-    "suggestVideosTagHelper" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schlägt die Einträge dieses Tags im Kontrollzentrum und auf dem Sperrbildschirm vor."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Suggests this tag's entries in Control Center and on the Lock Screen."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sugiere las entradas de esta etiqueta en el Centro de control y en la pantalla de bloqueo."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Suggère les entrées de ce tag dans le Centre de contrôle et sur l'écran verrouillé."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Proponuje pozycje z tym tagiem w centrum sterowania i na ekranie blokady."
           }
         }
       }
@@ -36308,40 +36478,6 @@
         }
       }
     },
-    "videoPlacement" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Neue Videos"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Placement"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ubicación"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Emplacement"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pozycja"
-          }
-        }
-      }
-    },
     "videoQuality" : {
       "localizations" : {
         "de" : {
@@ -36444,74 +36580,6 @@
         }
       }
     },
-    "videos" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Medien"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Media"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Multimedia"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Médias"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Multimedia"
-          }
-        }
-      }
-    },
-    "videoSorting" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sortierung"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sorting"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ordenación"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tri"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sortowanie"
-          }
-        }
-      }
-    },
     "videoStatus" : {
       "localizations" : {
         "de" : {
@@ -36576,74 +36644,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tytuł"
-          }
-        }
-      }
-    },
-    "videoTitleFilter" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Medientitel-Filter"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Media Title Filter"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Filtro de título de medios"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Filtre de titre des médias"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Filtr tytułu multimediów"
-          }
-        }
-      }
-    },
-    "videoTitleFilterFooter" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prüft die Titel neuer Videos und Folgen, bevor sie zu Inbox oder Queue hinzugefügt werden."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Checks the titles of new videos and episodes before they’re added to your Inbox or Queue."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Revisa los títulos de los nuevos videos y episodios antes de añadirlos a tu Bandeja de entrada o Cola."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vérifie les titres des nouvelles vidéos et des nouveaux épisodes avant leur ajout à l’Inbox ou à la file d’attente."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sprawdza tytuły nowych filmów i odcinków, zanim trafią do Skrzynki lub Kolejki."
           }
         }
       }

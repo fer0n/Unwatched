@@ -35,17 +35,17 @@ struct SeriesVideoRows: View {
         let id: String
         let video: any VideoData
         /// Reads relationships, so only the rows shown pay for it
-        var config: VideoListItemConfig { makeConfig() }
-        private let makeConfig: () -> VideoListItemConfig
+        var config: MediaListItemConfig { makeConfig() }
+        private let makeConfig: () -> MediaListItemConfig
 
-        init(id: String, video: any VideoData, config: @escaping @autoclosure () -> VideoListItemConfig) {
+        init(id: String, video: any VideoData, config: @escaping @autoclosure () -> MediaListItemConfig) {
             self.id = id
             self.video = video
             makeConfig = config
         }
 
         init(notInLibrary video: SendableVideo) {
-            self.init(id: video.youtubeId, video: video, config: VideoListItemConfig(
+            self.init(id: video.youtubeId, video: video, config: MediaListItemConfig(
                 videoDuration: video.duration,
                 showAllStatus: false,
                 showContextMenu: false,
@@ -62,7 +62,7 @@ struct SeriesVideoRows: View {
             ZStack {
                 switch row {
                 case .video(let item), .part(let item):
-                    VideoListItem(item.video, item.id, config: item.config)
+                    MediaListItem(item.video, item.id, config: item.config)
                         .equatable()
                 case .deck(let stack):
                     deckRow(stack)
@@ -82,7 +82,7 @@ struct SeriesVideoRows: View {
                     }
                 }
             }
-            .videoListItemEntry()
+            .mediaListItemEntry()
             .background {
                 if case .part = row {
                     QueueStackLine()
@@ -100,11 +100,11 @@ struct SeriesVideoRows: View {
     }
 
     private func deckRow(_ stack: SeriesStack) -> some View {
-        VideoListItem(
+        MediaListItem(
             stack.top.video,
             stack.top.id,
             config: stack.top.config,
-            deck: VideoListItemDeck(
+            deck: MediaListItemDeck(
                 label: stack.listName,
                 hiddenCount: stack.parts.count - 1,
                 upcoming: stack.upcoming

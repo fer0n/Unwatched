@@ -1,5 +1,5 @@
 //
-//  VideoListView.swift
+//  MediaListView.swift
 //  Unwatched
 //
 
@@ -7,7 +7,7 @@ import SwiftUI
 import SwiftData
 import UnwatchedShared
 
-struct VideoListView: View {
+struct MediaListView: View {
     @Query var videos: [Video]
     private let searchText: String
     private let isStacked: Bool
@@ -36,7 +36,7 @@ struct VideoListView: View {
     var body: some View {
         SeriesVideoRows(
             items: videos.map {
-                SeriesVideoRows.Item(id: $0.youtubeId, video: $0, config: VideoListItemConfig($0))
+                SeriesVideoRows.Item(id: $0.youtubeId, video: $0, config: MediaListItemConfig($0))
             },
             isStacked: isStacked,
             matches: matches

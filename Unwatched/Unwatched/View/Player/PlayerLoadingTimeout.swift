@@ -44,7 +44,7 @@ struct PlayerLoadingTimeout: View {
                         overlayButton("trash.circle.fill") {
                             player.clearVideo(modelContext)
                         }
-                        .accessibilityLabel(Text("clearVideo"))
+                        .accessibilityLabel(Text("clearMedia"))
                     }
                 }
                 if let errorMessage {

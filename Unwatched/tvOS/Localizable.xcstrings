@@ -1,7 +1,7 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "allVideos" : {
+    "allMedia" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -987,7 +987,7 @@
         }
       }
     },
-    "restartVideo" : {
+    "restartMedia" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {

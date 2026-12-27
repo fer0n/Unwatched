@@ -41,7 +41,7 @@ struct WatchedButton: View {
         guard player.video != nil else { return [] }
         return [
             MenuActionGroup([
-                MenuAction(String(localized: "clearVideo"), systemImage: Const.clearNoFillSF) {
+                MenuAction(String(localized: "clearMedia"), systemImage: Const.clearNoFillSF) {
                     player.clearVideo(modelContext)
                 }
             ])

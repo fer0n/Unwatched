@@ -17,7 +17,7 @@ extension View {
                 ZStack {
                     switch value {
                     case .allVideos:
-                        AllVideosView()
+                        AllMediaView()
                     case .watchHistory:
                         WatchHistoryView()
                     case .sideloading:
@@ -27,7 +27,7 @@ extension View {
                     case .userData:
                         UserDataSettingsView()
                     case .bookmarkedVideos:
-                        BookmarkedVideosView()
+                        BookmarkedMediaView()
                     case .debug:
                         DebugView()
                     case .settingsNotifications:
@@ -124,7 +124,7 @@ private struct TagDestinationView: View {
 
     var body: some View {
         if let tag = tags.first {
-            TagVideosView(tag: tag)
+            TagMediaView(tag: tag)
         } else {
             ContentUnavailableView("noTagFound", systemImage: Const.tagSF)
         }

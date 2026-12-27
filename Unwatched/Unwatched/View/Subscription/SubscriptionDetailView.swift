@@ -119,7 +119,7 @@ struct SubscriptionDetailView: View {
             PodcastEpisodeListView(subscription: subscription, viewModel: episodeListVM, searchText: searchQuery)
         } else if !searchQuery.isEmpty {
             // stored videos only: what the channel has beyond them isn't searchable
-            VideoListView(
+            MediaListView(
                 subscriptionId: subscription.persistentModelID,
                 searchText: searchQuery,
                 isStacked: SubscriptionVideoListVM.Source(subscription)?.keepsListOrder != true
@@ -134,7 +134,7 @@ struct SubscriptionDetailView: View {
             )
             .environment(\.videoListShowsUploader, subscription.youtubePlaylistId != nil)
         } else {
-            VideoListView(subscriptionId: subscription.persistentModelID)
+            MediaListView(subscriptionId: subscription.persistentModelID)
         }
     }
 

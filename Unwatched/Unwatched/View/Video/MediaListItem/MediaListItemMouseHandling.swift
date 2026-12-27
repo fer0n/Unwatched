@@ -1,5 +1,5 @@
 //
-//  VideoListItemMouseHandling.swift
+//  MediaListItemMouseHandling.swift
 //  Unwatched
 //
 
@@ -7,16 +7,16 @@
 import SwiftUI
 import UnwatchedShared
 
-enum VideoListItemMouseArea: Hashable {
+enum MediaListItemMouseArea: Hashable {
     case play, source, details
 }
 
-struct VideoListItemMouseAreasKey: PreferenceKey {
-    static let defaultValue: [VideoListItemMouseArea: Anchor<CGRect>] = [:]
+struct MediaListItemMouseAreasKey: PreferenceKey {
+    static let defaultValue: [MediaListItemMouseArea: Anchor<CGRect>] = [:]
 
     static func reduce(
-        value: inout [VideoListItemMouseArea: Anchor<CGRect>],
-        nextValue: () -> [VideoListItemMouseArea: Anchor<CGRect>]
+        value: inout [MediaListItemMouseArea: Anchor<CGRect>],
+        nextValue: () -> [MediaListItemMouseArea: Anchor<CGRect>]
     ) {
         value.merge(nextValue()) { current, _ in current }
     }
@@ -24,20 +24,20 @@ struct VideoListItemMouseAreasKey: PreferenceKey {
 
 extension View {
     /// Marks the part of a video row that a click maps to `area`; the rest of the row is `.details`
-    func videoListItemMouseArea(_ area: VideoListItemMouseArea) -> some View {
-        transformAnchorPreference(key: VideoListItemMouseAreasKey.self, value: .bounds) { $0[area] = $1 }
+    func mediaListItemMouseArea(_ area: MediaListItemMouseArea) -> some View {
+        transformAnchorPreference(key: MediaListItemMouseAreasKey.self, value: .bounds) { $0[area] = $1 }
     }
 }
 
 /// NSViews render as placeholders inside drawingGroup, so clicks and hover are handled out here
-struct VideoListItemMouseHandling: ViewModifier {
-    let onClick: (VideoListItemMouseArea) -> Void
+struct MediaListItemMouseHandling: ViewModifier {
+    let onClick: (MediaListItemMouseArea) -> Void
 
-    @State private var hovered: VideoListItemMouseArea?
+    @State private var hovered: MediaListItemMouseArea?
 
     func body(content: Content) -> some View {
         content
-            .overlayPreferenceValue(VideoListItemMouseAreasKey.self) { anchors in
+            .overlayPreferenceValue(MediaListItemMouseAreasKey.self) { anchors in
                 GeometryReader { proxy in
                     let frames = anchors.mapValues { proxy[$0] }
                     ZStack(alignment: .topLeading) {
@@ -64,8 +64,8 @@ struct VideoListItemMouseHandling: ViewModifier {
 
     private static func area(
         at location: CGPoint,
-        in frames: [VideoListItemMouseArea: CGRect]
-    ) -> VideoListItemMouseArea {
+        in frames: [MediaListItemMouseArea: CGRect]
+    ) -> MediaListItemMouseArea {
         if frames[.source]?.contains(location) == true { return .source }
         if frames[.play]?.contains(location) == true { return .play }
         return .details

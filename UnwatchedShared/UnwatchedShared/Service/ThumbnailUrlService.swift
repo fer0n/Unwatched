@@ -3,7 +3,7 @@
 //  UnwatchedShared
 //
 //  Builds a YouTube thumbnail URL at a given size, shared between the app (UrlService) and the
-//  share extension so both can use the same thumbnail-loading views (e.g. VideoListItemThumbnail).
+//  share extension so both can use the same thumbnail-loading views (e.g. MediaListItemThumbnail).
 //
 
 import Foundation

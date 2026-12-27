@@ -1,5 +1,5 @@
 //
-//  VideoListItem.swift
+//  MediaListItem.swift
 //  UnwatchedTV
 //
 
@@ -19,9 +19,9 @@ struct VideoGridItem: View {
     var body: some View {
         let size = CGSize(width: width, height: width / Const.defaultVideoAspectRatio)
         VStack(alignment: .leading) {
-            VideoListItemThumbnail(
+            MediaListItemThumbnail(
                 video,
-                config: VideoListItemConfig(),
+                config: MediaListItemConfig(),
                 size: size,
                 largeThumbnail: true,
                 cornerRadius: 35,

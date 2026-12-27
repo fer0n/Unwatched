@@ -1,5 +1,5 @@
 //
-//  VideoListItemSwipeActionsModifier+Actions.swift
+//  MediaListItemSwipeActionsModifier+Actions.swift
 //  Unwatched
 //
 
@@ -8,7 +8,7 @@ import SwiftData
 import OSLog
 import UnwatchedShared
 
-extension VideoListItemSwipeActionsModifier {
+extension MediaListItemSwipeActionsModifier {
     func viewChannel() {
         // workaround: drag & tap gesture require workaround that breaks title tap to view channel
         if let video = VideoService.existingVideoModel(from: videoData, modelContext: modelContext) {
@@ -366,9 +366,9 @@ extension VideoListItemSwipeActionsModifier {
         }
     }
 
-    func deferVideo() {
+    func deferMedia() {
         guard let video = getVideo() else {
-            Log.error("deferVideo: no video")
+            Log.error("deferMedia: no video")
             return
         }
         let order = video.queueEntry?.order

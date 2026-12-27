@@ -603,8 +603,8 @@ extension VideoService {
 
     @MainActor
     @discardableResult
-    static func deferVideo(_ videoId: PersistentIdentifier, deferDate: Date) -> Bool {
-        Log.info("deferVideo: \(deferDate)")
+    static func deferMedia(_ videoId: PersistentIdentifier, deferDate: Date) -> Bool {
+        Log.info("deferMedia: \(deferDate)")
         let context = DataProvider.mainContext
         let video: Video? = context.existingModel(for: videoId)
         guard let video else {

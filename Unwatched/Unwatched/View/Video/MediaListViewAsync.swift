@@ -1,5 +1,5 @@
 //
-//  VideoListViewAsync.swift
+//  MediaListViewAsync.swift
 //  Unwatched
 //
 
@@ -10,30 +10,30 @@ import SwiftData
 struct VideosViewAsync: View {
     @Environment(\.modelContext) var modelContext
 
-    @Binding var videoListVM: VideoListVM
+    @Binding var mediaListVM: MediaListVM
     var sorting: [SortDescriptor<Video>] = []
     var filter: Predicate<Video>?
 
     var body: some View {
         List {
-            VideoListViewAsync(videoListVM: $videoListVM)
-            AsyncPlaceholderWorkaround(videoListVM: $videoListVM)
+            MediaListViewAsync(mediaListVM: $mediaListVM)
+            AsyncPlaceholderWorkaround(mediaListVM: $mediaListVM)
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .task {
-            videoListVM.filter = filter
-            videoListVM.setSorting(sorting)
-            await videoListVM.updateData()
+            mediaListVM.filter = filter
+            mediaListVM.setSorting(sorting)
+            await mediaListVM.updateData()
         }
         .onChange(of: sorting) {
-            videoListVM.setSorting(sorting, refresh: true)
+            mediaListVM.setSorting(sorting, refresh: true)
         }
     }
 }
 
 struct AsyncPlaceholderWorkaround: View {
-    @Binding var videoListVM: VideoListVM
+    @Binding var mediaListVM: MediaListVM
 
     var body: some View {
         // workaround: UITabBar scrollEdgeAppearance pops in and out. Reason: the parent view is showing the
@@ -42,7 +42,7 @@ struct AsyncPlaceholderWorkaround: View {
         // background (e.g. the scrollEdgeAppearance). During the transition, the child has items show up and
         // they appear beneath the tab bar. then the tab bar transition is done and it pops back to being opaque.
 
-        if videoListVM.videos.isEmpty && videoListVM.isLoading {
+        if mediaListVM.videos.isEmpty && mediaListVM.isLoading {
             Spacer()
                 // sizing by the list itself loops
                 .frame(height: SheetPositionReader.shared.sheetHeight)
@@ -51,12 +51,12 @@ struct AsyncPlaceholderWorkaround: View {
     }
 }
 
-struct VideoListViewAsync: View {
-    @Binding var videoListVM: VideoListVM
+struct MediaListViewAsync: View {
+    @Binding var mediaListVM: MediaListVM
 
     var body: some View {
-        ForEach(videoListVM.videos, id: \.persistentId) { video in
-            let config = VideoListItemConfig(
+        ForEach(mediaListVM.videos, id: \.persistentId) { video in
+            let config = MediaListItemConfig(
                 hasInboxEntry: video.hasInboxEntry,
                 hasQueueEntry: video.queueEntry != nil,
                 watched: video.watchedDate != nil,
@@ -65,23 +65,23 @@ struct VideoListViewAsync: View {
                 async: true
             )
 
-            VideoListItem(
+            MediaListItem(
                 video,
                 video.youtubeId,
                 config: config,
                 onChange: { _, _ in
-                    videoListVM.updateVideo(video)
+                    mediaListVM.updateVideo(video)
                 },
                 )
             .equatable()
-            .videoListItemEntry()
+            .mediaListItemEntry()
             .onAppear {
-                videoListVM.loadMoreContentIfNeeded(currentItem: video)
+                mediaListVM.loadMoreContentIfNeeded(currentItem: video)
             }
         }
         .myListRowBackground()
 
-        if videoListVM.isLoading && !videoListVM.videos.isEmpty {
+        if mediaListVM.isLoading && !mediaListVM.videos.isEmpty {
             ProgressView()
                 .frame(maxWidth: .infinity)
                 .listRowSeparator(.hidden)

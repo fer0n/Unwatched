@@ -13,7 +13,7 @@ struct QueueTagMenu: View {
     var body: some View {
         Menu {
             Picker(selection: $selection) {
-                Label("allVideos", systemImage: "list.bullet")
+                Label("allMedia", systemImage: "list.bullet")
                     .tag(Tag?.none)
                 ForEach(tags) { tag in
                     Label(tag.name, systemImage: tag.displaySymbol)

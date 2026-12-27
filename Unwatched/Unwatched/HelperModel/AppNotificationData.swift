@@ -33,13 +33,13 @@ enum DefaultNotification {
         switch self {
         case .addingVideo:
             return AppNotificationData(
-                title: "addingVideo",
+                title: "addingToQueue",
                 isLoading: true,
                 timeout: 0
             )
         case .addedVideo:
             return AppNotificationData(
-                title: "addedVideo",
+                title: "addedToQueue",
                 icon: Const.checkmarkSF,
                 timeout: 1
             )

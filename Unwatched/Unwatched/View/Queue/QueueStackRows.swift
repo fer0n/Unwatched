@@ -11,10 +11,10 @@ struct QueueStackLine: View {
     @AppStorage(Const.videoListFormat) private var videoListFormat: VideoListFormat = .compact
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
-    static let centerX = VideoListItemLayout.thumbnailInset + 18
+    static let centerX = MediaListItemLayout.thumbnailInset + 18
 
     var body: some View {
-        Dashes(isCompact: VideoListItemLayout.isCompact(videoListFormat, dynamicTypeSize))
+        Dashes(isCompact: MediaListItemLayout.isCompact(videoListFormat, dynamicTypeSize))
             .stroke(.secondary, style: StrokeStyle(lineWidth: 2, dash: [6, 3], dashPhase: 7.5))
             .accessibilityHidden(true)
             .allowsHitTesting(false)
@@ -25,9 +25,9 @@ struct QueueStackLine: View {
         let isCompact: Bool
 
         func path(in rect: CGRect) -> Path {
-            let rowPadding = VideoListItemLayout.rowPadding
+            let rowPadding = MediaListItemLayout.rowPadding
             let lineX = rowPadding + QueueStackLine.centerX
-            let topEnd = isCompact ? rect.midY : rect.minY + rowPadding + VideoListItemLayout.thumbnailInset
+            let topEnd = isCompact ? rect.midY : rect.minY + rowPadding + MediaListItemLayout.thumbnailInset
             let bottomEnd = isCompact ? rect.midY : rect.maxY - rowPadding
             return Path { path in
                 path.move(to: CGPoint(x: lineX, y: rect.minY))

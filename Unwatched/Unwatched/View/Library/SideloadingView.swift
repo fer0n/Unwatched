@@ -21,9 +21,9 @@ struct SideloadingView: View {
             } else {
                 List {
                     ForEach(sortedVideos) { video in
-                        VideoListItem(video, video.youtubeId, config: VideoListItemConfig(video))
+                        MediaListItem(video, video.youtubeId, config: MediaListItemConfig(video))
                             .equatable()
-                            .videoListItemEntry()
+                            .mediaListItemEntry()
                     }
                     .myListRowBackground()
                 }
@@ -46,7 +46,7 @@ struct SideloadingView: View {
                         ? Const.filterEmptySF
                         : Const.filterSF)
             }
-            .accessibilityLabel("videoSorting")
+            .accessibilityLabel("mediaSorting")
         }
     }
 

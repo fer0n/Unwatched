@@ -13,7 +13,7 @@ struct ClearAllInboxEntriesButton: View {
     var willClearAll: () -> Void
 
     var body: some View {
-        ClearAllVideosButton(clearAll: clearAll)
+        ClearAllMediaButton(clearAll: clearAll)
     }
 
     func clearAll() {

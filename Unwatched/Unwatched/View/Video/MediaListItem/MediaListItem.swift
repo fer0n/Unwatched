@@ -1,5 +1,5 @@
 //
-//  VideoListItem.swift
+//  MediaListItem.swift
 //  Unwatched
 //
 
@@ -8,8 +8,8 @@ import SwiftData
 import OSLog
 import UnwatchedShared
 
-struct VideoListItem: View, Equatable {
-    nonisolated static func == (lhs: VideoListItem, rhs: VideoListItem) -> Bool {
+struct MediaListItem: View, Equatable {
+    nonisolated static func == (lhs: MediaListItem, rhs: MediaListItem) -> Bool {
         lhs.config == rhs.config &&
             lhs.youtubeId == rhs.youtubeId &&
             lhs.deck == rhs.deck
@@ -20,9 +20,9 @@ struct VideoListItem: View, Equatable {
 
     let videoData: any VideoData
     let youtubeId: String
-    let config: VideoListItemConfig
+    let config: MediaListItemConfig
     let onChange: ((_ reason: VideoChangeReason?, _ order: Int?) -> Void)?
-    let deck: VideoListItemDeck?
+    let deck: MediaListItemDeck?
     let onDetailTap: (() -> Void)?
     let onClear: (() -> Void)?
     let onQueue: ((_ position: Int) -> Void)?
@@ -35,9 +35,9 @@ struct VideoListItem: View, Equatable {
     init(
         _ videoData: any VideoData,
         _ youtubeId: String,
-        config: VideoListItemConfig,
+        config: MediaListItemConfig,
         onChange: ((_ reason: VideoChangeReason?, _ order: Int?) -> Void)? = nil,
-        deck: VideoListItemDeck? = nil,
+        deck: MediaListItemDeck? = nil,
         onDetailTap: (() -> Void)? = nil,
         onClear: (() -> Void)? = nil,
         onQueue: ((_ position: Int) -> Void)? = nil
@@ -52,14 +52,14 @@ struct VideoListItem: View, Equatable {
         self.onQueue = onQueue
     }
 
-    private var layout: VideoListItemLayout {
-        VideoListItemLayout(format: videoListFormat, dynamicTypeSize: dynamicTypeSize)
+    private var layout: MediaListItemLayout {
+        MediaListItemLayout(format: videoListFormat, dynamicTypeSize: dynamicTypeSize)
     }
 
     var body: some View {
         let layout = layout
         layout.stack {
-            VideoListItemThumbnail(
+            MediaListItemThumbnail(
                 videoData,
                 config: config,
                 size: layout.thumbnailSize,
@@ -67,7 +67,7 @@ struct VideoListItem: View, Equatable {
                 hiddenCount: deck?.hiddenCount ?? 0
             )
             #if os(macOS)
-            .videoListItemMouseArea(.play)
+            .mediaListItemMouseArea(.play)
             #endif
             #if !os(macOS)
             .overlay {
@@ -77,7 +77,7 @@ struct VideoListItem: View, Equatable {
                 }
             }
             #endif
-            .padding(layout.thumbnailInsets, VideoListItemLayout.thumbnailInset)
+            .padding(layout.thumbnailInsets, MediaListItemLayout.thumbnailInset)
             .background(alignment: .top) {
                 if let deck {
                     QueueStackDeckCards(
@@ -85,11 +85,11 @@ struct VideoListItem: View, Equatable {
                         size: layout.thumbnailSize,
                         imageSize: layout.isCompact ? .small : .large
                     )
-                    .padding(layout.thumbnailInsets, VideoListItemLayout.thumbnailInset)
+                    .padding(layout.thumbnailInsets, MediaListItemLayout.thumbnailInset)
                 }
             }
             .overlay(alignment: .topLeading) {
-                VideoListItemStatus(
+                MediaListItemStatus(
                     showAllStatus: config.showAllStatus,
                     youtubeId: youtubeId,
                     hasInboxEntry: config.hasInboxEntry,
@@ -102,10 +102,10 @@ struct VideoListItem: View, Equatable {
             }
             .padding(.top, deck != nil ? 10 : 0)
             #if !os(macOS)
-            .handleVideoListItemTap(videoData, .play, onTap: flash)
+            .handleMediaListItemTap(videoData, .play, onTap: flash)
             #endif
 
-            VideoListItemDetails(
+            MediaListItemDetails(
                 video: videoData,
                 episodeNumber: config.episodeNumber ?? videoData.episodeNumber,
                 stackLabel: deck?.label
@@ -113,7 +113,7 @@ struct VideoListItem: View, Equatable {
             .padding(.horizontal, layout.detailsInset)
         }
         .accessibilityElement(children: .combine)
-        .modifier(VideoListItemSwipeActionsModifier(
+        .modifier(MediaListItemSwipeActionsModifier(
             videoData: videoData,
             config: config,
             onChange: onChange,
@@ -124,7 +124,7 @@ struct VideoListItem: View, Equatable {
         #if os(macOS)
         .foregroundStyle(Color.neutralAccentColor)
         #endif
-        .handleVideoListItemTap(videoData, .openDetail, onDetailTap: onDetailTap)
+        .handleMediaListItemTap(videoData, .openDetail, onDetailTap: onDetailTap)
     }
 
     #if !os(macOS)
@@ -156,7 +156,7 @@ private struct TappedFlash: View {
 }
 #endif
 
-struct VideoListItemLayout {
+struct MediaListItemLayout {
     static let thumbnailInset: CGFloat = 5
 
     static var rowPadding: CGFloat {
@@ -197,7 +197,7 @@ struct VideoListItemLayout {
     }
 }
 
-struct VideoListItemPlaceholder: View {
+struct MediaListItemPlaceholder: View {
     @AppStorage(Const.videoListFormat) private var videoListFormat: VideoListFormat = .compact
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -210,17 +210,17 @@ struct VideoListItemPlaceholder: View {
     )
 
     var body: some View {
-        let layout = VideoListItemLayout(format: videoListFormat, dynamicTypeSize: dynamicTypeSize)
+        let layout = MediaListItemLayout(format: videoListFormat, dynamicTypeSize: dynamicTypeSize)
         layout.stack {
-            VideoListItemThumbnail(
+            MediaListItemThumbnail(
                 Self.video,
-                config: VideoListItemConfig(),
+                config: MediaListItemConfig(),
                 size: layout.thumbnailSize,
                 largeThumbnail: !layout.isCompact
             )
-            .padding(layout.thumbnailInsets, VideoListItemLayout.thumbnailInset)
+            .padding(layout.thumbnailInsets, MediaListItemLayout.thumbnailInset)
 
-            VideoListItemDetails(video: Self.video)
+            MediaListItemDetails(video: Self.video)
                 .redacted(reason: .placeholder)
                 .padding(.horizontal, layout.detailsInset)
         }
@@ -263,10 +263,10 @@ extension View {
     video.noDuration = false
 
     return List {
-        VideoListItem(
+        MediaListItem(
             video,
             video.youtubeId,
-            config: VideoListItemConfig(
+            config: MediaListItemConfig(
                 hasInboxEntry: false,
                 hasQueueEntry: true,
                 watched: true,
@@ -275,7 +275,7 @@ extension View {
         )
         .equatable()
         .listRowSeparator(.hidden)
-        .videoListItemEntry()
+        .mediaListItemEntry()
     }
     .listStyle(.plain)
     .modelContainer(container)

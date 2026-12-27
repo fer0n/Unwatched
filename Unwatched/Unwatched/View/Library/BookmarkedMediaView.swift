@@ -2,21 +2,21 @@ import SwiftUI
 import SwiftData
 import UnwatchedShared
 
-struct BookmarkedVideosView: View {
+struct BookmarkedMediaView: View {
 
-    @State var videoListVM = VideoListVM(listId: "bookmarked")
+    @State var mediaListVM = MediaListVM(listId: "bookmarked")
 
     var body: some View {
         ZStack {
             MyBackgroundColor()
 
-            if videoListVM.hasNoVideos {
+            if mediaListVM.hasNoVideos {
                 ContentUnavailableView("noBookmarkedVideosYet",
                                        systemImage: "bookmark.slash.fill",
                                        description: Text("noBookmarkedVideosYetDescription"))
             } else {
                 VideosViewAsync(
-                    videoListVM: $videoListVM,
+                    mediaListVM: $mediaListVM,
                     sorting: [SortDescriptor<Video>(\.bookmarkedDate, order: .reverse)],
                     filter: #Predicate<Video> { $0.bookmarkedDate != nil }
                 )
@@ -29,7 +29,7 @@ struct BookmarkedVideosView: View {
 }
 
 #Preview {
-    BookmarkedVideosView()
+    BookmarkedMediaView()
         .modelContainer(DataProvider.previewContainer)
         .environment(NavigationManager())
         .environment(RefreshManager())

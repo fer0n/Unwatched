@@ -9,7 +9,7 @@ import OSLog
 import UnwatchedShared
 
 /// Drives the Search tab: runs InnerTube searches, paginates, and exposes results
-/// as `SendableVideo`s so they render in the standard `VideoListItem` rows.
+/// as `SendableVideo`s so they render in the standard `MediaListItem` rows.
 @Observable
 @MainActor
 final class SearchVM {

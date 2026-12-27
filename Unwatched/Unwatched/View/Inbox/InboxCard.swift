@@ -86,7 +86,7 @@ struct InboxCard: View, Equatable {
             .overlay { media }
             .overlay(alignment: .bottomTrailing) {
                 if video.duration != nil || video.isYtShort == true || video.noDuration == true {
-                    VideoListItemDurationOverlay(
+                    MediaListItemDurationOverlay(
                         video: video,
                         videoDuration: video.duration,
                         roughDuration: nil,
@@ -182,7 +182,7 @@ struct InboxCard: View, Equatable {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityHint("deferVideo")
+                .accessibilityHint("deferDate")
             }
         }
         .font(.system(size: infoSize))

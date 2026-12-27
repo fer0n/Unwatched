@@ -50,9 +50,9 @@ extension ChapterDescriptionView {
         }
         ToolbarItem(placement: .topBarTrailing) {
             Menu {
-                VideoListItemMoreMenuView(
+                MediaListItemMoreMenuView(
                     videoData: video,
-                    config: VideoListItemConfig(video),
+                    config: MediaListItemConfig(video),
                     setWatched: setWatched,
                     addVideoToTopQueue: addToQueueNext,
                     addVideoToBottomQueue: addToQueueLast,
@@ -65,7 +65,7 @@ extension ChapterDescriptionView {
                     openUrlInApp: { navManager.openUrlInApp(.url($0)) },
                     viewChannel: viewChannel,
                     viewPlaylist: viewPlaylist,
-                    deferVideo: deferVideo
+                    deferMedia: deferMedia
                 )
             } label: {
                 Image(systemName: "ellipsis")
@@ -97,7 +97,7 @@ extension ChapterDescriptionView {
         switch (video.inboxEntry != nil, video.queueEntry != nil) {
         case (true, false): "removeFromInbox"
         case (false, true): "removeFromQueue"
-        default: "clearVideo"
+        default: "clearMedia"
         }
     }
 
@@ -186,7 +186,7 @@ extension ChapterDescriptionView {
         handleDone(undo: undo)
     }
 
-    func deferVideo() {
+    func deferMedia() {
         let requiresQueueChange = requiresQueueChange()
         navManager.deferRequest = DeferRequest(video: video, context: .detail) {
             if requiresQueueChange {

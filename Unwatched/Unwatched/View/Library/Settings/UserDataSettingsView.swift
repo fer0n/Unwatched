@@ -40,7 +40,7 @@ struct UserDataSettingsView: View {
 
                 CloudSyncSetting()
 
-                AutoDeleteVideosView()
+                AutoDeleteMediaView()
 
                 CleanupDuplicatesView()
 

@@ -80,7 +80,7 @@ struct DropUrlArea<Content: View>: View {
                         .resizable()
                         .scaledToFit()
                         .frame(width: 30, height: 30)
-                    Text("dropVideoUrlsHere")
+                    Text("dropMediaUrlsHere")
                         .fontWeight(.medium)
                 }
             }

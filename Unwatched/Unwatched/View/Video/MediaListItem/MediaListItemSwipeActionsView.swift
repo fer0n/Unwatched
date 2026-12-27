@@ -1,5 +1,5 @@
 //
-//  VideoListItemSwipeActionsView.swift
+//  MediaListItemSwipeActionsView.swift
 //  Unwatched
 //
 
@@ -9,7 +9,7 @@ import UnwatchedShared
 
 struct LeadingSwipeActionsView: View {
     var color: Color
-    var config: VideoListItemConfig
+    var config: MediaListItemConfig
     var addVideoToTopQueue: () -> Void
     var addVideoToBottomQueue: () -> Void
     var toggleIsNew: () -> Void
@@ -33,7 +33,7 @@ struct LeadingSwipeActionsView: View {
 struct TrailingSwipeActionsView: View {
     var videoData: VideoData
     var color: Color
-    var config: VideoListItemConfig
+    var config: MediaListItemConfig
     var clearVideoEverywhere: () -> Void
     var setWatched: (Bool) -> Void
     var addVideoToTopQueue: () -> Void
@@ -45,13 +45,13 @@ struct TrailingSwipeActionsView: View {
     var clearList: (ClearList, ClearDirection) -> Void
     var canBeCleared: Bool
     var deleteVideo: () -> Void
-    var deferVideo: () -> Void
+    var deferMedia: () -> Void
 
     var body: some View {
         Group {
             if canBeCleared {
                 Button(
-                    "clearVideo",
+                    "clearMedia",
                     systemImage: Const.clearNoFillSF,
                     role: config.clearRole,
                     action: clearVideoEverywhere
@@ -75,7 +75,7 @@ struct TrailingSwipeActionsView: View {
                 addToStack: addToStack,
                 clearList: clearList,
                 deleteVideo: deleteVideo,
-                deferVideo: deferVideo
+                deferMedia: deferMedia
             )
             #endif
         }

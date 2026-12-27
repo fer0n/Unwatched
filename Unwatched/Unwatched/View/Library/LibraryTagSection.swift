@@ -37,7 +37,7 @@ struct LibraryTagSection: View {
 
     @ViewBuilder private var rows: some View {
         NavigationLink(value: LibraryDestination.allVideos) {
-            LibraryNavListItem("allVideos", systemName: Const.allVideosViewSF)
+            LibraryNavListItem("allMedia", systemName: Const.allVideosViewSF)
         }
         .contextMenu {
             QuickSwitchToggle(isOn: $quickSwitchAllVideos)

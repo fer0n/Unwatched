@@ -131,5 +131,5 @@ struct CapsulePicker<T: Hashable>: View {
                 ?? "questionmark"
             return (text, img)
         },
-        menuLabel: "videoPlacement")
+        menuLabel: "mediaPlacement")
 }

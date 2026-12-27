@@ -27,7 +27,7 @@ struct SubscriptionVideoList: View, Equatable {
         self.source = source
         self.limit = limit
         self.showMoreStored = showMoreStored
-        _videos = VideoListView.query(subscriptionId: subscriptionId, limit: limit.map { $0 + 1 })
+        _videos = MediaListView.query(subscriptionId: subscriptionId, limit: limit.map { $0 + 1 })
         _viewModel = State(initialValue: SubscriptionVideoListVM(source: source, title: title))
     }
 
@@ -146,12 +146,12 @@ struct SubscriptionVideoList: View, Equatable {
             }
         }
 
-        var config: VideoListItemConfig {
+        var config: MediaListItemConfig {
             switch self {
             case .stored(let video):
-                VideoListItemConfig(video)
+                MediaListItemConfig(video)
             case .remote(let video):
-                VideoListItemConfig(videoDuration: video.duration, showDelete: false)
+                MediaListItemConfig(videoDuration: video.duration, showDelete: false)
             }
         }
     }

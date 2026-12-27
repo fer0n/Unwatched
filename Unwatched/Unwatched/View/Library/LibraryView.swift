@@ -28,7 +28,7 @@ struct LibraryView: View {
                         if YearReviewPromo.shared.showsLibraryRow {
                             YearReviewLibraryRow()
                         }
-                        LibraryVideoSection()
+                        LibraryMediaSection()
                             .id(topListItemId)
                         LibraryTagSection()
                         SubscriptionListSection(subManager: $subManager,

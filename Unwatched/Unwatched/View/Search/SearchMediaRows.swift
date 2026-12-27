@@ -1,22 +1,22 @@
 //
-//  SearchVideoRows.swift
+//  SearchMediaRows.swift
 //  Unwatched
 //
 
 import SwiftUI
 import UnwatchedShared
 
-struct SearchVideoRows: View {
+struct SearchMediaRows: View {
     let videos: [SendableVideo]
     let vm: SearchVM
     var onAppear: (SendableVideo) -> Void = { _ in }
 
     var body: some View {
         ForEach(videos, id: \.youtubeId) { video in
-            VideoListItem(
+            MediaListItem(
                 video,
                 video.youtubeId,
-                config: VideoListItemConfig(
+                config: MediaListItemConfig(
                     hasInboxEntry: video.hasInboxEntry,
                     hasQueueEntry: video.queueEntry != nil,
                     videoDuration: video.duration,
@@ -32,7 +32,7 @@ struct SearchVideoRows: View {
                 }
             )
             .equatable()
-            .videoListItemEntry()
+            .mediaListItemEntry()
             .onAppear {
                 onAppear(video)
             }

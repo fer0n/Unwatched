@@ -13,7 +13,7 @@ import UnwatchedShared
 extension SearchVM {
     /// Refreshes a single result's inbox/queue/watched status from the store after an
     /// action (e.g. adding to the queue). If the video has since been persisted, its
-    /// `SendableVideo` is swapped for the stored one so `VideoListItem` shows the badge.
+    /// `SendableVideo` is swapped for the stored one so `MediaListItem` shows the badge.
     func refreshStatus(for youtubeId: String) {
         guard let updated = Self.storedStatus(for: youtubeId) else { return }
         apply([youtubeId: updated])

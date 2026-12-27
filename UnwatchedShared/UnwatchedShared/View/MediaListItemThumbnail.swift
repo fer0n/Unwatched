@@ -1,5 +1,5 @@
 //
-//  VideoListItemThumbnail.swift
+//  MediaListItemThumbnail.swift
 //  UnwatchedShared
 //
 
@@ -8,9 +8,9 @@ import SwiftUI
 /// Renders a video's thumbnail (with duration/progress overlay) from anything conforming to
 /// `VideoData` — a live `Video` model or a lightweight `SendableVideo` preview both work, so this
 /// is shared between the main app's video lists and the Share Extension's link preview.
-public struct VideoListItemThumbnail: View {
+public struct MediaListItemThumbnail: View {
     let video: VideoData
-    let config: VideoListItemConfig
+    let config: MediaListItemConfig
     let fixedSize: CGSize?
     let largeThumbnail: Bool
     let cornerRadius: CGFloat
@@ -23,7 +23,7 @@ public struct VideoListItemThumbnail: View {
 
     public init(
         _ video: VideoData,
-        config: VideoListItemConfig,
+        config: MediaListItemConfig,
         size: CGSize? = nil,
         largeThumbnail: Bool = false,
         cornerRadius: CGFloat = Const.videoCornerRadius,
@@ -77,7 +77,7 @@ public struct VideoListItemThumbnail: View {
     }
 
     private var thumbnailOverlay: some View {
-        VideoListItemThumbnailOverlay(
+        MediaListItemThumbnailOverlay(
             video: video,
             videoDuration: config.videoDuration,
             barHeight: barHeight,
@@ -137,9 +137,9 @@ public struct VideoListItemThumbnail: View {
 }
 
 #Preview {
-    VideoListItemThumbnail(
+    MediaListItemThumbnail(
         Video.getDummy(),
-        config: VideoListItemConfig(
+        config: MediaListItemConfig(
             hasInboxEntry: false,
             hasQueueEntry: true,
             watched: true,

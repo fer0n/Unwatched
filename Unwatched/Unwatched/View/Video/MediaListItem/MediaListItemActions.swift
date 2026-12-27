@@ -1,12 +1,12 @@
 //
-//  VideoListItemActions.swift
+//  MediaListItemActions.swift
 //  Unwatched
 //
 
 import SwiftUI
 import UnwatchedShared
 
-struct VideoListItemActions: View {
+struct MediaListItemActions: View {
     var setWatched: (Bool) -> Void
     var addVideoToTopQueue: () -> Void
     var addVideoToBottomQueue: () -> Void
@@ -26,7 +26,7 @@ struct VideoListItemActions: View {
                action: addVideoToBottomQueue
         )
         Button(
-            "clearVideo",
+            "clearMedia",
             systemImage: Const.clearNoFillSF,
             action: clearVideoEverywhere
         )

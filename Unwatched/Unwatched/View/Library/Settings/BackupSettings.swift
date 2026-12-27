@@ -27,7 +27,7 @@ struct BackupSettings: View {
                 Text("includeStatsInBackup")
             }
             Toggle(isOn: $includeUnimportantVideosInBackup) {
-                Text("includeUnimportantVideosInBackup")
+                Text("includeUnimportantMediaInBackup")
             }
         }
     }

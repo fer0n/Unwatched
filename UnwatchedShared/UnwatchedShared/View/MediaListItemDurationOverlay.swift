@@ -1,11 +1,11 @@
 //
-//  VideoListItemDurationOverlay.swift
+//  MediaListItemDurationOverlay.swift
 //  UnwatchedShared
 //
 
 import SwiftUI
 
-public struct VideoListItemDurationOverlay: View {
+public struct MediaListItemDurationOverlay: View {
     let video: VideoData
     let videoDuration: Double?
     let roughDuration: Double?

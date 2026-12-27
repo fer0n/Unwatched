@@ -1,5 +1,5 @@
 //
-//  LibraryVideoSection.swift
+//  LibraryMediaSection.swift
 //  Unwatched
 //
 
@@ -7,9 +7,9 @@ import SwiftUI
 import SwiftData
 import UnwatchedShared
 
-struct LibraryVideoSection: View {
+struct LibraryMediaSection: View {
     var body: some View {
-        MySection("videos", hasPadding: false) {
+        MySection("mediaItems", hasPadding: false) {
             NavigationLink(value: LibraryDestination.watchHistory) {
                 LibraryNavListItem("history",
                                    systemName: "checkmark")
@@ -28,7 +28,7 @@ struct LibraryVideoSection: View {
 }
 
 #Preview {
-    LibraryVideoSection()
+    LibraryMediaSection()
         .modelContainer(DataProvider.previewContainer)
         .environment(NavigationManager())
         .environment(PlayerManager())

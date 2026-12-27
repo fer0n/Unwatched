@@ -1,12 +1,12 @@
 //
-//  VideoListItemThumbnailOverlay.swift
+//  MediaListItemThumbnailOverlay.swift
 //  Unwatched
 //
 
 import SwiftUI
 import SwiftData
 
-public struct VideoListItemThumbnailOverlay: View {
+public struct MediaListItemThumbnailOverlay: View {
 
     let video: VideoData
     var videoDuration: Double?
@@ -86,7 +86,7 @@ public struct VideoListItemThumbnailOverlay: View {
     @ViewBuilder
     func listItemDuration(hasDuration: Bool, roughDuration: Double?) -> some View {
         if hasDuration {
-            VideoListItemDurationOverlay(
+            MediaListItemDurationOverlay(
                 video: video,
                 videoDuration: videoDuration,
                 roughDuration: roughDuration,
