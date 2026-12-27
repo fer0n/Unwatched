@@ -11,7 +11,7 @@ final class AVPlayerViewModel: PlayerBackend {
 
     // MARK: - View-facing state
 
-    let avPlayer = AVPlayer()
+    let avPlayer = AVPlayer.forPlayback()
     internal(set) var loadError: Error? {
         didSet {
             if loadError != nil { player.endVideoTransition() }
@@ -279,7 +279,10 @@ final class AVPlayerViewModel: PlayerBackend {
 
         #if !os(visionOS)
         externalPlaybackObserver = avPlayer.observe(\.isExternalPlaybackActive, options: [.new]) { [weak self] _, _ in
-            Task { @MainActor [weak self] in self?.handleExternalPlaybackChange() }
+            Task { @MainActor [weak self] in
+                self?.updateVideoHidden()
+                self?.reloadForAirPlay()
+            }
         }
         #endif
 

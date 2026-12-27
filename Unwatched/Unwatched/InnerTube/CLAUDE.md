@@ -93,7 +93,7 @@ showing the video reloads an item with no `presentationSize` yet. YouTube's mast
 rates above 2× freeze and end early: `updateSpeedCap` caps the rate at 2 (`PlayerManager.speedCap`), for podcast video whatever `canPlayFastForward` says. That variant must repeat the others' `SUBTITLES`
 and `CLOSED-CAPTIONS`, or AVFoundation rejects the master (-12642). An AirPlay receiver can't load
 the custom scheme: `HLSAsset.make` skips the rewrite while AirPlaying, and starting AirPlay reloads
-the item (`handleExternalPlaybackChange`). Code needing the real URL uses `HLSMasterLoader.streamURL`.
+the item (`reloadForAirPlay`). Code needing the real URL uses `HLSMasterLoader.streamURL`.
 
 ---
 

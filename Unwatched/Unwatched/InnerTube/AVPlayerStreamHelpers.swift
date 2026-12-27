@@ -26,6 +26,15 @@ enum StreamHeaders {
 }
 
 extension AVPlayer {
+    static func forPlayback() -> AVPlayer {
+        let player = AVPlayer()
+        #if os(iOS)
+        // a TV that would only mirror the screen (cable or AirPlay) gets the video itself
+        player.usesExternalPlaybackWhileExternalScreenIsActive = true
+        #endif
+        return player
+    }
+
     /// Never heard, and never takes over an AirPlay receiver.
     static func forWarming() -> AVPlayer {
         let player = AVPlayer()
