@@ -47,8 +47,13 @@ struct TranscriptDescriptionSelection: View {
     }
 }
 
-enum DescriptionContentType {
+enum DescriptionContentType: String {
     case description
     case transcript
     case comments
+
+    static var lastSelected: Self {
+        get { UserDefaults.standard.string(forKey: Const.descriptionTab).flatMap(Self.init) ?? .description }
+        set { UserDefaults.standard.set(newValue.rawValue, forKey: Const.descriptionTab) }
+    }
 }

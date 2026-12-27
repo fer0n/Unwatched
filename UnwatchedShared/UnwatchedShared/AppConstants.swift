@@ -93,6 +93,7 @@ public struct Const {
     public static let markAsWatched = "markAsWatched"
     public static let tvPlaybackMode = "tvPlaybackMode"
     public static let descriptionPopover = "descriptionPopover"
+    public static let descriptionTab = "descriptionTab"
 
     /// Cooldown period before fetching the duration again (might happen sooner if batched with other requests)
     public static let durationFetchInterval: Double = 12 * 60 * 60 // 10 hours

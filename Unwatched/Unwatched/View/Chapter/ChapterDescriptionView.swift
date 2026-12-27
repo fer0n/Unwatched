@@ -19,7 +19,7 @@ struct ChapterDescriptionView: View {
     @State var hapticToggle = false
     @State var transcriptVM = TranscriptView.ViewModel()
     @State var commentsVM = CommentsVM()
-    @State var descriptionSelection: DescriptionContentType = .description
+    @State var descriptionSelection: DescriptionContentType = .lastSelected
 
     private static let pageTopId = "chapterDescriptionPageTop"
     #if os(macOS)
@@ -193,6 +193,7 @@ struct ChapterDescriptionView: View {
             Spacer(minLength: 0)
         }
         .onChange(of: descriptionSelection) {
+            DescriptionContentType.lastSelected = descriptionSelection
             if descriptionSelection == .transcript {
                 Signal.interaction("Transcript.View")
             }
