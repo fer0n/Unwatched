@@ -392,14 +392,14 @@ import UnwatchedShared
             Log.player.warning("Ignoring unusable aspect ratio: \(aspectRatio)")
             return
         }
-        guard let video,
-              let subscription = video.settingsSubscription else {
-            Log.player.info("No video/subscription to set aspect ratio for")
+        guard let video else {
+            Log.player.info("No video to set aspect ratio for")
             return
         }
+        let subscription = video.settingsSubscription
 
         let isTallAspectRatio = (aspectRatio - Const.aspectRatioTolerance) < Const.consideredTallAspectRatio
-        if let duration = video.duration {
+        if subscription != nil, let duration = video.duration {
             let isShortVideo = duration <= Const.maxYtShortsDuration
             let isShort = isShortVideo && isTallAspectRatio
             if video.isYtShort != isShort {
@@ -409,25 +409,19 @@ import UnwatchedShared
 
         // The same video reports its ratio over and over: every HLS variant switch does, and resizing the player
         // (swiping the sheet up) makes AVFoundation pick another variant.
-        guard !aspectRatio.isNearlySameAspectRatio(as: videoAspectRatio) else { return }
-        Log.player.info("handleAspectRatio \(aspectRatio)")
-
+        let shapeChanged = !aspectRatio.isNearlySameAspectRatio(as: videoAspectRatio)
         let cleanedAspectRatio = aspectRatio.cleanedAspectRatio
 
         withAnimation {
-            if !isTallAspectRatio {
-                if subscription.customAspectRatio == nil
-                    && cleanedAspectRatio == Const.defaultVideoAspectRatio {
-                    return
-                }
-
-                if subscription.customAspectRatio != cleanedAspectRatio {
-                    subscription.customAspectRatio = cleanedAspectRatio
-                }
+            if !isTallAspectRatio, let subscription,
+               !cleanedAspectRatio.isNearlySameAspectRatio(
+                as: subscription.customAspectRatio ?? Const.defaultVideoAspectRatio
+               ) {
+                subscription.customAspectRatio = cleanedAspectRatio
             }
 
-            // video might be different than subscription aspect ratio → use custom one only for this video
-            if aspectRatio != subscription.customAspectRatio {
+            if shapeChanged {
+                Log.player.info("handleAspectRatio \(aspectRatio)")
                 self.aspectRatio = aspectRatio
             }
         }

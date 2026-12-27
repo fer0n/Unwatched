@@ -1338,6 +1338,7 @@
 		FE1000FF000000000000E022 /* PlayerOwnershipTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE1000FF000000000000E021 /* PlayerOwnershipTests.swift */; };
 		FE1000FF000000000000E032 /* PlayerWebViewCoordinator+position.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE1000FF000000000000E031 /* PlayerWebViewCoordinator+position.swift */; };
 		FE1000FF000000000000E033 /* PlayerWebViewCoordinator+position.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE1000FF000000000000E031 /* PlayerWebViewCoordinator+position.swift */; };
+		FE1000FF000000000005A0A2 /* PlayerAspectRatioTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE1000FF000000000005A0A1 /* PlayerAspectRatioTests.swift */; };
 		FE1000FF000000000000F0A2 /* PlayerTransitionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE1000FF000000000000F0A1 /* PlayerTransitionTests.swift */; };
 		FE250000000000000000E012 /* WebPlayerScriptTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE250000000000000000E011 /* WebPlayerScriptTests.swift */; };
 		FE7A00000000000000000001 /* AVPlayerPrefetchManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F0F611A97CF421FAF1F47ED /* AVPlayerPrefetchManager.swift */; };
@@ -2199,6 +2200,7 @@
 		FE1000FF000000000000E011 /* PlayerBackendDispatchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerBackendDispatchTests.swift; sourceTree = "<group>"; };
 		FE1000FF000000000000E021 /* PlayerOwnershipTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerOwnershipTests.swift; sourceTree = "<group>"; };
 		FE1000FF000000000000E031 /* PlayerWebViewCoordinator+position.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PlayerWebViewCoordinator+position.swift"; sourceTree = "<group>"; };
+		FE1000FF000000000005A0A1 /* PlayerAspectRatioTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerAspectRatioTests.swift; sourceTree = "<group>"; };
 		FE1000FF000000000000F0A1 /* PlayerTransitionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerTransitionTests.swift; sourceTree = "<group>"; };
 		FE250000000000000000E011 /* WebPlayerScriptTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebPlayerScriptTests.swift; sourceTree = "<group>"; };
 		FEFCB2B6672B1EEBBBAA2A68 /* YearReviewLibraryRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YearReviewLibraryRow.swift; sourceTree = "<group>"; };
@@ -2559,6 +2561,7 @@
 				FE1000FF000000000000D0F1 /* YearReviewFinishedTests.swift */,
 				FE1000FF000000000000E011 /* PlayerBackendDispatchTests.swift */,
 				FE250000000000000000E011 /* WebPlayerScriptTests.swift */,
+				FE1000FF000000000005A0A1 /* PlayerAspectRatioTests.swift */,
 				FE1000FF000000000000F0A1 /* PlayerTransitionTests.swift */,
 				88C240A5A3CC92DB16D543CF /* PlayerManagerTestCase.swift */,
 				88628038B1DCA12EDFBCE942 /* ChapterGapMonitoringTests.swift */,
@@ -4016,6 +4019,7 @@
 				FE1000FF000000000000D0F2 /* YearReviewFinishedTests.swift in Sources */,
 				FE1000FF000000000000E012 /* PlayerBackendDispatchTests.swift in Sources */,
 				FE250000000000000000E012 /* WebPlayerScriptTests.swift in Sources */,
+				FE1000FF000000000005A0A2 /* PlayerAspectRatioTests.swift in Sources */,
 				FE1000FF000000000000F0A2 /* PlayerTransitionTests.swift in Sources */,
 				886025DB0D31699E80FA0FD5 /* PlayerManagerTestCase.swift in Sources */,
 				8853D0807FD3CBA1D3627B9D /* ChapterGapMonitoringTests.swift in Sources */,
