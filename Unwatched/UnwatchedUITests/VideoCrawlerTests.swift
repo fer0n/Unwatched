@@ -248,12 +248,12 @@ class LiveStreamFilterTests: XCTestCase {
     }
 
     func testFetchAutoChapters() async throws {
-        let generated = try await InnerTubeAPI().fetchAutoChapters(videoId: "UF8uR6Z6KLc")
+        let generated = try await InnerTubeAPI().fetchWatchPage(videoId: "UF8uR6Z6KLc").chapters
         XCTAssertGreaterThan(generated.count, 1)
         XCTAssertEqual(generated.first?.startTime, 0)
 
         // has chapters, but from its description
-        let described = try await InnerTubeAPI().fetchAutoChapters(videoId: "aircAruvnKk")
+        let described = try await InnerTubeAPI().fetchWatchPage(videoId: "aircAruvnKk").chapters
         XCTAssertTrue(described.isEmpty)
     }
 

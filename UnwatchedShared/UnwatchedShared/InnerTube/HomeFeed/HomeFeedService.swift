@@ -37,11 +37,13 @@ public final class HomeFeedService: NSObject, WKNavigationDelegate {
     @ObservationIgnored private var idleTask: Task<Void, Never>?
 
     public private(set) var accountVersion = 0
+    public internal(set) var ownHandle = UserDefaults.standard.string(forKey: ownHandleKey)
 
     // ytcfg is per channel
     public func accountChanged() {
         Log.innerTube.info("home feed: account changed")
         accountVersion += 1
+        setOwnHandle(nil)
         pageLoad?.cancel()
         pageLoad = nil
         discardPage()

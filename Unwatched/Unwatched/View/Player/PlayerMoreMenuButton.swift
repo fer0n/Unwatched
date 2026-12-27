@@ -139,6 +139,8 @@ struct PlayerMoreMenuContent: View {
     @Environment(\.modelContext) var modelContext
     @Environment(NavigationManager.self) var navManager
     @Environment(PlayerManager.self) var player
+    // optional: the visionOS ornament may not have one
+    @Environment(AppNotificationVM.self) var appNotificationVM: AppNotificationVM?
 
     @Binding var hapticToggle: Bool
     @Binding var flashSymbol: String?
@@ -374,6 +376,7 @@ struct PlayerMoreMenuContent: View {
             } catch {
                 Log.error("youtube like failed: \(error)")
                 Signal.error("youtubeLikeFailed")
+                appNotificationVM?.show("youtubeRatingFailed", isError: true)
                 flashSymbol = isCircleVariant ? "exclamationmark.circle.fill" : "exclamationmark.triangle.fill"
                 hapticToggle.toggle()
             }

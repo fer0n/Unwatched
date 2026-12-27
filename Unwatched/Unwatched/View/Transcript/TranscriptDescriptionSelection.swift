@@ -12,11 +12,14 @@ struct TranscriptDescriptionSelection: View {
     let video: Video
     let isCurrentVideo: Bool
     let scrollProxy: ScrollViewProxy
+    let commentsVM: CommentsVM
     @Binding var transcriptVM: TranscriptView.ViewModel
     @Binding var selection: DescriptionContentType
 
     var body: some View {
-        if !hasTranscript || selection == .description {
+        if selection == .comments, !video.isPodcast {
+            CommentsView(youtubeId: video.youtubeId, viewModel: commentsVM, scrollProxy: scrollProxy)
+        } else if !hasTranscript || selection != .transcript {
             DescriptionDetailView(description: video.videoDescription)
         } else {
             TranscriptView(
@@ -47,4 +50,5 @@ struct TranscriptDescriptionSelection: View {
 enum DescriptionContentType {
     case description
     case transcript
+    case comments
 }

@@ -19,7 +19,7 @@ struct CapsuleSegmentedControl<SelectionType: Hashable>: View {
                                     for: .selected)
         UISegmentedControl
             .appearance()
-            .setTitleTextAttributes([.foregroundColor: UIColor.white],
+            .setTitleTextAttributes([.foregroundColor: UIColor.label],
                                     for: .normal)
         UISegmentedControl
             .appearance()
@@ -30,10 +30,10 @@ struct CapsuleSegmentedControl<SelectionType: Hashable>: View {
     var body: some View {
         if !Device.isMac {
             Picker(selection: $selection, label: Text("")) {
-                Text("description")
-                    .tag(DescriptionContentType.description)
-                Text("transcript")
-                    .tag(DescriptionContentType.transcript)
+                ForEach(items, id: \.value) { item in
+                    Text(item.title)
+                        .tag(item.value)
+                }
             }
             .pickerStyle(SegmentedPickerStyle()).foregroundColor(Color.orange)
         } else {

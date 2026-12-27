@@ -6,13 +6,14 @@
 import Foundation
 
 extension InnerTubeAPI {
-    public func fetchAutoChapters(videoId: String) async throws -> [SendableChapter] {
+    /// The generated chapters and the stats come in the same response.
+    public func fetchWatchPage(videoId: String) async throws -> (chapters: [SendableChapter], stats: VideoStats) {
         var body = makeBody(client: webClientContext)
         body["videoId"] = videoId
         let data = try await post(endpoint: "next", body: body)
         let chapters = Self.parseAutoChapters(from: data)
         Log.innerTube.notice("auto chapters \(videoId) → \(chapters.count)")
-        return chapters
+        return (chapters, Self.parseVideoStats(from: data))
     }
 
     /// `DESCRIPTION_CHAPTERS` are left to the description parser.

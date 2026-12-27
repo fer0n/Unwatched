@@ -7,8 +7,6 @@ import Foundation
 import SwiftData
 
 extension ChapterService {
-    private static let autoChaptersApi = InnerTubeAPI()
-
     @MainActor
     private static var runningAutoChapterFetches = [String: Task<Bool, Never>]()
 
@@ -31,7 +29,7 @@ extension ChapterService {
         let task = Task { @MainActor in
             defer { runningAutoChapterFetches[youtubeId] = nil }
             do {
-                let chapters = try await autoChaptersApi.fetchAutoChapters(videoId: youtubeId)
+                let chapters = try await VideoStatsService.watchPage(for: youtubeId).chapters
                 guard chapters.count > 1 else {
                     idsWithoutAutoChapters.insert(youtubeId)
                     return false

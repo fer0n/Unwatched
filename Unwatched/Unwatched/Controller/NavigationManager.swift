@@ -262,6 +262,12 @@ import UnwatchedShared
         presentBrowser(url)
     }
 
+    /// Always the in-app browser: signing in elsewhere doesn't sign the app in
+    @MainActor
+    func openYoutubeLogin() {
+        openBrowser(.url(UrlService.youtubeLoginUrl.absoluteString))
+    }
+
     @MainActor
     func openBrowser(_ url: BrowserUrl?) {
         #if os(visionOS)

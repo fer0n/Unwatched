@@ -77,6 +77,10 @@ channel-share preview) but can't import InnerTube, so the one request lives in t
 package and both call into it. If it starts failing, update the embedded WEB client version
 in `ChannelAvatarService.swift`, not here.
 
+`Comments/` (UnwatchedShared) reads view, like and comment counts and the comments themselves from the
+WEB `next` response, signed out. The same response has the auto chapters, so both go through
+`VideoStatsService.watchPage`, which keeps the stats for a while. The number fields are unset for some videos; the texts aren't.
+
 **visionOS client** (`fetchPlayerInfoVisionOS`, `InnerTubeClients.VisionOS`) — yt-dlp's
 first-choice JS-less client, no PO token. Since 2026-12-10 YouTube sends every other client, its own
 web page included, formats without URLs (`serverAbrStreamingUrl` only); visionOS still returns HLS

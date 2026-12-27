@@ -18,6 +18,7 @@ struct ChapterDescriptionView: View {
 
     @State var hapticToggle = false
     @State var transcriptVM = TranscriptView.ViewModel()
+    @State var commentsVM = CommentsVM()
     @State var descriptionSelection: DescriptionContentType = .description
 
     private static let pageTopId = "chapterDescriptionPageTop"
@@ -70,10 +71,15 @@ struct ChapterDescriptionView: View {
                         transcriptUrl: player.transcriptUrl
                     )
 
-                    let showsControlsRow = hasTranscript || hasChapters
+                    let hasComments = !video.isPodcast
+                    let showsControlsRow = hasTranscript || hasChapters || hasComments
                     if showsControlsRow {
-                        chapterControlsRow(showSegmentedControl: hasTranscript)
-                            .padding(.top)
+                        chapterControlsRow(
+                            hasTranscript: hasTranscript,
+                            hasComments: hasComments,
+                            showSettings: hasTranscript || hasChapters
+                        )
+                        .padding(.top)
 
                         Spacer()
                             .frame(height: 10)
@@ -83,6 +89,7 @@ struct ChapterDescriptionView: View {
                         video: video,
                         isCurrentVideo: isCurrentVideo,
                         scrollProxy: proxy,
+                        commentsVM: commentsVM,
                         transcriptVM: $transcriptVM,
                         selection: $descriptionSelection
                     )
@@ -154,29 +161,32 @@ struct ChapterDescriptionView: View {
         }
     }
 
-    /// The description/transcript segmented control with the chapter settings menu kept as its own
-    /// control right next to it — the pair centered together, or just the button on its own once
-    /// there's no segmented control to show.
+    /// The tabs and the chapter settings, or only the settings if there are no tabs.
     @ViewBuilder
-    func chapterControlsRow(showSegmentedControl: Bool) -> some View {
+    func chapterControlsRow(hasTranscript: Bool, hasComments: Bool, showSettings: Bool) -> some View {
         HStack(spacing: 6) {
             Spacer(minLength: 0)
-            if showSegmentedControl {
+            if hasTranscript || hasComments {
                 CapsuleSegmentedControl(
-                    selection: $descriptionSelection,
+                    selection: Binding {
+                        // the next video may not have the tab that's selected
+                        switch descriptionSelection {
+                        case .transcript where !hasTranscript, .comments where !hasComments: .description
+                        default: descriptionSelection
+                        }
+                    } set: {
+                        descriptionSelection = $0
+                    },
                     items: [
-                        CapsuleSegmentItem(
-                            title: "description",
-                            value: DescriptionContentType.description
-                        ),
-                        CapsuleSegmentItem(
-                            title: "transcript",
-                            value: DescriptionContentType.transcript
-                        )
-                    ]
+                        CapsuleSegmentItem(title: "description", value: .description),
+                        hasTranscript ? CapsuleSegmentItem(title: "transcript", value: .transcript) : nil,
+                        hasComments ? CapsuleSegmentItem(title: "comments", value: .comments) : nil
+                    ].compactMap { $0 }
                 )
-                .frame(maxWidth: 260)
-                ChapterSettingsMenu(video: video, transcriptVM: transcriptVM, iconOnly: true)
+                .frame(maxWidth: hasTranscript && hasComments ? 340 : 260)
+                if showSettings {
+                    ChapterSettingsMenu(video: video, transcriptVM: transcriptVM, iconOnly: true)
+                }
             } else {
                 ChapterSettingsMenu(video: video, transcriptVM: transcriptVM)
             }

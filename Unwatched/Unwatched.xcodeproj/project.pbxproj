@@ -127,6 +127,7 @@
 		7BBAF815A8B16D48C643B4AA /* QueueSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4132E9683757470D04CB0F26 /* QueueSettingsView.swift */; };
 		7C1A2B3D4E5F60718293A4B6 /* ChapterAutomation+TranscriptRepair.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C1A2B3D4E5F60718293A4B5 /* ChapterAutomation+TranscriptRepair.swift */; };
 		7C1A2B3D4E5F60718293A4B7 /* ChapterAutomation+TranscriptRepair.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C1A2B3D4E5F60718293A4B5 /* ChapterAutomation+TranscriptRepair.swift */; };
+		C0AA3E075000000000000003 /* VideoCommentsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0AA3E075000000000000002 /* VideoCommentsTests.swift */; };
 		7C41D0B62E5F4A9D9B3E6A11 /* PodcastVideoStreamTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C41D0B62E5F4A9D9B3E6A12 /* PodcastVideoStreamTests.swift */; };
 		7C41D0B62E5F4A9D9B3E6A21 /* AVPlayerViewModel+TrimSilence.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C41D0B62E5F4A9D9B3E6A23 /* AVPlayerViewModel+TrimSilence.swift */; };
 		7C41D0B62E5F4A9D9B3E6B21 /* AVPlayerViewModel+Seek.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C41D0B62E5F4A9D9B3E6B23 /* AVPlayerViewModel+Seek.swift */; };
@@ -1554,6 +1555,7 @@
 		7A11CE01AA0000000000A001 /* SpeedMenuButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeedMenuButton.swift; sourceTree = "<group>"; };
 		7A11CE01AA0000000000A002 /* SpeedMenuContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeedMenuContent.swift; sourceTree = "<group>"; };
 		7C1A2B3D4E5F60718293A4B5 /* ChapterAutomation+TranscriptRepair.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ChapterAutomation+TranscriptRepair.swift"; sourceTree = "<group>"; };
+		C0AA3E075000000000000002 /* VideoCommentsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoCommentsTests.swift; sourceTree = "<group>"; };
 		7C41D0B62E5F4A9D9B3E6A12 /* PodcastVideoStreamTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PodcastVideoStreamTests.swift; sourceTree = "<group>"; };
 		7C41D0B62E5F4A9D9B3E6A23 /* AVPlayerViewModel+TrimSilence.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AVPlayerViewModel+TrimSilence.swift"; sourceTree = "<group>"; };
 		7C41D0B62E5F4A9D9B3E6B23 /* AVPlayerViewModel+Seek.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AVPlayerViewModel+Seek.swift"; sourceTree = "<group>"; };
@@ -2273,6 +2275,7 @@
 		88F7D6D92DE4C261001E1F3F /* CloudStorage */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = CloudStorage; sourceTree = "<group>"; };
 		A5D0C0DE0000000000000001 /* Spatial */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Spatial; sourceTree = "<group>"; };
 		CD00F4902E6B397400DADB96 /* Workaround */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Workaround; sourceTree = "<group>"; };
+		C0AA3E075000000000000001 /* Comments */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Comments; sourceTree = "<group>"; };
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -2538,6 +2541,7 @@
 				FADE86879D704827B7266EA7 /* PodcastTriageTests.swift */,
 				880A0BF82E6D9C3200264C03 /* NowPlayingWidgetStateTests.swift */,
 				7C41D0B62E5F4A9D9B3E6A12 /* PodcastVideoStreamTests.swift */,
+				C0AA3E075000000000000002 /* VideoCommentsTests.swift */,
 				7C41D0B62E5F4A9D9B3E6A42 /* PodcastLeadInTests.swift */,
 				AF70866BB7AF0BC79310399F /* EpisodeLimitTests.swift */,
 				F33DFA11BACC0000000000A2 /* FeedFallbackTests.swift */,
@@ -3341,6 +3345,7 @@
 			children = (
 				FE100002AA0000000010F0A0 /* Search */,
 				CD00F4902E6B397400DADB96 /* Workaround */,
+				C0AA3E075000000000000001 /* Comments */,
 				8843E0FF2E57D00200A303F5 /* Premium */,
 				88C70BED2D7731060046D829 /* Commands */,
 				887051762D2EE11B0000F4AB /* Notification */,
@@ -3543,6 +3548,7 @@
 				88F7D6D92DE4C261001E1F3F /* CloudStorage */,
 				A5D0C0DE0000000000000001 /* Spatial */,
 				CD00F4902E6B397400DADB96 /* Workaround */,
+				C0AA3E075000000000000001 /* Comments */,
 			);
 			name = UnwatchedUITests;
 			productName = UnwatchedUITests;
@@ -3622,6 +3628,7 @@
 				88F7D6D92DE4C261001E1F3F /* CloudStorage */,
 				A5D0C0DE0000000000000001 /* Spatial */,
 				CD00F4902E6B397400DADB96 /* Workaround */,
+				C0AA3E075000000000000001 /* Comments */,
 			);
 			name = Unwatched;
 			packageProductDependencies = (
@@ -3991,6 +3998,7 @@
 				1A9F99A05A0E48A5845FCC81 /* PodcastTriageTests.swift in Sources */,
 				880A0BF72E6D9C3200264C03 /* NowPlayingWidgetStateTests.swift in Sources */,
 				7C41D0B62E5F4A9D9B3E6A11 /* PodcastVideoStreamTests.swift in Sources */,
+				C0AA3E075000000000000003 /* VideoCommentsTests.swift in Sources */,
 				7C41D0B62E5F4A9D9B3E6A41 /* PodcastLeadInTests.swift in Sources */,
 				5FC9411BF33EE3D3AA32076C /* EpisodeLimitTests.swift in Sources */,
 				F33DFA11BACC0000000000A1 /* FeedFallbackTests.swift in Sources */,
