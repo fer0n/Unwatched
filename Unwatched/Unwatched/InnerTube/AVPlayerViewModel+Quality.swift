@@ -73,6 +73,18 @@ extension AVPlayerViewModel {
     }
     #endif
 
+    /// False over a cable, where this device still loads and plays the stream.
+    @MainActor
+    var isAirPlaying: Bool {
+        #if os(iOS)
+        avPlayer.isExternalPlaybackActive && AirPlayRoute.isActive
+        #elseif os(visionOS)
+        false
+        #else
+        avPlayer.isExternalPlaybackActive
+        #endif
+    }
+
     @MainActor
     func applyQuality(height: Int, to item: AVPlayerItem) {
         StreamQualityHelper.apply(height: height, to: item)

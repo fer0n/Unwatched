@@ -220,6 +220,20 @@ final class PodcastLeadInTests: PlayerManagerTestCase {
         XCTAssertEqual(viewModel.podcastEngine.currentTime, 60, accuracy: 0.1)
     }
 
+    func testSeekingAPlayingVideoBringsTheVolumeBack() async throws {
+        try start(at: 20)
+        await assertHandsOver(near: 20)
+        try await Task.sleep(for: .seconds(0.5))
+        for target in [40.0, 50, 60] { viewModel.seek(to: target) }
+
+        await waitUntil { self.viewModel.avPlayer.volume < 1 }
+        await waitUntil { self.viewModel.avPlayer.volume == 1 }
+        XCTAssertEqual(viewModel.avPlayer.volume, 1)
+        XCTAssertEqual(viewModel.avPlayer.timeControlStatus, .playing)
+        XCTAssertEqual(viewModel.avPlayer.currentTime().seconds, 61, accuracy: 1.5)
+        XCTAssertNil(viewModel.seekAnchor.time)
+    }
+
     func testASeekWhileTheAudioComesInIsKept() async throws {
         try start(at: 20)
         await assertHandsOver(near: 20)

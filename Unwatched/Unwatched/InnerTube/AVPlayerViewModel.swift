@@ -68,6 +68,7 @@ final class AVPlayerViewModel: PlayerBackend {
     @ObservationIgnored var streamsExpireAt: Date?
     @ObservationIgnored var originalAudioLanguage: String?
     @ObservationIgnored var seekAnchor = SeekAnchor()
+    @ObservationIgnored var seekFadeTask: Task<Void, Never>?
     @ObservationIgnored var currentPlayerInfo: PlayerInfo? {
         didSet {
             if let length = currentPlayerInfo?.video.duration, length > 0 { reportedLength = length }
@@ -439,7 +440,7 @@ final class AVPlayerViewModel: PlayerBackend {
         seekAnchor.time = time
         if isUsingPodcastEngine {
             // the engine moves its clocks before it returns; the renderer catches up on its own queue
-            podcastEngine.seek(to: time)
+            podcastEngine.seek(to: time, betweenWords: true)
             seekAnchor.time = nil
             pendingSeekToTime = nil
         } else if pendingSeekToTime != nil {
@@ -447,14 +448,7 @@ final class AVPlayerViewModel: PlayerBackend {
             // would undo it: retarget its reposition instead
             pendingSeekToTime = time
         } else {
-            let anchor = seekAnchor
-            avPlayer.seek(to: CMTime(seconds: time, preferredTimescale: 600),
-                          toleranceBefore: .zero, toleranceAfter: .zero) { [weak self] finished in
-                // also when unfinished: an anchor still pointing here was superseded by nothing
-                if anchor.time == time { anchor.time = nil }
-                guard finished else { return }
-                Task { @MainActor [weak self] in self?.restoreSpeedAfterLiveSeek() }
-            }
+            seekFaded(to: time)
         }
         // Keep the scrubber in sync immediately (see applyRelativeSeek).
         player.currentTime = time

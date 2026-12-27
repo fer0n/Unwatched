@@ -128,6 +128,51 @@ final class SilenceTrimTests: XCTestCase {
         XCTAssertEqual(engine.currentTime, 15, accuracy: 0.05)
     }
 
+    func testASeekLandsInTheNextGapBetweenWords() throws {
+        let url = try Self.makeEpisode(Self.mixes[1])
+        defer { try? FileManager.default.removeItem(at: url) }
+        // speech up to the pauses at 2 and 5 s
+        XCTAssertEqual(try Self.gapOffset(in: url, at: 1.85), 0.15, accuracy: Self.edge)
+        XCTAssertEqual(try Self.gapOffset(in: url, at: 4.9), 0.1, accuracy: Self.edge)
+        XCTAssertEqual(try Self.gapOffset(in: url, at: 2.3), 0, accuracy: 0.001, "already in a pause")
+
+        let engine = try loadedEngine()
+        engine.seek(to: 1.85, betweenWords: true)
+        let settled = expectation(description: "the renderer caught up")
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { settled.fulfill() }
+        wait(for: [settled], timeout: 5)
+        XCTAssertEqual(engine.currentTime, 2, accuracy: Self.edge)
+    }
+
+    func testASeekStaysPutWithoutAGap() throws {
+        let buffer = try Self.constantBuffer()
+        XCTAssertEqual(SeekSplice.gapOffset(in: buffer), 0)
+    }
+
+    func testTheFadeInCarriesOnAcrossBuffers() throws {
+        let format = try XCTUnwrap(AVAudioFormat(standardFormatWithSampleRate: Self.sampleRate, channels: 1))
+        var done = 0
+        var played: [Float] = []
+        for _ in 0..<4 {
+            let buffer = try Self.constantBuffer(format: format, frames: 200)
+            done = SeekSplice.fadeIn(buffer, done: done)
+            played += UnsafeBufferPointer(start: try XCTUnwrap(buffer.floatChannelData)[0], count: 200)
+        }
+        XCTAssertEqual(played[0], 0)
+        XCTAssertEqual(played, played.sorted(), "the fade started over")
+        XCTAssertEqual(played.last, 1)
+    }
+
+    func testTheVolumeIsBackAfterASeek() throws {
+        let engine = try loadedEngine()
+        engine.play(rate: 1)
+        engine.seek(to: 10, betweenWords: true)
+        XCTAssertEqual(engine.volume, 1)
+        engine.volume = 0.5
+        engine.seek(to: 15)
+        XCTAssertEqual(engine.volume, 0.5, "a dip for a seek isn't the volume that was asked for")
+    }
+
     /// `flush()` blocks for tens of milliseconds and every caller is on the main actor.
     func testSeekingDoesNotBlockTheCaller() throws {
         let engine = try loadedEngine()
@@ -217,6 +262,29 @@ final class SilenceTrimTests: XCTestCase {
     }
 
     // MARK: - Helpers
+
+    private static func gapOffset(in url: URL, at seconds: Double) throws -> Double {
+        let file = try AVAudioFile(forReading: url)
+        let rate = file.processingFormat.sampleRate
+        file.framePosition = AVAudioFramePosition(seconds * rate)
+        let buffer = try XCTUnwrap(
+            AVAudioPCMBuffer(pcmFormat: file.processingFormat, frameCapacity: AVAudioFrameCount(rate * 0.3))
+        )
+        try file.read(into: buffer)
+        return Double(SeekSplice.gapOffset(in: buffer)) / rate
+    }
+
+    private static func constantBuffer(
+        format: AVAudioFormat? = nil, frames: AVAudioFrameCount = 13_230
+    ) throws -> AVAudioPCMBuffer {
+        let standard = AVAudioFormat(standardFormatWithSampleRate: sampleRate, channels: 1)
+        let format = try XCTUnwrap(format ?? standard)
+        let buffer = try XCTUnwrap(AVAudioPCMBuffer(pcmFormat: format, frameCapacity: frames))
+        buffer.frameLength = frames
+        let data = try XCTUnwrap(buffer.floatChannelData)
+        for frame in 0..<Int(frames) { data[0][frame] = 1 }
+        return buffer
+    }
 
     private func loadedEngine(startAt: Double = 0) throws -> PodcastAudioEngine {
         let url = try Self.makeEpisode(Self.mixes[1])

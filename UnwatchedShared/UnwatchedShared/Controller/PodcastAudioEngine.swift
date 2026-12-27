@@ -35,6 +35,8 @@ public final class PodcastAudioEngine: @unchecked Sendable {
     private var formatDescription: CMAudioFormatDescription?
     private var flushObserver: NSObjectProtocol?
     private var endObserver: Any?
+    /// How much of the fade-in at the start of the timeline has been enqueued. Only used on `queue`.
+    private var fadedInFrames = 0
 
     /// Guards what a caller reads off its own thread; everything else is serialized on `queue`.
     private let lock = NSLock()
@@ -50,14 +52,20 @@ public final class PodcastAudioEngine: @unchecked Sendable {
 
     private var rate: Double = 1
     private var wantsPlayback = false
+    private var requestedVolume: Float = 1
     private var loaded = false
 
     public var onEnded: (@Sendable () -> Void)?
 
     /// Back to 1 with every load.
     public var volume: Float {
-        get { renderer.volume }
-        set { renderer.volume = newValue }
+        get { lock.withLock { requestedVolume } }
+        set {
+            lock.withLock {
+                requestedVolume = newValue
+                renderer.volume = newValue
+            }
+        }
     }
 
     public init() {
@@ -179,7 +187,8 @@ public final class PodcastAudioEngine: @unchecked Sendable {
 
     /// The position moves before this returns; the renderer hears about it on `queue`, where
     /// `flush()` can block for 60ms and a scrub's worth of seeks collapses to one.
-    public func seek(to seconds: Double) {
+    /// `betweenWords` lands in the next gap, if there is one close by.
+    public func seek(to seconds: Double, betweenWords: Bool = false) {
         let frame = clampedFrame(seconds)
         let token = lock.withLock {
             pendingSeek = frame
@@ -195,9 +204,36 @@ public final class PodcastAudioEngine: @unchecked Sendable {
                   let file = self.file, let remover = self.remover else {
                 return
             }
-            file.framePosition = frame
-            remover.reset(startingAt: frame)
-            self.move(to: frame, playingFrom: nil)
+            let start = betweenWords ? self.nextGap(from: frame, in: file) : frame
+            file.framePosition = start
+            remover.reset(startingAt: start)
+            self.fadeOut()
+            self.move(to: start, playingFrom: nil)
+            self.lock.withLock { self.renderer.volume = self.requestedVolume }
+        }
+    }
+
+    private func nextGap(from frame: AVAudioFramePosition, in file: AVAudioFile) -> AVAudioFramePosition {
+        let format = file.processingFormat
+        let frames = min(
+            AVAudioFramePosition(format.sampleRate * SeekSplice.reach), file.length - frame
+        )
+        guard frames > 0, let buffer = AVAudioPCMBuffer(
+            pcmFormat: format, frameCapacity: AVAudioFrameCount(frames)
+        ) else { return frame }
+        file.framePosition = frame
+        guard (try? file.read(into: buffer, frameCount: buffer.frameCapacity)) != nil else { return frame }
+        return frame + AVAudioFramePosition(SeekSplice.gapOffset(in: buffer))
+    }
+
+    /// Blocks `queue` until what is playing has gone quiet, so `flush()` doesn't cut it off mid-wave.
+    private func fadeOut() {
+        let volume = lock.withLock { requestedVolume }
+        guard synchronizer.rate != 0, volume > 0 else { return }
+        let steps = SeekSplice.fadeSteps
+        for step in 1...steps {
+            renderer.volume = volume * (1 - Float(step) / Float(steps))
+            Thread.sleep(forTimeInterval: SeekSplice.fade / Double(steps))
         }
     }
 
@@ -282,6 +318,7 @@ public final class PodcastAudioEngine: @unchecked Sendable {
 
     private func enqueue(_ chunk: TrimmedChunk, formatDescription: CMAudioFormatDescription) {
         let (start, rate) = lock.withLock { (scheduledOutput, sampleRate) }
+        fadedInFrames = SeekSplice.fadeIn(chunk.buffer, done: fadedInFrames)
         guard let interleaved = interleaved(chunk.buffer), let sample = Self.sampleBuffer(
             interleaved, at: CMTime(value: start, timescale: CMTimeScale(rate.rounded())),
             formatDescription: formatDescription
@@ -353,6 +390,7 @@ public final class PodcastAudioEngine: @unchecked Sendable {
         renderer.stopRequestingMediaData()
         renderer.flush()
         removeEndObserver()
+        fadedInFrames = 0
         lock.withLock {
             generation += 1
             pieces.removeAll(keepingCapacity: true)
