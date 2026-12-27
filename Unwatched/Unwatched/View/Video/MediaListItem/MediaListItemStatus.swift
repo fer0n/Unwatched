@@ -41,7 +41,7 @@ struct MediaListItemStatus: View {
                 .resizable()
                 .foregroundStyle(statusInfo.symbolColor, statusInfo.color.mix(with: .black, by: 0.1))
                 .frame(width: size, height: size)
-                .accessibilityLabel("videoStatus")
+                .accessibilityLabel("mediaStatus")
                 .accessibilityValue(statusInfo.label)
                 #if os(macOS)
                 .padding(2)

@@ -14,7 +14,7 @@ struct AllMediaView: View {
             #endif
             ContentUnavailableView("noMediaYet",
                                    systemImage: Const.allVideosViewSF,
-                                   description: Text("noVideosYetDescription"))
+                                   description: Text("noMediaYetDescription"))
                 .opacity(mediaListVM.hasNoVideos ? 1 : 0)
             VStack(spacing: 0) {
                 #if os(macOS)

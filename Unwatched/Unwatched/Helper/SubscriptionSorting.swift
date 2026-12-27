@@ -32,7 +32,7 @@ enum SubscriptionSorting: Int, CustomStringConvertible, CaseIterable {
         case .recentlyAdded:
             return String(localized: "recentlyAdded")
         case .mostRecentVideo:
-            return String(localized: "mostRecentVideo")
+            return String(localized: "mostRecentMedia")
         }
     }
 

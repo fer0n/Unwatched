@@ -58,7 +58,7 @@ struct QueueTabLabel: View {
     }
 
     static func accessibilityValue(showBadge: Bool) -> String {
-        showBadge ? String(localized: "newVideos") : ""
+        showBadge ? String(localized: "newMedia") : ""
     }
 
     /// The tag's name stands in for "Queue" where there's room for it

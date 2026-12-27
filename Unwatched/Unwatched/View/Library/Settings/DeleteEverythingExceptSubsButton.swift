@@ -26,7 +26,7 @@ struct DeleteEverythingExceptSubsButton: View {
                 Text("deleteEverythingExceptSubs")
             }
         })
-        .confirmationDialog("reallyDelete",
+        .confirmationDialog("reallyDeleteEverythingExceptSubs",
                             isPresented: $showConfirmation,
                             titleVisibility: .visible,
                             actions: {

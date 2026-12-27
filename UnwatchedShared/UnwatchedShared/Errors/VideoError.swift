@@ -19,7 +19,7 @@ public enum VideoError: Error, CustomLocalizedStringResourceConvertible {
     public var localizedStringResource: LocalizedStringResource {
         switch self {
         case .noVideoFound:
-            return "noVideoFound"
+            return "noMediaFound"
         case .noYoutubeId:
             return "noYoutubeIdFound"
         case .faultyYoutubeVideoId(let youtubeId):

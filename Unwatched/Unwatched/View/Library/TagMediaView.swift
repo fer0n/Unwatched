@@ -30,7 +30,7 @@ struct TagMediaView: View {
             } else if membership.isEmpty || mediaListVM.hasNoVideos {
                 ContentUnavailableView("noMediaYet",
                                        systemImage: tag.displaySymbol,
-                                       description: Text("noVideosForTagDescription"))
+                                       description: Text("noMediaForTagDescription"))
             } else {
                 VideosViewAsync(
                     mediaListVM: $mediaListVM,
@@ -159,7 +159,7 @@ struct TaggedVideosList: View {
             if videoIds.isEmpty {
                 ContentUnavailableView("noMediaYet",
                                        systemImage: tag.displaySymbol,
-                                       description: Text("noVideosForTagDescription"))
+                                       description: Text("noMediaForTagDescription"))
             } else {
                 VideosViewAsync(
                     mediaListVM: $mediaListVM,

@@ -64,7 +64,7 @@ struct InboxTabLabel: View {
     }
 
     static func accessibilityValue(isEmpty: Bool) -> String {
-        isEmpty ? "" : String(localized: "inboxHasVideos")
+        isEmpty ? "" : String(localized: "inboxHasMedia")
     }
 
     static func symbol(isLoading: Bool, isEmpty: Bool) -> String {

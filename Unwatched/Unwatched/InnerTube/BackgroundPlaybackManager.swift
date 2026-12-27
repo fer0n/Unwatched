@@ -203,7 +203,7 @@ enum BackgroundPlaybackError: Error, CustomLocalizedStringResourceConvertible {
         case .nativePlayerRequired:
             return "nativePlayerRequiredError"
         case .noVideoInQueue:
-            return "noVideoInQueueError"
+            return "queueEmptyError"
         case .unsupportedPlatform:
             return "backgroundPlaybackUnsupportedError"
         case .couldNotStart:

@@ -28,11 +28,11 @@ struct NotificationSettingsView: View {
                             ? "notificationsDisabledHelper"
                             : "notificationsHelper") {
                     Toggle(isOn: $videoAddedToInbox) {
-                        Text("videoAddedToInbox")
+                        Text("mediaAddedToInbox")
                     }
 
                     Toggle(isOn: $videoAddedToQueue) {
-                        Text("videoAddedToQueue")
+                        Text("mediaAddedToQueue")
                     }
                 }
 

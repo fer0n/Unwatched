@@ -33,7 +33,7 @@ struct VideoDetailPage: View {
                 ChapterDescriptionView(video: video, isTransparent: Device.isVision)
                     .environment(\.isInMenuStack, true)
             } else {
-                ContentUnavailableView("noVideoFound", systemImage: "questionmark.video")
+                ContentUnavailableView("noMediaFound", systemImage: "questionmark.video")
             }
         }
         .myNavigationTitle()

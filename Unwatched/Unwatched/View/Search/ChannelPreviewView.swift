@@ -164,7 +164,7 @@ struct ChannelPreviewView: View {
             .myListRowBackground()
         } else if videos.isEmpty {
             ContentUnavailableView(
-                "channelNoVideos",
+                "channelNoMedia",
                 systemImage: "rectangle.stack.badge.play"
             )
             .myListRowBackground()

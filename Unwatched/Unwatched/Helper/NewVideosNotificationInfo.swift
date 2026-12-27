@@ -155,14 +155,14 @@ struct NewVideosNotificationInfo {
         }
         if dict.keys.count == 1, let first = dict.first {
             return NotificationInfo(first.key,
-                                    String(localized: "\(prefix)\(newVideosCount) New Videos"))
+                                    String(localized: "\(prefix)\(newVideosCount) New Media"))
         }
 
         // <SubscriptionTitle> (<videoCount>), <SubscriptionTitle> (<videoCount>)
         let subTitleVideoCounts = dict.map { key, value in
             "\(key) (\(value.count))"
         }
-        let title = String(localized: "\(newVideosCount) New Videos")
+        let title = String(localized: "\(newVideosCount) New Media")
         let subtitle = subTitleVideoCounts.joined(separator: ", ")
         return NotificationInfo(title, "\(prefix)\(subtitle)")
     }

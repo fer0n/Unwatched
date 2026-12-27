@@ -34,7 +34,7 @@ struct AppearanceSettingsView: View {
                 }
 
                 MySection {
-                    Picker("videoListFormat", selection: $videoListFormat) {
+                    Picker("mediaListFormat", selection: $videoListFormat) {
                         ForEach(VideoListFormat.allCases, id: \.self) {
                             Text($0.description)
                         }

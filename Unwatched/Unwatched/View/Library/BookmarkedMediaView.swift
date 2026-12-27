@@ -11,9 +11,9 @@ struct BookmarkedMediaView: View {
             MyBackgroundColor()
 
             if mediaListVM.hasNoVideos {
-                ContentUnavailableView("noBookmarkedVideosYet",
+                ContentUnavailableView("noBookmarksYet",
                                        systemImage: "bookmark.slash.fill",
-                                       description: Text("noBookmarkedVideosYetDescription"))
+                                       description: Text("noBookmarksYetDescription"))
             } else {
                 VideosViewAsync(
                     mediaListVM: $mediaListVM,

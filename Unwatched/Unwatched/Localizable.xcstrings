@@ -220,36 +220,36 @@
         }
       }
     },
-    "%@%lld New Videos" : {
+    "%@%lld New Media" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@%2$lld Neue Videos"
+            "value" : "%1$@%2$lld neue Medien"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@%2$lld New Videos"
+            "value" : "%1$@%2$lld New Media"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@%2$lld Videos Nuevos"
+            "value" : "%1$@%2$lld contenidos nuevos"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@%2$lld Nouvelles Vidéos"
+            "value" : "%1$@%2$lld nouveaux médias"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@%2$lld Nowe filmy"
+            "value" : "%1$@Nowe multimedia: %2$lld"
           }
         }
       }
@@ -357,36 +357,36 @@
         }
       }
     },
-    "%lld New Videos" : {
+    "%lld New Media" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld Neue Videos"
+            "value" : "%lld neue Medien"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld New Videos"
+            "value" : "%lld New Media"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld videos nuevos"
+            "value" : "%lld contenidos nuevos"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld Nouvelles Vidéos"
+            "value" : "%lld nouveaux médias"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld Nowe filmy"
+            "value" : "Nowe multimedia: %lld"
           }
         }
       }
@@ -754,19 +754,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Encolando video…"
+            "value" : "Añadiendo a la cola…"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ajout de la vidéo à la file d’attente…"
+            "value" : "Ajout à la file d’attente…"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dodawanie filmu do kolejki…"
+            "value" : "Dodawanie do kolejki…"
           }
         }
       }
@@ -1694,31 +1694,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Geteilte und kopierte Links führen zu Unwatched statt zu YouTube oder zur Website des Podcasts. Wer die App hat, öffnet sie in Unwatched; alle anderen sehen eine Webseite mit dem Video."
+            "value" : "Geteilte und kopierte Links führen zu Unwatched statt zu YouTube oder zur Website des Podcasts. Wer die App hat, öffnet sie in Unwatched; alle anderen sehen eine Webseite."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Shared and copied links point to Unwatched instead of YouTube or the podcast’s website. People with the app open them in Unwatched; everyone else sees a web page with the video."
+            "value" : "Shared and copied links point to Unwatched instead of YouTube or the podcast’s website. People with the app open them in Unwatched; everyone else sees a web page."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los enlaces compartidos y copiados apuntan a Unwatched en lugar de a YouTube o al sitio web del pódcast. Quien tenga la app los abre en Unwatched; los demás ven una página web con el video."
+            "value" : "Los enlaces compartidos y copiados apuntan a Unwatched en lugar de a YouTube o al sitio web del pódcast. Quien tenga la app los abre en Unwatched; los demás ven una página web."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les liens partagés et copiés renvoient vers Unwatched plutôt que vers YouTube ou le site du podcast. Ceux qui ont l’app les ouvrent dans Unwatched ; les autres voient une page web avec la vidéo."
+            "value" : "Les liens partagés et copiés renvoient vers Unwatched plutôt que vers YouTube ou le site du podcast. Ceux qui ont l’app les ouvrent dans Unwatched ; les autres voient une page web."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Udostępniane i kopiowane linki prowadzą do Unwatched zamiast do YouTube lub strony podcastu. Osoby z aplikacją otwierają je w Unwatched, pozostali widzą stronę internetową z wideo."
+            "value" : "Udostępniane i kopiowane linki prowadzą do Unwatched zamiast do YouTube lub strony podcastu. Osoby z aplikacją otwierają je w Unwatched, pozostali widzą stronę internetową."
           }
         }
       }
@@ -2068,7 +2068,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gelöschte Medien"
+            "value" : "Entfernte Medien"
           }
         },
         "en" : {
@@ -2612,31 +2612,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wenn du ein Kapitel überspringst, werden Kapitel mit demselben Titel auch in künftigen Videos dieses Kanals übersprungen."
+            "value" : "Wenn du ein Kapitel überspringst, werden Kapitel mit demselben Titel auch in künftigen Videos und Folgen dieses Kanals übersprungen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "When you skip a chapter, chapters with the same title are skipped in that channel's future videos too."
+            "value" : "When you skip a chapter, chapters with the same title are skipped in that channel's future videos and episodes too."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Al omitir un capítulo, los capítulos con el mismo título también se omiten en los próximos vídeos de ese canal."
+            "value" : "Al omitir un capítulo, los capítulos con el mismo título también se omiten en los próximos vídeos y episodios de ese canal."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lorsque vous ignorez un chapitre, les chapitres portant le même titre sont aussi ignorés dans les prochaines vidéos de cette chaîne."
+            "value" : "Lorsque vous ignorez un chapitre, les chapitres portant le même titre sont aussi ignorés dans les prochaines vidéos et prochains épisodes de cette chaîne."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gdy pominiesz rozdział, rozdziały o tym samym tytule będą pomijane także w kolejnych filmach tego kanału."
+            "value" : "Gdy pominiesz rozdział, rozdziały o tym samym tytule będą pomijane także w kolejnych filmach i odcinkach tego kanału."
           }
         }
       }
@@ -2680,31 +2680,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Videos dieses Kanals, die du einreihst, kommen in seinen Stapel. Serien bekommen einen eigenen."
+            "value" : "Medien dieses Kanals, die du einreihst, kommen in seinen Stapel. Serien bekommen einen eigenen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Videos of this channel you queue join its stack. Series get their own."
+            "value" : "Media of this channel you queue joins its stack. Series get their own."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los vídeos de este canal que añadas a la cola se unen a su pila. Las series tienen la suya propia."
+            "value" : "El contenido de este canal que añadas a la cola se une a su pila. Las series tienen la suya propia."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les vidéos de cette chaîne que tu ajoutes à la file rejoignent sa pile. Les séries ont la leur."
+            "value" : "Les médias de cette chaîne que tu ajoutes à la file rejoignent sa pile. Les séries ont la leur."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Filmy tego kanału dodane do kolejki trafiają do jego stosu. Serie mają własne stosy."
+            "value" : "Multimedia tego kanału dodane do kolejki trafiają do jego stosu. Serie mają własne stosy."
           }
         }
       }
@@ -4069,6 +4069,40 @@
         }
       }
     },
+    "channelNoMedia" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Medien"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Media"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin contenido"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun média"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brak multimediów"
+          }
+        }
+      }
+    },
     "channelNotFound" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4100,40 +4134,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nie znaleziono tego kanału."
-          }
-        }
-      }
-    },
-    "channelNoVideos" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Keine Videos"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No videos"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sin videos"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aucune vidéo"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Brak filmów"
           }
         }
       }
@@ -4517,31 +4517,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kapitel, deren Titel ein Schlagwort enthält, werden beim Laden des Videos auf inaktiv gesetzt. Gilt nicht für SponsorBlock-Segmente (angezeigt mit „[Klammern]“)."
+            "value" : "Kapitel, deren Titel ein Schlagwort enthält, werden beim Laden in den Player auf inaktiv gesetzt. Gilt nicht für SponsorBlock-Segmente (angezeigt mit „[Klammern]“)."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chapters whose title contains a keyword are set to inactive when the video is loaded into the player. Doesn’t apply to SponsorBlock segments (shown with “[Brackets]”)."
+            "value" : "Chapters whose title contains a keyword are set to inactive when they’re loaded into the player. Doesn’t apply to SponsorBlock segments (shown with “[Brackets]”)."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los capítulos cuyo título contenga una palabra clave se marcan como inactivos al cargar el vídeo en el reproductor. No se aplica a los segmentos de SponsorBlock (mostrados entre “[Corchetes]”)."
+            "value" : "Los capítulos cuyo título contenga una palabra clave se marcan como inactivos al cargarse en el reproductor. No se aplica a los segmentos de SponsorBlock (mostrados entre “[Corchetes]”)."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les chapitres dont le titre contient un mot-clé sont désactivés lorsque la vidéo est chargée dans le lecteur. Ne s’applique pas aux segments SponsorBlock (affichés entre « [Crochets] »)."
+            "value" : "Les chapitres dont le titre contient un mot-clé sont désactivés lorsqu’ils sont chargés dans le lecteur. Ne s’applique pas aux segments SponsorBlock (affichés entre « [Crochets] »)."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rozdziały, których tytuł zawiera słowo kluczowe, są ustawiane jako nieaktywne po załadowaniu wideo do odtwarzacza. Nie dotyczy segmentów SponsorBlock (oznaczonych „[Nawiasami]”)."
+            "value" : "Rozdziały, których tytuł zawiera słowo kluczowe, są ustawiane jako nieaktywne po załadowaniu do odtwarzacza. Nie dotyczy segmentów SponsorBlock (oznaczonych „[Nawiasami]”)."
           }
         }
       }
@@ -5027,31 +5027,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ersetzen: Die Zeitstempel werden zu den Kapiteln des Videos.\n\nZusammenführen: Jede Zeile ist ein Segment, angegeben als Zeitbereich, mit optionaler Kategorie und Titel, z. B.:\n\n00:35 - 01:20 sponsor\n05:00 - 05:30 selfpromo: Merch\n12:00 - 13:30 Interview\n\nKategorien: sponsor, selfpromo, interaction, intro, outro, preview, filler, music_offtopic, chapter. Sponsor- und Eigenwerbungs-Segmente werden je nach SponsorBlock-Einstellungen angezeigt und übersprungen; ein Segment ohne Kategorie wird als normales Kapitel eingefügt."
+            "value" : "Ersetzen: Die Zeitstempel werden zu den Kapiteln.\n\nZusammenführen: Jede Zeile ist ein Segment, angegeben als Zeitbereich, mit optionaler Kategorie und Titel, z. B.:\n\n00:35 - 01:20 sponsor\n05:00 - 05:30 selfpromo: Merch\n12:00 - 13:30 Interview\n\nKategorien: sponsor, selfpromo, interaction, intro, outro, preview, filler, music_offtopic, chapter. Sponsor- und Eigenwerbungs-Segmente werden je nach SponsorBlock-Einstellungen angezeigt und übersprungen; ein Segment ohne Kategorie wird als normales Kapitel eingefügt."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Replace: the timestamps become the video's chapters.\n\nMerge: every line is a segment given as a time range, with an optional category and title, e.g.:\n\n00:35 - 01:20 sponsor\n05:00 - 05:30 selfpromo: Merch\n12:00 - 13:30 Interview\n\nCategories: sponsor, selfpromo, interaction, intro, outro, preview, filler, music_offtopic, chapter. Sponsor and selfpromo segments are shown and skipped according to the SponsorBlock settings; a segment without a category is merged in as a plain chapter."
+            "value" : "Replace: the timestamps become the chapters.\n\nMerge: every line is a segment given as a time range, with an optional category and title, e.g.:\n\n00:35 - 01:20 sponsor\n05:00 - 05:30 selfpromo: Merch\n12:00 - 13:30 Interview\n\nCategories: sponsor, selfpromo, interaction, intro, outro, preview, filler, music_offtopic, chapter. Sponsor and selfpromo segments are shown and skipped according to the SponsorBlock settings; a segment without a category is merged in as a plain chapter."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reemplazar: las marcas de tiempo se convierten en los capítulos del vídeo.\n\nCombinar: cada línea es un segmento indicado como un intervalo de tiempo, con una categoría y un título opcionales, p. ej.:\n\n00:35 - 01:20 sponsor\n05:00 - 05:30 selfpromo: Merch\n12:00 - 13:30 Interview\n\nCategorías: sponsor, selfpromo, interaction, intro, outro, preview, filler, music_offtopic, chapter. Los segmentos sponsor y selfpromo se muestran y se omiten según los ajustes de SponsorBlock; un segmento sin categoría se combina como un capítulo normal."
+            "value" : "Reemplazar: las marcas de tiempo se convierten en los capítulos.\n\nCombinar: cada línea es un segmento indicado como un intervalo de tiempo, con una categoría y un título opcionales, p. ej.:\n\n00:35 - 01:20 sponsor\n05:00 - 05:30 selfpromo: Merch\n12:00 - 13:30 Interview\n\nCategorías: sponsor, selfpromo, interaction, intro, outro, preview, filler, music_offtopic, chapter. Los segmentos sponsor y selfpromo se muestran y se omiten según los ajustes de SponsorBlock; un segmento sin categoría se combina como un capítulo normal."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Remplacer : les horodatages deviennent les chapitres de la vidéo.\n\nFusionner : chaque ligne est un segment indiqué sous forme de plage horaire, avec une catégorie et un titre facultatifs, par ex. :\n\n00:35 - 01:20 sponsor\n05:00 - 05:30 selfpromo: Merch\n12:00 - 13:30 Interview\n\nCatégories : sponsor, selfpromo, interaction, intro, outro, preview, filler, music_offtopic, chapter. Les segments sponsor et selfpromo sont affichés et ignorés selon les réglages SponsorBlock ; un segment sans catégorie est fusionné comme un chapitre normal."
+            "value" : "Remplacer : les horodatages deviennent les chapitres.\n\nFusionner : chaque ligne est un segment indiqué sous forme de plage horaire, avec une catégorie et un titre facultatifs, par ex. :\n\n00:35 - 01:20 sponsor\n05:00 - 05:30 selfpromo: Merch\n12:00 - 13:30 Interview\n\nCatégories : sponsor, selfpromo, interaction, intro, outro, preview, filler, music_offtopic, chapter. Les segments sponsor et selfpromo sont affichés et ignorés selon les réglages SponsorBlock ; un segment sans catégorie est fusionné comme un chapitre normal."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zastąp: znaczniki czasu stają się rozdziałami filmu.\n\nScal: każdy wiersz to segment podany jako przedział czasu, z opcjonalną kategorią i tytułem, np.:\n\n00:35 - 01:20 sponsor\n05:00 - 05:30 selfpromo: Merch\n12:00 - 13:30 Interview\n\nKategorie: sponsor, selfpromo, interaction, intro, outro, preview, filler, music_offtopic, chapter. Segmenty sponsor i selfpromo są pokazywane i pomijane zgodnie z ustawieniami SponsorBlock; segment bez kategorii jest scalany jako zwykły rozdział."
+            "value" : "Zastąp: znaczniki czasu stają się rozdziałami.\n\nScal: każdy wiersz to segment podany jako przedział czasu, z opcjonalną kategorią i tytułem, np.:\n\n00:35 - 01:20 sponsor\n05:00 - 05:30 selfpromo: Merch\n12:00 - 13:30 Interview\n\nKategorie: sponsor, selfpromo, interaction, intro, outro, preview, filler, music_offtopic, chapter. Segmenty sponsor i selfpromo są pokazywane i pomijane zgodnie z ustawieniami SponsorBlock; segment bez kategorii jest scalany jako zwykły rozdział."
           }
         }
       }
@@ -6048,31 +6048,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Auch durch langes Drücken der „Nächstes Video“-Taste im Player erreichbar."
+            "value" : "Auch durch langes Drücken der „Nächstes abspielen“-Taste im Player erreichbar."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Can also be accessed by long pressing the “next video” button inside the player."
+            "value" : "Can also be accessed by long pressing the “Play Next” button inside the player."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "También accesible manteniendo pulsado el botón de «siguiente vídeo» en el reproductor."
+            "value" : "También accesible manteniendo pulsado el botón «Reproducir siguiente» en el reproductor."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Également accessible en maintenant le bouton « vidéo suivante » dans le lecteur."
+            "value" : "Également accessible en maintenant le bouton « Lire la suivante » dans le lecteur."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dostępne również po dłuższym naciśnięciu przycisku „następny film” w odtwarzaczu."
+            "value" : "Dostępne również po dłuższym naciśnięciu przycisku „Odtwórz następny” w odtwarzaczu."
           }
         }
       }
@@ -6150,31 +6150,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wird gesetzt, sobald ein Video dieses Tags startet. Danach lässt es sich jederzeit von Hand ändern."
+            "value" : "Wird gesetzt, sobald etwas mit diesem Tag startet. Danach lässt es sich jederzeit von Hand ändern."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Applied when a video of this tag starts playing. It can still be changed by hand afterwards."
+            "value" : "Applied when something with this tag starts playing. It can still be changed by hand afterwards."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se aplica cuando empieza a reproducirse un vídeo de esta etiqueta. Después puedes cambiarlo manualmente."
+            "value" : "Se aplica cuando empieza a reproducirse algo de esta etiqueta. Después puedes cambiarlo manualmente."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Appliqué au lancement d'une vidéo de ce tag. Vous pouvez toujours le modifier manuellement ensuite."
+            "value" : "Appliqué au lancement d'un élément de ce tag. Vous pouvez toujours le modifier manuellement ensuite."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ustawiane, gdy zaczyna się odtwarzać film z tym tagiem. Później nadal można to zmienić ręcznie."
+            "value" : "Ustawiane, gdy zaczyna się odtwarzać coś z tym tagiem. Później nadal można to zmienić ręcznie."
           }
         }
       }
@@ -8875,31 +8875,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ist das aus, startet langes Drücken auf ein Video direkt das Verschieben, was das Umsortieren erleichtert."
+            "value" : "Ist das aus, startet langes Drücken auf einen Eintrag direkt das Verschieben, was das Umsortieren erleichtert."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "With this off, long-pressing a video starts dragging it right away, which makes reordering easier."
+            "value" : "With this off, long-pressing an item starts dragging it right away, which makes reordering easier."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Si está desactivado, mantener pulsado un video empieza a arrastrarlo enseguida, lo que facilita reordenar."
+            "value" : "Si está desactivado, mantener pulsado un elemento empieza a arrastrarlo enseguida, lo que facilita reordenar."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Désactivé, un appui long sur une vidéo la fait glisser immédiatement, ce qui facilite la réorganisation."
+            "value" : "Désactivé, un appui long sur un élément le fait glisser immédiatement, ce qui facilite la réorganisation."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gdy jest wyłączone, przytrzymanie filmu od razu zaczyna przeciąganie, co ułatwia zmianę kolejności."
+            "value" : "Gdy jest wyłączone, przytrzymanie elementu od razu zaczyna przeciąganie, co ułatwia zmianę kolejności."
           }
         }
       }
@@ -8980,13 +8980,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Wenn du das Limit setzt, wird %lld älteres Video dieses Kanals aus Inbox und Queue entfernt."
+                  "value" : "Wenn du das Limit setzt, wird %lld ältere Folge dieses Kanals aus Inbox und Queue entfernt."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Wenn du das Limit setzt, werden %lld ältere Videos dieses Kanals aus Inbox und Queue entfernt."
+                  "value" : "Wenn du das Limit setzt, werden %lld ältere Folgen dieses Kanals aus Inbox und Queue entfernt."
                 }
               }
             }
@@ -8998,13 +8998,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Setting this limit will remove %lld older video of this channel from your Inbox and Queue."
+                  "value" : "Setting this limit will remove %lld older episode of this channel from your Inbox and Queue."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Setting this limit will remove %lld older videos of this channel from your Inbox and Queue."
+                  "value" : "Setting this limit will remove %lld older episodes of this channel from your Inbox and Queue."
                 }
               }
             }
@@ -9016,13 +9016,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Al establecer este límite se quitará %lld video anterior de este canal de tu Bandeja de entrada y Cola."
+                  "value" : "Al establecer este límite se quitará %lld episodio anterior de este canal de tu Bandeja de entrada y Cola."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Al establecer este límite se quitarán %lld videos anteriores de este canal de tu Bandeja de entrada y Cola."
+                  "value" : "Al establecer este límite se quitarán %lld episodios anteriores de este canal de tu Bandeja de entrada y Cola."
                 }
               }
             }
@@ -9034,13 +9034,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Définir cette limite retirera %lld vidéo plus ancienne de cette chaîne de votre Inbox et de votre File d'attente."
+                  "value" : "Définir cette limite retirera %lld épisode plus ancien de cette chaîne de votre Inbox et de votre File d'attente."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Définir cette limite retirera %lld vidéos plus anciennes de cette chaîne de votre Inbox et de votre File d'attente."
+                  "value" : "Définir cette limite retirera %lld épisodes plus anciens de cette chaîne de votre Inbox et de votre File d'attente."
                 }
               }
             }
@@ -9052,25 +9052,25 @@
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Ustawienie tego limitu usunie %lld starsze filmy tego kanału ze Skrzynki i Kolejki."
+                  "value" : "Ustawienie tego limitu usunie %lld starsze odcinki tego kanału ze Skrzynki i Kolejki."
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Ustawienie tego limitu usunie %lld starszych filmów tego kanału ze Skrzynki i Kolejki."
+                  "value" : "Ustawienie tego limitu usunie %lld starszych odcinków tego kanału ze Skrzynki i Kolejki."
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Ustawienie tego limitu usunie %lld starszy film tego kanału ze Skrzynki i Kolejki."
+                  "value" : "Ustawienie tego limitu usunie %lld starszy odcinek tego kanału ze Skrzynki i Kolejki."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Ustawienie tego limitu usunie %lld starszego filmu tego kanału ze Skrzynki i Kolejki."
+                  "value" : "Ustawienie tego limitu usunie %lld starszego odcinka tego kanału ze Skrzynki i Kolejki."
                 }
               }
             }
@@ -11305,31 +11305,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ruft die Kapitel des aktuellen Videos ab, oder eines angegebenen Videos, wenn eine URL bereitgestellt wird, als Zeilen mit Zeitstempel, in denen Sponsor- und Eigenwerbungs-Segmente markiert sind."
+            "value" : "Ruft die Kapitel des aktuellen Mediums ab, oder die eines angegebenen, wenn eine URL bereitgestellt wird, als Zeilen mit Zeitstempel, in denen Sponsor- und Eigenwerbungs-Segmente markiert sind."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gets the chapters of the current video, or of a specified video if a video URL is provided, as timestamped lines with sponsor and self-promotion segments marked."
+            "value" : "Gets the chapters of the current media, or of the media at a URL if one is provided, as timestamped lines with sponsor and self-promotion segments marked."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Obtiene los capítulos del video actual, o de un video especificado si se proporciona una URL, como líneas con marca de tiempo en las que se marcan los segmentos de patrocinio y autopromoción."
+            "value" : "Obtiene los capítulos del contenido actual, o de otro si se proporciona una URL, como líneas con marca de tiempo en las que se marcan los segmentos de patrocinio y autopromoción."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Récupère les chapitres de la vidéo actuelle, ou d'une vidéo spécifiée si une URL est fournie, sous forme de lignes horodatées où les segments de sponsor et d'auto-promotion sont signalés."
+            "value" : "Récupère les chapitres du média actuel, ou d'un autre si une URL est fournie, sous forme de lignes horodatées où les segments de sponsor et d'auto-promotion sont signalés."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pobiera rozdziały bieżącego wideo lub wskazanego wideo, jeśli podano adres URL, jako wiersze ze znacznikami czasu, w których oznaczono segmenty sponsorowane i autopromocję."
+            "value" : "Pobiera rozdziały bieżących multimediów lub wskazanych, jeśli podano adres URL, jako wiersze ze znacznikami czasu, w których oznaczono segmenty sponsorowane i autopromocję."
           }
         }
       }
@@ -11543,31 +11543,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ruft das Transkript des aktuellen Videos oder einer angegebenen URL ab. Das Video muss bereits hinzugefügt worden sein und ein Transkript verfügbar haben."
+            "value" : "Ruft das Transkript des aktuellen Mediums oder einer angegebenen URL ab. Es muss bereits hinzugefügt worden sein und ein Transkript verfügbar haben."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Retrieves the transcript for the current video or a specified URL. The video must already be added and have a transcript available."
+            "value" : "Retrieves the transcript for the current media or a specified URL. It must already be added and have a transcript available."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recupera la transcripción del video actual o de una URL especificada. El video debe estar ya añadido y tener una transcripción disponible."
+            "value" : "Recupera la transcripción del contenido actual o de una URL especificada. Debe estar ya añadido y tener una transcripción disponible."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Récupère la transcription de la vidéo actuelle ou d’une URL spécifiée. La vidéo doit déjà être ajoutée et avoir une transcription disponible."
+            "value" : "Récupère la transcription du média actuel ou d’une URL spécifiée. Il doit déjà être ajouté et avoir une transcription disponible."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pobiera transkrypt bieżącego filmu lub podanego adresu URL. Film musi być już dodany i mieć dostępny transkrypt."
+            "value" : "Pobiera transkrypt bieżących multimediów lub podanego adresu URL. Muszą być już dodane i mieć dostępny transkrypt."
           }
         }
       }
@@ -11747,31 +11747,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld neueste Videos überprüft"
+            "value" : "%lld neueste Einträge überprüft"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld most recent videos checked"
+            "value" : "%lld most recent items checked"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld videos más recientes verificados"
+            "value" : "%lld elementos más recientes verificados"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld vidéos les plus récentes vérifiées"
+            "value" : "%lld éléments les plus récents vérifiés"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld najnowszych filmów sprawdzonych"
+            "value" : "Sprawdzone najnowsze elementy: %lld"
           }
         }
       }
@@ -12765,36 +12765,36 @@
         }
       }
     },
-    "inboxHasVideos" : {
+    "inboxHasMedia" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Videos verfügbar"
+            "value" : "Medien verfügbar"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Videos available"
+            "value" : "Media available"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Videos disponibles"
+            "value" : "Contenido disponible"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vidéos disponibles"
+            "value" : "Médias disponibles"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dostępne filmy"
+            "value" : "Dostępne multimedia"
           }
         }
       }
@@ -13042,31 +13042,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Füge Videos, die du ansehen möchtest, zu deiner Queue hinzu, entferne den Rest. Entfernte Videos bleiben über die Bibliothek erreichbar."
+            "value" : "Füge deiner Queue hinzu, was du ansehen möchtest, entferne den Rest. Entfernte Medien bleiben über die Bibliothek erreichbar."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Add videos you want to watch to your Queue, remove the rest. Removed videos remain accessible via the Library."
+            "value" : "Add what you want to watch to your Queue, remove the rest. Removed media remains accessible via the Library."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Agrega los videos que quieres ver a tu queue, elimina el resto. Los videos eliminados siguen siendo accesibles desde la Biblioteca."
+            "value" : "Agrega lo que quieras ver a tu cola, elimina el resto. El contenido eliminado sigue siendo accesible desde la Biblioteca."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ajoutez les vidéos que vous voulez regarder à votre queue, supprimez le reste. Les vidéos supprimées restent accessibles via la Bibliothèque."
+            "value" : "Ajoutez ce que vous voulez regarder à votre file d'attente, supprimez le reste. Les médias supprimés restent accessibles via la Bibliothèque."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dodaj filmy, które chcesz obejrzeć, do swojej queue, usuń resztę. Usunięte filmy pozostają dostępne w Bibliotece."
+            "value" : "Dodaj do kolejki to, co chcesz obejrzeć, usuń resztę. Usunięte multimedia pozostają dostępne w Bibliotece."
           }
         }
       }
@@ -13144,31 +13144,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nach links wischen löscht das Video, nach rechts wischen gibt dir die Möglichkeit, es oben oder unten in die Warteschlange einzufügen.\n\nTippen auf ein Video bewegt es an die Spitze der Warteschlange und startet die Wiedergabe."
+            "value" : "Nach links wischen entfernt den Eintrag, nach rechts wischen gibt dir die Möglichkeit, ihn oben oder unten in die Warteschlange einzufügen.\n\nTippen bewegt ihn an die Spitze der Warteschlange und startet die Wiedergabe."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Swiping left will clear the video, while swiping right will give you the option to insert it at the top or bottom of the Queue.\n\nTapping a video will move it to the top of the Queue and start playback."
+            "value" : "Swiping left will clear the item, while swiping right will give you the option to insert it at the top or bottom of the Queue.\n\nTapping it will move it to the top of the Queue and start playback."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deslizar hacia la izquierda eliminará el video, mientras que deslizar hacia la derecha te dará la opción de insertarlo al principio o al final de la cola.\n\nTocar un video lo moverá al principio de la cola y comenzará la reproducción."
+            "value" : "Deslizar hacia la izquierda quitará el elemento, mientras que deslizar hacia la derecha te dará la opción de insertarlo al principio o al final de la cola.\n\nTocarlo lo moverá al principio de la cola y comenzará la reproducción."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Balayer vers la gauche effacera la vidéo, tandis que balayer vers la droite vous donnera l'option de l'insérer en haut ou en bas de la file d'attente.\n\nAppuyer sur une vidéo la déplacera en haut de la file d'attente et démarrera la lecture."
+            "value" : "Balayer vers la gauche effacera l'élément, tandis que balayer vers la droite vous donnera l'option de l'insérer en haut ou en bas de la file d'attente.\n\nAppuyer dessus le déplacera en haut de la file d'attente et démarrera la lecture."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przesunięcie w lewo wyczyści film, a przesunięcie w prawo da ci możliwość wstawienia go na szczyt lub na dół kolejki.\n\nKliknięcie filmu przeniesie go na szczyt kolejki i rozpocznie odtwarzanie."
+            "value" : "Przesunięcie w lewo wyczyści element, a przesunięcie w prawo da ci możliwość wstawienia go na szczyt lub na dół kolejki.\n\nKliknięcie przeniesie go na szczyt kolejki i rozpocznie odtwarzanie."
           }
         }
       }
@@ -13212,31 +13212,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Logs zeigen, was die App gemacht hat, auch Titel und Links abgespielter Videos."
+            "value" : "Logs zeigen, was die App gemacht hat, auch Titel und Links abgespielter Medien."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Logs show what the app was doing, including the titles and links of videos you played."
+            "value" : "Logs show what the app was doing, including the titles and links of what you played."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los logs muestran lo que hacía la app, incluidos los títulos y enlaces de los vídeos reproducidos."
+            "value" : "Los logs muestran lo que hacía la app, incluidos los títulos y enlaces del contenido reproducido."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les logs montrent ce que faisait l'app, y compris les titres et liens des vidéos lues."
+            "value" : "Les logs montrent ce que faisait l'app, y compris les titres et liens des médias lus."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Logi pokazują, co robiła aplikacja, w tym tytuły i linki odtwarzanych filmów."
+            "value" : "Logi pokazują, co robiła aplikacja, w tym tytuły i linki odtwarzanych multimediów."
           }
         }
       }
@@ -14747,31 +14747,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Markiert ein Video automatisch als gesehen und lädt das nächste in der Warteschlange, wenn die Wiedergabe endet."
+            "value" : "Markiert Medien automatisch als gesehen und lädt den nächsten Eintrag in der Warteschlange, wenn die Wiedergabe endet."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Automatically marks a video as watched and loads the next one in the Queue when it finishes playing."
+            "value" : "Automatically marks media as watched and loads the next item in the Queue when it finishes playing."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Marca automáticamente un video como visto y carga el siguiente de la cola cuando termina de reproducirse."
+            "value" : "Marca automáticamente el contenido como visto y carga el siguiente elemento de la cola cuando termina de reproducirse."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Marque automatiquement une vidéo comme vue et charge la suivante de la file d’attente lorsque la lecture se termine."
+            "value" : "Marque automatiquement les médias comme vus et charge l’élément suivant de la file d’attente lorsque la lecture se termine."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Automatycznie oznacza wideo jako obejrzane i wczytuje następne w kolejce po zakończeniu odtwarzania."
+            "value" : "Automatycznie oznacza multimedia jako obejrzane i wczytuje następny element kolejki po zakończeniu odtwarzania."
           }
         }
       }
@@ -14840,6 +14840,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kolejne odcinki w kolejce, do tej liczby, są transkrybowane w tle podczas ładowania urządzenia."
+          }
+        }
+      }
+    },
+    "mediaAddedToInbox" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neue Medien in Inbox"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Media Added to Inbox"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contenido añadido a la bandeja de entrada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Médias ajoutés à l'Inbox"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nowe multimedia w skrzynce"
+          }
+        }
+      }
+    },
+    "mediaAddedToQueue" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neue Medien in Queue"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Media Added to Queue"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contenido añadido a la cola"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Médias ajoutés à la file d'attente"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nowe multimedia w kolejce"
           }
         }
       }
@@ -14976,6 +15044,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Multimedia"
+          }
+        }
+      }
+    },
+    "mediaListFormat" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listendarstellung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "List Format"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Formato de lista"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Format de la liste"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Widok listy"
           }
         }
       }
@@ -15155,7 +15257,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Neue Videos"
+            "value" : "Neue Medien"
           }
         },
         "en" : {
@@ -15248,6 +15350,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sortowanie"
+          }
+        }
+      }
+    },
+    "mediaStatus" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Status"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Status"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Statut"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Status"
           }
         }
       }
@@ -15995,36 +16131,36 @@
         }
       }
     },
-    "mostRecentVideo" : {
+    "mostRecentMedia" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aktuellstes Video"
+            "value" : "Neueste"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Most Recent Video"
+            "value" : "Most Recent"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Video más reciente"
+            "value" : "Más recientes"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vidéo la Plus Récente"
+            "value" : "Les plus récents"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Najnowszy film"
+            "value" : "Najnowsze"
           }
         }
       }
@@ -16335,6 +16471,40 @@
         }
       }
     },
+    "newMedia" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neue Medien"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New Media"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contenido nuevo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouveaux médias"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nowe multimedia"
+          }
+        }
+      }
+    },
     "newTag" : {
       "localizations" : {
         "de" : {
@@ -16365,40 +16535,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nowy tag"
-          }
-        }
-      }
-    },
-    "newVideos" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Neue Videos"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "New Videos"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Videos nuevos"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nouvelles Vidéos"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nowe filmy"
           }
         }
       }
@@ -16476,31 +16612,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Springt, falls verfügbar, zum nächsten Video-Kapitel."
+            "value" : "Springt, falls verfügbar, zum nächsten Kapitel."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "If available, skips to the next video chapter."
+            "value" : "If available, skips to the next chapter."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Si está disponible, salta al siguiente capítulo del vídeo."
+            "value" : "Si está disponible, salta al siguiente capítulo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Passe, si disponible, au chapitre vidéo suivant."
+            "value" : "Passe, si disponible, au chapitre suivant."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jeśli dostępny, przechodzi do następnego rozdziału wideo."
+            "value" : "Jeśli dostępny, przechodzi do następnego rozdziału."
           }
         }
       }
@@ -16578,31 +16714,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Springt zum nächsten Video in der Warteschlange."
+            "value" : "Springt zum nächsten Eintrag in der Warteschlange."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Skips to the next video in the Queue."
+            "value" : "Skips to the next item in the Queue."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Salta al siguiente vídeo en la cola."
+            "value" : "Salta al siguiente elemento de la cola."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Passe à la vidéo suivante dans la file d'attente."
+            "value" : "Passe à l'élément suivant de la file d'attente."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przechodzi do następnego filmu w kolejce."
+            "value" : "Przechodzi do następnego elementu w kolejce."
           }
         }
       }
@@ -16709,70 +16845,70 @@
         }
       }
     },
-    "noBookmarkedVideosYet" : {
+    "noBookmarksYet" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keine gespeicherten Videos"
+            "value" : "Nichts gespeichert"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No Bookmarked Videos"
+            "value" : "No Bookmarks"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No hay videos marcados"
+            "value" : "No hay marcadores"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aucune vidéo marquée (Signet)"
+            "value" : "Aucun signet"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Brak zapisanych filmów"
+            "value" : "Brak zakładek"
           }
         }
       }
     },
-    "noBookmarkedVideosYetDescription" : {
+    "noBookmarksYetDescription" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gespeicherte videos werden hier angezeigt"
+            "value" : "Gespeicherte Medien werden hier angezeigt"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bookmarked videos will show up here"
+            "value" : "Bookmarked media will show up here"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los videos marcados aparecerán aquí"
+            "value" : "El contenido marcado aparecerá aquí"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les vidéos marquées (Signet) apparaîtront ici"
+            "value" : "Les médias ajoutés aux signets apparaîtront ici"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zapisane filmy pojawią się tutaj"
+            "value" : "Zapisane multimedia pojawią się tutaj"
           }
         }
       }
@@ -16918,31 +17054,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gespeicherte Videos erscheinen hier"
+            "value" : "Als gesehen markierte Medien erscheinen hier"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Videos marked as watched will appear here"
+            "value" : "Media marked as watched will appear here"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los videos marcados como vistos aparecerán aquí"
+            "value" : "El contenido marcado como visto aparecerá aquí"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les vidéos marquées comme vus apparaîtront ici"
+            "value" : "Les médias marqués comme vus apparaîtront ici"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Filmy oznaczone jako obejrzane pojawią się tutaj"
+            "value" : "Multimedia oznaczone jako obejrzane pojawią się tutaj"
           }
         }
       }
@@ -17020,31 +17156,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Neue Videos tauchen hier auf. Nimm was dir gefällt, entferne den Rest."
+            "value" : "Neue Medien tauchen hier auf. Nimm was dir gefällt, entferne den Rest."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "New videos will show up here.\nGrab what you like, discard the rest."
+            "value" : "New media will show up here.\nGrab what you like, discard the rest."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los nuevos videos aparecerán aquí.\nCoge lo que te guste, descarta el resto."
+            "value" : "El contenido nuevo aparecerá aquí.\nCoge lo que te guste, descarta el resto."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les nouvelles vidéos apparaîtront ici.\nGardez ce qui vous plaît, ignorez le reste."
+            "value" : "Les nouveaux médias apparaîtront ici.\nGardez ce qui vous plaît, ignorez le reste."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nowe filmy pojawią się tutaj.\nWybierz to, co ci się podoba, resztę odrzuć."
+            "value" : "Nowe multimedia pojawią się tutaj.\nWybierz to, co ci się podoba, resztę odrzuć."
           }
         }
       }
@@ -17084,6 +17220,74 @@
         }
       }
     },
+    "noMediaForTagDescription" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Medien der Kanäle dieses Tags werden hier angezeigt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Media from the channels in this tag will be shown here."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aquí se mostrará el contenido de los canales de esta etiqueta."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les médias des chaînes de ce tag s'afficheront ici."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Multimedia z kanałów w tym tagu pojawią się tutaj."
+          }
+        }
+      }
+    },
+    "noMediaFound" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Medien gefunden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No media found."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se encontró contenido."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun média trouvé."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie znaleziono multimediów."
+          }
+        }
+      }
+    },
     "noMediaYet" : {
       "localizations" : {
         "de" : {
@@ -17114,6 +17318,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nie znaleziono multimediów"
+          }
+        }
+      }
+    },
+    "noMediaYetDescription" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle verfügbaren Medien werden hier angezeigt, einschließlich manuell hinzugefügter und solcher aus allen Abos."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All available media will be shown here, whether you added it yourself or it came from a subscription."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todo el contenido disponible se mostrará aquí, incluido el añadido manualmente y el de todas las suscripciones."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tous les médias disponibles seront affichés ici, y compris ceux ajoutés manuellement et ceux de tous les abonnements."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wszystkie dostępne multimedia zostaną wyświetlone tutaj, w tym dodane ręcznie i ze wszystkich subskrypcji."
           }
         }
       }
@@ -17361,31 +17599,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keine Videos in deiner Queue haben dieses Tag."
+            "value" : "Nichts in deiner Queue hat diesen Tag."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No queued videos have this tag."
+            "value" : "Nothing in your Queue has this tag."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ningún video de tu cola tiene esta etiqueta."
+            "value" : "Nada de tu cola tiene esta etiqueta."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aucune vidéo de votre file d'attente n'a ce tag."
+            "value" : "Rien dans votre file d'attente n'a ce tag."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Żaden film w kolejce nie ma tego tagu."
+            "value" : "Nic w kolejce nie ma tego tagu."
           }
         }
       }
@@ -17837,31 +18075,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Neue Videos werden im Hintergrund lokal geladen und lösen eine Benachrichtigung aus."
+            "value" : "Neue Medien werden im Hintergrund lokal geladen und lösen eine Benachrichtigung aus."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your device checks for new videos in the background, so notifications can arrive with a delay."
+            "value" : "Your device checks for new media in the background, so notifications can arrive with a delay."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los nuevos videos se buscarán en segundo plano en el dispositivo y activarán una notificación. Esto no será instantáneo."
+            "value" : "El contenido nuevo se buscará en segundo plano en el dispositivo y activará una notificación. Esto no será instantáneo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les nouvelles vidéos seront récupérées en arrière-plan sur l'appareil et déclencheront une notification. Ce ne sera pas instantané."
+            "value" : "Les nouveaux médias seront récupérés en arrière-plan sur l'appareil et déclencheront une notification. Ce ne sera pas instantané."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Informacje o nowych filmach będą aktualizowane w tle i wywołają powiadomienia, ale nie będzie to natychmiastowe."
+            "value" : "Informacje o nowych multimediach będą aktualizowane w tle i wywołają powiadomienia, ale nie będzie to natychmiastowe."
           }
         }
       }
@@ -18003,40 +18241,6 @@
         }
       }
     },
-    "noVideoFound" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kein Video gefunden."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No video found."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No se encontró ningún video."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aucune vidéo trouvée."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nie znaleziono filmu."
-          }
-        }
-      }
-    },
     "noVideoInfo" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -18072,74 +18276,6 @@
         }
       }
     },
-    "noVideoInQueueError" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Es ist kein Video in der Queue."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "There’s no video in the Queue."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No hay ningún video en la cola."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aucune vidéo dans la file d’attente."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "W kolejce nie ma żadnego filmu."
-          }
-        }
-      }
-    },
-    "noVideosForTagDescription" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Videos der Kanäle dieses Tags werden hier angezeigt."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Videos from the channels in this tag will be shown here."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aquí se mostrarán los vídeos de los canales de esta etiqueta."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les vidéos des chaînes de ce tag s'afficheront ici."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Filmy z kanałów w tym tagu pojawią się tutaj."
-          }
-        }
-      }
-    },
     "noVideosFoundInPlaylist" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -18171,40 +18307,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nie znaleziono filmów na playliście."
-          }
-        }
-      }
-    },
-    "noVideosYetDescription" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alle verfügbaren Videos werden hier angezeigt, einschließlich manuell hinzugefügter Videos und Videos aus allen Abos."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "All available videos will be shown here, including manually added ones and videos from all subscriptions."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Todos los videos disponibles se mostrarán aquí, incluidos los añadidos manualmente y los videos de todas las suscripciones."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toutes les vidéos disponibles seront affichées ici, y compris celles ajoutées manuellement et les vidéos de tous les abonnements."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wszystkie dostępne filmy zostaną wyświetlone tutaj, w tym dodane ręcznie i filmy ze wszystkich subskrypcji."
           }
         }
       }
@@ -18901,31 +19003,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Neue Videos.."
+            "value" : "Neue Medien.."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "New Videos.."
+            "value" : "New Media.."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los vídeos nuevos.."
+            "value" : "El contenido nuevo.."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les nouvelles vidéos.."
+            "value" : "Les nouveaux médias.."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nowe filmy.."
+            "value" : "Nowe multimedia.."
           }
         }
       }
@@ -18969,31 +19071,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : ".. landen in deiner Inbox. Füge zu deiner Queue hinzu, was du dir ansehen möchtest, entferne den Rest. Tippe, um das Video abzuspielen."
+            "value" : ".. landen in deiner Inbox. Füge zu deiner Queue hinzu, was du dir ansehen möchtest, entferne den Rest. Tippe, um die Wiedergabe zu starten."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : ".. show up in your Inbox. Add to your Queue what you want to watch, dismiss the rest. Tap to play the video."
+            "value" : ".. shows up in your Inbox. Add to your Queue what you want to watch, dismiss the rest. Tap to play."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : ".. aparecen en tu bandeja de entrada. Añade a tu cola lo que quieras ver, descarta el resto. Toca para reproducir el vídeo."
+            "value" : ".. aparece en tu bandeja de entrada. Añade a tu cola lo que quieras ver, descarta el resto. Toca para reproducirlo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : ".. arrivent dans votre Inbox. Ajoutez à votre file d’attente ce que vous voulez regarder, écartez le reste. Touchez pour lire la vidéo."
+            "value" : ".. arrivent dans votre Inbox. Ajoutez à votre file d’attente ce que vous voulez regarder, écartez le reste. Touchez pour lancer la lecture."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : ".. trafiają do Twojej skrzynki. Dodaj do swojej kolejki to, co chcesz obejrzeć, usuń resztę. Dotknij, aby odtworzyć film."
+            "value" : ".. trafiają do Twojej skrzynki. Dodaj do swojej kolejki to, co chcesz obejrzeć, usuń resztę. Dotknij, aby odtworzyć."
           }
         }
       }
@@ -20023,31 +20125,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keine neuen Videos mehr?"
+            "value" : "Keine neuen Medien mehr?"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stop adding new videos?"
+            "value" : "Stop adding new media?"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¿Dejar de añadir vídeos nuevos?"
+            "value" : "¿Dejar de añadir contenido nuevo?"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ne plus ajouter de vidéos ?"
+            "value" : "Ne plus ajouter de nouveaux médias ?"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie dodawać nowych filmów?"
+            "value" : "Nie dodawać nowych multimediów?"
           }
         }
       }
@@ -20057,31 +20159,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keine neuen Videos mehr"
+            "value" : "Keine neuen Medien mehr"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "New videos won’t be added"
+            "value" : "New media won’t be added"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No se añadirán vídeos nuevos"
+            "value" : "No se añadirá contenido nuevo"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les nouvelles vidéos ne seront plus ajoutées"
+            "value" : "Les nouveaux médias ne seront plus ajoutés"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nowe filmy nie będą dodawane"
+            "value" : "Nowe multimedia nie będą dodawane"
           }
         }
       }
@@ -22200,31 +22302,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Springt, falls verfügbar, zum vorherigen Video-Kapitel."
+            "value" : "Springt, falls verfügbar, zum vorherigen Kapitel."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "If available, skips to the previous video chapter."
+            "value" : "If available, skips to the previous chapter."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Si está disponible, salta al capítulo anterior del vídeo."
+            "value" : "Si está disponible, salta al capítulo anterior."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Passe, si disponible, au chapitre vidéo précédent."
+            "value" : "Passe, si disponible, au chapitre précédent."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jeśli dostępny, przechodzi do poprzedniego rozdziału wideo."
+            "value" : "Jeśli dostępny, przechodzi do poprzedniego rozdziału."
           }
         }
       }
@@ -22429,6 +22531,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kolejka"
+          }
+        }
+      }
+    },
+    "queueEmptyError" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Queue ist leer."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There’s nothing in the Queue."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay nada en la cola."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La file d’attente est vide."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kolejka jest pusta."
           }
         }
       }
@@ -22769,6 +22905,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Naprawdę usunąć?"
+          }
+        }
+      }
+    },
+    "reallyDeleteEverythingExceptSubs" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alles außer deinen Abos löschen?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete everything except your subscriptions?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Eliminar todo excepto tus suscripciones?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout supprimer sauf vos abonnements ?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usunąć wszystko oprócz subskrypcji?"
           }
         }
       }
@@ -25305,31 +25475,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Finde Videos und Kanäle zum Ansehen und füge sie deiner Queue hinzu."
+            "value" : "Finde Videos, Kanäle und Podcasts und füge sie deiner Queue hinzu."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Find videos and channels to watch and add to your Queue."
+            "value" : "Find videos, channels and podcasts to add to your Queue."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Encuentra videos y canales para ver y añádelos a tu cola."
+            "value" : "Encuentra videos, canales y pódcasts y añádelos a tu cola."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Trouvez des vidéos et des chaînes à regarder et ajoutez-les à votre file d'attente."
+            "value" : "Trouvez des vidéos, des chaînes et des podcasts et ajoutez-les à votre file d'attente."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Znajdź filmy i kanały do obejrzenia i dodaj je do kolejki."
+            "value" : "Znajdź filmy, kanały i podcasty i dodaj je do kolejki."
           }
         }
       }
@@ -26367,31 +26537,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Legt Kapitel für das aktuelle Video fest oder für ein angegebenes Video, wenn eine URL bereitgestellt wird."
+            "value" : "Legt Kapitel für das aktuelle Medium fest oder für ein angegebenes, wenn eine URL bereitgestellt wird."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sets chapters for the current video, or for a specified video if a video URL is provided."
+            "value" : "Sets chapters for the current media, or for the media at a URL if one is provided."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Establece los capítulos para el video actual o para un video especificado si se proporciona una URL."
+            "value" : "Establece los capítulos para el contenido actual o para otro si se proporciona una URL."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Définit les chapitres pour la vidéo actuelle, ou pour une vidéo spécifiée si une URL est fournie."
+            "value" : "Définit les chapitres pour le média actuel, ou pour un autre si une URL est fournie."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ustawia rozdziały dla bieżącego filmu lub wskazanego filmu, jeśli podano adres URL."
+            "value" : "Ustawia rozdziały dla bieżących multimediów lub wskazanych, jeśli podano adres URL."
           }
         }
       }
@@ -27591,31 +27761,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Organisiere Videos, Kanäle und deine Queue. Jeder Tag kann eigene Sprungweiten und Einstellungen für die fortlaufende Wiedergabe haben."
+            "value" : "Organisiere Medien, Kanäle und deine Queue. Jeder Tag kann eigene Sprungweiten und Einstellungen für die fortlaufende Wiedergabe haben."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Organize videos, channels and your Queue. Each tag can have its own seek duration and continuous play setting."
+            "value" : "Organize media, channels and your Queue. Each tag can have its own seek duration and continuous play setting."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Organiza videos, canales y tu cola. Cada etiqueta puede tener su propia duración de salto y ajuste de reproducción continua."
+            "value" : "Organiza contenido, canales y tu cola. Cada etiqueta puede tener su propia duración de salto y ajuste de reproducción continua."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Organisez vidéos, chaînes et votre file d’attente. Chaque tag peut avoir sa propre durée de saut et son réglage de lecture continue."
+            "value" : "Organisez médias, chaînes et votre file d’attente. Chaque tag peut avoir sa propre durée de saut et son réglage de lecture continue."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Porządkuj filmy, kanały i kolejkę. Każdy tag może mieć własny czas przewijania i ustawienie ciągłego odtwarzania."
+            "value" : "Porządkuj multimedia, kanały i kolejkę. Każdy tag może mieć własny czas przewijania i ustawienie ciągłego odtwarzania."
           }
         }
       }
@@ -28170,31 +28340,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Erstelle in der Kurzbefehle-App eine Automation, die den Kurzbefehl bei der Unwatched-Mitteilung „Transcript Available“ ausführt. Die Cloud-KI-Taste sendet sie für das angezeigte Video."
+            "value" : "Erstelle in der Kurzbefehle-App eine Automation, die den Kurzbefehl bei der Unwatched-Mitteilung „Transcript Available“ ausführt. Die Cloud-KI-Taste sendet sie für den angezeigten Eintrag."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Create an automation in the Shortcuts app that runs the shortcut on Unwatched's notification \"Transcript Available\". The Cloud AI button sends it for the video shown."
+            "value" : "Create an automation in the Shortcuts app that runs the shortcut on Unwatched's notification \"Transcript Available\". The Cloud AI button sends it for the item shown."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Crea una automatización en la app Atajos que ejecute el atajo con la notificación «Transcript Available» de Unwatched. El botón IA en la nube la envía para el video mostrado."
+            "value" : "Crea una automatización en la app Atajos que ejecute el atajo con la notificación «Transcript Available» de Unwatched. El botón IA en la nube la envía para el elemento mostrado."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Créez une automatisation dans l'app Raccourcis qui exécute le raccourci à la notification « Transcript Available » d'Unwatched. Le bouton IA Cloud l'envoie pour la vidéo affichée."
+            "value" : "Créez une automatisation dans l'app Raccourcis qui exécute le raccourci à la notification « Transcript Available » d'Unwatched. Le bouton IA Cloud l'envoie pour l'élément affiché."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Utwórz w aplikacji Skróty automatyzację, która uruchamia skrót po powiadomieniu „Transcript Available” od Unwatched. Przycisk Chmurowa AI wysyła je dla wyświetlanego filmu."
+            "value" : "Utwórz w aplikacji Skróty automatyzację, która uruchamia skrót po powiadomieniu „Transcript Available” od Unwatched. Przycisk Chmurowa AI wysyła je dla wyświetlanego elementu."
           }
         }
       }
@@ -29079,31 +29249,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Springt, falls verfügbar, zum nächsten oder vorherigen Video-Kapitel."
+            "value" : "Springt, falls verfügbar, zum nächsten oder vorherigen Kapitel."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "If available, skips to the next or previous video chapter."
+            "value" : "If available, skips to the next or previous chapter."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Si está disponible, salta al capítulo siguiente o anterior del video."
+            "value" : "Si está disponible, salta al capítulo siguiente o anterior."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Si disponible, passe au chapitre suivant ou précédent de la vidéo."
+            "value" : "Si disponible, passe au chapitre suivant ou précédent."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jeśli to możliwe, przechodzi do następnego lub poprzedniego rozdziału wideo."
+            "value" : "Jeśli to możliwe, przechodzi do następnego lub poprzedniego rozdziału."
           }
         }
       }
@@ -30682,31 +30852,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spielt das oberste Video in der Queue im Hintergrund ab, ohne die App zu öffnen. Erfordert den nativen Player."
+            "value" : "Spielt den obersten Eintrag in der Queue im Hintergrund ab, ohne die App zu öffnen. Erfordert den nativen Player."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plays the topmost video in the Queue in the background, without opening the app. Requires the native player."
+            "value" : "Plays the topmost item in the Queue in the background, without opening the app. Requires the native player."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reproduce el primer video de la cola en segundo plano, sin abrir la app. Requiere el reproductor nativo."
+            "value" : "Reproduce el primer elemento de la cola en segundo plano, sin abrir la app. Requiere el reproductor nativo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lit la première vidéo de la file d’attente en arrière-plan, sans ouvrir l’app. Nécessite le lecteur natif."
+            "value" : "Lit le premier élément de la file d’attente en arrière-plan, sans ouvrir l’app. Nécessite le lecteur natif."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Odtwarza pierwszy film z kolejki w tle, bez otwierania aplikacji. Wymaga natywnego odtwarzacza."
+            "value" : "Odtwarza pierwszy element kolejki w tle, bez otwierania aplikacji. Wymaga natywnego odtwarzacza."
           }
         }
       }
@@ -32862,31 +33032,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zeigt Videos aller Kanäle außer der ausgewählten."
+            "value" : "Zeigt Medien aller Kanäle außer der ausgewählten."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Shows videos from every channel except the selected ones."
+            "value" : "Shows media from every channel except the selected ones."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Muestra los vídeos de todos los canales excepto los seleccionados."
+            "value" : "Muestra el contenido de todos los canales excepto los seleccionados."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Affiche les vidéos de toutes les chaînes sauf celles sélectionnées."
+            "value" : "Affiche les médias de toutes les chaînes sauf celles sélectionnées."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pokazuje filmy ze wszystkich kanałów oprócz wybranych."
+            "value" : "Pokazuje multimedia ze wszystkich kanałów oprócz wybranych."
           }
         }
       }
@@ -32930,31 +33100,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zeigt Videos der ausgewählten Kanäle."
+            "value" : "Zeigt Medien der ausgewählten Kanäle."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Shows videos from the selected channels."
+            "value" : "Shows media from the selected channels."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Muestra los vídeos de los canales seleccionados."
+            "value" : "Muestra el contenido de los canales seleccionados."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Affiche les vidéos des chaînes sélectionnées."
+            "value" : "Affiche les médias des chaînes sélectionnées."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pokazuje filmy z wybranych kanałów."
+            "value" : "Pokazuje multimedia z wybranych kanałów."
           }
         }
       }
@@ -32998,31 +33168,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zeigt Videos von Kanälen, die kein anderer Tag enthält."
+            "value" : "Zeigt Medien von Kanälen, die kein anderer Tag enthält."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Shows videos from channels that no other tag includes."
+            "value" : "Shows media from channels that no other tag includes."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Muestra los vídeos de los canales que ninguna otra etiqueta incluye."
+            "value" : "Muestra el contenido de los canales que ninguna otra etiqueta incluye."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Affiche les vidéos des chaînes qu'aucun autre tag n'inclut."
+            "value" : "Affiche les médias des chaînes qu'aucun autre tag n'inclut."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pokazuje filmy z kanałów, których nie zawiera żaden inny tag."
+            "value" : "Pokazuje multimedia z kanałów, których nie zawiera żaden inny tag."
           }
         }
       }
@@ -33722,31 +33892,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Für Videos mit Kapiteln kannst du die Kapitel, die du überspringen möchtest, im Voraus abwählen, auch bei Videos, die gerade nicht laufen. Kapitel mit demselben Titel werden dann auch in künftigen Videos des Kanals übersprungen. Halte ein Kapitel gedrückt und ziehe es, um die Reihenfolge der Wiedergabe zu ändern."
+            "value" : "Bei Medien mit Kapiteln kannst du die Kapitel, die du überspringen möchtest, im Voraus abwählen, auch wenn sie gerade nicht laufen. Kapitel mit demselben Titel werden dann auch in künftigen Videos und Folgen des Kanals übersprungen. Halte ein Kapitel gedrückt und ziehe es, um die Reihenfolge der Wiedergabe zu ändern."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "For videos that provide chapters, you can untick the ones you want to skip in advance, even for videos that aren't playing yet. Chapters with the same title are then skipped in that channel's future videos too. Long press and drag a chapter to change the order they play in."
+            "value" : "For media with chapters, you can untick the ones you want to skip in advance, even before it’s playing. Chapters with the same title are then skipped in that channel's future videos and episodes too. Long press and drag a chapter to change the order they play in."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En los vídeos con capítulos, puedes desmarcar por adelantado los que quieras omitir, incluso en vídeos que aún no se están reproduciendo. Los capítulos con el mismo título también se omitirán en los próximos vídeos de ese canal. Mantén pulsado un capítulo y arrástralo para cambiar el orden de reproducción."
+            "value" : "En el contenido con capítulos, puedes desmarcar por adelantado los que quieras omitir, incluso si aún no se está reproduciendo. Los capítulos con el mismo título también se omitirán en los próximos vídeos y episodios de ese canal. Mantén pulsado un capítulo y arrástralo para cambiar el orden de reproducción."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pour les vidéos qui proposent des chapitres, vous pouvez décocher à l'avance ceux que vous souhaitez ignorer, même pour des vidéos qui ne sont pas en cours de lecture. Les chapitres portant le même titre seront aussi ignorés dans les prochaines vidéos de cette chaîne. Maintenez un chapitre appuyé et faites-le glisser pour changer l'ordre de lecture."
+            "value" : "Pour les médias qui proposent des chapitres, vous pouvez décocher à l'avance ceux que vous souhaitez ignorer, même s'ils ne sont pas en cours de lecture. Les chapitres portant le même titre seront aussi ignorés dans les prochaines vidéos et prochains épisodes de cette chaîne. Maintenez un chapitre appuyé et faites-le glisser pour changer l'ordre de lecture."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "W filmach z rozdziałami możesz wcześniej odznaczyć rozdziały, które chcesz pominąć, także w filmach, które nie są jeszcze odtwarzane. Rozdziały o tym samym tytule zostaną pominięte również w przyszłych filmach tego kanału. Przytrzymaj i przeciągnij rozdział, aby zmienić kolejność odtwarzania."
+            "value" : "W multimediach z rozdziałami możesz wcześniej odznaczyć rozdziały, które chcesz pominąć, nawet gdy nie są jeszcze odtwarzane. Rozdziały o tym samym tytule zostaną pominięte również w przyszłych filmach i odcinkach tego kanału. Przytrzymaj i przeciągnij rozdział, aby zmienić kolejność odtwarzania."
           }
         }
       }
@@ -33790,31 +33960,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tippe im Player auf das Schloss neben der Geschwindigkeit, um sie für den aktuellen Kanal zu behalten. Über das Geschwindigkeitsmenü kannst du sie auch für den Tag des Videos festlegen. Die Geschwindigkeit eines Kanals hat Vorrang."
+            "value" : "Tippe im Player auf das Schloss neben der Geschwindigkeit, um sie für den aktuellen Kanal zu behalten. Über das Geschwindigkeitsmenü kannst du sie auch für den aktuellen Tag festlegen. Die Geschwindigkeit eines Kanals hat Vorrang."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tap the lock next to the speed in the player to keep that speed for the current channel. The speed menu can also lock it to the video's tag. A channel's speed takes precedence."
+            "value" : "Tap the lock next to the speed in the player to keep that speed for the current channel. The speed menu can also lock it to the current tag. A channel's speed takes precedence."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toca el candado junto a la velocidad en el reproductor para mantenerla en el canal actual. Desde el menú de velocidad también puedes fijarla para la etiqueta del vídeo. La velocidad de un canal tiene prioridad."
+            "value" : "Toca el candado junto a la velocidad en el reproductor para mantenerla en el canal actual. Desde el menú de velocidad también puedes fijarla para la etiqueta actual. La velocidad de un canal tiene prioridad."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Touchez le cadenas à côté de la vitesse dans le lecteur pour la conserver pour la chaîne actuelle. Le menu de vitesse permet aussi de la fixer pour le tag de la vidéo. La vitesse d'une chaîne est prioritaire."
+            "value" : "Touchez le cadenas à côté de la vitesse dans le lecteur pour la conserver pour la chaîne actuelle. Le menu de vitesse permet aussi de la fixer pour le tag actuel. La vitesse d'une chaîne est prioritaire."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stuknij kłódkę obok prędkości w odtwarzaczu, aby zachować ją dla bieżącego kanału. W menu prędkości możesz też przypisać ją do tagu filmu. Prędkość kanału ma pierwszeństwo."
+            "value" : "Stuknij kłódkę obok prędkości w odtwarzaczu, aby zachować ją dla bieżącego kanału. W menu prędkości możesz też przypisać ją do bieżącego tagu. Prędkość kanału ma pierwszeństwo."
           }
         }
       }
@@ -33986,31 +34156,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aus dem “…”-Button Menü im Player kann “Im Browser ansehen” ausgewählt werden. Das gleiche ist durch tippen und halten auf den Video Titel/das aktuelle Kapitel möglich."
+            "value" : "Aus dem “…”-Button Menü im Player kann “Im Browser ansehen” ausgewählt werden. Das gleiche ist durch tippen und halten auf den Titel/das aktuelle Kapitel möglich."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You can select “View in Browser” from the “…”-menu inside the player, or you can long press the video title/current chapter."
+            "value" : "You can select “View in Browser” from the “…”-menu inside the player, or you can long press the title/current chapter."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Puedes seleccionar \"Ver en el navegador\" desde el menú \"…\" dentro del reproductor, o puedes mantener pulsado el título del video/capítulo actual."
+            "value" : "Puedes seleccionar \"Ver en el navegador\" desde el menú \"…\" dentro del reproductor, o puedes mantener pulsado el título/capítulo actual."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vous pouvez sélectionner \"Voir dans le navigateur\" depuis le menu \"...\" dans le lecteur, ou faire un appui long sur le titre de la vidéo/chapitre actuel."
+            "value" : "Vous pouvez sélectionner \"Voir dans le navigateur\" depuis le menu \"...\" dans le lecteur, ou faire un appui long sur le titre/chapitre actuel."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Możesz wybrać “Zobacz w przeglądarce” z menu “…” w odtwarzaczu lub przytrzymać tytuł filmu/aktualny rozdział."
+            "value" : "Możesz wybrać “Zobacz w przeglądarce” z menu “…” w odtwarzaczu lub przytrzymać tytuł/aktualny rozdział."
           }
         }
       }
@@ -36308,74 +36478,6 @@
         }
       }
     },
-    "videoAddedToInbox" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Neue Videos in Inbox"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Videos Added to Inbox"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Videos añadidos a la bandeja de entrada"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vidéos ajoutées a l'Inbox"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nowe filmy w skrzynce"
-          }
-        }
-      }
-    },
-    "videoAddedToQueue" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Neue Videos in Queue"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Videos Added to Queue"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Videos añadidos a la cola"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vidéos ajoutées à la file d'attente"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nowe filmy w kolejce"
-          }
-        }
-      }
-    },
     "videoAtTimestamp" : {
       "localizations" : {
         "de" : {
@@ -36440,40 +36542,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Opis"
-          }
-        }
-      }
-    },
-    "videoListFormat" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Video Listen Darstellung"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Video List Format"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Formato de lista de videos"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Format de la liste des vidéos"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Widok listy filmów"
           }
         }
       }
@@ -36576,40 +36644,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wi-Fi"
-          }
-        }
-      }
-    },
-    "videoStatus" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Video Status"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Video Status"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Estado del video"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Statut de la vidéo"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Status filmu"
           }
         }
       }

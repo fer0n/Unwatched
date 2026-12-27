@@ -255,7 +255,7 @@ extension View {
     let fetch = FetchDescriptor<Video>()
     let videos = try? context.fetch(fetch)
     guard let video = videos?.first else {
-        return Text("noVideoFound")
+        return Text("noMediaFound")
     }
     video.duration = nil // 130
     video.elapsedSeconds = 0.1

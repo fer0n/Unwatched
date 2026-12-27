@@ -109,7 +109,7 @@ enum ClearDirection {
     let fetch = FetchDescriptor<Video>()
     let videos = try? context.fetch(fetch)
     guard let video = videos?.first else {
-        return Text("noVideoFound")
+        return Text("noMediaFound")
     }
 
     return List {

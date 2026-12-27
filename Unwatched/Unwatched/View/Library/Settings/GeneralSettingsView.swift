@@ -24,7 +24,7 @@ struct GeneralSettingsView: View {
 
             MyForm {
                 MySection {
-                    Picker("newVideos", selection: $defaultVideoPlacement) {
+                    Picker("newMedia", selection: $defaultVideoPlacement) {
                         ForEach(VideoPlacement.allCases.filter { $0 != .defaultPlacement }, id: \.self) {
                             Text($0.description(defaultPlacement: ""))
                         }
