@@ -5,6 +5,7 @@
 
 #if os(iOS)
 import Observation
+import SwiftData
 import UIKit
 import UnwatchedShared
 import WidgetKit
@@ -21,7 +22,7 @@ enum NowPlayingWidgetPublisher {
 
     static func setup() {
         guard Device.isIphone else { return }
-        NowPlayingWidgetAction.handler = { try await perform($0, inForeground: $1) }
+        NowPlayingWidgetAction.handler = { try await perform($0, videoId: $1, inForeground: $2) }
         observe()
         schedulePublish()
 
@@ -32,6 +33,10 @@ enum NowPlayingWidgetPublisher {
         }
         center.addObserver(forName: UIApplication.willTerminateNotification, object: nil, queue: .main) { _ in
             MainActor.assumeIsolated { publish(isTerminating: true) }
+        }
+        center.addObserver(forName: ModelContext.didSave, object: nil, queue: nil) { notification in
+            guard ChapterAutomation.changesQueue(notification) else { return }
+            Task { @MainActor in schedulePublish() }
         }
     }
 
@@ -81,6 +86,7 @@ enum NowPlayingWidgetPublisher {
             reload()
         }
         NowPlayingWidgetImages.load(for: video, needsColor: state.channelColor == nil, isLeavingApp: isLeavingApp)
+        NowPlayingWidgetImages.loadQueueArtwork(state.queue ?? [], isLeavingApp: isLeavingApp)
     }
 
     static func reload(duringAction: Bool = false) {
@@ -115,6 +121,7 @@ enum NowPlayingWidgetPublisher {
             _ = player.isPlayingOrStarting
             _ = player.playbackSpeed
             _ = player.speedCap
+            _ = player.playbackTag
             _ = player.video?.youtubeId
             _ = player.video?.title
             _ = player.video?.duration
@@ -148,13 +155,45 @@ enum NowPlayingWidgetPublisher {
             hasSquareArtwork: video.isPodcast,
             playOpensApp: !BackgroundPlaybackManager.shared.canStart(video),
             artworkUrl: player.displayArtworkUrls.first,
-            theme: UserDefaults.standard.object(forKey: Const.themeColor) as? Int ?? ThemeColor.defaultTheme.rawValue
+            theme: UserDefaults.standard.object(forKey: Const.themeColor) as? Int ?? ThemeColor.defaultTheme.rawValue,
+            queue: queue(after: video, player: player, DataProvider.mainContext)
         )
+    }
+
+    /// The slice that plays, as that's what comes next.
+    static func queue(
+        after video: Video,
+        player: PlayerManager,
+        _ context: ModelContext
+    ) -> [NowPlayingWidgetState.QueueItem] {
+        let limit = NowPlayingWidgetState.maxQueueItems
+        var seen: Set = [video.youtubeId]
+        return player.queueFilter(context)
+            // more than needed, as a video can be queued twice
+            .videos(context, limit: 2 * limit + 1)
+            .filter { seen.insert($0.youtubeId).inserted }
+            .prefix(limit)
+            .map { video in
+                .init(
+                    id: video.youtubeId,
+                    title: video.title,
+                    channelTitle: video.sourceName,
+                    remaining: video.duration.map { max(0, $0 - PlayerManager.startPosition(for: video)) },
+                    hasSquareArtwork: video.isAudioOnly == true,
+                    playOpensApp: !BackgroundPlaybackManager.shared.canStart(video),
+                    artworkUrl: CarPlayArtwork.url(for: video)
+                )
+            }
     }
 
     // MARK: - Actions
 
-    private static func perform(_ action: NowPlayingWidgetAction, inForeground: Bool) async throws {
+    /// - Parameter videoId: what to play from the queue, `nil` for the current video.
+    private static func perform(
+        _ action: NowPlayingWidgetAction,
+        videoId: String?,
+        inForeground: Bool
+    ) async throws {
         Signal.log("Widget.\(action.rawValue)", throttle: .weekly)
         runningActions += 1
         // must be saved before the intent returns
@@ -165,10 +204,11 @@ enum NowPlayingWidgetPublisher {
         guard CloudKeyValueStore.hasPremium else { return }
 
         let player = PlayerManager.shared
-        if player.video == nil {
-            guard let video = player.topVideoInQueue() else { return }
-            player.setVideoWithoutFade(video, .restore)
+        if let videoId, videoId != player.video?.youtubeId {
+            try await play(videoId, inForeground: inForeground)
+            return
         }
+        guard loadTopVideoIfNeeded() else { return }
 
         switch action {
         case .play:
@@ -190,10 +230,31 @@ enum NowPlayingWidgetPublisher {
         }
     }
 
+    private static func loadTopVideoIfNeeded() -> Bool {
+        let player = PlayerManager.shared
+        guard player.video == nil else { return true }
+        guard let video = player.topVideoInQueue() else { return false }
+        player.setVideoWithoutFade(video, .restore)
+        return true
+    }
+
+    private static func play(_ videoId: String, inForeground: Bool) async throws {
+        guard let video = VideoService.getVideo(for: videoId, modelContext: DataProvider.mainContext) else { return }
+        if startsInApp(inForeground) {
+            PlayerManager.shared.playVideo(video)
+        } else {
+            try await BackgroundPlaybackManager.shared.start(video: video)
+        }
+    }
+
+    private static func startsInApp(_ inForeground: Bool) -> Bool {
+        inForeground || UIApplication.shared.applicationState != .background
+    }
+
     private static func play(inForeground: Bool) async throws {
         let player = PlayerManager.shared
         guard !player.isPlayingOrStarting else { return }
-        if inForeground || UIApplication.shared.applicationState != .background {
+        if startsInApp(inForeground) {
             player.handlePlayButton()
         } else {
             try await BackgroundPlaybackManager.shared.start()

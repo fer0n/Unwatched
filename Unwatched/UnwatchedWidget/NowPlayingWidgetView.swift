@@ -46,6 +46,7 @@ struct NowPlayingWidgetView: View {
     static let padding: CGFloat = 13
 
     @Environment(\.self) private var environment
+    @Environment(\.widgetFamily) private var family
     @Environment(\.widgetRenderingMode) private var renderingMode
     @Environment(\.showsWidgetContainerBackground) private var showsBackground
 
@@ -68,7 +69,7 @@ struct NowPlayingWidgetView: View {
     @ViewBuilder
     private func layout(accent: Color?, isOnColor: Bool) -> some View {
         if entry.content == .skeleton {
-            NowPlayingSkeleton()
+            NowPlayingSkeleton(family: family)
                 .padding(Self.padding)
         } else if entry.content == .locked {
             message("requiresUnwatchedPremium") {
@@ -78,9 +79,18 @@ struct NowPlayingWidgetView: View {
                     .foregroundStyle(ThemeColor.defaultTheme.color, ThemeColor.defaultTheme.color.opacity(0.2))
             }
         } else if let state = entry.state {
-            content(state, accent: accent, isOnColor: isOnColor)
-                .fontWidth(.condensed)
-                .padding(Self.padding)
+            Group {
+                switch family {
+                case .systemMedium:
+                    NowPlayingWideView(entry: entry, state: state, accent: accent, isOnColor: isOnColor)
+                case .systemLarge:
+                    NowPlayingQueueView(entry: entry, state: state, accent: accent, isOnColor: isOnColor)
+                default:
+                    content(state, accent: accent, isOnColor: isOnColor)
+                }
+            }
+            .fontWidth(.condensed)
+            .padding(Self.padding)
         } else {
             message("nothingPlaying") {
                 Image(systemName: "checkmark.rectangle.stack.fill")
@@ -107,7 +117,7 @@ struct NowPlayingWidgetView: View {
     private func content(_ state: NowPlayingWidgetState, accent: Color?, isOnColor: Bool) -> some View {
         let position = state.position(at: entry.date)
         let chapter = state.chapterIndex(at: position).map { state.chapters[$0] }
-        let secondaryStyle = isOnColor ? AnyShapeStyle(.primary.opacity(0.8)) : AnyShapeStyle(.secondary)
+        let secondaryStyle = Self.secondaryStyle(isOnColor: isOnColor)
 
         return VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 8) {
@@ -152,7 +162,11 @@ struct NowPlayingWidgetView: View {
         }
     }
 
-    private static func format(_ seconds: Double) -> String {
+    static func secondaryStyle(isOnColor: Bool) -> AnyShapeStyle {
+        isOnColor ? AnyShapeStyle(.primary.opacity(0.8)) : AnyShapeStyle(.secondary)
+    }
+
+    nonisolated static func format(_ seconds: Double) -> String {
         let minutes = max(1, Int((seconds / 60).rounded()))
         return Duration.seconds(minutes * 60)
             .formatted(.units(allowed: [.hours, .minutes], width: .narrow))
@@ -168,6 +182,17 @@ struct NowPlayingArtwork: View {
     let isSquare: Bool
 
     var body: some View {
+        NowPlayingArtworkImage(image: image)
+            .frame(width: isSquare ? Self.height : Self.width, height: Self.height)
+            .clipShape(.rect(cornerRadius: Self.cornerRadius))
+    }
+}
+
+/// Fills its frame, clip it to crop.
+struct NowPlayingArtworkImage: View {
+    let image: UIImage?
+
+    var body: some View {
         // overlay: crops instead of widening the row
         Color.primary.opacity(0.1)
             .overlay {
@@ -178,13 +203,25 @@ struct NowPlayingArtwork: View {
                         .scaledToFill()
                 }
             }
-            .frame(width: isSquare ? Self.height : Self.width, height: Self.height)
-            .clipShape(.rect(cornerRadius: Self.cornerRadius))
             .accessibilityHidden(true)
     }
 }
 
-#Preview(as: .systemSmall, widget: {
+#Preview("Medium", as: .systemMedium, widget: {
+    NowPlayingWidget()
+}, timeline: {
+    NowPlayingEntry.sample
+    NowPlayingEntry.skeleton
+})
+
+#Preview("Large", as: .systemLarge, widget: {
+    NowPlayingWidget()
+}, timeline: {
+    NowPlayingEntry.sample
+    NowPlayingEntry.skeleton
+})
+
+#Preview("Small", as: .systemSmall, widget: {
     NowPlayingWidget()
 }, timeline: {
     NowPlayingEntry.sample

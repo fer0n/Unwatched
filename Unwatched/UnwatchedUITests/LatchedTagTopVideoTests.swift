@@ -62,4 +62,23 @@ final class LatchedTagTopVideoTests: PlayerManagerTestCase {
 
         XCTAssertEqual(player.video?.youtubeId, "tech-1")
     }
+
+    func testWidgetQueueIsWhatPlaysNextFromTheTag() throws {
+        let tech = try XCTUnwrap(techTag.subscriptions?.first)
+        let other = makeVideo(youtubeId: "other")
+        queue(other, order: 0)
+        for index in 2...7 {
+            let video = makeVideo(youtubeId: "tech-\(index)")
+            video.subscription = tech
+            queue(video, order: 100 + index)
+        }
+        try context.save()
+        let current = try XCTUnwrap(player.topVideoInQueue(context))
+
+        let queue = NowPlayingWidgetPublisher.queue(after: current, player: player, context)
+
+        XCTAssertEqual(current.youtubeId, "tech-1")
+        XCTAssertEqual(queue.map(\.id), ["tech-2", "tech-3", "tech-4", "tech-5"])
+        XCTAssertEqual(queue.first?.remaining, 600)
+    }
 }

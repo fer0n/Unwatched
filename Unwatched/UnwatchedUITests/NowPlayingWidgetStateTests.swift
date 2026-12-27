@@ -107,4 +107,20 @@ final class NowPlayingWidgetStateTests: XCTestCase {
         XCTAssertNotNil(decoded.channelColor?.color(in: .light))
         XCTAssertNil(decoded.channelColor?.color(in: .dark))
     }
+
+    func testQueueSurvivesTheHandoverAndCountsAsAChange() throws {
+        let plain = state()
+        var queued = plain
+        queued.queue = [.init(id: "a", title: "Next", remaining: 60, playOpensApp: true)]
+        XCTAssertFalse(queued.isEquivalent(to: plain, at: start))
+
+        let decoded = try JSONDecoder().decode(NowPlayingWidgetState.self, from: JSONEncoder().encode(queued))
+        XCTAssertEqual(decoded, queued)
+    }
+
+    func testStateSavedBeforeTheQueueExistedStillDecodes() throws {
+        let data = try JSONEncoder().encode(state())
+        XCTAssertNil(data.range(of: Data("queue".utf8)))
+        XCTAssertNil(try JSONDecoder().decode(NowPlayingWidgetState.self, from: data).queue)
+    }
 }

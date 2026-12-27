@@ -124,24 +124,46 @@ struct NowPlayingWidgetConfiguration: WidgetConfigurationIntent {
     var colorStyle: NowPlayingWidgetColorStyle
 
     static var parameterSummary: some ParameterSummary {
-        When(\.$color, .oneOf, [.system, .neutral]) {
-            Summary {
-                \.$sideButtons
-                \.$color
-            }
-        } otherwise: {
-            When(\.$color, .equalTo, .custom) {
+        // the larger ones show all buttons
+        When(widgetFamily: .equalTo, .systemSmall) {
+            When(\.$color, .oneOf, [.system, .neutral]) {
                 Summary {
                     \.$sideButtons
                     \.$color
-                    \.$colorCode
-                    \.$colorStyle
                 }
             } otherwise: {
+                When(\.$color, .equalTo, .custom) {
+                    Summary {
+                        \.$sideButtons
+                        \.$color
+                        \.$colorCode
+                        \.$colorStyle
+                    }
+                } otherwise: {
+                    Summary {
+                        \.$sideButtons
+                        \.$color
+                        \.$colorStyle
+                    }
+                }
+            }
+        } otherwise: {
+            When(\.$color, .oneOf, [.system, .neutral]) {
                 Summary {
-                    \.$sideButtons
                     \.$color
-                    \.$colorStyle
+                }
+            } otherwise: {
+                When(\.$color, .equalTo, .custom) {
+                    Summary {
+                        \.$color
+                        \.$colorCode
+                        \.$colorStyle
+                    }
+                } otherwise: {
+                    Summary {
+                        \.$color
+                        \.$colorStyle
+                    }
                 }
             }
         }

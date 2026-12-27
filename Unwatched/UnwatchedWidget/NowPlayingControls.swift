@@ -12,26 +12,35 @@ struct NowPlayingControls: View {
     static let playSize: CGFloat = 46
     static let playSymbolSize: CGFloat = 28
     static let sideSize: CGFloat = 36
+    static let wideSideSize: CGFloat = 26
 
     let state: NowPlayingWidgetState
     let isPlaying: Bool
     let sideButtons: NowPlayingSideButtons
     let color: Color
+    var showsAllButtons = false
+    /// Extends the tap areas, as near misses would open the app.
+    var tapPadding = EdgeInsets(
+        top: 0,
+        leading: NowPlayingWidgetView.padding,
+        bottom: NowPlayingWidgetView.padding,
+        trailing: NowPlayingWidgetView.padding
+    )
 
     var body: some View {
         HStack(spacing: 0) {
-            sideButton(forward: false)
+            ForEach(sideActions(forward: false), id: \.self) { sideButton($0, forward: false) }
             playButton
-            sideButton(forward: true)
+            ForEach(sideActions(forward: true).reversed(), id: \.self) { sideButton($0, forward: true) }
         }
-        .padding([.horizontal, .bottom], -NowPlayingWidgetView.padding)
+        .padding(.bottom, -tapPadding.bottom)
         .buttonStyle(.plain)
     }
 
     @ViewBuilder
     private var playButton: some View {
         if state.playOpensApp, !isPlaying {
-            Button(intent: NowPlayingWidgetOpenAndPlayIntent()) { playLabel(isPlaying: false) }
+            Button(intent: NowPlayingWidgetOpenAndPlayIntent(videoId: nil)) { playLabel(isPlaying: false) }
                 .accessibilityLabel("play")
         } else {
             NowPlayingButton(action: isPlaying ? .pause : .play) { playLabel(isPlaying: isPlaying) }
@@ -46,42 +55,53 @@ struct NowPlayingControls: View {
             .contentTransition(.symbolEffect(.replace))
             .animation(.snappy, value: isPlaying)
             .frame(width: Self.playSize, height: Self.playSize)
-            .padding(.bottom, NowPlayingWidgetView.padding)
+            .padding(.bottom, tapPadding.bottom)
             .contentShape(.rect)
     }
 
-    private func sideButton(forward: Bool) -> some View {
-        let action = sideAction(forward: forward)
+    private func sideButton(_ action: NowPlayingWidgetAction, forward: Bool) -> some View {
+        let isOutermost = action == sideActions(forward: forward).first
+        let edge: Alignment = forward ? .trailing : .leading
+        let leading = isOutermost && !forward ? tapPadding.leading : 0
+        let trailing = isOutermost && forward ? tapPadding.trailing : 0
+        // without the chapter buttons, seek sits halfway to the edge
+        let isAlone = showsAllButtons && state.chapters.isEmpty
 
         return NowPlayingButton(action: action) {
-            sideLabel(forward: forward)
+            sideLabel(action, forward: forward)
                 .foregroundStyle(color)
-                .frame(width: Self.sideSize, height: Self.sideSize)
-                // near misses would open the app
-                .frame(maxWidth: .infinity, alignment: forward ? .trailing : .leading)
+                .frame(width: showsAllButtons ? Self.wideSideSize : Self.sideSize, height: Self.sideSize)
+                .frame(maxWidth: .infinity, alignment: isOutermost && !isAlone ? edge : .center)
                 .frame(height: Self.playSize)
-                .padding([forward ? .trailing : .leading, .bottom], NowPlayingWidgetView.padding)
+                .padding(.leading, leading)
+                .padding(.trailing, trailing)
+                .padding(.bottom, tapPadding.bottom)
                 .contentShape(.rect)
         }
+        // not on the row, as uneven tap areas would push play off center
+        .padding(.leading, -leading)
+        .padding(.trailing, -trailing)
         .accessibilityLabel(accessibilityLabel(action))
     }
 
-    private var showsChapters: Bool {
-        sideButtons == .chapters && !state.chapters.isEmpty
-    }
-
-    private func sideAction(forward: Bool) -> NowPlayingWidgetAction {
-        if showsChapters {
-            return forward ? .nextChapter : .previousChapter
+    /// From the edge inwards.
+    private func sideActions(forward: Bool) -> [NowPlayingWidgetAction] {
+        let chapter: NowPlayingWidgetAction = forward ? .nextChapter : .previousChapter
+        let seek: NowPlayingWidgetAction = forward ? .seekForward : .seekBackward
+        if state.chapters.isEmpty {
+            return [seek]
         }
-        return forward ? .seekForward : .seekBackward
+        if showsAllButtons {
+            return [chapter, seek]
+        }
+        return [sideButtons == .chapters ? chapter : seek]
     }
 
     @ViewBuilder
-    private func sideLabel(forward: Bool) -> some View {
-        if showsChapters {
+    private func sideLabel(_ action: NowPlayingWidgetAction, forward: Bool) -> some View {
+        if action == .nextChapter || action == .previousChapter {
             Image(systemName: forward ? Const.nextChapterSF : Const.previousChapterSF)
-                .font(.system(size: 19, weight: .bold))
+                .font(.system(size: 19, weight: .semibold))
         } else if state.seekButtonsShowNumber {
             SeekNumberLabel(seconds: state.seekSeconds, forward: forward, size: 14)
         } else {
@@ -104,12 +124,13 @@ struct NowPlayingControls: View {
 }
 
 /// A `Toggle` dims right on tap, a `Button` doesn't.
-private struct NowPlayingButton<Label: View>: View {
+struct NowPlayingButton<Label: View>: View {
     let action: NowPlayingWidgetAction
+    var videoId: String?
     @ViewBuilder let label: Label
 
     var body: some View {
-        Toggle(isOn: false, intent: NowPlayingWidgetIntent(action)) { label }
+        Toggle(isOn: false, intent: NowPlayingWidgetIntent(action, videoId: videoId)) { label }
             .toggleStyle(LabelOnlyStyle())
             .accessibilityRemoveTraits(.isToggle)
             .accessibilityAddTraits(.isButton)

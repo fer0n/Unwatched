@@ -24,7 +24,7 @@ struct NowPlayingWidget: Widget {
         }
         .configurationDisplayName("nowPlaying")
         .description("nowPlayingWidgetDescription")
-        .supportedFamilies([.systemSmall])
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
         .contentMarginsDisabled()
     }
 }
@@ -38,6 +38,8 @@ struct NowPlayingEntry: TimelineEntry {
     let state: NowPlayingWidgetState?
     var content: Content = .player
     var artwork: UIImage?
+    /// By the video's id.
+    var queueArtwork: [String: NowPlayingQueueArtwork] = [:]
     var sideButtons: NowPlayingSideButtons = .chapters
     var color: NowPlayingWidgetColor = .system
     var colorCode: String?
@@ -70,6 +72,12 @@ struct NowPlayingEntry: TimelineEntry {
                     .init(title: "The Storm on Day Four", startTime: 600, isActive: true),
                     .init(title: "Shelter", startTime: 1080, isActive: true),
                     .init(title: "The Descent", startTime: 1320, isActive: true)
+                ],
+                queue: [
+                    .init(id: "1", title: "Why We Forget Names", channelTitle: "Open Minds", remaining: 4200),
+                    .init(id: "2", title: "Building a Boat in a Garage", channelTitle: "Slow Craft", remaining: 1500),
+                    .init(id: "3", title: "The Last Lighthouse Keeper", channelTitle: "Far Shores", remaining: 2280),
+                    .init(id: "4", title: "Bread With Four Ingredients", channelTitle: "Plain Kitchen", remaining: 660)
                 ]
             )
         )
@@ -87,7 +95,13 @@ struct NowPlayingProvider: AppIntentTimelineProvider {
             return .sample
         }
         guard CloudKeyValueStore.hasMirroredPremium else { return .locked }
-        return entry(at: .now, state: state, artwork: artwork(for: state), configuration: configuration)
+        return entry(
+            at: .now,
+            state: state,
+            artwork: artwork(for: state, in: context.family),
+            queueArtwork: queueArtwork(for: state, in: context.family),
+            configuration: configuration
+        )
     }
 
     func timeline(
@@ -100,9 +114,16 @@ struct NowPlayingProvider: AppIntentTimelineProvider {
         let now = Date.now
         let state = NowPlayingWidgetStore.load()
         Log.player.info("now playing widget: timeline, isPlaying: \(state?.isPlaying ?? false)")
-        let artwork = artwork(for: state)
+        let artwork = artwork(for: state, in: context.family)
+        let queueArtwork = queueArtwork(for: state, in: context.family)
         let entries = (state?.refreshDates(from: now) ?? [now]).map {
-            entry(at: $0, state: state, artwork: artwork, configuration: configuration)
+            entry(
+                at: $0,
+                state: state,
+                artwork: artwork,
+                queueArtwork: queueArtwork,
+                configuration: configuration
+            )
         }
         let playsOn = entries.last.map { state?.isPlaying(at: $0.date) ?? false } ?? false
         return Timeline(entries: entries, policy: playsOn && entries.count > 1 ? .atEnd : .never)
@@ -112,12 +133,14 @@ struct NowPlayingProvider: AppIntentTimelineProvider {
         at date: Date,
         state: NowPlayingWidgetState?,
         artwork: UIImage?,
+        queueArtwork: [String: NowPlayingQueueArtwork],
         configuration: NowPlayingWidgetConfiguration
     ) -> NowPlayingEntry {
         NowPlayingEntry(
             date: date,
             state: state,
             artwork: artwork,
+            queueArtwork: queueArtwork,
             sideButtons: configuration.sideButtons,
             color: configuration.color,
             colorCode: configuration.colorCode,
@@ -125,8 +148,23 @@ struct NowPlayingProvider: AppIntentTimelineProvider {
         )
     }
 
-    private func artwork(for state: NowPlayingWidgetState?) -> UIImage? {
-        NowPlayingWidgetStore.artwork(for: state?.artworkUrl).flatMap(UIImage.init(data:))
+    private func artwork(for state: NowPlayingWidgetState?, in family: WidgetFamily) -> UIImage? {
+        NowPlayingWidgetStore.artwork(for: state?.artworkUrl).flatMap {
+            family == .systemSmall ? UIImage(downsampling: $0, maxPixelSize: 240) : UIImage(data: $0)
+        }
+    }
+
+    private func queueArtwork(
+        for state: NowPlayingWidgetState?,
+        in family: WidgetFamily
+    ) -> [String: NowPlayingQueueArtwork] {
+        guard family == .systemLarge, let queue = state?.queue else { return [:] }
+        return queue.reduce(into: [:]) { images, item in
+            images[item.id] = item.artworkUrl
+                .flatMap(NowPlayingWidgetStore.queueArtwork(for:))
+                .flatMap(UIImage.init(data:))
+                .map { NowPlayingQueueArtwork(image: $0, isSquare: item.hasSquareArtwork) }
+        }
     }
 }
 #endif

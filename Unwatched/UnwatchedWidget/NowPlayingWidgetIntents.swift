@@ -27,7 +27,9 @@ enum NowPlayingWidgetAction: String, AppEnum {
         ]
     }
 
-    @MainActor static var handler: ((NowPlayingWidgetAction, _ inForeground: Bool) async throws -> Void)?
+    @MainActor static var handler: (
+        (NowPlayingWidgetAction, _ videoId: String?, _ inForeground: Bool) async throws -> Void
+    )?
 }
 
 /// Runs in the app and may start background audio.
@@ -38,15 +40,20 @@ struct NowPlayingWidgetIntent: AudioPlaybackIntent {
     @Parameter(title: "nowPlaying")
     var action: NowPlayingWidgetAction
 
+    /// From the queue, `nil` for the current video.
+    @Parameter(title: "nowPlaying")
+    var videoId: String?
+
     init() {}
 
-    init(_ action: NowPlayingWidgetAction) {
+    init(_ action: NowPlayingWidgetAction, videoId: String? = nil) {
         self.action = action
+        self.videoId = videoId
     }
 
     @MainActor
     func perform() async throws -> some IntentResult {
-        try await NowPlayingWidgetAction.handler?(action, false)
+        try await NowPlayingWidgetAction.handler?(action, videoId, false)
         return .result()
     }
 }
@@ -56,9 +63,19 @@ struct NowPlayingWidgetOpenAndPlayIntent: AudioPlaybackIntent {
     static let isDiscoverable = false
     static let openAppWhenRun = true
 
+    /// From the queue, `nil` for the current video.
+    @Parameter(title: "nowPlaying")
+    var videoId: String?
+
+    init() {}
+
+    init(videoId: String?) {
+        self.videoId = videoId
+    }
+
     @MainActor
     func perform() async throws -> some IntentResult {
-        try await NowPlayingWidgetAction.handler?(.play, true)
+        try await NowPlayingWidgetAction.handler?(.play, videoId, true)
         return .result()
     }
 }

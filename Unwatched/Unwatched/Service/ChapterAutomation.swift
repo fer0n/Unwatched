@@ -111,7 +111,7 @@ enum ChapterAutomation {
         }
     }
 
-    private nonisolated static func changesQueue(_ notification: Notification) -> Bool {
+    nonisolated static func changesQueue(_ notification: Notification) -> Bool {
         let keys: [ModelContext.NotificationKey] = [.insertedIdentifiers, .updatedIdentifiers, .deletedIdentifiers]
         return keys.contains { key in
             let ids = notification.userInfo?[key.rawValue] as? [PersistentIdentifier] ?? []

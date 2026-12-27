@@ -13,10 +13,12 @@ import WidgetKit
 enum NowPlayingWidgetImages {
     typealias ChannelColor = NowPlayingWidgetState.ChannelColor
 
-    private static let artworkPixelSize: CGFloat = 240
+    private static let queueArtworkPixelSize: CGFloat = 200
 
     private static var artworkLoad: (url: URL, task: Task<Void, Never>)?
     private static var missingArtwork: URL?
+    private static var queueArtworkLoad: (queue: [URL], task: Task<Void, Never>)?
+    private static var missingQueueArtwork: Set<URL> = []
     private static var colorLoad: (source: String, task: Task<Void, Never>)?
     private static var channelColor: ChannelColor?
     private static var colorlessSource: String?
@@ -34,9 +36,9 @@ enum NowPlayingWidgetImages {
         }
     }
 
-    private static func isWidgetInstalled() async -> Bool {
+    private static func isWidgetInstalled(_ family: WidgetFamily? = nil) async -> Bool {
         guard let widgets = try? await WidgetCenter.shared.currentConfigurations() else { return true }
-        return widgets.contains { $0.kind == NowPlayingWidgetStore.kind }
+        return widgets.contains { $0.kind == NowPlayingWidgetStore.kind && (family == nil || $0.family == family) }
     }
 
     // MARK: - Artwork
@@ -55,7 +57,7 @@ enum NowPlayingWidgetImages {
             }
             guard isLeavingApp ? true : await isWidgetInstalled() else { return }
             for url in urls {
-                let jpeg = await ImageService.jpegData(for: url, maxPixelSize: artworkPixelSize, quality: 0.8)
+                let jpeg = await ImageService.jpegData(for: url, maxPixelSize: NowPlayingWidgetStore.artworkPixelSize, quality: 0.8)
                 guard !Task.isCancelled else { return }
                 guard let jpeg else { continue }
                 do {
@@ -67,6 +69,38 @@ enum NowPlayingWidgetImages {
                 return
             }
             missingArtwork = key
+        })
+    }
+
+    static func loadQueueArtwork(_ queue: [NowPlayingWidgetState.QueueItem], isLeavingApp: Bool) {
+        let all = queue.compactMap(\.artworkUrl)
+        let urls = all.filter {
+            !NowPlayingWidgetStore.hasQueueArtwork(for: $0) && (isLeavingApp || !missingQueueArtwork.contains($0))
+        }
+        guard !urls.isEmpty, queueArtworkLoad?.queue != all else { return }
+        queueArtworkLoad?.task.cancel()
+        queueArtworkLoad = (all, Task {
+            defer {
+                if queueArtworkLoad?.queue == all { queueArtworkLoad = nil }
+            }
+            guard isLeavingApp ? true : await isWidgetInstalled(.systemLarge) else { return }
+            NowPlayingWidgetStore.removeQueueArtwork(except: all)
+            var savedAny = false
+            for url in urls {
+                let jpeg = await ImageService.jpegData(for: url, maxPixelSize: queueArtworkPixelSize, quality: 0.8)
+                guard !Task.isCancelled else { return }
+                guard let jpeg else {
+                    missingQueueArtwork.insert(url)
+                    continue
+                }
+                do {
+                    try NowPlayingWidgetStore.saveQueueArtwork(jpeg, for: url)
+                    savedAny = true
+                } catch {
+                    Log.error("nowPlayingWidget: couldn't save queue artwork: \(error)")
+                }
+            }
+            if savedAny { NowPlayingWidgetPublisher.reload() }
         })
     }
 

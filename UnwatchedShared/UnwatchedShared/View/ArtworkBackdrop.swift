@@ -25,7 +25,7 @@ public struct ArtworkBackdrop: View {
         Group {
             switch backdrop {
             case .gradient(let edge, let center):
-                LinearGradient(colors: [edge, center, edge], startPoint: .leading, endPoint: .trailing)
+                Self.gradient(edge: edge, center: center)
             case .blurredArt:
                 CachedImageView(urls: imageUrls, maxPixelSize: maxPixelSize) { image in
                     image
@@ -55,8 +55,7 @@ public struct ArtworkBackdrop: View {
             let task = ImageService.getImage(url, cacheManager, maxPixelSize: maxPixelSize)
             guard let image = try? await task.value.0 else { continue }
             // a 12x12 downsample and 44 pixels: a task hop off the main thread costs more than the work
-            let resolved = image.uniformEdgeColors()
-                .map { Backdrop.gradient(edge: $0.edge, center: $0.center) } ?? .blurredArt
+            let resolved = Backdrop(for: image)
             Self.cache[key] = resolved
             backdrop = resolved
             return
@@ -66,6 +65,14 @@ public struct ArtworkBackdrop: View {
     public enum Backdrop: Equatable, Sendable {
         case gradient(edge: Color, center: Color)
         case blurredArt
+
+        public init(for image: PlatformImage) {
+            self = image.uniformEdgeColors().map { .gradient(edge: $0.edge, center: $0.center) } ?? .blurredArt
+        }
+    }
+
+    public static func gradient(edge: Color, center: Color) -> LinearGradient {
+        LinearGradient(colors: [edge, center, edge], startPoint: .leading, endPoint: .trailing)
     }
 
     @MainActor private static var cache: [String: Backdrop] = [:]

@@ -18,6 +18,37 @@ public struct NowPlayingWidgetState: Codable, Sendable, Equatable {
         }
     }
 
+    public struct QueueItem: Codable, Sendable, Equatable, Identifiable {
+        /// The `youtubeId`.
+        public var id: String
+        public var title: String
+        public var channelTitle: String?
+        public var remaining: Double?
+        public var hasSquareArtwork: Bool
+        public var playOpensApp: Bool
+        public var artworkUrl: URL?
+
+        public init(
+            id: String,
+            title: String,
+            channelTitle: String? = nil,
+            remaining: Double? = nil,
+            hasSquareArtwork: Bool = false,
+            playOpensApp: Bool = false,
+            artworkUrl: URL? = nil
+        ) {
+            self.id = id
+            self.title = title
+            self.channelTitle = channelTitle
+            self.remaining = remaining
+            self.hasSquareArtwork = hasSquareArtwork
+            self.playOpensApp = playOpensApp
+            self.artworkUrl = artworkUrl
+        }
+    }
+
+    public static let maxQueueItems = 4
+
     public var title: String
     public var channelTitle: String?
     public var isPlaying: Bool
@@ -34,6 +65,8 @@ public struct NowPlayingWidgetState: Codable, Sendable, Equatable {
     public var artworkUrl: URL?
     public var theme: Int
     public var channelColor: ChannelColor?
+    /// What plays next. Optional so an older state still decodes.
+    public var queue: [QueueItem]?
 
     public init(
         title: String,
@@ -50,7 +83,8 @@ public struct NowPlayingWidgetState: Codable, Sendable, Equatable {
         playOpensApp: Bool = false,
         artworkUrl: URL? = nil,
         theme: Int = ThemeColor.defaultTheme.rawValue,
-        channelColor: ChannelColor? = nil
+        channelColor: ChannelColor? = nil,
+        queue: [QueueItem]? = nil
     ) {
         self.title = title
         self.channelTitle = channelTitle
@@ -67,6 +101,7 @@ public struct NowPlayingWidgetState: Codable, Sendable, Equatable {
         self.artworkUrl = artworkUrl
         self.theme = theme
         self.channelColor = channelColor
+        self.queue = queue
     }
 
     // MARK: - Colors
