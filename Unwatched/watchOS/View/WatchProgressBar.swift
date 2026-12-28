@@ -40,7 +40,11 @@ struct WatchProgressBar: View {
                 }
             )
             if let duration = timeline.duration, duration > 0 {
-                ChapterMarks(chapters: chapters, width: width, height: Self.height, duration: duration)
+                ChapterMarks(
+                    sortedChapters: chapters,
+                    size: CGSize(width: width, height: Self.height),
+                    duration: duration
+                )
             }
         }
         .compositingGroup()
@@ -61,31 +65,4 @@ struct WatchProgressBar: View {
     }
 
     private static let height: CGFloat = 9
-}
-
-private struct ChapterMarks: View {
-    let chapters: [WatchRemoteChapter]
-    let width: CGFloat
-    let height: CGFloat
-    let duration: Double
-
-    var body: some View {
-        let breakWidth: CGFloat = width < CGFloat(chapters.count) * 10 ? 1 : 2
-        return ForEach(Array(chapters.enumerated()), id: \.offset) { index, chapter in
-            let start = width * chapter.startTime / duration
-            let end = index + 1 < chapters.count ? width * chapters[index + 1].startTime / duration : width
-            if !chapter.isActive {
-                Color.white
-                    .frame(width: max(0, end - start), height: height / 2)
-                    .offset(x: start)
-                    .blendMode(.destinationOut)
-            }
-            if chapter.startTime > 0 {
-                Color.white
-                    .frame(width: breakWidth)
-                    .offset(x: start - breakWidth / 2)
-                    .blendMode(.destinationOut)
-            }
-        }
-    }
 }
