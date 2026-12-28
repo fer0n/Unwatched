@@ -46,7 +46,7 @@ struct PlayerView: View {
     var audioOnlySlot: Bool
 
     var body: some View {
-        ZStack(alignment: .top) {
+        ZStack(alignment: widePortrait ? .center : .top) {
             VideoPlaceholder(
                 autoHideVM: autoHideVM,
                 fullscreenControlsSetting: fullscreenControlsSetting,
@@ -120,12 +120,12 @@ struct PlayerView: View {
                     ? .infinity
                     : nil)
             // the side column used to stretch this to full height, which centers the video vertically
-            .frame(maxHeight: showSideControlsFloating ? .infinity : nil)
+            .frame(maxHeight: showSideControlsFloating || widePortrait ? .infinity : nil)
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: {
                 videoLayout.frame = $0
             }
             .overlay(alignment: .trailing) {
-                if showTallFullscreenOverlay {
+                if layoutMode == .portraitFullscreen && showFullscreenControls {
                     FullscreenPlayerControls(
                         autoHideVM: $autoHideVM,
                         arrowEdge: .trailing,
@@ -182,9 +182,10 @@ struct PlayerView: View {
             }
             .ignoresSafeArea()
         }
+        .background(widePortrait ? Color.black : Color.clear)
         .environment(videoLayout)
-        .onChange(of: layoutMode == .landscapeFullscreen, initial: true) { _, canFill in
-            videoLayout.canFill = canFill
+        .onChange(of: fillMode, initial: true) { _, mode in
+            videoLayout.fillMode = mode
         }
         #if os(iOS)
         .verticalSwipeGesture(
@@ -231,7 +232,7 @@ struct PlayerView: View {
     /// Only iOS has the replacement controls the custom UI needs.
     var customUI: Bool {
         #if os(iOS)
-        switchManager.activeType == .youtubeCustomUI
+        videoLayout.webControls(for: switchManager.activeType) == .youtubeCustomUI
         #else
         false
         #endif
@@ -268,10 +269,12 @@ struct PlayerView: View {
             && hideMiniPlayer
     }
 
-    var showTallFullscreenOverlay: Bool {
-        player.isTallAspectRatio
-            && layoutMode == .portraitFullscreen
-            && showFullscreenControls
+    var widePortrait: Bool {
+        layoutMode == .portraitFullscreen && !player.isTallAspectRatio
+    }
+
+    var fillMode: PlayerLayoutMode? {
+        layoutMode == .landscapeFullscreen || widePortrait ? layoutMode : nil
     }
 
     var tallOverlayShowControls: Bool {

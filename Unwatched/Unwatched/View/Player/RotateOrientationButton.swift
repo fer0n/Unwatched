@@ -7,6 +7,7 @@ import SwiftUI
 import UnwatchedShared
 
 struct CoreRotateOrientationButton<Content>: View where Content: View {
+    @Environment(PlayerManager.self) private var player
     @State var hapticToggle = false
     let contentImage: ((Image) -> Content)
 
@@ -17,20 +18,23 @@ struct CoreRotateOrientationButton<Content>: View where Content: View {
         .contentShape(Rectangle())
         .buttonWithMenu(
             accessibilityLabel: String(localized: "fullscreenRight"),
-            groups: [
-                MenuActionGroup([
-                    MenuAction(
-                        String(localized: "fullscreenLeft"),
-                        systemImage: Const.enableFullscreenSF
-                    ) {
-                        rotate(toLeft: true)
-                    }
-                ])
-            ],
+            groups: [MenuActionGroup(fullscreenActions)],
             onTap: handlePress
         )
         .help("fullscreenRight")
         .sensoryFeedback(Const.sensoryFeedback, trigger: hapticToggle)
+    }
+
+    private var fullscreenActions: [MenuAction] {
+        var actions = [MenuAction(String(localized: "fullscreenLeft"), systemImage: Const.enableFullscreenSF) {
+            rotate(toLeft: true)
+        }]
+        if player.canZoomWideVideoInPortrait {
+            actions.append(MenuAction(String(localized: "fullscreenPortrait"), systemImage: "iphone") {
+                player.setTallFullscreen(true)
+            })
+        }
+        return actions
     }
 
     func handlePress() {

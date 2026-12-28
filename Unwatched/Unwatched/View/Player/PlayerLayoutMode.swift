@@ -11,7 +11,7 @@ import SwiftUI
 enum PlayerLayoutMode {
     /// Device rotated to landscape: the video fills the screen with side controls.
     case landscapeFullscreen
-    /// Portrait "tall" custom fullscreen: the video fills the screen with side controls.
+    /// Portrait custom fullscreen: the video fills the screen with side controls.
     case portraitFullscreen
     /// Menu revealed in portrait: the video shrinks to the top mini-player bar.
     case miniPlayer

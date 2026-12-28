@@ -16,6 +16,7 @@ typealias PlatformViewRepresentable = NSViewRepresentable
 
 struct PlayerWebView: PlatformViewRepresentable {
     @Environment(PlayerManager.self) var player
+    @Environment(FullscreenVideoLayout.self) private var videoLayout: FullscreenVideoLayout?
     @Environment(AppNotificationVM.self) var appNotificationVM
 
     @Binding var overlayVM: OverlayFullscreenVM
@@ -37,7 +38,8 @@ struct PlayerWebView: PlatformViewRepresentable {
     }
 
     var uiMode: UIMode {
-        UIMode.forSetting(playerTypeSetting, embeddingDisabled: player.embeddingDisabled)
+        let controls = videoLayout?.webControls(for: playerTypeSetting) ?? playerTypeSetting
+        return UIMode.forSetting(controls, embeddingDisabled: player.embeddingDisabled)
     }
 
     func makeView(_ coordinator: PlayerWebViewCoordinator) -> WKWebView {

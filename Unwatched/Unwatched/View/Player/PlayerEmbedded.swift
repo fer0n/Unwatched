@@ -61,6 +61,7 @@ struct PlayerEmbedded: View {
         #if os(iOS)
         .onChange(of: player.video?.youtubeId) { resetZoom() }
         .onChange(of: customUI) { resetZoom() }
+        .onChange(of: videoLayout?.widePortrait) { resetZoom() }
         .playerScrubberSync(scrubberVM, landscapeFullscreen: landscapeFullscreen)
         #endif
     }
@@ -75,6 +76,7 @@ struct PlayerEmbedded: View {
         )
         .aspectRatio(player.videoAspectRatio, contentMode: .fit)
         #if os(iOS)
+        .allowsHitTesting(videoLayout?.widePortrait != true)
         .overlay {
             customUIOverlay {
                 ScrubberThumbnailOverlay()

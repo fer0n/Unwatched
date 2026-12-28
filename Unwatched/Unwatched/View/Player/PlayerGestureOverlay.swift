@@ -132,7 +132,9 @@ struct PlayerGestureOverlay: ViewModifier {
     }
 
     private var zoomedOverhang: EdgeInsets {
-        guard let videoLayout, videoLayout.zoom > 1, !contentFrame.isEmpty else { return EdgeInsets() }
+        guard let videoLayout, !contentFrame.isEmpty else { return EdgeInsets() }
+        if videoLayout.widePortrait { return overhang(covering: videoLayout.screen) }
+        guard videoLayout.zoom > 1 else { return EdgeInsets() }
         let zoom = videoLayout.zoom
         let width = contentFrame.width * zoom
         let height = contentFrame.height * zoom
@@ -140,7 +142,11 @@ struct PlayerGestureOverlay: ViewModifier {
                             y: contentFrame.midY + videoLayout.offset.height - height / 2,
                             width: width, height: height)
         let visible = zoomed.intersection(videoLayout.screen)
-        guard !visible.isNull else { return EdgeInsets() }
+        return overhang(covering: visible)
+    }
+
+    private func overhang(covering visible: CGRect) -> EdgeInsets {
+        guard !visible.isEmpty else { return EdgeInsets() }
         return EdgeInsets(top: max(0, contentFrame.minY - visible.minY),
                           leading: max(0, contentFrame.minX - visible.minX),
                           bottom: max(0, visible.maxY - contentFrame.maxY),
