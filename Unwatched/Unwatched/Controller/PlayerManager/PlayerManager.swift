@@ -571,7 +571,6 @@ extension PlayerManager {
         }
     }
 
-    /// Sets the toggle intent for portrait fullscreen (see `tallFullscreenActive`).
     @MainActor
     func setTallFullscreen(_ value: Bool) {
         withAnimation {

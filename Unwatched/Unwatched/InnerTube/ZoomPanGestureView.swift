@@ -129,10 +129,9 @@ struct FillTransform: Equatable {
     }
 
     static func maxZoom(frame: CGRect, screen: CGRect) -> CGFloat {
-        max(5, screen.height / frame.height)
+        max(5, 1.5 * screen.height / frame.height)
     }
 
-    /// Fills the height and keeps the chosen horizontal crop.
     static func portraitFill(from current: FillTransform, anchorX: CGFloat, frame: CGRect, screen: CGRect) -> Self {
         let zoom = max(1, screen.height / frame.height)
         let anchor = anchorX - frame.midX
@@ -274,9 +273,7 @@ private struct PinchPanRepresentable: UIGestureRecognizerRepresentable {
                     // Two fingers: pinch (+ pan, which falls out of the centroid math).
                     let scale   = (gesture.twoFingerSpread ?? startSpread) / startSpread
                     let rawZoom = startZoom * scale
-                    let maxZoom = fillLayout.flatMap { layout in
-                        layout.widePortrait ? FillTransform.maxZoom(frame: frame, screen: layout.screen) : nil
-                    } ?? 5
+                    let maxZoom = fillLayout.map { FillTransform.maxZoom(frame: frame, screen: $0.screen) } ?? 5
                     let newZoom = max(1, min(maxZoom, rawZoom))
                     // Screen-space vectors: view center → start/current centroid.
                     let scX = startCentroid.x - cx;  let scY = startCentroid.y - cy

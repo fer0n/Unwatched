@@ -69,7 +69,7 @@ final class PlayerAspectRatioTests: PlayerManagerTestCase {
         let current = FillTransform(zoom: 5.3, offset: CGSize(width: 175, height: 10))
         let fill = FillTransform.portraitFill(from: current, anchorX: 300, frame: frame, screen: screen)
         XCTAssertEqual(fill.zoom, 5.5, accuracy: 0.001)
-        XCTAssertGreaterThanOrEqual(FillTransform.maxZoom(frame: frame, screen: screen), fill.zoom)
+        XCTAssertGreaterThan(FillTransform.maxZoom(frame: frame, screen: screen), fill.zoom * 1.1)
         XCTAssertEqual((100 - fill.offset.width) / fill.zoom, (100 - 175) / 5.3, accuracy: 0.001)
         XCTAssertEqual(FillTransform.portraitFill(from: fill, anchorX: 0, frame: frame, screen: screen), fill)
     }
