@@ -105,7 +105,7 @@ public struct MediaListItemThumbnailOverlay: View {
                 PodcastDownloadIndicator(video: video, radius: radius, padding: padding)
             }
             if hiddenCount > 0 {
-                StackCountBadge(count: hiddenCount, radius: radius, padding: padding)
+                StackCountBadge(hiddenCount: hiddenCount, radius: radius, padding: padding)
             }
         }
         .padding([.top, .trailing], sideArtwork ? insetPadding : padding + 1)
@@ -165,24 +165,5 @@ public struct MediaListItemThumbnailOverlay: View {
         let progress = elapsed / total
         guard progress.isFinite else { return nil }
         return (progress > 0 && progress < 0.1) ? 0.1 : progress
-    }
-}
-
-struct StackCountBadge: View {
-    let count: Int
-    let radius: CGFloat
-    let padding: CGFloat
-
-    var body: some View {
-        Text(verbatim: "+\(count)")
-            .font(.subheadline)
-            .monospacedDigit()
-            .lineLimit(1)
-            .foregroundStyle(.primary.opacity(0.9))
-            .padding(.horizontal, padding)
-            .padding(.vertical, 1)
-            .background(.thinMaterial)
-            .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
-            .accessibilityLabel("stackMore \(count)")
     }
 }

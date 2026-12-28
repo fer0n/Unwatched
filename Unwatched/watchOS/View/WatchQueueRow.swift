@@ -44,7 +44,7 @@ struct WatchQueueRow: View {
                 .clipShape(.rect(cornerRadius: Self.cornerRadius))
                 .overlay(alignment: .topTrailing) {
                     if hiddenCount > 0 {
-                        Text(verbatim: "+\(hiddenCount)")
+                        Text(verbatim: "\(hiddenCount + 1)")
                             .font(.system(size: 10, weight: .semibold))
                             .monospacedDigit()
                             .lineLimit(1)
