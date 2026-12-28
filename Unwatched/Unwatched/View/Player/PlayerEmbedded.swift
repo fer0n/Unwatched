@@ -61,6 +61,7 @@ struct PlayerEmbedded: View {
         #if os(iOS)
         .onChange(of: player.video?.youtubeId) { resetZoom() }
         .onChange(of: customUI) { resetZoom() }
+        .onChange(of: videoLayout?.widePortrait) { resetZoom() }
         .playerScrubberSync(scrubberVM, landscapeFullscreen: landscapeFullscreen)
         #endif
     }
@@ -75,6 +76,8 @@ struct PlayerEmbedded: View {
         )
         .aspectRatio(player.videoAspectRatio, contentMode: .fit)
         #if os(iOS)
+        // Keep the page out of the touch path, including the part drawn beyond its original frame.
+        .allowsHitTesting(videoLayout?.widePortrait != true)
         .overlay {
             customUIOverlay {
                 ScrubberThumbnailOverlay()

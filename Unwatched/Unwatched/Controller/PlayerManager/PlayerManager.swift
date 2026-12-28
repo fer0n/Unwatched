@@ -52,6 +52,8 @@ import UnwatchedShared
     /// The fastest the current stream can play; nil when it has no limit.
     var speedCap: Double?
     var tallFullscreenOverlay: Bool = false
+    // Keep the existing tall-video toggle from opting subsequent wide videos into portrait.
+    private var includesWideVideos = false
     var unstarted: Bool = true
     var transitionCovered: Bool = false
     var transitionIsBlack = false
@@ -243,10 +245,9 @@ import UnwatchedShared
         videoAspectRatio <= Const.consideredTallAspectRatio
     }
 
-    /// `tallFullscreenOverlay` is the toggle intent; it only applies while the playing video is portrait.
     @MainActor
     var tallFullscreenActive: Bool {
-        tallFullscreenOverlay && isTallAspectRatio
+        tallFullscreenOverlay && (isTallAspectRatio || (includesWideVideos && canZoomWideVideoInPortrait))
     }
 
     /// The player doesn't size itself to a video: the sheet goes to the mini player rather than resting under it, and
@@ -555,10 +556,26 @@ extension PlayerManager {
         }
     }
 
+    @MainActor
+    var canZoomWideVideoInPortrait: Bool {
+        canZoomWideVideoInPortrait(using: PlayerSwitchManager.shared.activeType)
+    }
+
+    @MainActor
+    func canZoomWideVideoInPortrait(using type: PlayerTypeSetting) -> Bool {
+        guard Device.isIphone, video != nil, !isAudioOnly, !isTallAspectRatio else { return false }
+        switch type {
+        case .native: return true
+        case .youtubeEmbedded, .youtubeEmbeddedMinimal, .youtubeCustomUI: return !embeddingDisabled
+        case .audio: return false
+        }
+    }
+
     /// Sets the toggle intent for portrait fullscreen (see `tallFullscreenActive`).
     @MainActor
     func setTallFullscreen(_ value: Bool) {
         withAnimation {
+            includesWideVideos = value && canZoomWideVideoInPortrait
             tallFullscreenOverlay = value
         }
     }

@@ -74,6 +74,20 @@ final class WebPlayerBackendOwnershipTests: XCTestCase {
         XCTAssertNil(backend.webView)
     }
 
+    func testPortraitCropUsesAppControlsAndRestoresYouTubeVariant() {
+        let layout = FullscreenVideoLayout()
+        for type in [PlayerTypeSetting.youtubeEmbedded, .youtubeEmbeddedMinimal, .youtubeCustomUI] {
+            layout.fillMode = .portraitFullscreen
+            let controls = layout.webControls(for: type)
+            XCTAssertEqual(controls, .youtubeCustomUI)
+            XCTAssertTrue(PlayerWebView.UIMode.forSetting(controls, embeddingDisabled: false).blockOverlay)
+            layout.fillMode = .landscapeFullscreen
+            XCTAssertEqual(layout.webControls(for: type), type)
+            layout.fillMode = nil
+            XCTAssertEqual(layout.webControls(for: type), type)
+        }
+    }
+
     private func makePlayerWebView() -> PlayerWebView {
         PlayerWebView(
             overlayVM: .constant(OverlayFullscreenVM.shared),

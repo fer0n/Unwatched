@@ -10,11 +10,25 @@ import UnwatchedShared
 final class FullscreenVideoLayout {
     var frame: CGRect = .zero
     var screen: CGRect = .zero
-    var canFill = false
+    var fillMode: PlayerLayoutMode? {
+        didSet {
+            if widePortrait {
+                isFilled = false
+                isAtFit = false
+            }
+        }
+    }
+    var widePortrait: Bool { fillMode == .portraitFullscreen }
+    var canFill: Bool { fillMode != nil }
     var isFilled = false
     var isAtFit = false
     var zoom: CGFloat = 1
     var offset: CGSize = .zero
+
+    // Keep the selected player and its page. Only the app should receive touches while cropping.
+    func webControls(for type: PlayerTypeSetting) -> PlayerTypeSetting {
+        widePortrait && type.isYoutubeEmbedded ? .youtubeCustomUI : type
+    }
 
     var visibleFrame: CGRect {
         let width = frame.width * zoom

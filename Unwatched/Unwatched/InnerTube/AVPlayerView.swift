@@ -256,6 +256,10 @@ struct AVPlayerView: View {
                 videoZoom = 1.0
                 panOffset = .zero
             }
+            .onChange(of: videoLayout?.widePortrait) {
+                videoZoom = 1
+                panOffset = .zero
+            }
             .playerScrubberSync(scrubberVM, landscapeFullscreen: landscapeFullscreen)
     }
 

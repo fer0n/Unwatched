@@ -114,6 +114,29 @@ struct FillTransform: Equatable {
         self.offset = offset
     }
 
+    // Snap scale before calculating the pinch anchor. Extra-wide videos may need more than 5×.
+    static func portraitZoom(_ rawZoom: CGFloat, frame: CGRect, screen: CGRect) -> CGFloat {
+        guard !frame.isEmpty, !screen.isEmpty else { return 1 }
+        let fullHeight = max(1, screen.height / frame.height)
+        let zoom = max(1, min(max(5, fullHeight), rawZoom))
+        return abs(zoom / fullHeight - 1) < 0.04 ? fullHeight : zoom
+    }
+
+    // Keep the chosen horizontal crop when the picture reaches the phone's full height.
+    static func portrait(zoom: CGFloat, offset: CGSize, frame: CGRect, screen: CGRect) -> Self {
+        guard zoom > 1, !frame.isEmpty, !screen.isEmpty else { return .fit }
+        func clamp(_ value: CGFloat, center: CGFloat, overflow: CGFloat) -> CGFloat {
+            let limit = max(0, overflow / 2)
+            return max(center - limit, min(center + limit, value))
+        }
+        return Self(zoom: zoom, offset: CGSize(
+            width: clamp(offset.width, center: screen.midX - frame.midX,
+                         overflow: frame.width * zoom - screen.width),
+            height: clamp(offset.height, center: screen.midY - frame.midY,
+                          overflow: frame.height * zoom - screen.height)
+        ))
+    }
+
     init(frame: CGRect, screen: CGRect) {
         zoom = max(1, screen.width / frame.width)
         offset = CGSize(width: screen.midX - frame.midX, height: screen.midY - frame.midY)
@@ -243,7 +266,12 @@ private struct PinchPanRepresentable: UIGestureRecognizerRepresentable {
                     // Two fingers: pinch (+ pan, which falls out of the centroid math).
                     let scale   = (gesture.twoFingerSpread ?? startSpread) / startSpread
                     let rawZoom = startZoom * scale
-                    let newZoom = max(1.0, min(5.0, rawZoom))
+                    let newZoom: CGFloat
+                    if let fillLayout, fillLayout.widePortrait {
+                        newZoom = FillTransform.portraitZoom(rawZoom, frame: frame, screen: fillLayout.screen)
+                    } else {
+                        newZoom = max(1, min(5, rawZoom))
+                    }
                     // Screen-space vectors: view center → start/current centroid.
                     let scX = startCentroid.x - cx;  let scY = startCentroid.y - cy
                     let ccX = point.x - cx;          let ccY = point.y - cy
@@ -291,6 +319,12 @@ private struct PinchPanRepresentable: UIGestureRecognizerRepresentable {
             guard let fillLayout else {
                 setZoom(zoom)
                 setOffset(clamped(offset, zoom: zoom, size: frame.size))
+                return
+            }
+            if fillLayout.widePortrait {
+                let crop = FillTransform.portrait(zoom: zoom, offset: offset, frame: frame, screen: fillLayout.screen)
+                setZoom(crop.zoom)
+                setOffset(crop.offset)
                 return
             }
             let fill = FillTransform(frame: frame, screen: fillLayout.screen)
