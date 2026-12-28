@@ -12,7 +12,7 @@ final class FullscreenVideoLayout {
     var screen: CGRect = .zero
     var fillMode: PlayerLayoutMode? {
         didSet {
-            if widePortrait {
+            if widePortrait || oldValue == .portraitFullscreen {
                 isFilled = false
                 isAtFit = false
             }
@@ -22,11 +22,18 @@ final class FullscreenVideoLayout {
     var canFill: Bool { fillMode != nil }
     var isFilled = false
     var isAtFit = false
+    var topInset: CGFloat = 0
     var zoom: CGFloat = 1
     var offset: CGSize = .zero
 
     func webControls(for type: PlayerTypeSetting) -> PlayerTypeSetting {
         widePortrait && type.isYoutubeEmbedded ? .youtubeCustomUI : type
+    }
+
+    func fill(from current: FillTransform, anchorX: CGFloat? = nil, frame: CGRect) -> FillTransform {
+        widePortrait
+            ? .portraitFill(from: current, anchorX: anchorX ?? screen.midX, frame: frame, screen: screen)
+            : FillTransform(frame: frame, screen: screen)
     }
 
     var visibleFrame: CGRect {

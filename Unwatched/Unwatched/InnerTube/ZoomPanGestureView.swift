@@ -50,6 +50,7 @@ struct ZoomPanModifier: ViewModifier {
                     }
                 }
                 .animation(.snappy(duration: 0.2), value: snapIndicator)
+                .offset(y: indicatorOffset)
             }
             .onChange(of: FillPin(zoom: zoom, offset: offset, frame: contentFrame,
                                   screen: fillLayout?.screen, canFill: fillLayout != nil,
@@ -72,9 +73,22 @@ struct ZoomPanModifier: ViewModifier {
 
     private var snapIndicator: String? {
         guard isGesturing, let fillLayout else { return nil }
-        if fillLayout.isFilled { return "arrow.left.and.line.vertical.and.arrow.right" }
-        if fillLayout.isAtFit { return "arrow.right.and.line.vertical.and.arrow.left" }
+        if fillLayout.isFilled {
+            return fillLayout.widePortrait
+                ? "arrow.up.and.line.horizontal.and.arrow.down"
+                : "arrow.left.and.line.vertical.and.arrow.right"
+        }
+        if fillLayout.isAtFit {
+            return fillLayout.widePortrait
+                ? "arrow.down.and.line.horizontal.and.arrow.up"
+                : "arrow.right.and.line.vertical.and.arrow.left"
+        }
         return nil
+    }
+
+    private var indicatorOffset: CGFloat {
+        guard let fillLayout, fillLayout.widePortrait else { return 0 }
+        return fillLayout.screen.minY + fillLayout.topInset - contentFrame.minY
     }
 
     private func pinToFill(_ pin: FillPin) {
@@ -86,7 +100,7 @@ struct ZoomPanModifier: ViewModifier {
         }
         guard pin.isFilled, !pin.isGesturing, !pin.frame.isEmpty else { return }
         let target = pin.canFill
-            ? FillTransform(frame: pin.frame, screen: pin.screen ?? .zero)
+            ? layout?.fill(from: FillTransform(zoom: zoom, offset: offset), frame: pin.frame) ?? .fit
             : .fit
         if zoom != target.zoom { zoom = target.zoom }
         if offset != target.offset { offset = target.offset }
@@ -114,26 +128,19 @@ struct FillTransform: Equatable {
         self.offset = offset
     }
 
-    // extra-wide videos may need more than 5×
-    static func portraitZoom(_ rawZoom: CGFloat, frame: CGRect, screen: CGRect) -> CGFloat {
-        guard !frame.isEmpty, !screen.isEmpty else { return 1 }
-        let fullHeight = max(1, screen.height / frame.height)
-        let zoom = max(1, min(max(5, fullHeight), rawZoom))
-        return abs(zoom / fullHeight - 1) < 0.04 ? fullHeight : zoom
+    static func maxZoom(frame: CGRect, screen: CGRect) -> CGFloat {
+        max(5, screen.height / frame.height)
     }
 
-    static func portrait(zoom: CGFloat, offset: CGSize, frame: CGRect, screen: CGRect) -> Self {
-        guard zoom > 1, !frame.isEmpty, !screen.isEmpty else { return .fit }
-        func clamp(_ value: CGFloat, center: CGFloat, overflow: CGFloat) -> CGFloat {
-            let limit = max(0, overflow / 2)
-            return max(center - limit, min(center + limit, value))
-        }
-        return Self(zoom: zoom, offset: CGSize(
-            width: clamp(offset.width, center: screen.midX - frame.midX,
-                         overflow: frame.width * zoom - screen.width),
-            height: clamp(offset.height, center: screen.midY - frame.midY,
-                          overflow: frame.height * zoom - screen.height)
-        ))
+    /// Fills the height and keeps the chosen horizontal crop.
+    static func portraitFill(from current: FillTransform, anchorX: CGFloat, frame: CGRect, screen: CGRect) -> Self {
+        let zoom = max(1, screen.height / frame.height)
+        let anchor = anchorX - frame.midX
+        let width = anchor - (anchor - current.offset.width) * zoom / current.zoom
+        let center = screen.midX - frame.midX
+        let slack = max(0, frame.width * zoom - screen.width) / 2
+        return Self(zoom: zoom, offset: CGSize(width: max(center - slack, min(center + slack, width)),
+                                               height: screen.midY - frame.midY))
     }
 
     init(frame: CGRect, screen: CGRect) {
@@ -219,6 +226,7 @@ private struct PinchPanRepresentable: UIGestureRecognizerRepresentable {
         var getContentFrame: () -> CGRect      = { .zero }
         var resetsOnEnd = false
         var fillLayout: FullscreenVideoLayout?
+        private enum Snap { case fit, fill }
         private let snapFeedback = UIImpactFeedbackGenerator(style: .rigid)
 
         // Baseline captured at `.began` and re-captured whenever the finger count changes.
@@ -227,7 +235,7 @@ private struct PinchPanRepresentable: UIGestureRecognizerRepresentable {
         private var startCentroid: CGPoint = .zero
         private var startSpread: CGFloat = 0
         private var lastTouchCount: Int     = 0
-        private var disarmedSnap: FillTransform?
+        private var disarmedSnap: Snap?
         private let pagerLock = PagerPanLock()
 
         func gestureRecognizer(_ gr: UIGestureRecognizer,
@@ -252,6 +260,7 @@ private struct PinchPanRepresentable: UIGestureRecognizerRepresentable {
                 rebaseline(gesture)
                 disarmedSnap = Self.isNear(.fit, zoom: getZoom(), offset: getOffset(), release: false) ? .fit : nil
                 snapFeedback.prepare()
+                fillLayout?.topInset = gesture.view?.window?.safeAreaInsets.top ?? 0
 
             case .changed:
                 // A finger was added or lifted → reset the baseline to the new touch set so the
@@ -265,12 +274,10 @@ private struct PinchPanRepresentable: UIGestureRecognizerRepresentable {
                     // Two fingers: pinch (+ pan, which falls out of the centroid math).
                     let scale   = (gesture.twoFingerSpread ?? startSpread) / startSpread
                     let rawZoom = startZoom * scale
-                    let newZoom: CGFloat
-                    if let fillLayout, fillLayout.widePortrait {
-                        newZoom = FillTransform.portraitZoom(rawZoom, frame: frame, screen: fillLayout.screen)
-                    } else {
-                        newZoom = max(1, min(5, rawZoom))
-                    }
+                    let maxZoom = fillLayout.flatMap { layout in
+                        layout.widePortrait ? FillTransform.maxZoom(frame: frame, screen: layout.screen) : nil
+                    } ?? 5
+                    let newZoom = max(1, min(maxZoom, rawZoom))
                     // Screen-space vectors: view center → start/current centroid.
                     let scX = startCentroid.x - cx;  let scY = startCentroid.y - cy
                     let ccX = point.x - cx;          let ccY = point.y - cy
@@ -320,19 +327,19 @@ private struct PinchPanRepresentable: UIGestureRecognizerRepresentable {
                 setOffset(clamped(offset, zoom: zoom, size: frame.size))
                 return
             }
-            if fillLayout.widePortrait {
-                let crop = FillTransform.portrait(zoom: zoom, offset: offset, frame: frame, screen: fillLayout.screen)
-                setZoom(crop.zoom)
-                setOffset(crop.offset)
-                return
+            let current = FillTransform(zoom: zoom, offset: offset)
+            let fill = fillLayout.fill(from: current, anchorX: gesture.centroidPoint?.x, frame: frame)
+            func target(_ snap: Snap) -> FillTransform { snap == .fill ? fill : .fit }
+            func isNear(_ snap: Snap, release: Bool) -> Bool {
+                Self.isNear(target(snap), zoom: zoom, offset: offset, release: release,
+                            anyWidth: snap == .fill && fillLayout.widePortrait)
             }
-            let fill = FillTransform(frame: frame, screen: fillLayout.screen)
-            let targets = fill.zoom > 1.05 ? [FillTransform.fit, fill] : [.fit]
-            let snapped = fillLayout.isFilled ? fill : fillLayout.isAtFit ? .fit : nil
+            let snaps: [Snap] = fill.zoom > 1.05 ? [.fit, .fill] : [.fit]
+            let snapped: Snap? = fillLayout.isFilled ? .fill : fillLayout.isAtFit ? .fit : nil
             if let snapped {
-                if Self.isNear(snapped, zoom: zoom, offset: offset, release: true) {
-                    setZoom(snapped.zoom)
-                    setOffset(snapped.offset)
+                if isNear(snapped, release: true) {
+                    setZoom(target(snapped).zoom)
+                    setOffset(target(snapped).offset)
                 } else {
                     fillLayout.isFilled = false
                     fillLayout.isAtFit = false
@@ -341,17 +348,17 @@ private struct PinchPanRepresentable: UIGestureRecognizerRepresentable {
                 }
                 return
             }
-            let near = targets.first { Self.isNear($0, zoom: zoom, offset: offset, release: false) }
+            let near = snaps.first { isNear($0, release: false) }
             if near != disarmedSnap {
                 disarmedSnap = nil
             }
             if let near, near != disarmedSnap {
-                fillLayout.isFilled = near != .fit
+                fillLayout.isFilled = near == .fill
                 fillLayout.isAtFit = near == .fit
                 snapFeedback.impactOccurred()
                 withAnimation(.snappy(duration: 0.2)) {
-                    setZoom(near.zoom)
-                    setOffset(near.offset)
+                    setZoom(target(near).zoom)
+                    setOffset(target(near).offset)
                 }
                 rebaseline(gesture)
                 return
@@ -360,11 +367,12 @@ private struct PinchPanRepresentable: UIGestureRecognizerRepresentable {
             setOffset(clamped(offset, zoom: zoom, frame: frame, screen: fillLayout.screen))
         }
 
-        private static func isNear(_ fill: FillTransform, zoom: CGFloat, offset: CGSize, release: Bool) -> Bool {
+        private static func isNear(_ fill: FillTransform, zoom: CGFloat, offset: CGSize, release: Bool,
+                                   anyWidth: Bool = false) -> Bool {
             let zoomTolerance: CGFloat = release ? 0.1 : 0.06
             let offsetTolerance: CGFloat = release ? 60 : 30
             return abs(zoom / fill.zoom - 1) < zoomTolerance
-                && abs(offset.width - fill.offset.width) < offsetTolerance
+                && (anyWidth || abs(offset.width - fill.offset.width) < offsetTolerance)
                 && abs(offset.height - fill.offset.height) < offsetTolerance
         }
 

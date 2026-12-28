@@ -53,25 +53,37 @@ final class PlayerAspectRatioTests: PlayerManagerTestCase {
         XCTAssertTrue(sheetPos.isMiniPlayer)
     }
 
-    func testPortraitCropReachesLeftEdgeAtFullHeight() {
+    func testPortraitFillReachesLeftEdgeAtFullHeight() {
         let screen = CGRect(x: 0, y: 0, width: 400, height: 880)
         let frame = CGRect(x: 0, y: 327.5, width: 400, height: 225)
-        let zoom = FillTransform.portraitZoom(3.9, frame: frame, screen: screen)
-        XCTAssertEqual(zoom * frame.height, screen.height, accuracy: 0.001)
-        let offset = CGSize(width: 1000, height: -150)
-        let crop = FillTransform.portrait(zoom: zoom, offset: offset, frame: frame, screen: screen)
-        XCTAssertEqual(frame.midX + crop.offset.width - frame.width * zoom / 2, screen.minX, accuracy: 0.001)
-        XCTAssertEqual(crop.offset.height, 0, accuracy: 0.001)
-        XCTAssertEqual(FillTransform.portrait(zoom: 1, offset: offset, frame: frame, screen: screen), .fit)
+        let current = FillTransform(zoom: 3.8, offset: CGSize(width: 1000, height: -20))
+        let fill = FillTransform.portraitFill(from: current, anchorX: 200, frame: frame, screen: screen)
+        XCTAssertEqual(fill.zoom * frame.height, screen.height, accuracy: 0.001)
+        XCTAssertEqual(frame.midX + fill.offset.width - frame.width * fill.zoom / 2, screen.minX, accuracy: 0.001)
+        XCTAssertEqual(fill.offset.height, 0, accuracy: 0.001)
     }
 
-    func testPortraitCropKeepsOffCenterSelectionAndCentersLetterbox() {
+    func testPortraitFillKeepsThePointUnderTheFingers() {
         let screen = CGRect(x: 0, y: 0, width: 400, height: 880)
         let frame = CGRect(x: 0, y: 360, width: 400, height: 160)
-        let offset = CGSize(width: 175, height: 90)
-        let crop = FillTransform.portrait(zoom: 3, offset: offset, frame: frame, screen: screen)
-        XCTAssertEqual(crop.offset, CGSize(width: 175, height: 0))
-        XCTAssertEqual(FillTransform.portraitZoom(6, frame: frame, screen: screen), 5.5)
+        let current = FillTransform(zoom: 5.3, offset: CGSize(width: 175, height: 10))
+        let fill = FillTransform.portraitFill(from: current, anchorX: 300, frame: frame, screen: screen)
+        XCTAssertEqual(fill.zoom, 5.5, accuracy: 0.001)
+        XCTAssertGreaterThanOrEqual(FillTransform.maxZoom(frame: frame, screen: screen), fill.zoom)
+        XCTAssertEqual((100 - fill.offset.width) / fill.zoom, (100 - 175) / 5.3, accuracy: 0.001)
+        XCTAssertEqual(FillTransform.portraitFill(from: fill, anchorX: 0, frame: frame, screen: screen), fill)
+    }
+
+    func testPortraitFillDoesNotCarryOverToLandscape() {
+        let layout = FullscreenVideoLayout()
+        layout.fillMode = .portraitFullscreen
+        layout.isFilled = true
+        layout.fillMode = .landscapeFullscreen
+        XCTAssertFalse(layout.isFilled)
+        layout.isFilled = true
+        layout.fillMode = nil
+        layout.fillMode = .landscapeFullscreen
+        XCTAssertTrue(layout.isFilled)
     }
 
     func testTallFullscreenDoesNotOptWideVideosIntoPortrait() {
