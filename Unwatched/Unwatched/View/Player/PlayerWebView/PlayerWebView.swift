@@ -78,14 +78,12 @@ struct PlayerWebView: PlatformViewRepresentable {
 
         // runs before YouTube's own scripts, so it can override how the page perceives
         // its own visibility before anything reads/listens to it
-        if Const.backgroundPlayback.bool ?? true {
-            let visibilityScript = WKUserScript(
-                source: PlayerWebView.blockVisibilityChangeScript(),
-                injectionTime: .atDocumentStart,
-                forMainFrameOnly: true
-            )
-            webViewConfig.userContentController.addUserScript(visibilityScript)
-        }
+        let visibilityScript = WKUserScript(
+            source: PlayerWebView.blockVisibilityChangeScript(),
+            injectionTime: .atDocumentStart,
+            forMainFrameOnly: true
+        )
+        webViewConfig.userContentController.addUserScript(visibilityScript)
         #endif
 
         let webView = WKWebView(frame: .zero, configuration: webViewConfig)

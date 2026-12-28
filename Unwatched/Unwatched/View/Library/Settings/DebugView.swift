@@ -8,7 +8,6 @@ import UnwatchedShared
 
 struct DebugView: View {
     @AppStorage(Const.monitorBackgroundFetchesNotification) var monitorBackgroundFetches: Bool = false
-    @AppStorage(Const.backgroundPlayback) var backgroundPlayback: Bool = true
     @AppStorage(Const.playbackPositionBackup) var positionBackup: Bool = PlaybackPositionBackup.defaultEnabled
     @AppStorage(Const.blockDeadMediaHosts) var blockDeadMediaHosts: Bool = false
     @AppStorage(Const.seekButtonsShowNumber) var seekButtonsShowNumber = Const.seekButtonsShowNumberDefault
@@ -38,11 +37,6 @@ struct DebugView: View {
                 }
 
                 MySection("playback", footer: "playbackPositionBackupHelper") {
-                    #if os(iOS)
-                    Toggle(isOn: $backgroundPlayback) {
-                        Text("backgroundPlayback")
-                    }
-                    #endif
                     Toggle(isOn: $positionBackup) {
                         Text("playbackPositionBackup")
                     }

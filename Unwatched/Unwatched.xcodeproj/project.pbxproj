@@ -1337,6 +1337,7 @@
 		FE1000FF000000000000D022 /* TrimSilenceStatsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE1000FF000000000000D021 /* TrimSilenceStatsTests.swift */; };
 		FE1000FF000000000000D0F2 /* YearReviewFinishedTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE1000FF000000000000D0F1 /* YearReviewFinishedTests.swift */; };
 		FE1000FF000000000000E012 /* PlayerBackendDispatchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE1000FF000000000000E011 /* PlayerBackendDispatchTests.swift */; };
+		737B10DA8A264CA4B242FD2B /* BackgroundMonitorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC04846C5FA1403C931A0B59 /* BackgroundMonitorTests.swift */; };
 		FE1000FF000000000000E022 /* PlayerOwnershipTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE1000FF000000000000E021 /* PlayerOwnershipTests.swift */; };
 		FE1000FF000000000000E032 /* PlayerWebViewCoordinator+position.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE1000FF000000000000E031 /* PlayerWebViewCoordinator+position.swift */; };
 		FE1000FF000000000000E033 /* PlayerWebViewCoordinator+position.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE1000FF000000000000E031 /* PlayerWebViewCoordinator+position.swift */; };
@@ -2201,6 +2202,7 @@
 		FE1000FF000000000000D021 /* TrimSilenceStatsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrimSilenceStatsTests.swift; sourceTree = "<group>"; };
 		FE1000FF000000000000D0F1 /* YearReviewFinishedTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YearReviewFinishedTests.swift; sourceTree = "<group>"; };
 		FE1000FF000000000000E011 /* PlayerBackendDispatchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerBackendDispatchTests.swift; sourceTree = "<group>"; };
+		EC04846C5FA1403C931A0B59 /* BackgroundMonitorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackgroundMonitorTests.swift; sourceTree = "<group>"; };
 		FE1000FF000000000000E021 /* PlayerOwnershipTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerOwnershipTests.swift; sourceTree = "<group>"; };
 		FE1000FF000000000000E031 /* PlayerWebViewCoordinator+position.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PlayerWebViewCoordinator+position.swift"; sourceTree = "<group>"; };
 		FE1000FF000000000005A0A1 /* PlayerAspectRatioTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerAspectRatioTests.swift; sourceTree = "<group>"; };
@@ -2563,6 +2565,7 @@
 				FE1000FF000000000000D021 /* TrimSilenceStatsTests.swift */,
 				FE1000FF000000000000D0F1 /* YearReviewFinishedTests.swift */,
 				FE1000FF000000000000E011 /* PlayerBackendDispatchTests.swift */,
+				EC04846C5FA1403C931A0B59 /* BackgroundMonitorTests.swift */,
 				FE250000000000000000E011 /* WebPlayerScriptTests.swift */,
 				FE1000FF000000000005A0A1 /* PlayerAspectRatioTests.swift */,
 				FE1000FF000000000000F0A1 /* PlayerTransitionTests.swift */,
@@ -4022,6 +4025,7 @@
 				FE1000FF000000000000D022 /* TrimSilenceStatsTests.swift in Sources */,
 				FE1000FF000000000000D0F2 /* YearReviewFinishedTests.swift in Sources */,
 				FE1000FF000000000000E012 /* PlayerBackendDispatchTests.swift in Sources */,
+				737B10DA8A264CA4B242FD2B /* BackgroundMonitorTests.swift in Sources */,
 				FE250000000000000000E012 /* WebPlayerScriptTests.swift in Sources */,
 				FE1000FF000000000005A0A2 /* PlayerAspectRatioTests.swift in Sources */,
 				FE1000FF000000000000F0A2 /* PlayerTransitionTests.swift in Sources */,

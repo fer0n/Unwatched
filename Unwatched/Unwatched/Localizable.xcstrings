@@ -3237,6 +3237,40 @@
         }
       }
     },
+    "backgroundPlaybackSettings" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Video-Hintergrundwiedergabe"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Video Background Playback"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reproducción de vídeo en segundo plano"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lecture vidéo en arrière-plan"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odtwarzanie wideo w tle"
+          }
+        }
+      }
+    },
     "backgroundPlaybackUnsupportedError" : {
       "localizations" : {
         "de" : {
@@ -6703,6 +6737,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zawiera"
+          }
+        }
+      }
+    },
+    "continueAudio" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Audio fortsetzen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue Audio"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuar el audio"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuer l’audio"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kontynuuj dźwięk"
           }
         }
       }
@@ -21027,65 +21095,65 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Automatisch starten"
+            "value" : "Bild-in-Bild starten"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Start Automatically"
+            "value" : "Start Picture in Picture"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Iniciar automáticamente"
+            "value" : "Iniciar Picture-in-Picture"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lancer automatiquement"
+            "value" : "Lancer Picture-in-Picture"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uruchamiaj automatycznie"
+            "value" : "Włącz Picture-in-Picture"
           }
         }
       }
     },
-    "pipAutoEnableExplanation" : {
+    "pipAutoEnableHelper" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nativer Player: Bild-in-Bild starten, wenn du die App verlässt. Sonst läuft nur der Ton weiter."
+            "value" : "Bild-in-Bild benötigt den nativen Player."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Native player: start Picture in Picture when you leave the app. Otherwise, only the audio keeps playing."
+            "value" : "Picture in Picture requires the native player."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reproductor nativo: entra en Pip al salir de la app, si no reproduce solo el audio"
+            "value" : "Picture-in-Picture requiere el reproductor nativo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lecteur natif : passer en Pip en quittant l’app, sinon lire seulement l’audio"
+            "value" : "Picture-in-Picture nécessite le lecteur natif."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Natywny odtwarzacz: Pip po wyjściu z aplikacji, w przeciwnym razie tylko dźwięk"
+            "value" : "Picture-in-Picture wymaga natywnego odtwarzacza."
           }
         }
       }

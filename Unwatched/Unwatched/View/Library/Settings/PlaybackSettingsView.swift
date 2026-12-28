@@ -19,6 +19,8 @@ struct PlaybackSettingsView: View {
     @AppStorage(Const.playerType) var playerType: PlayerTypeSetting = .defaultValue
     @AppStorage(Const.preferPlayerType) var preferPlayerType: Bool = false
     @AppStorage(Const.nativePlayerFallback) var nativePlayerFallback: Bool = true
+    @AppStorage(Const.pipAutoEnable) var pipAutoEnable: Bool = true
+    @AppStorage(Const.backgroundPlayback) var backgroundPlayback: Bool = true
     @AppStorage(Const.nativeQualityWifi) var nativeQualityWifi: Int = 0
     @AppStorage(Const.nativeQualityCellular) var nativeQualityCellular: Int = 0
     @Environment(PlayerManager.self) var player
@@ -57,6 +59,19 @@ struct PlaybackSettingsView: View {
                 }
                 .onChange(of: nativePlayerFallback) {
                     MediaSuggestionService.refreshSuggestions()
+                }
+                #endif
+
+                #if os(iOS) || os(visionOS)
+                MySection("backgroundPlaybackSettings", footer: "pipAutoEnableHelper") {
+                    Toggle(isOn: $pipAutoEnable) {
+                        Text("pipAutoEnable")
+                    }
+                    #if os(iOS)
+                    Toggle(isOn: $backgroundPlayback) {
+                        Text("continueAudio")
+                    }
+                    #endif
                 }
                 #endif
 

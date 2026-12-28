@@ -67,6 +67,7 @@ extension Const {
         Const.trimSilence: false,
         Const.podcastPlaysVideo: false,
         Const.backgroundPlayback: true,
+        Const.pipAutoEnable: true,
         Const.menuOnPlay: MenuOnPlay.defaultValue.rawValue,
         Const.returnToQueue: true,
         Const.rotateOnPlay: false,

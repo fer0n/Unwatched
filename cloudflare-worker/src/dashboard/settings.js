@@ -23,6 +23,7 @@ export const BOOL_SETTINGS = [
   ["originalAudio", true, "Original Audio"],
   ["trimSilence", false, "Trim Silence"],
   ["backgroundPlayback", true, "Background Playback"],
+  ["pipAutoEnable", true, "Auto Picture in Picture"],
   ["returnToQueue", true, "Return to Queue"],
   ["rotateOnPlay", false, "Rotate on Play"],
   ["markWatchedOnEnded", true, "Mark Watched on Ended"],

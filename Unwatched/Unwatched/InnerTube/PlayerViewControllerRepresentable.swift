@@ -128,6 +128,11 @@ final class PlayerLayerController: NSObject, @preconcurrency AVPictureInPictureC
         // Backgrounded with no PiP window after all: fall back to audio-only so playback survives.
         if UIApplication.shared.applicationState == .background {
             detachForBackground()
+            #if os(iOS)
+            if !BackgroundMonitor.isEnabled {
+                BackgroundMonitor.stopPlayback()
+            }
+            #endif
         }
         #endif
     }
@@ -178,7 +183,7 @@ final class PlayerLayerController: NSObject, @preconcurrency AVPictureInPictureC
 struct PlayerViewControllerRepresentable: View {
     let avPlayer: AVPlayer
     let pipEnabled: Bool
-    /// Leaving the app enters PiP when on, and keeps playing audio only when off.
+    /// Leaving the app enters PiP when on.
     /// macOS has no auto-PiP (`canStartPictureInPictureAutomaticallyFromInline` is unavailable there).
     let autoPip: Bool
     let onPipChanged: (Bool) -> Void

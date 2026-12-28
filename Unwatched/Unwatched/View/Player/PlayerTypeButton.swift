@@ -9,6 +9,9 @@ import UnwatchedShared
 /// Tapping toggles between the last two player types, long pressing opens the menu
 struct PlayerTypeButton<Content: View>: View {
     @AppStorage(Const.playerType) var playerType: PlayerTypeSetting = .defaultValue
+    #if os(iOS)
+    @AppStorage(Const.backgroundPlayback) var backgroundPlayback: Bool = true
+    #endif
 
     @State var hapticToggle = false
     @State var switchManager = PlayerSwitchManager.shared
@@ -33,12 +36,18 @@ struct PlayerTypeButton<Content: View>: View {
     }
 
     var menuGroups: [MenuActionGroup] {
-        [
+        var groups = [
             MenuActionGroup(
                 title: String(localized: "playerType"),
                 PlayerTypeMenuContent.actions(selected: playerType)
             )
-        ] + extraGroups
+        ]
+        #if os(iOS)
+        if let action = PlayerTypeMenuContent.backgroundAction(selected: playerType, isOn: $backgroundPlayback) {
+            groups.append(MenuActionGroup([action]))
+        }
+        #endif
+        return groups + extraGroups
     }
 
     func toggle() {
@@ -79,13 +88,31 @@ struct PendingSwitchEffect: ViewModifier {
 
 struct PlayerTypeMenuContent: View {
     @AppStorage(Const.playerType) var playerType: PlayerTypeSetting = .defaultValue
+    #if os(iOS)
+    @AppStorage(Const.backgroundPlayback) var backgroundPlayback: Bool = true
+    #endif
 
     var body: some View {
         // a `Picker` would split the rows that have a subtitle
         ForEach(Self.actions(selected: playerType), id: \.title) { action in
             MenuActionRow(action: action)
         }
+        #if os(iOS)
+        if let action = Self.backgroundAction(selected: playerType, isOn: $backgroundPlayback) {
+            Divider()
+            MenuActionRow(action: action)
+        }
+        #endif
     }
+
+    #if os(iOS)
+    static func backgroundAction(selected: PlayerTypeSetting, isOn: Binding<Bool>) -> MenuAction? {
+        guard selected != .audio else { return nil }
+        return MenuAction(String(localized: "backgroundPlayback"), isSelected: isOn.wrappedValue) {
+            isOn.wrappedValue.toggle()
+        }
+    }
+    #endif
 
     static func actions(selected: PlayerTypeSetting) -> [MenuAction] {
         PlayerTypeSetting.allCases.map { type in
