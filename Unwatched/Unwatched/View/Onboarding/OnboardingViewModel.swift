@@ -15,6 +15,8 @@ import UnwatchedShared
     var searchResults = [OnboardingSearchResult]()
     var isSearching = false
     var searchState = SearchState.idle
+    var queuesAllWatchLater = true
+    var newWatchLaterPlacement = VideoPlacement.queueNext
 
     enum SearchState: Equatable {
         case idle
@@ -68,9 +70,11 @@ import UnwatchedShared
         guard !results.isEmpty else {
             return
         }
+        let newWatchLaterPlacement = newWatchLaterPlacement
+        let queuesWatchLater = queuesAllWatchLater && results.contains(where: \.isWatchLater)
         Task {
             do {
-                try await Self.subscribe(results)
+                try await Self.subscribe(results, newWatchLaterPlacement: newWatchLaterPlacement)
             } catch {
                 Log.error("onboarding subscribe failed: \(error)")
                 Signal.error("onboardingSubscribeFailed")
@@ -78,11 +82,29 @@ import UnwatchedShared
             }
             // refreshAll does nothing while another refresh is in flight
             await Self.waitForRefresh(refresher)
+            if queuesWatchLater {
+                // before the refresh, which skips what's already in the queue
+                await Self.queueAllWatchLater()
+            }
             await refresher.refreshAll()
         }
     }
 
-    private static func subscribe(_ results: [OnboardingSearchResult]) async throws {
+    private static func queueAllWatchLater() async {
+        guard let url = UrlService.getYoutubeUrl(playlistId: YoutubeUrlParser.watchLaterPlaylistId)
+                .flatMap(URL.init(string:)) else { return }
+        do {
+            _ = try await VideoService.addForeignUrlsReturningIds([url], in: .queue)
+        } catch {
+            Log.error("onboarding: queueing Watch Later failed: \(error)")
+            Signal.error("onboardingWatchLaterQueueFailed")
+        }
+    }
+
+    private static func subscribe(
+        _ results: [OnboardingSearchResult],
+        newWatchLaterPlacement: VideoPlacement
+    ) async throws {
         let channels = results.compactMap(\.channel)
         if !channels.isEmpty {
             let info = channels.map {
@@ -96,9 +118,7 @@ import UnwatchedShared
         }
         if results.contains(where: \.isWatchLater) {
             do {
-                try await SubscriptionService.addSubscription(
-                    subscriptionInfo: SubscriptionInfo(playlistId: YoutubeUrlParser.watchLaterPlaylistId)
-                )
+                try await SubscriptionActor().subscribeToWatchLater(placement: newWatchLaterPlacement)
             } catch {
                 Log.error("onboarding: subscribing to Watch Later failed: \(error)")
             }

@@ -1236,7 +1236,9 @@
 		CD0FBE7A0000000000000005 /* YoutubeLoginWebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD0FBE7A0000000000000004 /* YoutubeLoginWebView.swift */; };
 		CD0FBE7A0000000000000006 /* YoutubeLoginWebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD0FBE7A0000000000000004 /* YoutubeLoginWebView.swift */; };
 		CD0FBE7A0000000000000008 /* OnboardingImportCards.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD0FBE7A0000000000000007 /* OnboardingImportCards.swift */; };
+		CD0FBE7A0000000000000F08 /* WatchLaterImportCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD0FBE7A0000000000000F07 /* WatchLaterImportCard.swift */; };
 		CD0FBE7A0000000000000009 /* OnboardingImportCards.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD0FBE7A0000000000000007 /* OnboardingImportCards.swift */; };
+		CD0FBE7A0000000000000F09 /* WatchLaterImportCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD0FBE7A0000000000000F07 /* WatchLaterImportCard.swift */; };
 		CD0FBE7A000000000000000E /* ActiveSubscriptions.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD0FBE7A000000000000000D /* ActiveSubscriptions.swift */; };
 		CD0FBE7A000000000000000F /* ActiveSubscriptions.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD0FBE7A000000000000000D /* ActiveSubscriptions.swift */; };
 		CD1A2B3C2E7000010000AA02 /* LaunchTraceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD1A2B3C2E7000010000AA01 /* LaunchTraceTests.swift */; };
@@ -2148,6 +2150,7 @@
 		CD0FBE7A0000000000000001 /* OnboardingImportPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingImportPage.swift; sourceTree = "<group>"; };
 		CD0FBE7A0000000000000004 /* YoutubeLoginWebView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YoutubeLoginWebView.swift; sourceTree = "<group>"; };
 		CD0FBE7A0000000000000007 /* OnboardingImportCards.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingImportCards.swift; sourceTree = "<group>"; };
+		CD0FBE7A0000000000000F07 /* WatchLaterImportCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchLaterImportCard.swift; sourceTree = "<group>"; };
 		CD0FBE7A000000000000000D /* ActiveSubscriptions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActiveSubscriptions.swift; sourceTree = "<group>"; };
 		CD1A2B3C2E7000010000AA01 /* LaunchTraceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchTraceTests.swift; sourceTree = "<group>"; };
 		CD5AF8452C8AD25300D18628 /* PlayerManager+Playback.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PlayerManager+Playback.swift"; sourceTree = "<group>"; };
@@ -3125,6 +3128,7 @@
 				CD0FBE0000000000000000FA /* UploadRate+Description.swift */,
 				CD0FBE000000000000000007 /* OnboardingChannelsPage.swift */,
 				CD0FBE7A0000000000000007 /* OnboardingImportCards.swift */,
+				CD0FBE7A0000000000000F07 /* WatchLaterImportCard.swift */,
 				C1A0DE5B0000000000000000 /* WelcomeBackCard.swift */,
 				C1A0DE5C0000000000000000 /* StoreRecoveryCard.swift */,
 				C1A0DE5D0000000000000000 /* StoreErrorView.swift */,
@@ -4430,6 +4434,7 @@
 				CD0FBE000000000000000008 /* OnboardingChannelsPage.swift in Sources */,
 				CD0FBE7A0000000000000002 /* OnboardingImportPage.swift in Sources */,
 				CD0FBE7A0000000000000008 /* OnboardingImportCards.swift in Sources */,
+				CD0FBE7A0000000000000F08 /* WatchLaterImportCard.swift in Sources */,
 				C1A0DE5B0000000000000001 /* WelcomeBackCard.swift in Sources */,
 				C1A0DE5C0000000000000001 /* StoreRecoveryCard.swift in Sources */,
 				C1A0DE5D0000000000000001 /* StoreErrorView.swift in Sources */,
@@ -4757,6 +4762,7 @@
 				CD0FBE000000000000000009 /* OnboardingChannelsPage.swift in Sources */,
 				CD0FBE7A0000000000000003 /* OnboardingImportPage.swift in Sources */,
 				CD0FBE7A0000000000000009 /* OnboardingImportCards.swift in Sources */,
+				CD0FBE7A0000000000000F09 /* WatchLaterImportCard.swift in Sources */,
 				C1A0DE5B0000000000000002 /* WelcomeBackCard.swift in Sources */,
 				C1A0DE5C0000000000000002 /* StoreRecoveryCard.swift in Sources */,
 				C1A0DE5D0000000000000002 /* StoreErrorView.swift in Sources */,

@@ -117,6 +117,14 @@ actor SubscriptionActor: SharedContextActor {
         try modelContext.save()
     }
 
+    func subscribeToWatchLater(placement: VideoPlacement) async throws {
+        let playlistId = YoutubeUrlParser.watchLaterPlaylistId
+        try await subscribeTo(SubscriptionInfo(playlistId: playlistId), nil)
+        let fetch = FetchDescriptor<Subscription>(predicate: #Predicate { $0.youtubePlaylistId == playlistId })
+        try modelContext.fetch(fetch).forEach { $0.videoPlacement = placement }
+        try modelContext.save()
+    }
+
     /// Returns true if a match was found, meaning the caller shouldn't insert a new row.
     private func unarchiveIfAlreadySubscribed(_ info: SubscriptionInfo) -> Bool {
         var fetch: FetchDescriptor<Subscription>
