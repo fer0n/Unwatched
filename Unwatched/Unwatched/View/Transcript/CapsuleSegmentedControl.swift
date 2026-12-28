@@ -21,9 +21,6 @@ struct CapsuleSegmentedControl<SelectionType: Hashable>: View {
             .appearance()
             .setTitleTextAttributes([.foregroundColor: UIColor.label],
                                     for: .normal)
-        UISegmentedControl
-            .appearance()
-            .backgroundColor = UIColor(named: "insetBackgroundUIColor")
         #endif
     }
 

@@ -54,7 +54,10 @@ struct ChapterSettingsMenu: View {
         }
         .foregroundStyle(Color.automaticBlack)
         .font(.subheadline)
-        #if !os(visionOS)
+        #if os(iOS)
+        // matches the system's segmented control
+        .tint(iconOnly ? Color(.tertiarySystemFill) : Color.insetBackgroundColor)
+        #elseif !os(visionOS)
         .tint(Color.insetBackgroundColor)
         #endif
         .menuOrder(.fixed)
