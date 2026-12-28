@@ -76,7 +76,6 @@ struct PlayerEmbedded: View {
         )
         .aspectRatio(player.videoAspectRatio, contentMode: .fit)
         #if os(iOS)
-        // Keep the page out of the touch path, including the part drawn beyond its original frame.
         .allowsHitTesting(videoLayout?.widePortrait != true)
         .overlay {
             customUIOverlay {

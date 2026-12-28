@@ -59,7 +59,7 @@ enum FullscreenExitAction {
     }
 
     static func exit(player: PlayerManager) {
-        if player.tallFullscreenActive {
+        if player.tallFullscreenActive && !SheetPositionReader.shared.landscapeFullscreen {
             player.setTallFullscreen(false)
         } else if SheetPositionReader.shared.bigScreen {
             withAnimation {

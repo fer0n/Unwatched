@@ -25,7 +25,6 @@ final class FullscreenVideoLayout {
     var zoom: CGFloat = 1
     var offset: CGSize = .zero
 
-    // Keep the selected player and its page. Only the app should receive touches while cropping.
     func webControls(for type: PlayerTypeSetting) -> PlayerTypeSetting {
         widePortrait && type.isYoutubeEmbedded ? .youtubeCustomUI : type
     }

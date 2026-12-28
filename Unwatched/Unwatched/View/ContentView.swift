@@ -58,7 +58,8 @@ struct ContentView: View {
                 }
             }
             .menuViewSheet(
-                allowPlayerControlHeight: !player.limitHeight && !layout.isDuoOuterScreen,
+                allowPlayerControlHeight: !player.limitHeight && !player.tallFullscreenActive
+                    && !layout.isDuoOuterScreen,
                 landscapeFullscreen: layout.landscapeFullscreen,
                 floatingSheet: layout.floatingSheet,
                 disableSheet: layout.bigScreen,

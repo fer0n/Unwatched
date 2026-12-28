@@ -35,6 +35,24 @@ final class PlayerAspectRatioTests: PlayerManagerTestCase {
         XCTAssertFalse(player.tallFullscreenActive)
     }
 
+    func testMenuOpensAtMiniPlayerInWidePortraitFullscreen() throws {
+        try XCTSkipUnless(Device.isIphone && Device.supportsFullscreenControls)
+        let shared = PlayerManager.shared
+        let sheetPos = SheetPositionReader.shared
+        let previous = (shared.video, sheetPos.selectedDetent)
+        defer {
+            shared.setTallFullscreen(false)
+            shared.video = previous.0
+            sheetPos.selectedDetent = previous.1
+        }
+        shared.video = makeVideo()
+        shared.handleAspectRatio(16 / 9)
+        shared.setTallFullscreen(true)
+        XCTAssertTrue(shared.tallFullscreenActive)
+        sheetPos.setDetentVideoPlayer()
+        XCTAssertTrue(sheetPos.isMiniPlayer)
+    }
+
     func testPortraitCropReachesLeftEdgeAtFullHeight() {
         let screen = CGRect(x: 0, y: 0, width: 400, height: 880)
         let frame = CGRect(x: 0, y: 327.5, width: 400, height: 225)

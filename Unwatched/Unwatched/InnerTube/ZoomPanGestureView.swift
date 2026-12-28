@@ -114,7 +114,7 @@ struct FillTransform: Equatable {
         self.offset = offset
     }
 
-    // Snap scale before calculating the pinch anchor. Extra-wide videos may need more than 5×.
+    // extra-wide videos may need more than 5×
     static func portraitZoom(_ rawZoom: CGFloat, frame: CGRect, screen: CGRect) -> CGFloat {
         guard !frame.isEmpty, !screen.isEmpty else { return 1 }
         let fullHeight = max(1, screen.height / frame.height)
@@ -122,7 +122,6 @@ struct FillTransform: Equatable {
         return abs(zoom / fullHeight - 1) < 0.04 ? fullHeight : zoom
     }
 
-    // Keep the chosen horizontal crop when the picture reaches the phone's full height.
     static func portrait(zoom: CGFloat, offset: CGSize, frame: CGRect, screen: CGRect) -> Self {
         guard zoom > 1, !frame.isEmpty, !screen.isEmpty else { return .fit }
         func clamp(_ value: CGFloat, center: CGFloat, overflow: CGFloat) -> CGFloat {
