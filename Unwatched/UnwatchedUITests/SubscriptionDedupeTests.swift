@@ -59,6 +59,26 @@ class SubscriptionDedupeTests: XCTestCase {
         try? context.save()
     }
 
+    func testSubscribingToWatchLaterSetsItsPlacement() async throws {
+        let playlistId = YoutubeUrlParser.watchLaterPlaylistId
+        let fetch = FetchDescriptor<Subscription>(predicate: #Predicate { $0.youtubePlaylistId == playlistId })
+
+        try await SubscriptionActor().subscribeToWatchLater(placement: .queueLast)
+        var context = DataProvider.newContext()
+        var subs = try context.fetch(fetch)
+        XCTAssertEqual(subs.map(\.videoPlacement), [.queueLast])
+
+        subs.first?.isArchived = true
+        try context.save()
+        try await SubscriptionActor().subscribeToWatchLater(placement: .inbox)
+        context = DataProvider.newContext()
+        subs = try context.fetch(fetch)
+        XCTAssertEqual(subs.map(\.videoPlacement), [.inbox], "subscribing again should reuse the archived one")
+        XCTAssertEqual(subs.first?.isArchived, false)
+
+        cleanUp(subs: subs, videos: [], context)
+    }
+
     func testQuickCleanupMergesDuplicateSubscriptionAndKeepsItsVideos() async {
         let context = DataProvider.newContext()
         let suffix = UUID().uuidString

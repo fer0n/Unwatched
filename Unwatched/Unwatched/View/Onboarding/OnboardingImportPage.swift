@@ -40,11 +40,22 @@ struct OnboardingImportPage: View {
     }
 
     var body: some View {
-        let newResults = selectableResults
+        let newResults = selectableResults.filter { !$0.isWatchLater }
+        let watchLater = selectableResults.first(where: \.isWatchLater)
         let subscribedResults = filteredResults.filter(subscribed.contains)
 
         ScrollView {
             LazyVStack(spacing: 0) {
+                if let watchLater {
+                    WatchLaterImportCard(viewModel: viewModel, result: watchLater)
+                        .padding(.top, 8)
+
+                    if !newResults.isEmpty {
+                        sectionHeader("channels")
+                            .padding(.top, 20)
+                    }
+                }
+
                 ForEach(newResults) { result in
                     let channelId = showsUploadRates ? result.channel?.channelId : nil
                     OnboardingResultRow(
@@ -64,13 +75,8 @@ struct OnboardingImportPage: View {
                 }
 
                 if !subscribedResults.isEmpty {
-                    Text("alreadySubscribed")
-                        .font(.headline)
-                        .foregroundStyle(.secondary)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.horizontal, OnboardingLayout.horizontalPadding)
-                        .padding(.top, newResults.isEmpty ? 8 : 24)
-                        .padding(.bottom, 4)
+                    sectionHeader("alreadySubscribed")
+                        .padding(.top, newResults.isEmpty && watchLater == nil ? 8 : 24)
 
                     ForEach(subscribedResults) { result in
                         OnboardingResultRow(
@@ -96,7 +102,7 @@ struct OnboardingImportPage: View {
         .onboardingBottomBar(
             viewModel.continueTitle,
             prominent: !viewModel.isSelectionEmpty,
-            detail: showsUploadRates && !viewModel.isSelectionEmpty ? selectionUploadRateText : nil,
+            detail: showsUploadRates && !selectedChannelIds.isEmpty ? selectionUploadRateText : nil,
             onContinue: onContinue
         ) {
             OnboardingSearchBar(text: $searchText, prompt: "onboardingSearchImported")
@@ -260,6 +266,15 @@ struct OnboardingImportPage: View {
 }
 
 extension OnboardingImportPage {
+    func sectionHeader(_ title: LocalizedStringKey) -> some View {
+        Text(title)
+            .font(.headline)
+            .foregroundStyle(.secondary)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, OnboardingLayout.horizontalPadding)
+            .padding(.bottom, 4)
+    }
+
     var moreMenu: some View {
         Menu {
             let results = selectableResults
