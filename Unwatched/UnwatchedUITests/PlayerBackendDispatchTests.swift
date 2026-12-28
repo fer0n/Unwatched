@@ -79,6 +79,47 @@ final class PlayerBackendDispatchTests: PlayerManagerTestCase {
         XCTAssertEqual(player.currentTime, 100)
     }
 
+    // MARK: - The speed counted for the recent speeds
+
+    func testTheCountedSpeedFollowsTheVideo() {
+        let subscription = Subscription(link: nil, title: "Fast", youtubeChannelId: "fast")
+        subscription.customSpeedSetting = 1.7
+        context.insert(subscription)
+        let video = makeVideo()
+        video.subscription = subscription
+
+        player.video = nil
+        player.trackSpeedUsage()
+        XCTAssertEqual(PlayerManager.trackedSpeed, player.defaultPlaybackSpeed)
+
+        player.video = video
+        player.trackSpeedUsage()
+        XCTAssertEqual(PlayerManager.trackedSpeed, 1.7)
+    }
+
+    /// A speed set on the channel's page reaches the engine when it's applied or playback resumes.
+    func testTheCountedSpeedIsLookedUpAgainOnceAnotherOneMayPlay() {
+        let subscription = Subscription(link: nil, title: "Fast", youtubeChannelId: "fast")
+        subscription.customSpeedSetting = 1.7
+        context.insert(subscription)
+        let video = makeVideo()
+        video.subscription = subscription
+        player.video = video
+        player.play()
+        player.trackSpeedUsage()
+
+        subscription.customSpeedSetting = 1.4
+        player.applyPlaybackSpeed()
+        player.trackSpeedUsage()
+        XCTAssertEqual(PlayerManager.trackedSpeed, 1.4)
+
+        subscription.customSpeedSetting = 1.2
+        player.pause()
+        player.play()
+        player.trackSpeedUsage()
+        XCTAssertEqual(PlayerManager.trackedSpeed, 1.2)
+    }
+
     // MARK: - Play / pause, and the engine reporting back
 
     func testPlayCommandsTheEngine() {

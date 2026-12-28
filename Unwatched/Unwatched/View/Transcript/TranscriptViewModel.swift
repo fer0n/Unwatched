@@ -12,6 +12,10 @@ extension TranscriptView {
             didSet { transcriptVersion += 1 }
         }
         var text = DebouncedText()
+
+        /// Only read for a row's opacity: reading it further up updates the whole list
+        var activeEntryId: UUID?
+
         var isLoading = false
         var isGenerating = false
         var isRestoring = false

@@ -39,7 +39,7 @@ struct TranscriptView: View {
                         Section {
                             TranscriptList(
                                 transcript: viewModel.filteredTranscript,
-                                activeEntryId: activeEntryId,
+                                viewModel: viewModel,
                                 isCurrentVideo: isCurrentVideo,
                                 isSearching: !viewModel.text.debounced.isEmpty
                             )
@@ -53,12 +53,11 @@ struct TranscriptView: View {
                             autoScroll = false
                         }
                     }
-                    .onChange(of: activeEntryId) { _, _ in
-                        if autoScroll, let id = scrollTargetId {
-                            withAnimation {
-                                scrollProxy.scrollTo(id, anchor: .top)
-                            }
-                        }
+                    .background {
+                        ActiveEntryTracker(
+                            currentEntryId: { entryId(before: 0) },
+                            onChange: handleActiveEntryChange
+                        )
                     }
                 }
 
@@ -198,8 +197,13 @@ struct TranscriptView: View {
         video.isPodcast ? 0 : 1
     }
 
-    var activeEntryId: UUID? {
-        entryId(before: 0)
+    private func handleActiveEntryChange(_ id: UUID?) {
+        viewModel.activeEntryId = id
+        if autoScroll, let id = scrollTargetId {
+            withAnimation {
+                scrollProxy.scrollTo(id, anchor: .top)
+            }
+        }
     }
 
     var scrollTargetId: UUID? {
@@ -221,5 +225,17 @@ struct TranscriptView: View {
 
     var isCurrentVideo: Bool {
         player.video?.youtubeId == youtubeId
+    }
+}
+
+private struct ActiveEntryTracker: View {
+    let currentEntryId: () -> UUID?
+    let onChange: (UUID?) -> Void
+
+    var body: some View {
+        Color.clear
+            .onChange(of: currentEntryId(), initial: true) { _, id in
+                onChange(id)
+            }
     }
 }

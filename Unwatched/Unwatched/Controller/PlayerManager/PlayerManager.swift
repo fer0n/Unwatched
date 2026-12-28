@@ -13,7 +13,9 @@ import UnwatchedShared
     }()
 
     @MainActor
-    var isPlaying: Bool = false
+    var isPlaying: Bool = false {
+        didSet { Self.trackedSpeed = nil }
+    }
 
     @MainActor
     var currentTime: Double?
@@ -139,6 +141,7 @@ import UnwatchedShared
     @MainActor
     var video: Video? {
         didSet {
+            Self.trackedSpeed = nil
             // set outside `handleNewVideoSet`: that one returns early for a re-set of the same video, which is how
             // the restored episode arrives at launch
             PodcastDownloadManager.shared.playingYoutubeId = video?.youtubeId

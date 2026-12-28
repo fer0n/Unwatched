@@ -9,12 +9,15 @@ import UnwatchedShared
 extension PlayerManager {
     @MainActor private static var speedSync: AnyCancellable?
     @MainActor private static var speedUsage = RecentSpeeds.Usage()
+    /// Cached, because looking it up can fetch every tag
+    @MainActor static var trackedSpeed: Double?
 
     @MainActor
     func followSyncedPlaybackSpeed() {
         Self.speedSync = CloudKeyValueStore.defaultPlaybackSpeedChanges.sink { [weak self] speed in
             guard let self else { return }
             defaultPlaybackSpeed = speed
+            Self.trackedSpeed = nil
             if temporaryPlaybackSpeed == nil {
                 applyPlaybackSpeed()
             }
@@ -25,7 +28,8 @@ extension PlayerManager {
     /// toward the speed it returns to.
     @MainActor
     func trackSpeedUsage() {
-        let speed = unmodifiedPlaybackSpeed
+        let speed = Self.trackedSpeed ?? unmodifiedPlaybackSpeed
+        Self.trackedSpeed = speed
         guard Self.speedUsage.tick(speed: speed) else { return }
         let sync = CloudStorageSync.shared
         let stored = sync.string(for: Const.recentPlaybackSpeeds) ?? ""

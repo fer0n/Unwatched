@@ -546,6 +546,7 @@ extension PlayerManager {
     /// Pushes the effective speed to the engine.
     @MainActor
     func applyPlaybackSpeed() {
+        Self.trackedSpeed = nil
         backend.setRate(playbackSpeed)
     }
 

@@ -9,7 +9,7 @@ import UnwatchedShared
 struct TranscriptList: View {
     @Environment(PlayerManager.self) var player
     let transcript: [TranscriptDisplayItem]
-    let activeEntryId: UUID?
+    let viewModel: TranscriptView.ViewModel
     let isCurrentVideo: Bool
     let isSearching: Bool
 
@@ -21,19 +21,12 @@ struct TranscriptList: View {
         ForEach(transcript) { item in
             TranscriptItemRow(
                 item: item,
-                isActive: isActive(item),
+                viewModel: viewModel,
+                isCurrentVideo: isCurrentVideo,
                 isSearching: isSearching,
                 onTap: handleTap
             )
         }
-    }
-
-    private func isActive(_ item: TranscriptDisplayItem) -> Bool {
-        guard case .entry(let entry, _) = item else { return false }
-        if !isCurrentVideo {
-            return true
-        }
-        return entry.id == activeEntryId
     }
 
     func handleTap(_ entry: TranscriptEntry) {
@@ -48,7 +41,8 @@ struct TranscriptList: View {
 
 struct TranscriptItemRow: View {
     let item: TranscriptDisplayItem
-    let isActive: Bool
+    let viewModel: TranscriptView.ViewModel
+    let isCurrentVideo: Bool
     let isSearching: Bool
     let onTap: (TranscriptEntry) -> Void
 
@@ -57,7 +51,8 @@ struct TranscriptItemRow: View {
         case .entry(let entry, let isMatch):
             TranscriptRow(
                 entry: entry,
-                isActive: isActive,
+                viewModel: viewModel,
+                isCurrentVideo: isCurrentVideo,
                 isMatch: isMatch,
                 isSearching: isSearching,
                 onTap: { onTap(entry) }
