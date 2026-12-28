@@ -275,8 +275,8 @@ public struct Const {
     /// Timer interval to monitor the current playback
     public static let elapsedTimeMonitorSeconds: Double = 1
 
-    /// Time in seconds before fullscreen controls are automatically hidden
-    public static let controlsAutoHideDebounce: Double = 2.5
+    /// Seconds before player controls are automatically hidden
+    public static let controlsAutoHideDebounce: Double = 3
 
     /// Time in seconds before the scrubber is hidden after a seek (shorter than the
     /// regular controls debounce so it disappears quickly once seeking stops)

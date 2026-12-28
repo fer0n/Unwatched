@@ -301,7 +301,7 @@ extension PlayerWebView {
             }
         }
 
-        function debouncedHideOverlay(duration = 2500) {
+        function debouncedHideOverlay(duration = \(Const.controlsAutoHideDebounce * 1000)) {
             if (!overlayIsVisible()) return;
             clearTimeout(overlayHideTimer);
             overlayHideTimer = setTimeout(() => {
