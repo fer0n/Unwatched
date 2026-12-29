@@ -11,6 +11,8 @@ struct TvSettingsView: View {
     @AppStorage(Const.tvPlaybackMode) var playbackMode: TvPlaybackMode = .youtubeApp
     @State var playbackSpeed = CloudKeyValueStore.defaultPlaybackSpeed
 
+    @State private var showSyncDetails = false
+
     private let speeds = SpeedHelper.selectable
 
     var body: some View {
@@ -33,27 +35,23 @@ struct TvSettingsView: View {
                 Section(footer: Text("markWatchedSettingHelper")) {
                     Toggle("markWatchedSetting", isOn: $markAsWatched)
                 }
-                VStack(spacing: 40) {
-                    Section {
-                        VStack(spacing: 20) {
-                            HStack {
-                                Text("icloudSync")
-                                Spacer()
-                                SyncStatusLabel()
-                            }
-                            SyncCountsView()
-                                .syncProblem()
-                        }
-                    } footer: {
-                        Text("syncCountsFooter")
-                            .multilineTextAlignment(.center)
+                VStack(spacing: 20) {
+                    HStack {
+                        Text("icloudSync")
+                        Spacer()
+                        SyncStatusLabel()
+                    }
+                    .syncProblem()
+                    Button("debug") {
+                        showSyncDetails = true
                     }
                 }
-                // Lets focus, and with it scrolling, reach this section
-                .focusable()
             }
             .frame(maxWidth: 800)
             .frame(maxWidth: .infinity)
+        }
+        .sheet(isPresented: $showSyncDetails) {
+            SyncDetailsView()
         }
         .onReceive(CloudKeyValueStore.defaultPlaybackSpeedChanges) { playbackSpeed = $0 }
     }

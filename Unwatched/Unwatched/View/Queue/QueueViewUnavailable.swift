@@ -93,27 +93,3 @@ struct QueueViewUnavailable: View {
         }
     }
 }
-
-/// Fills with the share of the library that has arrived; without known totals a spinner shows
-struct SyncImportRing: View {
-    let share: Double?
-    let color: Color
-
-    var body: some View {
-        ZStack {
-            Circle()
-                .stroke(.quaternary, lineWidth: 5)
-            Circle()
-                .trim(from: 0, to: share ?? 0)
-                .stroke(color, style: StrokeStyle(lineWidth: 5, lineCap: .round))
-                .rotationEffect(.degrees(-90))
-            if share == nil {
-                ProgressView()
-            }
-        }
-        .frame(width: 64, height: 64)
-        .accessibilityElement(children: .ignore)
-        .accessibilityHidden(share == nil)
-        .accessibilityValue(Text(share ?? 0, format: .percent.precision(.fractionLength(0))))
-    }
-}
