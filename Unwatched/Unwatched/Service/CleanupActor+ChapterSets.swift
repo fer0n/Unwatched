@@ -21,8 +21,8 @@ extension CleanupActor {
             // two videos are merged first
             guard let videos = try? modelContext.fetch(fetch), videos.count < 2 else { continue }
             let preferred = ChapterSet.preferred(of: group)
-            // without a video, it may not have been imported yet
-            let kept = videos.isEmpty && preferred?.updatedDate ?? .distantPast < cutoff ? nil : preferred
+            let isStaleOrphan = videos.isEmpty && (preferred?.updatedDate ?? .distantPast) < cutoff
+            let kept = isStaleOrphan ? nil : preferred
             if let kept, let video = videos.first, kept.video == nil {
                 kept.video = video
             }

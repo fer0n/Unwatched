@@ -77,7 +77,9 @@ public extension WatchTimeMonth {
         for month in try context.fetch(fetch) {
             guard let entries = month.entries else { continue }
             let edited = entries.compactMap(transform)
-            if edited.isEmpty {
+            if edited == entries {
+                continue
+            } else if edited.isEmpty {
                 context.delete(month)
             } else {
                 month.setEntries(edited)

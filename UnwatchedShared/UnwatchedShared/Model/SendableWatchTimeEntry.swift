@@ -5,7 +5,7 @@
 
 import Foundation
 
-public struct SendableWatchTimeEntry: Sendable, Identifiable, Codable {
+public struct SendableWatchTimeEntry: Sendable, Identifiable, Codable, Equatable {
     public var id: String { "\(date)-\(channelId)" }
     public let date: Date
     public let channelId: String
