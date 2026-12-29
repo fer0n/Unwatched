@@ -83,6 +83,11 @@ struct CleanupService {
         save: Bool = true,
         _ modelContext: ModelContext
     ) {
+        let outdated = videosListingDeletedRows(videos, modelContext)
+        if !outdated.isEmpty {
+            deleteInNewContext(outdated, deleteAll: deleteAll, savingFirst: modelContext)
+        }
+        let videos = outdated.isEmpty ? videos : videos.filter { !outdated.contains($0) }
         guard !videos.isEmpty else { return }
         let youtubeIds = Set(videos.map { stageDelete($0, deleteAll: deleteAll, modelContext) })
         if save {
@@ -94,6 +99,34 @@ struct CleanupService {
             }
         }
         cancelNotifications(for: youtubeIds)
+    }
+
+    /// Another device can have deleted chapter rows this context still lists. Deleting such a video here traps.
+    private static func videosListingDeletedRows(_ videos: [Video], _ modelContext: ModelContext) -> [Video] {
+        let withRows = videos.filter(\.hasChapterRows)
+        guard !withRows.isEmpty,
+              let ids = try? modelContext.fetchIdentifiers(FetchDescriptor<Chapter>()) else { return [] }
+        let existing = Set(ids)
+        return withRows.filter { video in
+            ((video.chapters ?? []) + (video.mergedChapters ?? [])).contains {
+                // a row that was never saved has no store yet
+                $0.persistentModelID.storeIdentifier != nil && !$0.isDeleted && !existing.contains($0.persistentModelID)
+            }
+        }
+    }
+
+    private static func deleteInNewContext(_ videos: [Video], deleteAll: Bool, savingFirst modelContext: ModelContext) {
+        let context = DataProvider.newContext()
+        do {
+            // what was merged from these videos must not be lost if deleting them is all that gets saved
+            try modelContext.save()
+            let models: [Video] = videos.compactMap { context.existingModel(for: $0.persistentModelID) }
+            let youtubeIds = Set(models.map { stageDelete($0, deleteAll: deleteAll, context) })
+            try context.save()
+            cancelNotifications(for: youtubeIds)
+        } catch {
+            Log.data.error("deleteInNewContext: failed for \(videos.count) videos: \(error)")
+        }
     }
 
     private static func stageDelete(
@@ -111,12 +144,9 @@ struct CleanupService {
             cleanupAllEntries(video.youtubeId, modelContext)
         }
 
-        var chaptersToDelete: [Chapter] = []
-        if let chapters = video.chapters {
-            chaptersToDelete.append(contentsOf: chapters)
-        }
-        if let mergedChapters = video.mergedChapters {
-            chaptersToDelete.append(contentsOf: mergedChapters)
+        let chaptersToDelete = (video.chapters ?? []) + (video.mergedChapters ?? [])
+        for chapterSet in video.chapterSets ?? [] {
+            modelContext.delete(chapterSet)
         }
         video.chapters = []
         video.mergedChapters = []
@@ -137,14 +167,10 @@ struct CleanupService {
         #endif
     }
 
-    /// Drops the SponsorBlock merge, which is derived from `video.chapters` and stops describing
-    /// the video as soon as those change. Clearing the relationship matters as much as the
-    /// delete: leaving it listing gone rows lets a reader pick one up and trap on it later.
-    static func deleteMergedChapters(from video: Video, _ modelContext: ModelContext) {
-        for chapter in video.mergedChapters ?? [] {
-            modelContext.delete(chapter)
-        }
-        video.mergedChapters = []
+    /// Drops the SponsorBlock merge, which is derived from the video's own chapters and stops describing
+    /// the video as soon as those change.
+    static func deleteMergedChapters(from video: Video) {
+        video.storeChapters(merged: [])
         video.sponserBlockUpdateDate = nil
     }
 
@@ -195,12 +221,14 @@ struct CleanupService {
             }
             if model != Video.self {
                 try context.delete(model: Chapter.self)
+                try context.delete(model: ChapterSet.self)
             }
             if model != Video.self {
                 try context.delete(model: Video.self)
             }
             if model != WatchTimeEntry.self {
                 try context.delete(model: WatchTimeEntry.self)
+                try context.delete(model: WatchTimeMonth.self)
             }
             if model != Tag.self {
                 try context.delete(model: Tag.self)
@@ -252,6 +280,7 @@ actor CleanupActor: SharedContextActor {
         if !videoOnly {
             removeEmptySubscriptions()
             removeEmptyChapters()
+            removeDuplicateChapterSets()
             removeEmptyInboxEntries()
             removeEmptyQueueEntries()
             removeDuplicateQueueEntries()
@@ -601,7 +630,7 @@ extension CleanupActor {
         guard video.deferDate == nil, !downloaded.contains(video.youtubeId) else { return false }
         guard video.keepIntro == nil, video.keepOutro == nil else { return false }
         guard (video.elapsedSeconds ?? 0) <= 0 else { return false }
-        guard video.allChapterRows.isEmpty else { return false }
+        guard !video.hasStoredChapters else { return false }
         return video.tags?.isEmpty ?? true
     }
 }

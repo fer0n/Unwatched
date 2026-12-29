@@ -42,7 +42,7 @@ struct UserDataService {
         }
 
         if Const.includeStatsInBackup.bool ?? true {
-            let stats = fetchMapExportable(WatchTimeEntry.self)
+            let stats = try WatchTimeMonth.allEntries(in: context)
             let grouped = Dictionary(grouping: stats, by: { $0.channelId })
             backup.channelStatistics = grouped.map { (key, value) in
                 SendableChannelStatistics(

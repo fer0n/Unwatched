@@ -27,8 +27,8 @@ struct GetChapters: AppIntent {
             await ChapterService.loadAutoChapters(for: video)
         }
 
-        let rows = video.sortedChapters
-        let timeline = rows.isEmpty ? video.derivedChapters : rows.map(\.toExport)
+        let stored = video.sortedChapters
+        let timeline = stored.isEmpty ? video.derivedChapters : stored
         let text = timeline.map(Self.line).joined(separator: "\n")
 
         return .result(value: ChaptersResult(

@@ -18,8 +18,8 @@ extension ChapterService {
     /// Caches chapters from the chapters file, the audio file or the feed; `true` if any were found.
     @MainActor
     public static func fetchPodcastChapters(for video: Video) async -> Bool {
-        // stored rows are user edits
-        guard video.chapters?.isEmpty ?? true,
+        // stored ones are user edits
+        guard video.storedChapters.isEmpty,
               fetchedChapters(youtubeId: video.youtubeId, duration: video.duration) == nil else {
             return false
         }

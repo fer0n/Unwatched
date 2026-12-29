@@ -60,9 +60,10 @@ public final class WatchTimeEntry: Exportable {
             predicate: #Predicate { $0.channelId == channelId && $0.date == day }
         )
         guard let entries = try? modelContext.fetch(fetch) else { return }
+        let isPacked = changePacked(channelId, day, adding: count, in: modelContext)
         if let entry = entries.max(by: { $0.watchTime < $1.watchTime }) {
             entry.finishedCount = max(entry.finishedCount + count, 0)
-        } else if count > 0 {
+        } else if !isPacked, count > 0 {
             modelContext.insert(WatchTimeEntry(
                 date: day,
                 channelId: channelId,
@@ -70,6 +71,30 @@ public final class WatchTimeEntry: Exportable {
                 finishedCount: count
             ))
         }
+    }
+
+    /// `false` if that day isn't packed.
+    private static func changePacked(
+        _ channelId: String,
+        _ day: Date,
+        adding count: Int,
+        in modelContext: ModelContext
+    ) -> Bool {
+        let start = WatchTimeMonth.start(of: day)
+        let fetch = FetchDescriptor<WatchTimeMonth>(predicate: #Predicate { $0.month == start })
+        var isPacked = false
+        try? WatchTimeMonth.editEntries(in: modelContext, months: fetch) { entry in
+            guard entry.channelId == channelId, entry.date == day else { return entry }
+            isPacked = true
+            return SendableWatchTimeEntry(
+                date: day,
+                channelId: channelId,
+                channelName: entry.channelName,
+                watchTime: entry.watchTime,
+                finishedCount: max(entry.finishedCount + count, 0)
+            )
+        }
+        return isPacked
     }
 }
 

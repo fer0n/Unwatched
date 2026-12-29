@@ -108,20 +108,6 @@ public struct SendableChapter: ChapterData, Sendable, CustomStringConvertible, H
         "\(startTime)-\(endTime, default: "nil"): \(title ?? category?.description ?? "-")"
     }
 
-    public var getChapter: Chapter {
-        Chapter(
-            title: title,
-            time: startTime,
-            duration: duration,
-            endTime: endTime,
-            isActive: isActive,
-            category: category,
-            link: link,
-            imageUrl: imageUrl,
-            order: order
-        )
-    }
-
     public init(
         _ startTime: Double,
         to endTime: Double? = nil,

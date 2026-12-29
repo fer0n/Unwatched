@@ -46,10 +46,12 @@ func wipeStore() throws {
     try context.delete(model: QueueStack.self)
     try context.delete(model: InboxEntry.self)
     try context.delete(model: Chapter.self)
+    try context.delete(model: ChapterSet.self)
     try context.delete(model: Video.self)
     try context.delete(model: Subscription.self)
     try context.delete(model: Tag.self)
     try context.delete(model: WatchTimeEntry.self)
+    try context.delete(model: WatchTimeMonth.self)
     try context.save()
 }
 

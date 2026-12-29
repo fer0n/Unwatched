@@ -160,7 +160,6 @@ final class ChapterSegmentTests: XCTestCase {
         try? modelContext.save()
         defer {
             // through this context: a fresh one can't see inserts that haven't been flushed yet
-            video.allChapterRows.forEach(modelContext.delete)
             modelContext.delete(video)
             try? modelContext.save()
         }
@@ -168,8 +167,8 @@ final class ChapterSegmentTests: XCTestCase {
         let segments = ChapterService.extractSegments(from: "01:30 - 02:00 sponsor", videoDuration: video.duration)
         XCTAssertTrue(ChapterService.mergeSegments(segments, into: video))
 
-        XCTAssertEqual(video.chapters?.count, 2, "the video's own chapters stay as they were")
-        let merged = (video.mergedChapters ?? []).sorted { $0.startTime < $1.startTime }
+        XCTAssertEqual(video.storedChapters.count, 2, "the video's own chapters stay as they were")
+        let merged = video.storedMergedChapters
         XCTAssertEqual(merged.map(\.startTime), [0, 60, 90, 120])
         XCTAssertEqual(merged.map(\.title), ["Intro", "Topic", nil, "Topic"])
         XCTAssertEqual(merged.map(\.category), [nil, nil, .sponsor, nil])
@@ -196,7 +195,6 @@ final class ChapterSegmentTests: XCTestCase {
         video.chapters = chapters
         try? modelContext.save()
         defer {
-            video.allChapterRows.forEach(modelContext.delete)
             modelContext.delete(video)
             try? modelContext.save()
         }

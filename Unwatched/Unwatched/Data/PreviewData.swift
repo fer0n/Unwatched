@@ -26,17 +26,14 @@ extension DataProvider {
         container.mainContext.insert(sub)
 
         let chapters = [
-            Chapter(title: "Chapter 1", time: 0, duration: 10),
-            Chapter(title: "Chapter 2", time: 10, duration: 20),
-            Chapter(title: "Chapter 3", time: 30, duration: 10),
-            Chapter(title: "Chapter 4", time: 40, duration: 10, isActive: false),
-            Chapter(title: "Chapter 5", time: 50, duration: 10)
+            SendableChapter(title: "Chapter 1", startTime: 0, duration: 10),
+            SendableChapter(title: "Chapter 2", startTime: 10, duration: 20),
+            SendableChapter(title: "Chapter 3", startTime: 30, duration: 10),
+            SendableChapter(title: "Chapter 4", startTime: 40, duration: 10, isActive: false),
+            SendableChapter(title: "Chapter 5", startTime: 50, duration: 10)
         ]
 
-        for chapter in chapters {
-            container.mainContext.insert(chapter)
-        }
-        ChapterService.attach(chapters, to: video)
+        video.storeChapters(own: chapters)
         video.duration = 60
 
         try? container.mainContext.save()

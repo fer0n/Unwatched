@@ -344,6 +344,51 @@ final class MigrationTests: XCTestCase {
         }
     }
 
+    /// V1p20 -> V1p21 adds the packed records. What was stored one by one has to stay readable until it is packed.
+    func testChaptersAndWatchTimeSurviveMigrationFromV1p20() throws {
+        let url = storeURL()
+        let day = Date(timeIntervalSince1970: 1_780_012_800)
+        try autoreleasepool {
+            let context = ModelContext(try container(UnwatchedSchemaV1p20.self, at: url))
+            let video = UnwatchedSchemaV1p20.Video()
+            video.youtubeId = "abc"
+            context.insert(video)
+            for index in 0..<3 {
+                let chapter = UnwatchedSchemaV1p20.Chapter()
+                chapter.title = "\(index)"
+                chapter.startTime = Double(index) * 60
+                chapter.isActive = index != 1
+                context.insert(chapter)
+                chapter.mergedChapterVideo = video
+            }
+            let entry = UnwatchedSchemaV1p20.WatchTimeEntry()
+            entry.date = day
+            entry.channelId = "channel"
+            entry.watchTime = 60
+            entry.finishedCount = 2
+            context.insert(entry)
+            let stack = UnwatchedSchemaV1p20.QueueStack()
+            stack.name = "Stack"
+            context.insert(stack)
+            try context.save()
+        }
+
+        try autoreleasepool {
+            let context = ModelContext(try migrate(url))
+            let video = try XCTUnwrap(try context.fetch(FetchDescriptor<Video>()).first)
+            XCTAssertEqual(video.sortedChapters.map(\.title), ["0", "1", "2"])
+            XCTAssertTrue(video.storeChapters())
+            try context.save()
+            XCTAssertEqual(try WatchTimeMonth.allEntries(in: context).map(\.finishedCount), [2])
+            XCTAssertEqual(try context.fetch(FetchDescriptor<QueueStack>()).map(\.name), ["Stack"])
+        }
+
+        try autoreleasepool {
+            let video = try XCTUnwrap(ModelContext(try migrate(url)).fetch(FetchDescriptor<Video>()).first)
+            XCTAssertEqual(video.chapterSet?.merged.map(\.isActive), [true, false, true])
+        }
+    }
+
     // MARK: - Image cache store
 
     func testCachedImageMigratesFromEveryHistoricVersion() throws {

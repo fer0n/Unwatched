@@ -210,22 +210,22 @@ extension VideoActor {
         return deleteImage
     }
 
-    /// Takes the new description, and brings the video's `Chapter` rows along with it if it has
-    /// any.
+    /// Takes the new description, and brings the video's stored chapters along with it if it
+    /// has any.
     ///
-    /// Videos without rows need nothing further: their chapters are parsed from the description,
+    /// Videos without stored ones need nothing further: their chapters are parsed from the description,
     /// and `ChapterService.derivedChapters` keys its cache on that description, so a changed one
-    /// re-parses by itself. Rows only exist where the user edited them, and those are worth
+    /// re-parses by itself. Stored ones only exist where the user edited them, and those are worth
     /// correcting in place rather than leaving to describe a description that's gone.
     func updateDescriptionAndChapters(_ video: Video, _ updatedVideo: SendableVideo) {
         video.videoDescription = updatedVideo.videoDescription
 
-        let currentChapters = video.chapters ?? []
+        let currentChapters = video.storedChapters
         guard !currentChapters.isEmpty else {
-            // No rows of its own, so its chapters re-parse from the new description on their own.
+            // None stored, so its chapters re-parse from the new description on their own.
             // A SponsorBlock merge was built on the old one though, and has to be rebuilt.
-            if !(video.mergedChapters?.isEmpty ?? true) {
-                CleanupService.deleteMergedChapters(from: video, modelContext)
+            if !video.storedMergedChapters.isEmpty {
+                CleanupService.deleteMergedChapters(from: video)
             }
             return
         }
@@ -242,7 +242,7 @@ extension VideoActor {
         }
 
         if ChapterService.reconcileChapters(newChapters, for: video).hasChanges {
-            CleanupService.deleteMergedChapters(from: video, modelContext)
+            CleanupService.deleteMergedChapters(from: video)
         }
     }
 

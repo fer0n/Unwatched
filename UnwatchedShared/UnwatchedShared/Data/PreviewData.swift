@@ -83,11 +83,11 @@ public extension Video {
             """,
             isYtShort: false
         )
-        ChapterService.attach([
-            Chapter(title: "First Chapter", time: 0, duration: 30, endTime: 30),
-            Chapter(title: "Second Chapter", time: 30, duration: 40, endTime: 70, isActive: false),
-            Chapter(title: "Third Chapter", time: 70, duration: 60, endTime: 130)
-        ], to: video)
+        video.storeChapters(own: [
+            SendableChapter(title: "First Chapter", startTime: 0, endTime: 30, duration: 30),
+            SendableChapter(title: "Second Chapter", startTime: 30, endTime: 70, duration: 40, isActive: false),
+            SendableChapter(title: "Third Chapter", startTime: 70, endTime: 130, duration: 60)
+        ])
         return video
     }
 }

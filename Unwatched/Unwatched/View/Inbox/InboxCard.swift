@@ -288,7 +288,7 @@ struct InboxCard: View, Equatable {
                 UrlService.getImageUrl(video.displayThumbnailUrl, .large),
                 UrlService.getImageUrl(video.displayThumbnailUrl, .medium)
             ]
-            chapterCount = (video.chapters?.count ?? 0) + (video.mergedChapters?.count ?? 0)
+            chapterCount = video.storedChapters.count + video.storedMergedChapters.count
         }
     }
 }

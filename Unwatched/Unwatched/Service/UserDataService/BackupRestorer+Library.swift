@@ -207,24 +207,22 @@ extension BackupRestorer {
 
     // MARK: - Statistics
 
-    private struct StatKey: Hashable {
-        let channelId: String
-        let date: Date
-    }
-
     func restoreStatistics(_ backup: UnwatchedBackup) throws {
         // can be turned off for backups
         guard let statistics = backup.channelStatistics, !statistics.isEmpty else { return }
 
         var remaining = Dictionary(grouping: try context.fetch(FetchDescriptor<WatchTimeEntry>())) {
-            StatKey(channelId: $0.channelId, date: $0.date)
+            WatchTimeKey(channelId: $0.channelId, date: $0.date)
         }
-        var restored = Set<StatKey>()
+        var restored = Set<WatchTimeKey>()
+        let packed = mode == .replaceAll
+            ? []
+            : Set(try WatchTimeMonth.packedEntries(in: context).map { WatchTimeKey($0) })
 
         for channel in statistics {
             // the longer one counts if a day is there twice, as in the dedupe
             for day in channel.entries.sorted(by: { $0.time > $1.time }) {
-                let key = StatKey(channelId: channel.channelId, date: day.date)
+                let key = WatchTimeKey(channelId: channel.channelId, date: day.date)
                 guard restored.insert(key).inserted else { continue }
 
                 if let match = remaining[key]?.max(by: { $0.watchTime < $1.watchTime }) {
@@ -234,6 +232,8 @@ extension BackupRestorer {
                         set(match, \.finishedCount, day.finished ?? 0)
                     }
                     fill(match, \.channelName, channel.channelName)
+                } else if packed.contains(key) {
+                    continue
                 } else {
                     context.insert(WatchTimeEntry(
                         date: day.date,
@@ -247,6 +247,7 @@ extension BackupRestorer {
         }
 
         guard mode == .replaceAll else { return }
+        try context.fetch(FetchDescriptor<WatchTimeMonth>()).forEach(context.delete)
         for entry in remaining.values.joined() {
             context.delete(entry)
         }

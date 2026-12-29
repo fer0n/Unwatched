@@ -760,22 +760,15 @@ final class ChapterServiceTests: XCTestCase {
     }
 
     func testUpdateDuration() async {
-        let modelContext = DataProvider.newContext()
-
-        let ch1 = Chapter(title: "0", time: 0, endTime: 10, category: nil)
-        let ch2 = Chapter(title: "1", time: 10, endTime: nil, category: nil)
-        let ch3 = Chapter(title: "2", time: 20, endTime: 30, category: nil)
-        let ch4 = Chapter(title: "3", time: 30, endTime: nil, category: nil)
-        let ch5 = Chapter(title: "4", time: 40, endTime: 50, category: nil)
+        let ch1 = SendableChapter(title: "0", startTime: 0, endTime: 10, category: nil)
+        let ch2 = SendableChapter(title: "1", startTime: 10, endTime: nil, category: nil)
+        let ch3 = SendableChapter(title: "2", startTime: 20, endTime: 30, category: nil)
+        let ch4 = SendableChapter(title: "3", startTime: 30, endTime: nil, category: nil)
+        let ch5 = SendableChapter(title: "4", startTime: 40, endTime: 50, category: nil)
 
         var chapters = [ch1, ch2, ch3, ch4, ch5]
-        modelContext.insert(ch1)
-        modelContext.insert(ch2)
-        modelContext.insert(ch3)
-        modelContext.insert(ch4)
-        modelContext.insert(ch5)
 
-        _ = ChapterService.fillOutEmptyEndTimes(chapters: &chapters, duration: 70, context: modelContext)
+        _ = ChapterService.fillOutEmptyEndTimes(chapters: &chapters, duration: 70)
 
         XCTAssertEqual(chapters[1].endTime, 20)
         XCTAssertEqual(chapters[3].endTime, 40)
@@ -783,9 +776,8 @@ final class ChapterServiceTests: XCTestCase {
     }
 
     func testUpdateDurationOneChapter() async {
-        let context = DataProvider.newContext()
-        var chapters = [Chapter(title: "0", time: 0, endTime: 10, category: nil)]
-        _ = ChapterService.fillOutEmptyEndTimes(chapters: &chapters, duration: 40, context: context)
+        var chapters = [SendableChapter(title: "0", startTime: 0, endTime: 10, category: nil)]
+        _ = ChapterService.fillOutEmptyEndTimes(chapters: &chapters, duration: 40)
 
         XCTAssertEqual(chapters[0].endTime, 10)
         XCTAssertEqual(chapters[1].endTime, 40)
@@ -794,11 +786,11 @@ final class ChapterServiceTests: XCTestCase {
     func testMergeThenDuration() async {
         // params
         let chapters = [
-            Chapter(title: "0", time: 0, endTime: 10, category: nil),
-            Chapter(title: "1", time: 10, endTime: nil, category: nil),
-            Chapter(title: "2", time: 20, endTime: 30, category: nil),
-            Chapter(title: "3", time: 30, endTime: nil, category: nil),
-            Chapter(title: "4", time: 40, endTime: nil, category: nil)
+            SendableChapter(title: "0", startTime: 0, endTime: 10, category: nil),
+            SendableChapter(title: "1", startTime: 10, endTime: nil, category: nil),
+            SendableChapter(title: "2", startTime: 20, endTime: 30, category: nil),
+            SendableChapter(title: "3", startTime: 30, endTime: nil, category: nil),
+            SendableChapter(title: "4", startTime: 40, endTime: nil, category: nil)
         ]
         let externalChapters = [
             SendableChapter(title: "ad", startTime: 50, endTime: 60, category: .sponsor)
@@ -809,19 +801,17 @@ final class ChapterServiceTests: XCTestCase {
         // -- Setup original chapters
         let modelContext = DataProvider.newContext()
 
-        chapters.forEach(modelContext.insert)
-
         let video = Video(title: "My Video", url: nil, youtubeId: "1234")
         modelContext.insert(video)
 
-        video.chapters = chapters
+        video.storeChapters(own: chapters)
 
         print("chapters before: \(chapters)")
         try? modelContext.save()
 
 
         // -- Add sponsor chapter
-        let sendableChapters = chapters.map { $0.toExport }
+        let sendableChapters = chapters
 
 
         // add merged chapters
@@ -838,18 +828,12 @@ final class ChapterServiceTests: XCTestCase {
         let result = ChapterService.updateDuration(in: newChapters)
         print("chapters duration: \(result)")
 
-        let modelChapters = result.map(\.getChapter)
-        for chapter in modelChapters {
-            modelContext.insert(chapter)
-        }
-
         guard let loadedVideo = try? modelContext.fetch(FetchDescriptor<Video>()).first else {
             XCTFail("no video")
             return
         }
 
-        loadedVideo.mergedChapters = modelChapters
-        print("modelChapters: \(modelChapters)")
+        loadedVideo.storeChapters(merged: result)
 
         // add duration afterwards
         VideoService.updateDuration(loadedVideo, duration: duration)
@@ -862,11 +846,9 @@ final class ChapterServiceTests: XCTestCase {
             return
         }
 
-        print("finalVideo mergedChapters: \(finalVideo.mergedChapters?.sorted(by: { $0.startTime < $1.startTime }))")
-        print("finalVideo chapters: \(finalVideo.chapters?.sorted(by: { $0.startTime < $1.startTime }))")
         print("finalVideo sortedChapters: \(finalVideo.sortedChapters)")
 
-        let final = Video.getSortedChapters(finalVideo.mergedChapters, finalVideo.mergedChapters)
+        let final = finalVideo.sortedChapters
 
         print("chapters sorted: \(final)")
 
@@ -1400,10 +1382,10 @@ final class ChapterServiceTests: XCTestCase {
             .init(10, to: 20, "Middle"),
             .init(20, to: 30, "End")
         ]
-        let chapters2: [Chapter] = [
-            Chapter(title: "Intro", time: 0, endTime: 10, category: nil),
-            Chapter(title: "Middle", time: 10, endTime: 20, category: nil),
-            Chapter(title: "End", time: 20, endTime: 30, category: nil)
+        let chapters2: [SendableChapter] = [
+            SendableChapter(title: "Intro", startTime: 0, endTime: 10, category: nil),
+            SendableChapter(title: "Middle", startTime: 10, endTime: 20, category: nil),
+            SendableChapter(title: "End", startTime: 20, endTime: 30, category: nil)
         ]
         let similarity = ChapterService.chaptersSimilarity(chapters1, chapters2)
         XCTAssertEqual(similarity, 1.0)
@@ -1415,10 +1397,10 @@ final class ChapterServiceTests: XCTestCase {
             .init(10, to: 20, "Middle"),
             .init(20, to: 30, "End")
         ]
-        let chapters2: [Chapter] = [
-            Chapter(title: "A", time: 100, endTime: 110, category: nil),
-            Chapter(title: "B", time: 110, endTime: 120, category: nil),
-            Chapter(title: "C", time: 120, endTime: 130, category: nil)
+        let chapters2: [SendableChapter] = [
+            SendableChapter(title: "A", startTime: 100, endTime: 110, category: nil),
+            SendableChapter(title: "B", startTime: 110, endTime: 120, category: nil),
+            SendableChapter(title: "C", startTime: 120, endTime: 130, category: nil)
         ]
         let similarity = ChapterService.chaptersSimilarity(chapters1, chapters2)
         XCTAssertEqual(similarity, 0.0)
@@ -1430,10 +1412,10 @@ final class ChapterServiceTests: XCTestCase {
             .init(10, to: 20, "Middle"),
             .init(20, to: 30, "End")
         ]
-        let chapters2: [Chapter] = [
-            Chapter(title: "Intro", time: 0, endTime: 10, category: nil),
-            Chapter(title: "B", time: 110, endTime: 120, category: nil),
-            Chapter(title: "End", time: 20, endTime: 30, category: nil)
+        let chapters2: [SendableChapter] = [
+            SendableChapter(title: "Intro", startTime: 0, endTime: 10, category: nil),
+            SendableChapter(title: "B", startTime: 110, endTime: 120, category: nil),
+            SendableChapter(title: "End", startTime: 20, endTime: 30, category: nil)
         ]
         // sorted by start time before pairing, so "B" lands opposite "Middle" and shifts "End"
         let similarity = ChapterService.chaptersSimilarity(chapters1, chapters2)
@@ -1446,11 +1428,10 @@ final class ChapterServiceTests: XCTestCase {
             .init(10, to: 20, "Middle"),
             .init(20, to: 30, "End")
         ]
-        // a relationship hands its chapters back in no particular order
-        let chapters2: [Chapter] = [
-            Chapter(title: "End", time: 20, endTime: 30, category: nil),
-            Chapter(title: "Intro", time: 0, endTime: 10, category: nil),
-            Chapter(title: "Middle", time: 10, endTime: 20, category: nil)
+        let chapters2: [SendableChapter] = [
+            SendableChapter(title: "End", startTime: 20, endTime: 30, category: nil),
+            SendableChapter(title: "Intro", startTime: 0, endTime: 10, category: nil),
+            SendableChapter(title: "Middle", startTime: 10, endTime: 20, category: nil)
         ]
         let similarity = ChapterService.chaptersSimilarity(chapters1, chapters2)
         XCTAssertEqual(similarity, 1.0)
@@ -1458,7 +1439,7 @@ final class ChapterServiceTests: XCTestCase {
 
     func testChaptersSimilarity_emptyArrays() {
         let chapters1: [SendableChapter] = []
-        let chapters2: [Chapter] = []
+        let chapters2: [SendableChapter] = []
         let similarity = ChapterService.chaptersSimilarity(chapters1, chapters2)
         XCTAssertEqual(similarity, 0.0)
     }
@@ -1468,10 +1449,10 @@ final class ChapterServiceTests: XCTestCase {
             .init(0, to: 10, "Intro"),
             .init(10, to: 20, "Middle")
         ]
-        let chapters2: [Chapter] = [
-            Chapter(title: "Intro", time: 0, endTime: 10, category: nil),
-            Chapter(title: "Middle", time: 10, endTime: 20, category: nil),
-            Chapter(title: "End", time: 20, endTime: 30, category: nil)
+        let chapters2: [SendableChapter] = [
+            SendableChapter(title: "Intro", startTime: 0, endTime: 10, category: nil),
+            SendableChapter(title: "Middle", startTime: 10, endTime: 20, category: nil),
+            SendableChapter(title: "End", startTime: 20, endTime: 30, category: nil)
         ]
         let similarity = ChapterService.chaptersSimilarity(chapters1, chapters2)
         XCTAssertEqual(similarity, 1.0)
@@ -1708,283 +1689,200 @@ final class ChapterReconcileTests: XCTestCase {
         super.tearDown()
     }
 
-    private func makeVideo(owning chapters: [Chapter], in context: ModelContext) -> Video {
+    private func makeVideo(owning chapters: [SendableChapter], in context: ModelContext) -> Video {
         let video = Video(title: "My Video", url: nil, youtubeId: "reconcile-\(UUID().uuidString)")
         context.insert(video)
-        chapters.forEach(context.insert)
-        ChapterService.attach(chapters, to: video)
+        video.storeChapters(own: chapters)
         created.append(video)
         return video
     }
 
-    /// Why `attach` writes the row side first: a check made after the array assignment never fires.
-    func testAssigningTheArrayAlsoFillsInTheRowSide() {
+    private let intro = SendableChapter(0, to: 10, "Intro")
+    private let middle = SendableChapter(10, to: 20, "Middle")
+
+    func testUnchangedChaptersAreNotWrittenAgain() throws {
         let context = DataProvider.newContext()
-        let rows = [
-            Chapter(title: "Intro", time: 0, endTime: 10, category: nil),
-            Chapter(title: "Middle", time: 10, endTime: 20, category: nil)
-        ]
-        let video = makeVideo(owning: [], in: context)
-        rows.forEach(context.insert)
+        let video = makeVideo(owning: [intro, middle], in: context)
+        try context.save()
 
-        video.chapters = rows
-
-        XCTAssertEqual(rows.compactMap(\.video).count, rows.count,
-                       "the inverse populates the row side, so a later !== check skips every row")
-    }
-
-    func testUnchangedChaptersKeepTheirRows() {
-        let context = DataProvider.newContext()
-        let existing = [
-            Chapter(title: "Intro", time: 0, endTime: 10, category: nil),
-            Chapter(title: "Middle", time: 10, endTime: 20, category: nil)
-        ]
-        let video = makeVideo(owning: existing, in: context)
-
-        let result = ChapterService.reconcileChapters(
-            [.init(0, to: 10, "Intro"), .init(10, to: 20, "Middle")], for: video
-        )
+        let result = ChapterService.reconcileChapters([intro, middle], for: video)
 
         XCTAssertFalse(result.hasChanges)
-        XCTAssertTrue(result.chapters[0] === existing[0])
-        XCTAssertTrue(result.chapters[1] === existing[1])
+        XCTAssertFalse(context.hasChanges, "a write would sync the whole set again")
     }
 
-    func testChangedChapterIsUpdatedInPlaceInsteadOfReplaced() {
+    func testStoringTheSameChaptersWritesNothing() throws {
         let context = DataProvider.newContext()
-        let existing = [Chapter(title: "Intro", time: 0, endTime: nil, category: nil)]
-        let video = makeVideo(owning: existing, in: context)
+        let video = makeVideo(owning: [intro, middle], in: context)
+        try context.save()
 
-        let result = ChapterService.reconcileChapters([.init(0, to: 10, "Intro")], for: video)
+        XCTAssertFalse(video.storeChapters(own: video.storedChapters))
+        XCTAssertFalse(context.hasChanges)
+    }
+
+    func testAChangedChapterIsUpdated() {
+        let video = makeVideo(owning: [SendableChapter(0, "Intro")], in: DataProvider.newContext())
+
+        let result = ChapterService.reconcileChapters([intro], for: video)
 
         XCTAssertTrue(result.hasChanges)
-        XCTAssertTrue(result.chapters[0] === existing[0], "the row has to survive, not be recreated")
-        XCTAssertFalse(existing[0].isDeleted)
-        XCTAssertEqual(result.chapters[0].endTime, 10)
+        XCTAssertEqual(video.storedChapters.map(\.endTime), [10])
     }
 
-    func testSurplusChaptersAreDeleted() {
-        let context = DataProvider.newContext()
-        let existing = [
-            Chapter(title: "Intro", time: 0, endTime: 10, category: nil),
-            Chapter(title: "Middle", time: 10, endTime: 20, category: nil),
-            Chapter(title: "End", time: 20, endTime: 30, category: nil)
-        ]
-        let video = makeVideo(owning: existing, in: context)
+    func testSurplusChaptersGo() {
+        let video = makeVideo(owning: [intro, middle, .init(20, to: 30, "End")], in: DataProvider.newContext())
 
-        let result = ChapterService.reconcileChapters([.init(0, to: 10, "Intro")], for: video)
+        let result = ChapterService.reconcileChapters([intro], for: video)
 
         XCTAssertTrue(result.hasChanges)
-        XCTAssertEqual(result.chapters.count, 1)
-        XCTAssertTrue(existing[1].isDeleted)
-        XCTAssertTrue(existing[2].isDeleted)
+        XCTAssertEqual(video.storedChapters.map(\.title), ["Intro"])
     }
 
-    func testMissingChaptersAreInserted() {
-        let context = DataProvider.newContext()
-        let existing = [Chapter(title: "Intro", time: 0, endTime: 10, category: nil)]
-        let video = makeVideo(owning: existing, in: context)
+    func testMissingChaptersAreAdded() {
+        let video = makeVideo(owning: [intro], in: DataProvider.newContext())
 
-        let result = ChapterService.reconcileChapters(
-            [.init(0, to: 10, "Intro"), .init(10, to: 20, "Middle")], for: video
-        )
+        let result = ChapterService.reconcileChapters([intro, middle], for: video)
 
         XCTAssertTrue(result.hasChanges)
-        XCTAssertEqual(result.chapters.count, 2)
-        XCTAssertTrue(result.chapters[0] === existing[0])
-        XCTAssertEqual(result.chapters[1].title, "Middle")
-        XCTAssertFalse(result.chapters[1].isDeleted)
+        XCTAssertEqual(video.storedChapters.map(\.title), ["Intro", "Middle"])
     }
 
-    /// Every row an insert creates has to name its video, or it syncs and exports as an orphan.
-    func testInsertedRowsNameTheirVideo() {
+    /// The set has to name its video, or it syncs as an orphan.
+    func testTheSetNamesItsVideo() throws {
         let context = DataProvider.newContext()
         let video = makeVideo(owning: [], in: context)
 
-        let result = ChapterService.reconcileChapters(
-            [.init(0, to: 10, "Intro"), .init(10, to: 20, "Middle")], for: video
-        )
+        ChapterService.reconcileChapters([intro, middle], for: video)
+        try context.save()
 
-        XCTAssertTrue(result.chapters.allSatisfy { $0.video === video })
-        XCTAssertEqual(video.chapters?.count, 2)
+        let youtubeId = video.youtubeId
+        let sets = try DataProvider.newContext().fetch(
+            FetchDescriptor<ChapterSet>(predicate: #Predicate { $0.youtubeId == youtubeId })
+        )
+        XCTAssertEqual(sets.count, 1, "one record, however many chapters")
+        XCTAssertEqual(sets.first?.video?.youtubeId, youtubeId)
     }
 
-    func testMergedRowsNameTheirVideoOnTheMergedSide() {
-        let context = DataProvider.newContext()
-        let video = makeVideo(owning: [], in: context)
+    func testMergedChaptersAreKeptApart() {
+        let video = makeVideo(owning: [], in: DataProvider.newContext())
 
-        let result = ChapterService.reconcileChapters(
-            [.init(0, to: 10, "Ad", category: .sponsor)], for: video, merged: true
-        )
+        ChapterService.reconcileChapters([.init(0, to: 10, "Ad", category: .sponsor)], for: video, merged: true)
 
-        XCTAssertTrue(result.chapters.allSatisfy { $0.mergedChapterVideo === video })
-        XCTAssertTrue(result.chapters.allSatisfy { $0.video == nil })
-        XCTAssertEqual(video.mergedChapters?.count, 1)
+        XCTAssertEqual(video.storedMergedChapters.map(\.category), [.sponsor])
+        XCTAssertTrue(video.storedChapters.isEmpty)
     }
 
-    func testExistingRowsArePairedInStartTimeOrder() {
-        let context = DataProvider.newContext()
-        let existing = [
-            Chapter(title: "Middle", time: 10, endTime: 20, category: nil),
-            Chapter(title: "Intro", time: 0, endTime: 10, category: nil)
-        ]
-        let video = makeVideo(owning: existing, in: context)
-
-        let result = ChapterService.reconcileChapters(
-            [.init(0, to: 10, "Intro"), .init(10, to: 20, "Middle")], for: video
+    func testEveryFieldSurvivesTheSet() {
+        let chapter = SendableChapter(
+            title: "All \"of\" it", startTime: 1.25, endTime: 9.5, duration: 8.25, isActive: false, category: .outro,
+            link: URL(string: "https://example.com/a?b=c"), imageUrl: URL(string: "unwatched-chapter://ep/1"), order: 3
         )
+        let video = makeVideo(owning: [chapter], in: DataProvider.newContext())
 
-        XCTAssertFalse(result.hasChanges)
-        XCTAssertTrue(result.chapters[0] === existing[1])
-        XCTAssertTrue(result.chapters[1] === existing[0])
+        var expected = chapter
+        expected.videoId = video.youtubeId
+        XCTAssertEqual(video.storedChapters, [expected])
     }
 
-    /// A hand-toggled `isActive` used to survive an otherwise identical refresh because the row
-    /// was kept as-is. Reusing the row has to keep that true.
+    /// A hand-toggled `isActive` survives an otherwise identical refresh.
     func testManualIsActiveSurvivesAnOtherwiseIdenticalChapter() {
-        let context = DataProvider.newContext()
-        let existing = [Chapter(title: "Intro", time: 0, endTime: 10, isActive: false, category: nil)]
-        let video = makeVideo(owning: existing, in: context)
+        var off = intro
+        off.isActive = false
+        let video = makeVideo(owning: [off], in: DataProvider.newContext())
 
-        let result = ChapterService.reconcileChapters([.init(0, to: 10, "Intro")], for: video)
+        let result = ChapterService.reconcileChapters([intro], for: video)
 
         XCTAssertFalse(result.hasChanges)
-        XCTAssertFalse(result.chapters[0].isActive)
+        XCTAssertEqual(result.chapters.map(\.isActive), [false])
     }
 
-    /// The counterpart: a changed chapter used to be recreated from the incoming one, so
-    /// `isActive` went back to what the feed said. Overwriting in place keeps that.
+    /// The counterpart: a changed chapter goes back to what the feed says.
     func testIsActiveIsRestoredWhenTheChapterChanged() {
-        let context = DataProvider.newContext()
-        let existing = [Chapter(title: "Intro", time: 0, endTime: 10, isActive: false, category: nil)]
-        let video = makeVideo(owning: existing, in: context)
+        var off = intro
+        off.isActive = false
+        let video = makeVideo(owning: [off], in: DataProvider.newContext())
 
         let result = ChapterService.reconcileChapters([.init(0, to: 10, "Renamed")], for: video)
 
         XCTAssertTrue(result.hasChanges)
-        XCTAssertTrue(result.chapters[0].isActive)
-        XCTAssertEqual(result.chapters[0].title, "Renamed")
+        XCTAssertEqual(video.storedChapters.map(\.isActive), [true])
+        XCTAssertEqual(video.storedChapters.map(\.title), ["Renamed"])
     }
 
-    func testEmptyDesiredDeletesEverything() {
-        let context = DataProvider.newContext()
-        let existing = [Chapter(title: "Intro", time: 0, endTime: 10, category: nil)]
-        let video = makeVideo(owning: existing, in: context)
+    func testEmptyDesiredRemovesEverything() {
+        let video = makeVideo(owning: [intro], in: DataProvider.newContext())
 
         let result = ChapterService.reconcileChapters([], for: video)
 
         XCTAssertTrue(result.hasChanges)
-        XCTAssertTrue(result.chapters.isEmpty)
-        XCTAssertTrue(existing[0].isDeleted)
-        XCTAssertEqual(video.chapters?.count ?? 0, 0, "the relationship can't be left listing gone rows")
+        XCTAssertFalse(video.hasStoredChapters)
     }
 
     func testReconcilingNothingIntoNothingReportsNoChanges() {
-        let context = DataProvider.newContext()
-        let video = makeVideo(owning: [], in: context)
-        let result = ChapterService.reconcileChapters([], for: video)
+        let video = makeVideo(owning: [], in: DataProvider.newContext())
 
-        XCTAssertFalse(result.hasChanges)
-        XCTAssertTrue(result.chapters.isEmpty)
+        XCTAssertFalse(ChapterService.reconcileChapters([], for: video).hasChanges)
+        XCTAssertNil(video.chapterSet)
     }
 
-    /// A shorter merge used to leave the extra rows both listed on the video and undeleted.
     func testUpdateIfNeededTrimsASurplusMerge() {
-        let context = DataProvider.newContext()
-        let existing = [
-            Chapter(title: "Intro", time: 0, endTime: 10, category: nil),
-            Chapter(title: "Ad", time: 10, endTime: 20, category: .sponsor)
-        ]
-        let video = makeVideo(owning: [], in: context)
-        existing.forEach(context.insert)
-        video.mergedChapters = existing
+        let video = makeVideo(owning: [], in: DataProvider.newContext())
+        video.storeChapters(merged: [intro, .init(10, to: 20, "Ad", category: .sponsor)])
 
-        ChapterService.updateIfNeeded([.init(0, to: 10, "Intro")], video)
+        ChapterService.updateIfNeeded([intro], video)
 
-        XCTAssertEqual(video.mergedChapters?.count, 1)
-        XCTAssertTrue(existing[1].isDeleted)
+        XCTAssertEqual(video.storedMergedChapters.map(\.title), ["Intro"])
     }
 
-    /// The player's video comes from a context of its own (`loadTopmostVideoFromQueue`), so a
-    /// merged row built anywhere else and then attached is a SwiftData fatal error — the crash on
-    /// launch as soon as the SponsorBlock merge ran.
-    func testUpdateIfNeededBuildsRowsInTheVideosContext() {
+    /// The player's video comes from a context of its own (`loadTopmostVideoFromQueue`), and relating models
+    /// across contexts is a SwiftData fatal error.
+    func testUpdateIfNeededStoresInTheVideosContext() {
         let videoContext = DataProvider.newContext()
         let video = makeVideo(owning: [], in: videoContext)
         try? videoContext.save()
 
-        ChapterService.updateIfNeeded([.init(0, to: 10, "Intro")], video)
+        ChapterService.updateIfNeeded([intro], video)
 
-        XCTAssertEqual(video.mergedChapters?.count, 1)
-        XCTAssertTrue(video.mergedChapters?.first?.modelContext === videoContext)
+        XCTAssertTrue(video.chapterSet?.modelContext === videoContext)
     }
 
-    /// Without a video the old version still built and inserted chapter rows, then dropped them
-    /// on the floor when the assignment no-oped.
-    func testUpdateIfNeededWithoutAVideoInsertsNothing() {
-        let context = DataProvider.newContext()
+    func testDeleteMergedChapters() {
+        let video = makeVideo(owning: [intro], in: DataProvider.newContext())
+        video.storeChapters(merged: [.init(10, to: 20, "Ad", category: .sponsor)])
+        video.sponserBlockUpdateDate = .now
 
-        ChapterService.updateIfNeeded([.init(0, to: 10, "Intro")], nil)
+        CleanupService.deleteMergedChapters(from: video)
 
-        XCTAssertTrue(context.insertedModelsArray.isEmpty)
-    }
-
-    /// Deleting a row does not take it out of the relationship that lists it — checked against the
-    /// old `deleteChapters`, which left both arrays pointing at rows it had just deleted. That is
-    /// the state a reader picks up and traps on, so clearing has to be explicit.
-    func testDeleteMergedChaptersClearsTheRelationship() {
-        let context = DataProvider.newContext()
-        let video = makeVideo(owning: [], in: context)
-        let merged = Chapter(title: "Ad", time: 10, endTime: 20, category: .sponsor)
-        context.insert(merged)
-        ChapterService.attach([merged], to: video, merged: true)
-
-        CleanupService.deleteMergedChapters(from: video, context)
-
-        XCTAssertEqual(video.mergedChapters?.count ?? 0, 0)
-        XCTAssertTrue(merged.isDeleted)
+        XCTAssertTrue(video.storedMergedChapters.isEmpty)
+        XCTAssertEqual(video.storedChapters.count, 1)
         XCTAssertNil(video.sponserBlockUpdateDate)
     }
 
-    /// `updateDuration` used to save a throwaway context, so the edits it made to the video's own
-    /// chapters were left sitting unsaved and only persisted if something else happened to save.
-    func testUpdateDurationPersistsThroughTheVideosContext() {
+    /// Read back through a separate context: only a save on the video's own context shows up there.
+    func testUpdateDurationPersistsThroughTheVideosContext() throws {
         let context = DataProvider.newContext()
-        let openEnded = Chapter(title: "Intro", time: 0, endTime: nil, category: nil)
-        let video = makeVideo(owning: [openEnded], in: context)
-        try? context.save()
+        let video = makeVideo(owning: [SendableChapter(0, "Intro")], in: context)
+        try context.save()
 
         ChapterService.updateDuration(video, duration: 70)
 
-        // read back through a separate context: only a save on the video's own context shows up here
-        let fresh = DataProvider.newContext()
         let youtubeId = video.youtubeId
         let descriptor = FetchDescriptor<Video>(predicate: #Predicate { $0.youtubeId == youtubeId })
-        let reloaded = try? fresh.fetch(descriptor).first
-        XCTAssertEqual(reloaded?.chapters?.first?.endTime, 70)
+        XCTAssertEqual(try DataProvider.newContext().fetch(descriptor).first?.storedChapters.map(\.endTime), [70])
     }
 
-    /// The generated intro starts at 0 like the video's own first chapter, so matching it by start time would hand
-    /// back — and toggle — the wrong row.
+    /// The generated intro starts at 0 like the video's own first chapter, so matching it by start time would
+    /// toggle the wrong one.
     @MainActor
-    func testMaterializeRefusesTheGeneratedIntro() {
-        let context = DataProvider.newContext()
-        let own = [Chapter(title: "Chapter 1", time: 0, endTime: 60, category: nil)]
-        let video = makeVideo(owning: own, in: context)
-
+    func testTogglingTheGeneratedIntroLeavesTheFirstChapterAlone() {
+        let video = makeVideo(owning: [.init(0, to: 60, "Chapter 1")], in: DataProvider.newContext())
         let intro = SendableChapter(
-            title: "skipIntro",
-            startTime: 0,
-            endTime: 20,
-            isActive: false,
-            category: .generated,
-            isIntro: true
+            title: "skipIntro", startTime: 0, endTime: 20, category: .generated, isIntro: true
         )
 
-        XCTAssertNil(
-            ChapterService.materialize(intro, of: video),
-            "a row here is the video's own first chapter, and toggling it would disable that"
-        )
+        ChapterService.setChapterActive(false, intro, of: video)
+
+        XCTAssertEqual(video.storedChapters.map(\.isActive), [true])
     }
 }
 
@@ -2279,16 +2177,6 @@ final class SponsorBlockSegmentBehaviorTests: XCTestCase {
         XCTAssertEqual(chapters.map(\.isActive), [true, true])
     }
 
-    func testModelChaptersAreSkipped() {
-        let chapters = [
-            Chapter(title: nil, time: 0, endTime: 10, category: .sponsor),
-            Chapter(title: nil, time: 10, endTime: 20, category: .selfpromo),
-            Chapter(title: "Content", time: 20, endTime: 30, category: nil)
-        ]
-        ChapterService.skipSponsorBlockSegments(in: chapters, sponsorSetting: .showAndSkip, selfPromoSetting: .show)
-        XCTAssertEqual(chapters.map(\.isActive), [false, true, true])
-    }
-
     // MARK: - API query
 
     func testCategoryApiNames() {
@@ -2377,9 +2265,6 @@ final class PodcastChapterCacheTests: XCTestCase {
         ChapterService.invalidateDerivedChapters(youtubeId: youtubeId)
         for video in created where !video.isDeleted {
             guard let context = video.modelContext else { continue }
-            for chapter in video.allChapterRows {
-                context.delete(chapter)
-            }
             context.delete(video)
             try? context.save()
         }
@@ -2416,7 +2301,7 @@ final class PodcastChapterCacheTests: XCTestCase {
         let shown = video.sortedChapterData
         XCTAssertEqual(shown.map(\.startTime), [0, 120, 900])
         XCTAssertEqual(shown.map(\.title), ["Cold open", "The main thing", "Sign-off"])
-        XCTAssertTrue(video.chapters?.isEmpty ?? true, "caching may not write a single row")
+        XCTAssertFalse(video.hasStoredChapters, "caching may not store anything")
     }
 
     /// End times are applied on read, so the duration the file reports once it loads wins over the one the feed
@@ -2476,14 +2361,9 @@ final class PodcastChapterCacheTests: XCTestCase {
         ChapterService.cachePodcastChapters(Self.fetched, youtubeId: youtubeId)
 
         let toggled = video.sortedChapterData[1]
-        let row = ChapterService.materialize(toggled, of: video)
+        ChapterService.setChapterActive(false, toggled, of: video)
 
-        XCTAssertNotNil(row, "the chapter the user acted on has to end up with a row")
-        XCTAssertEqual(row?.startTime, 120)
-        XCTAssertEqual(video.chapters?.count, 3, "the whole set becomes rows, not just the one")
-        XCTAssertTrue(video.chapters?.allSatisfy { $0.video != nil } ?? false)
-
-        row?.isActive = false
+        XCTAssertEqual(video.storedChapters.count, 3, "the whole set is stored, not just the one")
         try? context.save()
 
         let shown = video.sortedChapterData
@@ -2518,9 +2398,6 @@ final class AutoChapterTests: XCTestCase {
         ChapterService.invalidateDerivedChapters(youtubeId: ChapterService.autoChaptersKey(youtubeId))
         for video in created where !video.isDeleted {
             guard let context = video.modelContext else { continue }
-            for chapter in video.allChapterRows {
-                context.delete(chapter)
-            }
             context.delete(video)
             try? context.save()
         }
@@ -2571,7 +2448,7 @@ final class AutoChapterTests: XCTestCase {
         XCTAssertEqual(shown.map(\.title), ["Intro", "College", "Death"])
         XCTAssertEqual(shown.map(\.endTime), [110, 544, 900])
         XCTAssertEqual(shown.first?.videoId, youtubeId)
-        XCTAssertTrue(video.chapters?.isEmpty ?? true)
+        XCTAssertFalse(video.hasStoredChapters)
         XCTAssertTrue(video.hasOnlyAutoChapters)
     }
 
@@ -2606,11 +2483,9 @@ final class AutoChapterTests: XCTestCase {
         let video = makeVideo(in: DataProvider.newContext())
         ChapterService.cacheAutoChapters(Self.auto, youtubeId: youtubeId)
 
-        let row = ChapterService.materialize(video.sortedChapterData[1], of: video)
+        ChapterService.setChapterActive(false, video.sortedChapterData[1], of: video)
 
-        XCTAssertEqual(row?.title, "College")
-        XCTAssertEqual(video.chapters?.count, 3)
-        row?.isActive = false
+        XCTAssertEqual(video.storedChapters.count, 3)
         XCTAssertEqual(video.sortedChapterData.filter { !$0.isActive }.map(\.title), ["College"])
     }
 }
@@ -2629,9 +2504,6 @@ final class ChapterOrderTests: XCTestCase {
         ChapterService.invalidateDerivedChapters(youtubeId: youtubeId)
         for video in created where !video.isDeleted {
             guard let context = video.modelContext else { continue }
-            for chapter in video.allChapterRows {
-                context.delete(chapter)
-            }
             context.delete(video)
             try? context.save()
         }
@@ -2711,13 +2583,13 @@ final class ChapterOrderTests: XCTestCase {
         let context = DataProvider.newContext()
         let video = makeVideo(in: context)
 
-        XCTAssertTrue(video.chapters?.isEmpty ?? true, "the description alone writes no rows")
+        XCTAssertFalse(video.hasStoredChapters, "the description alone stores nothing")
 
         var reordered = video.orderedChapterData
         reordered.move(fromOffsets: IndexSet(integer: 2), toOffset: 0)
         ChapterService.setChapterOrder(reordered, of: video)
 
-        XCTAssertEqual(video.chapters?.count, 3, "the whole set becomes rows, not just the one moved")
+        XCTAssertEqual(video.storedChapters.count, 3, "the whole set is stored, not just the one moved")
         XCTAssertEqual(video.orderedChapterData.map(\.title), ["Third", "First", "Second"])
         XCTAssertEqual(
             video.sortedChapterData.map(\.title), ["First", "Second", "Third"],
@@ -2741,7 +2613,7 @@ final class ChapterOrderTests: XCTestCase {
 
         XCTAssertEqual(video.orderedChapterData.map(\.title), ["First", "Second", "Third"])
         XCTAssertEqual(
-            (video.chapters ?? []).compactMap(\.order).sorted(), [0, 1, 2],
+            video.storedChapters.compactMap(\.order).sorted(), [0, 1, 2],
             "every row carries its own slot"
         )
     }
@@ -2755,13 +2627,16 @@ final class ChapterOrderTests: XCTestCase {
         reordered.move(fromOffsets: IndexSet(integer: 2), toOffset: 0)
         ChapterService.setChapterOrder(reordered, of: video)
 
-        let row = video.sortedChapters.first { $0.title == "Second" }
-        row?.isActive = false
+        ChapterService.editShownChapters(of: video) { chapters in
+            guard let index = chapters.firstIndex(where: { $0.title == "Second" }) else { return false }
+            chapters[index].isActive = false
+            return true
+        }
         ChapterService.resetChapterOrder(for: video)
 
         XCTAssertFalse(video.hasCustomChapterOrder)
         XCTAssertEqual(video.orderedChapterData.map(\.title), ["First", "Second", "Third"])
-        XCTAssertEqual(video.chapters?.count, 3, "resetting the order doesn't drop the rows")
+        XCTAssertEqual(video.storedChapters.count, 3, "resetting the order doesn't drop the rows")
         XCTAssertEqual(
             video.sortedChapterData.filter { !$0.isActive }.map(\.title), ["Second"],
             "what was toggled off stays off"

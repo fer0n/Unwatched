@@ -23,6 +23,7 @@ public struct SyncTotals: Codable, Equatable, Sendable {
         queue = try modelContext.fetchCount(FetchDescriptor<QueueEntry>())
         tags = try modelContext.fetchCount(FetchDescriptor<Tag>())
         chapters = try modelContext.fetchCount(FetchDescriptor<Chapter>())
+            + modelContext.fetchCount(FetchDescriptor<ChapterSet>())
     }
 
     public static func counted(in container: ModelContainer) async throws -> SyncTotals {

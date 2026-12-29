@@ -21,8 +21,7 @@ private struct WatchTimeBucket: Hashable {
 
 actor StatsActor: SharedContextActor {
     func getStats() throws -> [SendableWatchTimeEntry] {
-        let descriptor = FetchDescriptor<WatchTimeEntry>(sortBy: [SortDescriptor(\.date)])
-        let entries = try modelContext.fetch(descriptor)
+        let entries = try WatchTimeMonth.allEntries(in: modelContext)
 
         // Fetch all subscriptions to map channel IDs to names
         let subDescriptor = FetchDescriptor<Subscription>()
@@ -34,10 +33,8 @@ actor StatsActor: SharedContextActor {
                 channelNames[channelId] = sub.title
             }
         }
-        for entry in entries {
-            if let name = entry.channelName {
-                channelNames[entry.channelId] = name
-            }
+        for entry in entries where !entry.channelName.isEmpty {
+            channelNames[entry.channelId] = entry.channelName
         }
         for sub in subscriptions where sub.youtubePlaylistId == nil {
             // podcasts have no channel id and are keyed by their feed instead
@@ -128,11 +125,13 @@ actor StatsActor: SharedContextActor {
                     entry.channelName = channelName
                 }
             } else {
+                let packed = WatchTimeMonth.packedEntry(WatchTimeKey(channelId: channelId, date: day), in: modelContext)
                 modelContext.insert(WatchTimeEntry(
                     date: day,
                     channelId: channelId,
-                    watchTime: duration,
-                    channelName: channelName
+                    watchTime: (packed?.watchTime ?? 0) + duration,
+                    channelName: channelName,
+                    finishedCount: packed?.finishedCount ?? 0
                 ))
             }
         }
@@ -160,6 +159,11 @@ actor StatsActor: SharedContextActor {
         let entries = try modelContext.fetch(descriptor)
         for entry in entries {
             modelContext.delete(entry)
+        }
+        try WatchTimeMonth.editEntries(in: modelContext) { entry in
+            let isDeleted = entry.date >= startDate && entry.date < endDate
+                && (channelId == nil || entry.channelId == channelId)
+            return isDeleted ? nil : entry
         }
         try modelContext.save()
     }

@@ -36,9 +36,8 @@ public extension ChapterData {
         category?.hasPriority ?? false
     }
 
-    /// View identity. Stable across re-parsing and across a chapter being materialized into a
-    /// `Chapter` row, so views don't churn when either happens. A start time is unique within a
-    /// video, so pairing it with the video id is enough to stay unique across videos too.
+    /// View identity, stable across re-parsing and storing a chapter. A start time is unique within a video, so
+    /// pairing it with the video id is enough to stay unique across videos too.
     var chapterId: String {
         "\(videoId ?? "-")-\(startTime)"
     }

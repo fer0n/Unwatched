@@ -280,11 +280,9 @@ class CleanupServiceTests: XCTestCase {
         let entry = QueueEntry(video: duplicate, order: 3)
         context.insert(entry)
         duplicate.queueEntry = entry
-        let chapter = Chapter(title: "Intro", time: 0, endTime: 10, isActive: false)
-        context.insert(chapter)
-        ChapterService.attach([chapter], to: duplicate)
+        duplicate.storeChapters(own: [SendableChapter(title: "Intro", startTime: 0, endTime: 10, isActive: false)])
         try context.save()
-        let cascaded: Set = [entry.persistentModelID, chapter.persistentModelID]
+        let cascaded: Set = [entry.persistentModelID, try XCTUnwrap(duplicate.chapterSet).persistentModelID]
 
         _ = await CleanupService.cleanupDuplicatesAndInboxDate(quickCheck: false).value
 
@@ -294,8 +292,8 @@ class CleanupServiceTests: XCTestCase {
         let kept = try XCTUnwrap(stored.first)
         XCTAssertEqual(stored.count, 1)
         XCTAssertEqual(kept.queueEntry?.order, 3)
-        XCTAssertEqual(kept.chapters?.map(\.isActive), [false])
-        let keptIds = [kept.queueEntry?.persistentModelID] + (kept.chapters ?? []).map(\.persistentModelID)
+        XCTAssertEqual(kept.storedChapters.map(\.isActive), [false])
+        let keptIds = [kept.queueEntry?.persistentModelID, kept.chapterSet?.persistentModelID]
         XCTAssertTrue(cascaded.isDisjoint(with: keptIds.compactMap { $0 }))
     }
 
@@ -326,7 +324,7 @@ class CleanupServiceTests: XCTestCase {
             Chapter(title: "Sponsor", time: 10, endTime: 20, isActive: false, category: nil)
         ]
         edited.forEach(context.insert)
-        ChapterService.attach(edited, to: duplicate)
+        duplicate.chapters = edited
 
         try? context.save()
 
@@ -341,12 +339,9 @@ class CleanupServiceTests: XCTestCase {
             XCTAssertEqual(stored.count, 1)
             let kept = stored.first
             XCTAssertEqual(kept?.title, "keeper-\(youtubeId)", "kept wrong duplicate")
-            XCTAssertEqual(kept?.chapters?.count, 2, "the edited chapters have to come along")
-            XCTAssertEqual(kept?.chapters?.filter { !$0.isActive }.count, 1, "the toggle has to survive")
-            XCTAssertTrue(
-                (kept?.chapters ?? []).allSatisfy { $0.video === kept },
-                "and they have to name the keeper, or they sync back as orphans"
-            )
+            XCTAssertEqual(kept?.storedChapters.count, 2, "the edited chapters have to come along")
+            XCTAssertEqual(kept?.storedChapters.filter { !$0.isActive }.count, 1, "the toggle has to survive")
+            XCTAssertTrue(kept?.chapterSet?.video === kept, "and name the keeper, or they sync back as orphans")
 
             cleanUp(videos: try context.fetch(fetch), sub: sub, context: context)
         } catch {

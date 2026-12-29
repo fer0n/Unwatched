@@ -233,7 +233,7 @@ extension PlayerManager {
         return video.elapsedSeconds.flatMap { time in sortedChapters.last { $0.startTime <= time }?.chapterId }
     }
 
-    /// Needs a chapter row, like reordering — see `ChapterService.materialize`
+    /// Stores the video's chapters, like reordering — see `ChapterService.editShownChapters`
     @MainActor
     func toggleChapter(_ chapter: SendableChapter, of video: Video) {
         guard !chapter.isActive || guardPremium("chapterToggle") else {
@@ -390,10 +390,14 @@ extension PlayerManager {
 
     @MainActor
     private func skipMergedSegments() -> Bool {
-        guard let video, let segments = video.mergedChapters, !segments.isEmpty else {
-            return false
+        guard let video else { return false }
+        let segments = video.storedMergedChapters
+        guard !segments.isEmpty else { return false }
+        var skipped = segments
+        ChapterService.skipSponsorBlockSegments(in: &skipped, settings: video.sponsorBlockSettings)
+        if skipped != segments {
+            video.storeChapters(merged: skipped)
         }
-        ChapterService.skipSponsorBlockSegments(in: segments, settings: video.sponsorBlockSettings)
         video.chaptersDidChange()
         return true
     }

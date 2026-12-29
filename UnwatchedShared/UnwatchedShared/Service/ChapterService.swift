@@ -192,7 +192,7 @@ public struct ChapterService {
         }
     }
 
-    public static func chapterEqual(_ sendable: SendableChapter, _ chapter: Chapter?) -> Bool {
+    public static func chapterEqual(_ sendable: SendableChapter, _ chapter: SendableChapter?) -> Bool {
         guard let chapter else { return false }
 
         return sendable.startTime == chapter.startTime
@@ -201,20 +201,19 @@ public struct ChapterService {
             && sendable.title == chapter.title
     }
 
-    public static func updateIfNeeded(_ chapters: [SendableChapter], _ video: Video?) {
+    public static func updateIfNeeded(_ chapters: [SendableChapter], _ video: Video?, isEdit: Bool = false) {
         Log.chapters.info("updateIfNeeded")
         guard let video else {
-            // without a video to attach them to, anything built here is an orphan row
             Log.chapters.warning("updateIfNeeded: no video")
             return
         }
 
-        reconcileChapters(chapters, for: video, merged: true)
+        reconcileChapters(chapters, for: video, merged: true, isEdit: isEdit)
     }
 
     /// What percentage of the two arrays is equal, paired the same way `reconcileChapters` pairs
-    /// them — a relationship hands its chapters back in no particular order.
-    public static func chaptersSimilarity(_ chapters1: [SendableChapter], _ chapters2: [Chapter]) -> Double {
+    /// them.
+    public static func chaptersSimilarity(_ chapters1: [SendableChapter], _ chapters2: [SendableChapter]) -> Double {
         guard !chapters1.isEmpty, !chapters2.isEmpty else { return 0.0 }
         let chapters1 = chapters1.sorted { $0.startTime < $1.startTime }
         let chapters2 = chapters2.sorted { $0.startTime < $1.startTime }
@@ -242,48 +241,30 @@ public struct ChapterService {
         }
     }
 
-    public static func skipSponsorBlockSegments(
-        in chapters: [Chapter],
-        sponsorSetting: SponsorBlockSegmentSetting = SponsorBlockSegmentSetting.sponsor,
-        selfPromoSetting: SponsorBlockSegmentSetting = SponsorBlockSegmentSetting.selfPromo
-    ) {
-        // `chapter.isActive` is checked, not just assigned: this runs on every chapter refresh,
-        // and Core Data doesn't diff — re-writing false over false would dirty the row and export
-        // it again every time a video is opened.
-        for chapter in chapters
-        where chapter.isActive && SponsorBlockSegmentSetting.skips(
-            chapter.category, sponsorSetting: sponsorSetting, selfPromoSetting: selfPromoSetting
-        ) {
-            Log.chapters.info("skipping: \(chapter)")
-            chapter.isActive = false
-        }
-    }
-
     public static func skipSponsorBlockSegments(in chapters: inout [SendableChapter], settings: SponsorBlockSettings) {
         skipSponsorBlockSegments(in: &chapters, sponsorSetting: settings.sponsor, selfPromoSetting: settings.selfPromo)
     }
 
-    public static func skipSponsorBlockSegments(in chapters: [Chapter], settings: SponsorBlockSettings) {
-        skipSponsorBlockSegments(in: chapters, sponsorSetting: settings.sponsor, selfPromoSetting: settings.selfPromo)
-    }
-
     public static func filterChapters(in video: Video?) {
         let filterStrings = skipChapterFilters()
-        guard !filterStrings.isEmpty else { return }
+        // derived chapters are filtered as they are read
+        guard !filterStrings.isEmpty, let video, !video.sortedChapters.isEmpty else { return }
 
-        // only the still-active ones, for the reason given in `skipSponsorBlockSegments`
-        var hasChanges = false
-        for chapter in (video?.sortedChapters ?? []) where chapter.isActive {
-            guard let title = chapter.title, !title.isEmpty else { continue }
+        let hasChanges = editShownChapters(of: video) { chapters in
+            var hasChanges = false
+            for (index, chapter) in chapters.enumerated() where chapter.isActive {
+                guard let title = chapter.title, !title.isEmpty else { continue }
 
-            if let matchingFilter = filterStrings.first(where: { title.localizedStandardContains($0) }) {
-                Log.chapters.info("skipping: '\(title)'; filter: '\(matchingFilter)'")
-                chapter.isActive = false
-                hasChanges = true
+                if let matchingFilter = filterStrings.first(where: { title.localizedStandardContains($0) }) {
+                    Log.chapters.info("skipping: '\(title)'; filter: '\(matchingFilter)'")
+                    chapters[index].isActive = false
+                    hasChanges = true
+                }
             }
+            return hasChanges
         }
         if hasChanges {
-            video?.chaptersDidChange()
+            video.chaptersDidChange()
         }
     }
 

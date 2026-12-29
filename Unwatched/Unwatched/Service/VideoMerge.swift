@@ -66,16 +66,16 @@ struct VideoMerge {
         keeper[keyPath: tags] = (keeper[keyPath: tags] ?? []) + missing
     }
 
-    /// Chapter rows are edits, and a device's edits arrive attached to its own copy of the video —
-    /// which `deleteVideo` would take them down with. The keeper's own rows win if it has any.
+    /// Stored chapters are edits, and a device's edits arrive attached to its own copy of the video —
+    /// which `deleteVideo` would take them down with. The keeper's own win unless only the duplicate's were edited.
     private func moveChapters(from duplicate: Video, to keeper: Video) {
-        let chapters = duplicate.chapters ?? []
-        guard !chapters.isEmpty, keeper.chapters?.isEmpty ?? true else { return }
+        let chapters = duplicate.storedChapters
+        let isEdit = duplicate.chapterSet?.isEdited ?? false
+        let hasOnlyEdit = isEdit && keeper.chapterSet?.isEdited != true
+        guard !chapters.isEmpty, hasOnlyEdit || keeper.storedChapters.isEmpty else { return }
 
-        let copies = chapters.map(\.toExport.getChapter)
-        copies.forEach(modelContext.insert)
-        ChapterService.attach(copies, to: keeper)
-        CleanupService.deleteMergedChapters(from: keeper, modelContext)
+        keeper.storeChapters(own: chapters, isEdit: isEdit)
+        CleanupService.deleteMergedChapters(from: keeper)
         ChapterService.invalidateDerivedChapters(youtubeId: keeper.youtubeId)
     }
 

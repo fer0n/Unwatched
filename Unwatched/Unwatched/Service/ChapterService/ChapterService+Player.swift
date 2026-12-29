@@ -16,24 +16,23 @@ extension ChapterService {
         _ video: Video,
         duration: Double
     ) {
-        // has to be the video's own context: a filler chapter from a foreign one can't be attached
         guard let context = video.modelContext else {
             Log.chapters.warning("updateDuration: video has no context")
             return
         }
 
-        if let lastNormalChapter = (video.chapters ?? []).max(by: { $0.startTime < $1.startTime }) {
-            if  lastNormalChapter.endTime == nil, duration > lastNormalChapter.startTime {
-                lastNormalChapter.endTime = duration
-                lastNormalChapter.duration = duration - lastNormalChapter.startTime
-            }
+        video.connectedChapterSet()
+        var own = video.storedChapters
+        if let last = own.indices.max(by: { own[$0].startTime < own[$1].startTime }),
+           own[last].endTime == nil, duration > own[last].startTime {
+            own[last].endTime = duration
+            own[last].duration = duration - own[last].startTime
+            video.storeChapters(own: own)
         }
 
-        if var chapters = video.mergedChapters?.sorted(by: { $0.startTime < $1.startTime }) {
-            let hasChanges = fillOutEmptyEndTimes(chapters: &chapters, duration: duration, context: context)
-            if hasChanges {
-                attach(chapters, to: video, merged: true)
-            }
+        var merged = video.storedMergedChapters
+        if fillOutEmptyEndTimes(chapters: &merged, duration: duration) {
+            video.storeChapters(merged: merged)
         }
 
         try? context.save()
@@ -42,7 +41,7 @@ extension ChapterService {
     /// Merges segments that didn't come from SponsorBlock — what the `mergeChapters` shortcut hands over, and
     /// the only way a podcast episode gets sponsor segments at all — the same way SponsorBlock's own are merged.
     ///
-    /// The video's own chapters are left as they are; the result goes into `mergedChapters`, so running this
+    /// The video's own chapters are left as they are; the result is stored as its merged chapters, so running this
     /// again replaces the previous segments instead of splitting the chapters a second time.
     @MainActor
     @discardableResult
@@ -66,7 +65,7 @@ extension ChapterService {
         skipSponsorBlockSegments(in: &newChapters, settings: video.sponsorBlockSettings)
         Log.chapters.info("mergeSegments, new: \(newChapters)")
 
-        updateIfNeeded(newChapters, video)
+        updateIfNeeded(newChapters, video, isEdit: true)
         try? context.save()
         notifyPlayer(of: video)
         return true
@@ -80,9 +79,9 @@ extension ChapterService {
         }
         var chapters = chapters
         skipSponsorBlockSegments(in: &chapters, settings: video.sponsorBlockSettings)
-        if reconcileChapters(chapters, for: video).hasChanges {
-            CleanupService.deleteMergedChapters(from: video, context)
-            // rows now describe this video; a derived copy alongside them would only drift
+        if reconcileChapters(chapters, for: video, isEdit: true).hasChanges {
+            CleanupService.deleteMergedChapters(from: video)
+            // stored ones now describe this video; a derived copy alongside them would only drift
             invalidateDerivedChapters(youtubeId: video.youtubeId)
         }
         // these are different chapters, so whatever slots the old ones were dragged into mean nothing
@@ -114,8 +113,19 @@ extension ChapterService {
     }
 
     private static func clearChapterOrder(of video: Video) {
-        for row in video.allChapterRows where row.order != nil {
-            row.order = nil
+        func withoutOrder(_ chapters: [SendableChapter]) -> [SendableChapter]? {
+            guard chapters.contains(where: { $0.order != nil }) else { return nil }
+            return chapters.map {
+                var chapter = $0
+                chapter.order = nil
+                return chapter
+            }
+        }
+        video.connectedChapterSet()
+        let own = withoutOrder(video.storedChapters)
+        let merged = withoutOrder(video.storedMergedChapters)
+        if own != nil || merged != nil {
+            video.storeChapters(own: own, merged: merged, isEdit: true)
         }
     }
 
@@ -142,7 +152,7 @@ extension ChapterService {
             return
         }
         withAnimation {
-            let merged = video.mergedChapters?.map(\.toExport) ?? []
+            let merged = video.storedMergedChapters
             if let chapters = mergeIntoAutoChapters(merged, of: video) {
                 updateIfNeeded(chapters, video)
                 try? context?.save()
@@ -175,7 +185,7 @@ extension ChapterService {
     }
 
     /// Puts a video's chapters into the order the user dragged them into. Ordering is an edit like
-    /// toggling one off, so it materializes the video's rows the same way — see `materialize`.
+    /// toggling one off, so it stores the video's chapters the same way — see `editShownChapters`.
     ///
     /// - Parameter chapters: every chapter of the video, in the new order.
     @MainActor
@@ -185,33 +195,22 @@ extension ChapterService {
             return
         }
 
-        var rows = [Chapter]()
-        var taken = Set<ObjectIdentifier>()
-        var materialized = false
-
-        // the generated intro/outro have no row and don't move, see `inPlaybackOrder`
-        for chapter in chapters where !chapter.isIntro && !chapter.isOutro {
-            var row: Chapter? = chapter.persistentId.flatMap { context.existingModel(for: $0) }
-            if row == nil {
-                if !materialized {
-                    // nothing has edited this video yet: one pass turns its whole derived set into rows
-                    reconcileChapters(video.ownChapterData, for: video)
-                    invalidateDerivedChapters(youtubeId: video.youtubeId)
-                    materialized = true
+        editShownChapters(of: video, isEdit: true) { stored in
+            var taken = Set<Int>()
+            var hasChanges = false
+            // the generated intro/outro aren't stored and don't move, see `inPlaybackOrder`
+            for chapter in chapters where !chapter.isIntro && !chapter.isOutro {
+                guard let index = unclaimedIndex(for: chapter, in: stored, taken: taken) else {
+                    Log.chapters.warning("setChapterOrder: \(chapter) isn't stored")
+                    continue
                 }
-                row = unclaimedRow(for: chapter, of: video, taken: taken)
+                if stored[index].order != taken.count {
+                    stored[index].order = taken.count
+                    hasChanges = true
+                }
+                taken.insert(index)
             }
-            guard let row, taken.insert(ObjectIdentifier(row)).inserted else {
-                Log.chapters.warning("setChapterOrder: no row for \(chapter)")
-                continue
-            }
-            rows.append(row)
-        }
-
-        for (index, row) in rows.enumerated() {
-            for copy in syncedCopies(of: row, in: video) where copy.order != index {
-                copy.order = index
-            }
+            return hasChanges
         }
         video.chaptersDidChange()
         try? context.save()
@@ -219,19 +218,19 @@ extension ChapterService {
         notifyPlayer(of: video)
     }
 
-    /// A chapter the user dragged carries no row of its own; `taken` keeps two of them that look
-    /// alike from claiming the same one.
-    @MainActor
-    private static func unclaimedRow(
+    /// `taken` keeps two chapters that look alike from claiming the same one.
+    private static func unclaimedIndex(
         for chapter: SendableChapter,
-        of video: Video,
-        taken: Set<ObjectIdentifier>
-    ) -> Chapter? {
-        let candidates = (video.chapters ?? []).filter { !taken.contains(ObjectIdentifier($0)) }
-        // by title where the start times don't line up — a skipped intro shifts the first
-        // chapter's start, and the derived chapter the user dragged carries the shifted one
-        return candidates.first { $0.startTime == chapter.startTime }
-            ?? candidates.first { $0.title != nil && $0.title == chapter.title }
+        in stored: [SendableChapter],
+        taken: Set<Int>
+    ) -> Int? {
+        let candidates = stored.indices.filter { !taken.contains($0) }
+        // a skipped intro shifts the start of the chapter it cuts into, so that one matches by title or by time
+        return candidates.first { stored[$0].startTime == chapter.startTime }
+            ?? candidates.first { stored[$0].title != nil && stored[$0].title == chapter.title }
+            ?? candidates.first {
+                stored[$0].startTime < chapter.startTime && chapter.startTime < (stored[$0].endTime ?? .infinity)
+            }
     }
 
     /// Drops a custom chapter order, leaving everything else about the chapters alone.
@@ -256,12 +255,8 @@ extension ChapterService {
             return
         }
 
-        let rows = video.chapters ?? []
-        video.chapters = []
-        for row in rows {
-            context.delete(row)
-        }
-        CleanupService.deleteMergedChapters(from: video, context)
+        video.storeChapters(own: [], isEdit: true)
+        CleanupService.deleteMergedChapters(from: video)
         video.keepIntro = nil
         video.keepOutro = nil
         invalidateDerivedChapters(youtubeId: video.youtubeId)

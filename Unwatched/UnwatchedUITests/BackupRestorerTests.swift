@@ -129,7 +129,7 @@ class BackupRestorerTests: XCTestCase {
         let tag = try XCTUnwrap(context.fetch(FetchDescriptor<Tag>()).first)
         XCTAssertEqual(tag.subscriptions?.map(\.title), ["A"])
         XCTAssertEqual(tag.videos?.map(\.youtubeId), ["watched"])
-        XCTAssertEqual(try context.fetch(FetchDescriptor<WatchTimeEntry>()).map(\.watchTime), [60])
+        XCTAssertEqual(try WatchTimeMonth.allEntries(in: context).map(\.watchTime), [60])
 
         XCTAssertFalse(try restore(backup))
     }

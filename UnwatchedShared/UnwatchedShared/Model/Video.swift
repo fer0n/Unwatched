@@ -16,11 +16,17 @@ public final class Video: VideoData, CustomStringConvertible, Exportable {
     @Relationship(deleteRule: .cascade, inverse: \QueueEntry.video)
     public var queueEntry: QueueEntry?
 
+    /// Only from older versions, see `storedChapters`.
     @Relationship(deleteRule: .cascade, inverse: \Chapter.video)
     public var chapters: [Chapter]? = []
 
+    /// Only from older versions, see `storedMergedChapters`.
     @Relationship(deleteRule: .cascade, inverse: \Chapter.mergedChapterVideo)
     public var mergedChapters: [Chapter]? = []
+
+    /// Two if two devices each made one, see `chapterSet`. A to-one link gets cleared by outdated contexts.
+    @Relationship(deleteRule: .cascade, inverse: \ChapterSet.video)
+    public var chapterSets: [ChapterSet]? = []
 
     public var tags: [Tag]? = []
 
@@ -87,24 +93,19 @@ public final class Video: VideoData, CustomStringConvertible, Exportable {
         persistentModelID
     }
 
-    /// The `Chapter` rows this video has, if any. Most videos have none — see
-    /// `sortedChapterData`, which is what readers want. Rows are for the code that edits them.
-    public var sortedChapters: [Chapter] {
-        Video.getSortedChapters(mergedChapters, chapters)
+    /// The stored chapters this video has, if any. Most videos have none — see
+    /// `sortedChapterData`, which is what readers want.
+    public var sortedChapters: [SendableChapter] {
+        let stored = storedChapterLists
+        return Video.getSortedChapters(stored.merged, stored.own)
     }
 
-    /// Every chapter of this video, whether it's backed by a row or parsed from the description.
+    /// Every chapter of this video, whether it's stored or parsed from the description.
     public var sortedChapterData: [SendableChapter] {
-        // the edits the rows themselves don't announce, see `chapterRevision`
+        // the changes nothing stored announces, see `chapterRevision`
         _ = chapterRevision
-        // the row check comes first because it's the cheap one: derived chapters are re-parsed
-        let computed: [SendableChapter] = {
-            guard hasChapterRows else {
-                return derivedChapters
-            }
-            let stored = Video.getSortedChapters(mergedChapters, chapters)
-            return stored.isEmpty ? derivedChapters : stored.map(\.toExport)
-        }()
+        let stored = sortedChapters
+        let computed = stored.isEmpty ? derivedChapters : stored
         let settings = settingsSubscription
         let withoutAutoSkipped = ChapterService.applyAutoSkip(
             to: computed,
@@ -176,29 +177,17 @@ public final class Video: VideoData, CustomStringConvertible, Exportable {
 
     /// Whether the user has dragged this video's chapters into an order of their own.
     public var hasCustomChapterOrder: Bool {
-        Video.getSortedChapters(mergedChapters, chapters).contains { $0.order != nil }
-    }
-
-    /// Both row sets: what an edit reaches for when it has to touch every row this video owns.
-    public var allChapterRows: [Chapter] {
-        (chapters ?? []) + (mergedChapters ?? [])
+        sortedChapters.contains { $0.order != nil }
     }
 
     /// This video's own chapters, excluding any SponsorBlock merge — the input the merge is built
-    /// from, and what an edit materializes into rows.
+    /// from, and what the first edit stores.
     public var ownChapterData: [SendableChapter] {
-        guard !(chapters?.isEmpty ?? true) else {
-            return derivedChapters
-        }
-        let stored = Video.getSortedChapters(nil, chapters)
-        return stored.isEmpty ? derivedChapters : stored.map(\.toExport)
+        let stored = Video.getSortedChapters(nil, storedChapters)
+        return stored.isEmpty ? derivedChapters : stored
     }
 
-    private var hasChapterRows: Bool {
-        !(chapters?.isEmpty ?? true) || !(mergedChapters?.isEmpty ?? true)
-    }
-
-    /// Cached rather than stored as rows.
+    /// Cached on the device rather than stored.
     public var derivedChapters: [SendableChapter] {
         var chapters = parsedChapters
         if chapters.isEmpty, !isPodcast {
@@ -211,7 +200,7 @@ public final class Video: VideoData, CustomStringConvertible, Exportable {
 
     /// Whether all it has are the chapters YouTube generated.
     public var hasOnlyAutoChapters: Bool {
-        chapters?.isEmpty ?? true && parsedChapters.isEmpty && !derivedChapters.isEmpty
+        storedChapters.isEmpty && parsedChapters.isEmpty && !derivedChapters.isEmpty
     }
 
     private var parsedChapters: [SendableChapter] {
@@ -244,7 +233,7 @@ public final class Video: VideoData, CustomStringConvertible, Exportable {
     }
 
     /// Two devices can each sync a full set.
-    private static func sortedByUniqueStart<T: ChapterData>(_ chapters: [T]) -> [T] {
+    public static func sortedByUniqueStart<T: ChapterData>(_ chapters: [T]) -> [T] {
         // for `Chapter`, startTime is a SwiftData read that traps if the row goes away mid-sort
         let sorted = chapters
             .map { (startTime: $0.startTime, chapter: $0) }

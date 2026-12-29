@@ -294,7 +294,7 @@ extension ChapterService {
         } else {
 
             // updateDate not saved properly?
-            if video.mergedChapters?.isEmpty ?? true {
+            if video.storedMergedChapters.isEmpty {
                 Log.chapters.info("SponsorBlock: never refreshed")
                 shouldRefresh = true
             } else {
@@ -305,7 +305,7 @@ extension ChapterService {
         return shouldRefresh
     }
 
-    static func fillOutEmptyEndTimes(chapters: inout [Chapter], duration: Double, context: ModelContext) -> Bool {
+    static func fillOutEmptyEndTimes(chapters: inout [SendableChapter], duration: Double) -> Bool {
         // Go through, set missing end-dates to the start date of the following chapter.
         // Add a "filler" chapter at the end if the duration doesn't match the length.
         Log.chapters.info("fillOutEmptyEndTimes")
@@ -331,9 +331,7 @@ extension ChapterService {
         // Handle the last chapter
         if let lastChapter = chapters.last {
             if let endTime = lastChapter.endTime,
-               let finalChapterSendable = getFillerForEnd(duration, endTime) {
-                let finalChapter = finalChapterSendable.getChapter
-                context.insert(finalChapter)
+               let finalChapter = getFillerForEnd(duration, endTime) {
                 chapters.append(finalChapter)
                 hasChanges = true
             } else if lastChapter.endTime == nil, duration > lastChapter.startTime, lastChapter.endTime != duration {
