@@ -12,6 +12,8 @@ enum TvPlaybackMode: String, CaseIterable, Identifiable {
     /// Play it in Unwatched with AVPlayer.
     case inApp
 
+    static let defaultMode = TvPlaybackMode.inApp
+
     var id: Self { self }
 
     var label: LocalizedStringKey {

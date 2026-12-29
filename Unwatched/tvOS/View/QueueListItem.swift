@@ -10,7 +10,7 @@ import UnwatchedShared
 
 struct QueueEntryListItem: View {
     @AppStorage(Const.markAsWatched) var markAsWatched: Bool = false
-    @AppStorage(Const.tvPlaybackMode) var playbackMode: TvPlaybackMode = .youtubeApp
+    @AppStorage(Const.tvPlaybackMode) var playbackMode: TvPlaybackMode = .defaultMode
     @Environment(\.modelContext) var modelContext
     var entry: QueueEntry
     let width: Double

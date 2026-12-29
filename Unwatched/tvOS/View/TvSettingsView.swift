@@ -8,7 +8,7 @@ import UnwatchedShared
 
 struct TvSettingsView: View {
     @AppStorage(Const.markAsWatched) var markAsWatched: Bool = false
-    @AppStorage(Const.tvPlaybackMode) var playbackMode: TvPlaybackMode = .youtubeApp
+    @AppStorage(Const.tvPlaybackMode) var playbackMode: TvPlaybackMode = .defaultMode
     @State var playbackSpeed = CloudKeyValueStore.defaultPlaybackSpeed
 
     @State private var showSyncDetails = false
