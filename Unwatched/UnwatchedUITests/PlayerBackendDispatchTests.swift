@@ -301,6 +301,16 @@ final class PlayerBackendDispatchTests: PlayerManagerTestCase {
         XCTAssertEqual(spy.withoutRateChanges, [])
     }
 
+    func testClearingTheVideoStopsTheEngine() {
+        player.video = makeVideo()
+        player.play()
+        spy.commands.removeAll()
+
+        player.video = nil
+
+        XCTAssertEqual(spy.withoutRateChanges, [.stop, .cueVideo])
+    }
+
     // MARK: - Track and variant selection
 
     func testPickingAnAudioLanguageCommandsTheEngine() {

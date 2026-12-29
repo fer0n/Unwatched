@@ -207,6 +207,7 @@ import UnwatchedShared
             Log.player.info("Existing video set")
             return
         }
+        if video == nil { backend.stop() }
         resetVideoIndependentValues()
         applyRemotePosition(seek: false)
         signalMediaType()
