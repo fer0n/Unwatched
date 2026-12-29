@@ -26,17 +26,11 @@ struct ChapterList: View {
 
     var body: some View {
         let sortedChapters = video.sortedChapterData
-        // read outside the `ForEach`, whose content closure isn't tracked by this body
-        let currentChapterId = player.currentChapterId(of: video, in: sortedChapters)
         let chapters = ChapterService.inPlaybackOrder(sortedChapters)
         let originalNumbers = Self.originalNumbers(sorted: sortedChapters, ordered: chapters)
         if !chapters.isEmpty {
             LazyVStack(spacing: isCompact ? 4 : 10) {
                 ForEach(chapters, id: \.chapterId) { chapter in
-                    let isCurrent = chapter.chapterId == currentChapterId
-                    let foregroundColor: Color = isCurrent ? Color.backgroundColor : Color.neutralAccentColor
-                    let backgroundColor: Color = isCurrent ? Color.neutralAccentColor : Color.insetBackgroundColor
-
                     ChapterListItem(
                         chapter: chapter,
                         originalNumber: originalNumbers[chapter.chapterId],
@@ -46,12 +40,12 @@ struct ChapterList: View {
                     .padding(.horizontal, padding + 2)
                     .padding(.vertical, padding)
                     .padding(.trailing, 4)
-                    .background(
-                        backgroundColor
-                            .clipShape(.rect(cornerRadius: ChapterList.itemRadius))
-                            .opacity(chapter.isActive ? 1 : 0.6)
-                            .opacity(isTransparent ? 0.7 : 1)
-                    )
+                    .modifier(ChapterHighlight(
+                        chapter: chapter,
+                        video: video,
+                        sortedChapters: sortedChapters,
+                        isTransparent: isTransparent
+                    ))
                     .id(chapter.chapterId)
                     .opacity(draggingId == chapter.chapterId ? 0 : 1)
                     .overlay {
@@ -75,8 +69,6 @@ struct ChapterList: View {
                             setChapter(chapter)
                         }
                     }
-                    .foregroundStyle(foregroundColor)
-                    .tint(foregroundColor)
                     .contextMenu {
                         Button("setPositionHere", systemImage: "arrow.forward.to.line") {
                             player.setPosition(to: chapter, of: video)
@@ -201,6 +193,32 @@ struct ChapterList: View {
 
     func setChapter(_ chapter: SendableChapter) {
         player.playChapter(chapter, of: video, source: "detail", modelContext: modelContext)
+    }
+}
+
+/// Tracks the current chapter per row: updating the whole list makes the page jump.
+private struct ChapterHighlight: ViewModifier {
+    @Environment(PlayerManager.self) private var player
+
+    let chapter: SendableChapter
+    let video: Video
+    let sortedChapters: [SendableChapter]
+    let isTransparent: Bool
+
+    func body(content: Content) -> some View {
+        let isCurrent = chapter.chapterId == player.currentChapterId(of: video, in: sortedChapters)
+        let foregroundColor: Color = isCurrent ? Color.backgroundColor : Color.neutralAccentColor
+        let backgroundColor: Color = isCurrent ? Color.neutralAccentColor : Color.insetBackgroundColor
+
+        content
+            .background(
+                backgroundColor
+                    .clipShape(.rect(cornerRadius: ChapterList.itemRadius))
+                    .opacity(chapter.isActive ? 1 : 0.6)
+                    .opacity(isTransparent ? 0.7 : 1)
+            )
+            .foregroundStyle(foregroundColor)
+            .tint(foregroundColor)
     }
 }
 
