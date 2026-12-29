@@ -169,9 +169,10 @@ public extension ChapterService {
     }
 
     /// Deliberately not `hashValue`: Swift seeds string hashing per process, so it wouldn't
-    /// match across launches and every entry would look stale.
+    /// match across launches and every entry would look stale. The prefix is a version: bump it when
+    /// the same description is parsed into different chapters than before.
     private static func sourceHash(_ videoDescription: String?, _ duration: Double?) -> String {
-        let input = "\(videoDescription ?? "")|\(duration ?? 0)"
+        let input = "2|\(videoDescription ?? "")|\(duration ?? 0)"
         let digest = SHA256.hash(data: Data(input.utf8))
         return digest.compactMap { String(format: "%02x", $0) }.joined()
     }

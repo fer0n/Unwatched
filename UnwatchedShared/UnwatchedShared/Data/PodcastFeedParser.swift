@@ -263,7 +263,7 @@ public final class PodcastFeedParser: NSObject, XMLParserDelegate {
         let publishedDate = Self.parseRFC822(item.pubDate)
         let duration = Self.parseTimestamp(item.duration)
         let chapters = ChapterService.updateDurationAndEndTime(
-            in: item.chapters.sorted { $0.startTime < $1.startTime },
+            in: item.chapters,
             videoDuration: duration
         )
 

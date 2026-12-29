@@ -147,7 +147,7 @@ public enum PodcastService {
             }
             if chapters.count > 1 {
                 found = ChapterService.updateDurationAndEndTime(
-                    in: chapters.sorted { $0.startTime < $1.startTime },
+                    in: chapters,
                     videoDuration: duration
                 )
             }

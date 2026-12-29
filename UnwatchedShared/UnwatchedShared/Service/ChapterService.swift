@@ -30,7 +30,7 @@ public struct ChapterService {
                 return []
             }
 
-            return completingTimeline(chapters, videoDuration: videoDuration)
+            return completingTimeline(correctingMistypedTimestamp(in: chapters), videoDuration: videoDuration)
         } catch {
             Log.chapters.error("Error creating regex: \(error)")
         }
@@ -108,14 +108,11 @@ public struct ChapterService {
         updateDurationAndEndTime(in: addBeginningChapterIfNeeded(to: chapters), videoDuration: videoDuration)
     }
 
+    /// Sorted by start time: a chapter ending before it starts, or after the next one started, can't be skipped.
     public static func updateDurationAndEndTime(in chapters: [SendableChapter], videoDuration: Double?) -> [SendableChapter] {
-        var chapters = {
-            if let videoDuration {
-                chapters.filter { $0.startTime < videoDuration }
-            } else {
-                chapters
-            }
-        }()
+        var chapters = chapters
+            .filter { $0.startTime < videoDuration ?? .infinity }
+            .sorted { $0.startTime < $1.startTime }
 
         for index in 0..<chapters.count {
             if index == chapters.count - 1 {
