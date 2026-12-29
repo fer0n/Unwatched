@@ -9,6 +9,19 @@ import UnwatchedShared
 
 // swiftlint:disable all
 class ExportableTests: XCTestCase {
+    private var savedSyncedSettings: [String: Any?] = [:]
+
+    // restored backups write synced settings that outlive the process
+    override func setUp() {
+        super.setUp()
+        savedSyncedSettings = CloudKeyValueStore.shared.snapshot(Const.syncedSettingsDefaults.keys)
+    }
+
+    override func tearDown() {
+        CloudKeyValueStore.shared.restore(savedSyncedSettings)
+        super.tearDown()
+    }
+
     func testLegacyBackup() async {
         let data = (try? TestFixtures.loadFileData(for: "backup-legacy.json"))!
         await CleanupService.deleteEverything()

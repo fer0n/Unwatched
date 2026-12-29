@@ -54,8 +54,13 @@ class PlayerManagerTestCase: XCTestCase {
     var context: ModelContext!
     var player: PlayerManager!
     var spy: SpyBackend!
+    private var savedMergeSponsorBlock: [String: Any?] = [:]
 
     override func setUpWithError() throws {
+        // on, it starts SponsorBlock requests that send unexpected chapter markers
+        savedMergeSponsorBlock = CloudKeyValueStore.shared.snapshot([Const.mergeSponsorBlockChapters])
+        CloudKeyValueStore.shared.set(false, forKey: Const.mergeSponsorBlockChapters)
+
         let schema = DataProvider.schema
         container = try ModelContainer(
             for: schema,
@@ -78,6 +83,7 @@ class PlayerManagerTestCase: XCTestCase {
         spy = nil
         context = nil
         container = nil
+        CloudKeyValueStore.shared.restore(savedMergeSponsorBlock)
     }
 
     func makeVideo(youtubeId: String = "abc123", duration: Double? = 600) -> Video {
@@ -89,5 +95,21 @@ class PlayerManagerTestCase: XCTestCase {
         )
         context.insert(video)
         return video
+    }
+}
+
+extension CloudKeyValueStore {
+    func snapshot(_ keys: some Sequence<String>) -> [String: Any?] {
+        keys.reduce(into: [:]) { $0[$1] = object(forKey: $1) }
+    }
+
+    func restore(_ snapshot: [String: Any?]) {
+        for (key, value) in snapshot {
+            if let value {
+                set(value, forKey: key)
+            } else {
+                removeObject(forKey: key)
+            }
+        }
     }
 }
