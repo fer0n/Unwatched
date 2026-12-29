@@ -12,6 +12,16 @@ struct CoreRefreshButton: View {
     @Environment(RefreshManager.self) var refresher
 
     var body: some View {
+        #if os(macOS)
+        // AppKit toolbar menus don't animate symbols; hard reload is in the menu bar.
+        Button {
+            refreshFromButton()
+        } label: {
+            icon
+        }
+        .help(showsFailure ? failureMessage : "refresh")
+        .accessibilityLabel("refresh")
+        #else
         Menu {
             MenuSection(showsFailure ? failureMessage : nil) {
                 Button {
@@ -23,17 +33,30 @@ struct CoreRefreshButton: View {
                 }
             }
         } label: {
-            Image(systemName: refreshIconName)
-                .symbolEffect(.rotate,
-                              options: .speed(1.5),
-                              isActive: refresher.isLoading)
+            icon
         } primaryAction: {
-            try? modelContext.save()
-            Task { @MainActor in
-                await refresh()
-            }
+            refreshFromButton()
         }
         .accessibilityLabel("refresh")
+        #endif
+    }
+
+    private var icon: some View {
+        Image(systemName: refreshIconName)
+            .symbolEffect(.rotate,
+                          options: .speed(1.5),
+                          isActive: refresher.isLoading)
+            .symbolEffect(.pulse,
+                          options: .speed(0.8),
+                          isActive: refresher.isSyncingIcloud)
+            .saturation(refresher.isSyncingIcloud ? 0 : 1)
+    }
+
+    private func refreshFromButton() {
+        try? modelContext.save()
+        Task { @MainActor in
+            await refresh()
+        }
     }
 
     /// Stays up while reloading, so a failure that persists doesn't flicker away and back.
@@ -65,15 +88,10 @@ struct CoreRefreshButton: View {
 
 /// The refresh button outside a toolbar — the macOS pane header renders its own actions.
 struct RefreshButton: View {
-    @Environment(RefreshManager.self) var refresher
     var forceNeutral: Bool = false
 
     var body: some View {
         CoreRefreshButton()
-            .symbolEffect(.pulse,
-                          options: .speed(0.8),
-                          isActive: refresher.isSyncingIcloud)
-            .saturation(refresher.isSyncingIcloud ? 0 : 1)
             .if(forceNeutral) {
                 $0.tint(.neutralAccentColor)
             }

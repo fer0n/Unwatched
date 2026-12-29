@@ -50,6 +50,12 @@ struct AppCommands: Commands {
 
             Section {
                 PlayerShortcut.refresh.render()
+                #if os(macOS)
+                // the toolbar's refresh button has no menu on macOS
+                Button("hardReload") {
+                    Task { await RefreshManager.shared.refreshAll(hardRefresh: true) }
+                }
+                #endif
                 PlayerShortcut.reloadPlayer.render()
             }
 
