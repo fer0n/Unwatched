@@ -15,21 +15,32 @@ public extension CloudKeyValueStore {
             return speed > 0 ? speed : 1
         }
         set {
-            shared.set(newValue, forKey: Const.playbackSpeed)
-            // otherwise the write can sit in memory until the app is suspended or killed, and never upload
-            NSUbiquitousKeyValueStore.default.synchronize()
+            setAndUpload(newValue, forKey: Const.playbackSpeed)
         }
     }
 
     /// Speeds set on other devices, delivered on the main queue.
     static var defaultPlaybackSpeedChanges: AnyPublisher<Double, Never> {
+        externalChanges(of: Const.playbackSpeed)
+            .map { defaultPlaybackSpeed }
+            .eraseToAnyPublisher()
+    }
+
+    internal static func setAndUpload(_ value: Any, forKey key: String) {
+        shared.set(value, forKey: key)
+        // otherwise the write can sit in memory until the app is suspended or killed, and never upload
+        NSUbiquitousKeyValueStore.default.synchronize()
+    }
+
+    /// A key set on another device, delivered on the main queue.
+    internal static func externalChanges(of key: String) -> AnyPublisher<Void, Never> {
         NotificationCenter.default
             .publisher(for: NSUbiquitousKeyValueStore.didChangeExternallyNotification)
             .filter { notification in
                 let keys = notification.userInfo?[NSUbiquitousKeyValueStoreChangedKeysKey] as? [String]
-                return keys?.contains(Const.playbackSpeed) == true
+                return keys?.contains(key) == true
             }
-            .map { _ in defaultPlaybackSpeed }
+            .map { _ in }
             .receive(on: DispatchQueue.main)
             .eraseToAnyPublisher()
     }

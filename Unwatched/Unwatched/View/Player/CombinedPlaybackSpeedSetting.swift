@@ -99,7 +99,7 @@ struct CombinedPlaybackSpeedSetting: View {
 /// or locking the speed to the current channel or tag.
 struct InlineSpeedControl: View {
     @Environment(PlayerManager.self) var player
-    @AppStorage(Const.trimSilence) var trimSilence: Bool = false
+    @CloudStorage(Const.trimSilence) var trimSilence: Bool = false
 
     @Binding var selectedSpeed: Double
     /// The channel lock, as the menu shows it.
@@ -316,7 +316,7 @@ struct SpeedMenu<Label: View>: View {
 /// `SpeedMenu` bound to the currently playing video
 struct PlayerSpeedMenu<Label: View>: View {
     @Environment(PlayerManager.self) var player
-    @AppStorage(Const.trimSilence) var trimSilence: Bool = false
+    @CloudStorage(Const.trimSilence) var trimSilence: Bool = false
 
     var usePopover = false
     var arrowEdge: Edge?

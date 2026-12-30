@@ -13,6 +13,7 @@ struct WatchSpeedView: View {
     @Environment(\.modelContext) private var modelContext
     @State private var client = WatchQueueClient.shared
     @AppStorage(Const.continuousPlay) private var continuousPlay = false
+    @State private var downloads = PodcastDownloadManager.shared
     @State private var tapped = false
 
     private var controlsPhone: Bool {
@@ -34,7 +35,7 @@ struct WatchSpeedView: View {
                 }
 
                 VStack(spacing: Self.cardSpacing) {
-                    if controlsPhone {
+                    if controlsPhone || CloudKeyValueStore.hasPremium {
                         card { trimSilenceRow }
                     }
                     card { continuousPlayRow }
@@ -187,11 +188,22 @@ struct WatchSpeedView: View {
     }
 
     private var trimSilenceRow: some View {
-        let isOn = client.remote?.trimSilence == true
+        let isOn = controlsPhone ? client.remote?.trimSilence == true : player.trimSilence
         return row(Const.podcastSF, title: Text("watchTrimSilence"), isOn: isOn) {
-            Task { await client.send(.setTrimSilence(!isOn)) }
+            if controlsPhone {
+                Task { await client.send(.setTrimSilence(!isOn)) }
+            } else {
+                player.setTrimSilence(!isOn)
+            }
         }
-        .disabled(client.remote?.canTrimSilence != true)
+        .disabled(!canTrimSilence)
+    }
+
+    /// Only a downloaded file can be trimmed.
+    private var canTrimSilence: Bool {
+        controlsPhone
+            ? client.remote?.canTrimSilence == true
+            : player.video.map { downloads.downloadedIds.contains($0.youtubeId) } ?? false
     }
 
     private var continuousPlayRow: some View {

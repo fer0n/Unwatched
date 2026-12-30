@@ -183,11 +183,11 @@ final class PodcastLeadInTests: PlayerManagerTestCase {
     }
 
     func testTrimmedAudioTakesOver() async throws {
-        let trimmed = UserDefaults.standard.object(forKey: Const.trimSilence)
-        defer { UserDefaults.standard.set(trimmed, forKey: Const.trimSilence) }
+        let trimmed = CloudKeyValueStore.shared.snapshot([Const.trimSilence])
+        defer { CloudKeyValueStore.shared.restore(trimmed) }
         try start(at: 20)
         await assertHandsOver(near: 20)
-        UserDefaults.standard.set(true, forKey: Const.trimSilence)
+        CloudKeyValueStore.trimSilence = true
         shared.setPrefersPodcastVideo(false)
 
         await viewModel.loadTask?.value

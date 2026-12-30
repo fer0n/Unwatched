@@ -6,7 +6,6 @@
 import AVFoundation
 import CoreMedia
 
-#if !os(watchOS)
 extension PodcastAudioEngine {
     // MARK: - Sample buffers
 
@@ -51,4 +50,3 @@ extension PodcastAudioEngine {
         return status == noErr ? sample : nil
     }
 }
-#endif

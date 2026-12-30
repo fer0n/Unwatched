@@ -268,7 +268,7 @@ final class CarPlayNowPlaying: NSObject {
         guard !hidesPremiumEntries else {
             return nil
         }
-        let isOn = UserDefaults.standard.bool(forKey: Const.trimSilence)
+        let isOn = CloudKeyValueStore.trimSilence
         let item = CPListItem.option(
             String(localized: "trimSilence"),
             symbol: isOn ? Const.trimSilenceSF : Const.trimSilenceOffSF,

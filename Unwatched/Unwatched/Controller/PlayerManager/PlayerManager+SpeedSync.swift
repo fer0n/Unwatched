@@ -8,6 +8,8 @@ import UnwatchedShared
 
 extension PlayerManager {
     @MainActor private static var speedSync: AnyCancellable?
+    @MainActor private static var trimSilenceSync: AnyCancellable?
+    @MainActor static var appliedTrimSilence = false
     @MainActor private static var speedUsage = RecentSpeeds.Usage()
     /// Cached, because looking it up can fetch every tag
     @MainActor static var trackedSpeed: Double?
@@ -21,6 +23,16 @@ extension PlayerManager {
             if temporaryPlaybackSpeed == nil {
                 applyPlaybackSpeed()
             }
+        }
+    }
+
+    @MainActor
+    func followSyncedTrimSilence() {
+        Self.appliedTrimSilence = CloudKeyValueStore.trimSilence
+        Self.trimSilenceSync = CloudKeyValueStore.trimSilenceChanges.sink { [weak self] enabled in
+            // iCloud also reports values that are the same, and applying one restarts the engine
+            guard let self, enabled != Self.appliedTrimSilence else { return }
+            applyTrimSilence(enabled)
         }
     }
 

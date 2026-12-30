@@ -43,6 +43,7 @@ extension WatchAudioPlayer {
         if isPlaying {
             player?.rate = rate
         }
+        engine?.setRate(playbackSpeed)
         updateNowPlaying()
     }
 }

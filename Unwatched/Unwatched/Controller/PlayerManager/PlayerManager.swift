@@ -9,6 +9,7 @@ import UnwatchedShared
     static let shared: PlayerManager = {
         let player = PlayerManager.load()
         player.followSyncedPlaybackSpeed()
+        player.followSyncedTrimSilence()
         return player
     }()
 

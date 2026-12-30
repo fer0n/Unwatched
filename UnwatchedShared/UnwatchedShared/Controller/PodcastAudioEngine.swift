@@ -6,9 +6,6 @@
 import AVFoundation
 import OSLog
 
-// No `AVSampleBufferAudioRenderer` on watchOS; the watch plays its own downloads.
-#if !os(watchOS)
-
 /// Plays a downloaded episode, by default with its pauses dropped, on the episode's own clock.
 public final class PodcastAudioEngine: @unchecked Sendable {
     private struct Piece {
@@ -486,4 +483,3 @@ public enum PodcastAudioEngineError: Error {
     case emptyFile
     case unsupportedFormat
 }
-#endif

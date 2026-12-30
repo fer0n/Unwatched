@@ -45,7 +45,7 @@ enum WatchRemoteBridge {
             chapterImageData: chapterImage.data,
             chapterEndTime: player.currentEndTime,
             continuousPlay: UserDefaults.standard.bool(forKey: Const.continuousPlay),
-            trimSilence: UserDefaults.standard.bool(forKey: Const.trimSilence),
+            trimSilence: CloudKeyValueStore.trimSilence,
             // Only a downloaded file can be trimmed: the pauses are found by decoding ahead.
             canTrimSilence: video.map { PodcastDownloadManager.shared.downloadedIds.contains($0.youtubeId) } ?? false,
             theme: UserDefaults.standard.object(forKey: Const.themeColor) as? Int ?? ThemeColor.defaultTheme.rawValue,

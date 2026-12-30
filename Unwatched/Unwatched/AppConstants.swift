@@ -29,6 +29,7 @@ extension Const {
         // Playback
         Const.playbackSpeed: 1.0,
         Const.recentPlaybackSpeeds: "",
+        Const.trimSilence: false,
 
         // Keep Media
         Const.autoDeleteWatchedVideos: 180,
@@ -64,7 +65,6 @@ extension Const {
         Const.fullscreenControlsSetting: FullscreenControls.autoHide.rawValue,
         Const.preferPlayerType: false,
         Const.originalAudio: true,
-        Const.trimSilence: false,
         Const.podcastPlaysVideo: false,
         Const.backgroundPlayback: true,
         Const.pipAutoEnable: true,

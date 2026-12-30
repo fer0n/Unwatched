@@ -630,7 +630,14 @@ extension PlayerManager {
     /// Writes the setting and has the engine act on it.
     @MainActor
     func setTrimSilence(_ enabled: Bool) {
-        UserDefaults.standard.set(enabled, forKey: Const.trimSilence)
+        CloudKeyValueStore.trimSilence = enabled
+        CloudStorageSync.shared.notifyObservers(for: Const.trimSilence)
+        applyTrimSilence(enabled)
+    }
+
+    @MainActor
+    func applyTrimSilence(_ enabled: Bool) {
+        Self.appliedTrimSilence = enabled
         // before the reset below: the engine banks what it was still holding
         backend.applyTrimSilence()
         if enabled {

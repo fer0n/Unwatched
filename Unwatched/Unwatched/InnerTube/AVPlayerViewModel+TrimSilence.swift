@@ -7,7 +7,7 @@ extension AVPlayerViewModel {
     /// A stream can't be trimmed: the pauses are found by decoding ahead of the playhead.
     @MainActor
     func canTrimSilence(url: URL) -> Bool {
-        UserDefaults.standard.bool(forKey: Const.trimSilence) && url.isFileURL
+        CloudKeyValueStore.trimSilence && url.isFileURL
     }
 
     /// False means the file wouldn't decode, which sends it back to `avPlayer`.

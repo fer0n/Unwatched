@@ -350,18 +350,18 @@ final class PlayerBackendDispatchTests: PlayerManagerTestCase {
 
     /// The toggles bind through the player, so the engine hears about the setting with no view in the middle.
     func testTogglingTrimSilenceWritesTheSettingAndTellsTheEngine() {
-        let original = UserDefaults.standard.bool(forKey: Const.trimSilence)
-        defer { UserDefaults.standard.set(original, forKey: Const.trimSilence) }
+        let original = CloudKeyValueStore.shared.snapshot([Const.trimSilence])
+        defer { CloudKeyValueStore.shared.restore(original) }
 
         player.setTrimSilence(true)
 
         XCTAssertEqual(spy.withoutRateChanges, [.applyTrimSilence])
-        XCTAssertTrue(UserDefaults.standard.bool(forKey: Const.trimSilence))
+        XCTAssertTrue(CloudKeyValueStore.trimSilence)
 
         player.setTrimSilence(false)
 
         XCTAssertEqual(spy.withoutRateChanges, [.applyTrimSilence, .applyTrimSilence])
-        XCTAssertFalse(UserDefaults.standard.bool(forKey: Const.trimSilence))
+        XCTAssertFalse(CloudKeyValueStore.trimSilence)
     }
 
     // MARK: - Getting the embedded page to start

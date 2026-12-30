@@ -115,6 +115,26 @@ final class SettingsMigrationTests: XCTestCase {
         XCTAssertNil(defaults.object(forKey: Const.playbackSpeed))
     }
 
+    func testTrimSilenceMovesOnlyWhenOn() {
+        let cloud = MemoryStore()
+
+        SettingsMigration.run(defaults: MemoryStore([Const.trimSilence: false]), cloud: cloud)
+        XCTAssertNil(cloud.object(forKey: Const.trimSilence))
+
+        let defaults = MemoryStore([Const.trimSilence: true])
+        SettingsMigration.run(defaults: defaults, cloud: cloud)
+        XCTAssertEqual(cloud.object(forKey: Const.trimSilence) as? Bool, true)
+        XCTAssertNil(defaults.object(forKey: Const.trimSilence))
+    }
+
+    func testTrimSilenceKeepsAlreadySyncedValue() {
+        let cloud = MemoryStore([Const.trimSilence: false])
+
+        SettingsMigration.run(defaults: MemoryStore([Const.trimSilence: true]), cloud: cloud)
+
+        XCTAssertEqual(cloud.object(forKey: Const.trimSilence) as? Bool, false)
+    }
+
     /// Repeated launches must not undo the first run's work.
     func testRepeatedRunsAreStable() {
         let defaults = MemoryStore([Const.hideShorts: true, Const.skipChapterText: "keep"])

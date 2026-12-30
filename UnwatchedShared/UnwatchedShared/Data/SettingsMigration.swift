@@ -34,6 +34,7 @@ public enum SettingsMigration {
         migrateHideShorts(defaults, cloud)
         migrateSyncedSettingsToKeyValueStore(defaults, cloud)
         migratePlaybackSpeed(defaults, cloud)
+        migrateTrimSilence(defaults, cloud)
     }
 
     /// V1p3 -> V1p4: the `hideShorts` bool became the three-state `defaultShortsSetting`.
@@ -85,6 +86,18 @@ public enum SettingsMigration {
             cloud.set(speed, forKey: Const.playbackSpeed)
         }
         defaults.removeObject(forKey: Const.playbackSpeed)
+    }
+
+    /// Per-device until now. Only "on" moves: a device where it was never wanted must not turn it off for one
+    /// that has it on, whichever launches first.
+    private static func migrateTrimSilence(_ defaults: SettingsStore, _ cloud: SettingsStore) {
+        guard let enabled = defaults.object(forKey: Const.trimSilence) as? Bool else {
+            return
+        }
+        if enabled, cloud.object(forKey: Const.trimSilence) == nil {
+            cloud.set(true, forKey: Const.trimSilence)
+        }
+        defaults.removeObject(forKey: Const.trimSilence)
     }
 
     private static let didMigrateToKeyValueStore = "v1p9toV1p10DidMigrate"

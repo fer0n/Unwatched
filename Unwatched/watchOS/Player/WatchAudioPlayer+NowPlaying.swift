@@ -48,7 +48,6 @@ extension WatchAudioPlayer {
         center.skipBackwardCommand.preferredIntervals = [NSNumber(value: seekIntervals.back)]
     }
 
-    /// The system carries the position forward from the rate, so only rate and item changes matter.
     func updateNowPlaying() {
         guard let video else { return }
         var info: [String: Any] = [

@@ -13,21 +13,21 @@ import UnwatchedShared
 
 /// Plays one video's audio at a time and keeps the queue position it came from.
 ///
-/// Deliberately a plain `AVPlayer` rather than anything the phone app uses: there is no video layer,
-/// no chapters, no silence trimming and no watch-history reporting here. What it does own is the
-/// audio session and the Now Playing entry, which is what lets sound keep going once the wrist drops
-/// and the screen sleeps.
+/// Deliberately a plain `AVPlayer` rather than anything the phone app uses: there is no video layer
+/// and no watch-history reporting here. Only a downloaded episode with its silence trimmed plays in
+/// `engine` instead. What it does own is the audio session and the Now Playing entry, which is what
+/// lets sound keep going once the wrist drops and the screen sleeps.
 @MainActor
 @Observable
 final class WatchAudioPlayer {
     private(set) var video: Video?
     private(set) var isPlaying = false
     private(set) var isLoading = false
-    private(set) var errorMessage: String?
+    var errorMessage: String?
 
     /// Seconds, mirrored from the player so views can observe them.
-    private(set) var currentTime: Double = 0
-    private(set) var duration: Double?
+    var currentTime: Double = 0
+    var duration: Double?
 
     /// Read once per item: `sortedChapterData` re-derives and re-sorts on every access.
     private(set) var chapters: [SendableChapter] = [] {
@@ -41,12 +41,19 @@ final class WatchAudioPlayer {
     @ObservationIgnored private var tagSeekSeconds: Double?
 
     @ObservationIgnored private(set) var player: AVPlayer?
+    /// Plays instead of `player` while silence is trimmed.
+    @ObservationIgnored var engine: PodcastAudioEngine?
+    @ObservationIgnored var engineTickTask: Task<Void, Never>?
     @ObservationIgnored private var speedSync: AnyCancellable?
+    @ObservationIgnored private var trimSilenceSync: AnyCancellable?
+    /// The synced setting, mirrored because the key-value store doesn't publish to Observation.
+    var trimSilence = CloudKeyValueStore.trimSilence
     /// Bumped on every speed change: neither the key-value store nor SwiftData publishes to Observation.
     var speedRevision = 0
     @ObservationIgnored private var timeObserver: Any?
     @ObservationIgnored private var endObserver: NSObjectProtocol?
-    @ObservationIgnored private var loadTask: Task<Void, Never>?
+    @ObservationIgnored private var interruptionSync: AnyCancellable?
+    @ObservationIgnored var loadTask: Task<Void, Never>?
     @ObservationIgnored private var statusObservation: NSKeyValueObservation?
     /// Remaining stream URLs for the current video, in preference order.
     @ObservationIgnored private var candidates: [URL] = []
@@ -59,6 +66,21 @@ final class WatchAudioPlayer {
         speedSync = CloudKeyValueStore.defaultPlaybackSpeedChanges.sink { [weak self] _ in
             self?.speedChanged()
         }
+        trimSilenceSync = CloudKeyValueStore.trimSilenceChanges.sink { [weak self] enabled in
+            guard let self, enabled != trimSilence else { return }
+            applyTrimSilence(enabled)
+        }
+        interruptionSync = NotificationCenter.default
+            .publisher(for: AVAudioSession.interruptionNotification)
+            .filter { note in
+                let type = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt
+                return type == AVAudioSession.InterruptionType.began.rawValue
+            }
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in
+                guard let self, isPlaying else { return }
+                togglePlay()
+            }
         PodcastDownloadManager.shared.onEpisodeDownloaded = { [weak self] youtubeId in
             guard let self, let video, video.youtubeId == youtubeId else { return }
             loadChapters(for: video)
@@ -68,6 +90,10 @@ final class WatchAudioPlayer {
     #if DEBUG
     /// What the underlying player is actually doing, for the simulator probe in `DebugSeed`.
     var debugState: String {
+        if let engine {
+            let reading = engine.reading
+            return "engine rate=\(reading.rate) rendered=\(reading.rendered) episode=\(reading.episode)"
+        }
         let item = player?.currentItem
         let status = switch item?.status {
         case .readyToPlay: "ready"
@@ -152,14 +178,48 @@ final class WatchAudioPlayer {
     }
 
     private func start(url: URL, at seconds: Double) async {
+        let starting = video
         // No route, no playback: an AVPlayer told to play without an active session simply sits
         // there, and the failure would show up as a silent, stuck progress bar.
-        guard await activateSession() else {
+        let isActive = await activateSession()
+        guard !Task.isCancelled, video === starting else { return }
+        guard isActive else {
             isLoading = false
             isPlaying = false
             return
         }
 
+        let loaded = canTrimSilence(url: url) ? await loadEngine(url: url, at: seconds) : nil
+        guard !Task.isCancelled, video === starting else { return }
+        // the setting can change during the load
+        if let loaded, canTrimSilence(url: url) {
+            adopt(loaded)
+        } else {
+            makePlayer(url: url, at: seconds)
+        }
+        isPlaying = true
+        isLoading = false
+        resumePlayback()
+        updateNowPlaying()
+    }
+
+    /// Carries on from the same place, on `loaded` or, without one, on a plain `AVPlayer`.
+    func replacePlayer(url: URL, with loaded: PodcastAudioEngine?) {
+        currentTime = playerTime ?? currentTime
+        teardownPlayer()
+        if let loaded {
+            loaded.seek(to: currentTime)
+            adopt(loaded)
+        } else {
+            makePlayer(url: url, at: currentTime)
+        }
+        if isPlaying {
+            resumePlayback()
+        }
+        updateNowPlaying()
+    }
+
+    private func makePlayer(url: URL, at seconds: Double) {
         let item = AVPlayerItem(url: url)
         // No picture is shown, so a stream with video plays its smallest variant.
         item.preferredPeakBitRate = 1
@@ -180,10 +240,6 @@ final class WatchAudioPlayer {
         // `defaultRate` rather than plain `play()`: it also applies when the system's own
         // Now Playing controls resume playback, so the speed survives a pause.
         player.defaultRate = Float(playbackSpeed)
-        player.play()
-        isPlaying = true
-        isLoading = false
-        updateNowPlaying()
     }
 
     private func observe(_ player: AVPlayer, item: AVPlayerItem) {
@@ -206,13 +262,11 @@ final class WatchAudioPlayer {
         ) { [weak self] time in
             MainActor.assumeIsolated {
                 guard let self else { return }
-                self.currentTime = time.seconds
                 if let itemDuration = self.player?.currentItem?.duration.seconds,
                    itemDuration.isFinite, itemDuration > 0 {
                     self.duration = itemDuration
                 }
-                self.skipInactiveChapter()
-                self.persistProgress()
+                self.tick(time.seconds)
             }
         }
 
@@ -227,12 +281,33 @@ final class WatchAudioPlayer {
         }
     }
 
+    func tick(_ seconds: Double) {
+        currentTime = seconds
+        skipInactiveChapter()
+        persistProgress()
+    }
+
     // MARK: - Transport
 
+    var hasPlayer: Bool {
+        player != nil || engine != nil
+    }
+
+    private var playerTime: Double? {
+        let seconds = engine?.currentTime ?? player?.currentTime().seconds
+        return seconds.flatMap { $0.isFinite ? $0 : nil }
+    }
+
+    private func resumePlayback() {
+        player?.play()
+        playEngine()
+    }
+
     func togglePlay() {
-        guard let player else { return }
+        guard hasPlayer else { return }
         if isPlaying {
-            player.pause()
+            player?.pause()
+            pauseEngine()
             isPlaying = false
             persistProgress(force: true)
             updateNowPlaying()
@@ -248,7 +323,9 @@ final class WatchAudioPlayer {
                 updateNowPlaying()
                 return
             }
-            player.play()
+            // paused again, or on to another item, while the route picker was up
+            guard isPlaying else { return }
+            resumePlayback()
         }
     }
 
@@ -256,55 +333,17 @@ final class WatchAudioPlayer {
         chapters = video?.sortedChapterData ?? []
     }
 
-    var currentChapter: SendableChapter? {
-        chapters.last { $0.startTime <= currentTime }
-    }
-
-    /// Where the current chapter ends, or the item.
-    var currentEndTime: Double? {
-        chapters.first { $0.startTime > currentTime }?.startTime ?? duration
-    }
-
-    var hasNextChapter: Bool {
-        chapters.contains { $0.startTime > currentTime + Self.chapterSkipBack }
-    }
-
-    func goToNextChapter() {
-        guard let next = chapters.first(where: { $0.startTime > currentTime + Self.chapterSkipBack }) else {
-            return
-        }
-        seek(to: next.startTime)
-    }
-
-    func goToPreviousChapter() {
-        let starts = chapters.map(\.startTime)
-        guard let current = starts.last(where: { $0 <= currentTime }) else {
-            seek(to: 0)
-            return
-        }
-        if currentTime - current > Self.chapterSkipBack {
-            seek(to: current)
-        } else {
-            seek(to: starts.last(where: { $0 < current }) ?? 0)
-        }
-    }
-
-    static let chapterSkipBack: Double = 3
-
     func seek(to seconds: Double) {
-        guard let player else { return }
+        guard hasPlayer else { return }
         let target = max(0, seconds)
-        player.seek(to: CMTime(seconds: target, preferredTimescale: 600))
+        player?.seek(to: CMTime(seconds: target, preferredTimescale: 600))
+        engine?.seek(to: target, betweenWords: true)
         currentTime = target
         updateNowPlaying()
     }
 
     func seek(by seconds: Double) {
-        guard let player else { return }
-        let target = max(0, currentTime + seconds)
-        player.seek(to: CMTime(seconds: target, preferredTimescale: 600))
-        currentTime = target
-        updateNowPlaying()
+        seek(to: currentTime + seconds)
     }
 
     func stop() {
@@ -356,7 +395,7 @@ final class WatchAudioPlayer {
     }
 
     /// Nothing here marks anything watched — that stays the phone's call.
-    private func finish() {
+    func finish() {
         isPlaying = false
         guard UserDefaults.standard.bool(forKey: Const.continuousPlay),
               let next = nextInQueue() else { return }
@@ -377,6 +416,7 @@ final class WatchAudioPlayer {
         endObserver = nil
         player?.pause()
         player = nil
+        unloadEngine()
     }
 
     // MARK: - Progress
@@ -401,28 +441,4 @@ final class WatchAudioPlayer {
     @ObservationIgnored private var lastPersisted: Double = 0
     @ObservationIgnored private var lastReported: Double = 0
     private static let persistInterval: Double = 5
-
-    // MARK: - Audio session
-
-    /// watchOS routes long-form audio itself — to whatever the wearer is listening on, or to the
-    /// watch's own speaker — but only through `activate(options:)`. `setActive(true)` is documented
-    /// as the wrong call under `.longFormAudio`: it skips the route picker the system puts up when
-    /// it cannot choose an output on its own, and background audio is granted on the strength of
-    /// that activation, so playing without it means silence as soon as the wrist drops.
-    ///
-    /// Activation is therefore also a point where the user can say no — by dismissing the picker —
-    /// which is why this reports back rather than firing and forgetting.
-    private func activateSession() async -> Bool {
-        let session = AVAudioSession.sharedInstance()
-        do {
-            // `.spokenAudio` is what makes AirPods' Conversation Awareness duck this rather than
-            // pause it, and it is the right description of the content either way.
-            try session.setCategory(.playback, mode: .spokenAudio, policy: .longFormAudio)
-            return try await session.activate()
-        } catch {
-            Log.player.error("audio session failed: \(error)")
-            errorMessage = String(localized: "watchNoAudioRoute")
-            return false
-        }
-    }
 }

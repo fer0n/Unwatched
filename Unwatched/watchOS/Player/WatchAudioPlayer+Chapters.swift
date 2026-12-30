@@ -7,6 +7,41 @@ import Foundation
 import UnwatchedShared
 
 extension WatchAudioPlayer {
+    var currentChapter: SendableChapter? {
+        chapters.last { $0.startTime <= currentTime }
+    }
+
+    /// Where the current chapter ends, or the item.
+    var currentEndTime: Double? {
+        chapters.first { $0.startTime > currentTime }?.startTime ?? duration
+    }
+
+    var hasNextChapter: Bool {
+        chapters.contains { $0.startTime > currentTime + Self.chapterSkipBack }
+    }
+
+    func goToNextChapter() {
+        guard let next = chapters.first(where: { $0.startTime > currentTime + Self.chapterSkipBack }) else {
+            return
+        }
+        seek(to: next.startTime)
+    }
+
+    func goToPreviousChapter() {
+        let starts = chapters.map(\.startTime)
+        guard let current = starts.last(where: { $0 <= currentTime }) else {
+            seek(to: 0)
+            return
+        }
+        if currentTime - current > Self.chapterSkipBack {
+            seek(to: current)
+        } else {
+            seek(to: starts.last(where: { $0 < current }) ?? 0)
+        }
+    }
+
+    static let chapterSkipBack: Double = 3
+
     /// Turns a chapter on or off, the way the phone's chapter list does.
     func toggleChapter(_ chapter: SendableChapter) {
         guard let video else { return }
