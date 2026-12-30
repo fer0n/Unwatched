@@ -359,6 +359,15 @@ final class WatchAudioPlayer {
         MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
     }
 
+    /// Call before removing it from the queue.
+    func leaveCurrent(playNext: Bool, in context: ModelContext) {
+        if playNext, let next = nextInQueue(in: context), next.youtubeId != video?.youtubeId {
+            play(next)
+        } else {
+            stop()
+        }
+    }
+
     func refreshSeekIntervals() {
         seekIntervals = WatchSeek(seconds: tagSeekSeconds)
         applySeekIntervals()
@@ -394,7 +403,7 @@ final class WatchAudioPlayer {
         UserDefaults.standard.set(continuousPlay, forKey: Const.continuousPlay)
     }
 
-    /// Nothing here marks anything watched — that stays the phone's call.
+    /// Reaching the end doesn't mark anything watched — that stays the phone's call.
     func finish() {
         isPlaying = false
         guard UserDefaults.standard.bool(forKey: Const.continuousPlay),

@@ -52,6 +52,7 @@ public final class WatchQueueClient: NSObject, WCSessionDelegate {
 
     @ObservationIgnored private var commandSequence = 0
     @ObservationIgnored private var pendingCommands = 0
+    @ObservationIgnored private var editCount = 0
     @ObservationIgnored private var confirmed: WatchRemoteState?
     /// Held while a command is in flight.
     @ObservationIgnored private var deferred: WatchRemoteState?
@@ -193,16 +194,18 @@ public final class WatchQueueClient: NSObject, WCSessionDelegate {
     }
 
     @MainActor
-    public func send(_ command: WatchRemoteCommand) async {
-        guard WCSession.isSupported(), let message = try? command.message() else { return }
+    @discardableResult
+    public func send(_ command: WatchRemoteCommand) async -> Bool {
+        guard WCSession.isSupported(), let message = try? command.message() else { return false }
         applyOptimistically(command)
         commandSequence += 1
         let sequence = commandSequence
         pendingCommands += 1
         await waitForActivation()
-        await sendRemote(message, sequence: sequence)
+        let isDelivered = await sendRemote(message, sequence: sequence)
         pendingCommands -= 1
         settle()
+        return isDelivered
     }
 
     /// Starts an item on the phone, drawn as playing here before the phone answers.
@@ -224,9 +227,35 @@ public final class WatchQueueClient: NSObject, WCSessionDelegate {
         }
     }
 
+    /// Sent right away if the phone is in range, queued for later if it isn't.
+    @MainActor
+    public func deliver(_ command: WatchRemoteCommand) {
+        guard WCSession.isSupported(), let message = try? command.message() else { return }
+        editCount += 1
+        Task { @MainActor in
+            await waitForActivation()
+            // never ahead of queued ones: a move refers to where the others ended up
+            guard isReachable, !hasUndeliveredEdits, await sendRemote(message) else {
+                report(command)
+                return
+            }
+        }
+    }
+
+    /// Queue changes the phone hasn't heard of: a snapshot from it would undo them here.
+    private var hasUndeliveredEdits: Bool {
+        WCSession.default.outstandingUserInfoTransfers.contains {
+            WatchRemoteCommand.decoded(from: $0.userInfo)?.editsQueue == true
+        }
+    }
+
     /// Every remote message is answered with the phone's state, so acting and drawing are one trip.
     @MainActor
-    private func sendRemote(_ message: [String: Any], sequence: Int? = nil) async {
+    @discardableResult
+    private func sendRemote(
+        _ message: [String: Any],
+        sequence: Int? = nil
+    ) async -> Bool {
         await withCheckedContinuation { continuation in
             WCSession.default.sendMessage(message) { reply in
                 let state = WatchRemoteState.decoded(from: reply)
@@ -236,7 +265,7 @@ public final class WatchQueueClient: NSObject, WCSessionDelegate {
                     } else if sequence == self.commandSequence {
                         self.revertOptimisticState()
                     }
-                    continuation.resume()
+                    continuation.resume(returning: true)
                 }
             } errorHandler: { error in
                 Task { @MainActor in
@@ -244,7 +273,7 @@ public final class WatchQueueClient: NSObject, WCSessionDelegate {
                     if sequence == self.commandSequence {
                         self.revertOptimisticState()
                     }
-                    continuation.resume()
+                    continuation.resume(returning: false)
                 }
             }
         }
@@ -284,7 +313,12 @@ public final class WatchQueueClient: NSObject, WCSessionDelegate {
         await waitForActivation()
 
         do {
-            let snapshot: WatchQueueSnapshot = try await request(WatchQueueSnapshot.requestKey)
+            var snapshot: WatchQueueSnapshot
+            var editsBefore: Int
+            repeat {
+                editsBefore = editCount
+                snapshot = try await request(WatchQueueSnapshot.requestKey)
+            } while editsBefore != editCount
             try WatchQueueStore.replace(with: snapshot)
             lastUpdate = snapshot.createdDate
             UserDefaults.standard.set(snapshot.createdDate, forKey: Const.watchQueueUpdatedDate)
@@ -306,7 +340,7 @@ public final class WatchQueueClient: NSObject, WCSessionDelegate {
         }
         // Before reachability is read: the session is unreachable until `activate()` finishes.
         await waitForActivation()
-        guard isReachable else { return }
+        guard isReachable, !hasUndeliveredEdits else { return }
         await requestSnapshot(userInitiated: false)
     }
 

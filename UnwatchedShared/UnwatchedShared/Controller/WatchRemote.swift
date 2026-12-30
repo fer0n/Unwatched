@@ -9,6 +9,8 @@ import Foundation
 /// carry the timeline forward on its own.
 public struct WatchRemoteState: WatchPayload {
     public var isPlaying: Bool
+    /// Optional so an older context still decodes.
+    public var youtubeId: String?
     public var title: String?
     public var channelTitle: String?
     public var thumbnailUrl: URL?
@@ -46,6 +48,7 @@ public struct WatchRemoteState: WatchPayload {
 
     public init(
         isPlaying: Bool,
+        youtubeId: String? = nil,
         title: String? = nil,
         channelTitle: String? = nil,
         thumbnailUrl: URL? = nil,
@@ -74,6 +77,7 @@ public struct WatchRemoteState: WatchPayload {
         chapters: [WatchRemoteChapter]? = nil
     ) {
         self.isPlaying = isPlaying
+        self.youtubeId = youtubeId
         self.title = title
         self.channelTitle = channelTitle
         self.thumbnailUrl = thumbnailUrl
@@ -165,6 +169,10 @@ public struct WatchRemoteChapter: Codable, Sendable, Hashable {
     case setChapterActive(startTime: Double, isActive: Bool)
     /// Jumps to the chapter starting there.
     case setChapter(startTime: Double)
+    case markWatched(youtubeId: String)
+    /// Takes the video out of the queue without counting it as watched.
+    case clear(youtubeId: String)
+    case move(youtubeId: String, to: QueuePosition)
     /// Where the watch left an item it played on its own, for the phone to pick up.
     case setProgress(youtubeId: String, seconds: Double)
     /// The watch's own sync mode, reported for analytics — the phone has no other way to see
@@ -172,6 +180,13 @@ public struct WatchRemoteChapter: Codable, Sendable, Hashable {
     case reportSyncMode(fullSync: Bool)
 
     public static let payloadKey = "watchRemoteCommand"
+
+    var editsQueue: Bool {
+        switch self {
+        case .markWatched, .clear, .move: true
+        default: false
+        }
+    }
 }
 
 public struct WatchVolumeReading: Equatable, Sendable {

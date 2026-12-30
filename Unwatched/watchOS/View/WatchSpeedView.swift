@@ -24,7 +24,11 @@ struct WatchSpeedView: View {
         // Not a `List`: it has no row spacing on watchOS, so its rows' gaps couldn't be made even.
         ScrollView {
             VStack(spacing: Self.sectionSpacing) {
-                card { nextRow }
+                card {
+                    nextRow
+                    removeRow("watchMarkWatched", Const.checkmarkSF, .watched)
+                    removeRow("watchClear", Const.clearNoFillSF, .cleared)
+                }
 
                 card {
                     speedRow
@@ -184,7 +188,24 @@ struct WatchSpeedView: View {
     // MARK: - Playback
 
     private var nextRow: some View {
-        row(Const.nextVideoSF, title: Text("watchNext"), action: playNext)
+        row(Const.nextVideoSF, title: Text("watchNext"), action: editor.playNext)
+    }
+
+    private var editor: WatchQueueEditor {
+        WatchQueueEditor(player: player, navigator: navigator, modelContext: modelContext)
+    }
+
+    private func removeRow(
+        _ title: LocalizedStringKey,
+        _ symbol: String,
+        _ removal: WatchQueueEditor.Removal
+    ) -> some View {
+        let current = editor.nowPlayingYoutubeId
+        return row(symbol, title: Text(title)) {
+            guard let current else { return }
+            editor.remove(current, removal)
+        }
+        .disabled(current == nil)
     }
 
     private var trimSilenceRow: some View {
@@ -249,17 +270,6 @@ struct WatchSpeedView: View {
         } else {
             continuousPlay = enabled
         }
-    }
-
-    /// The queue's next entry: unlike the phone's "watched, next", this marks nothing watched.
-    private func playNext() {
-        if controlsPhone {
-            Task { await client.send(.next) }
-            return
-        }
-        guard let next = player.nextInQueue(in: modelContext) else { return }
-        navigator.open(.player)
-        player.play(next)
     }
 
     private static let tilePadding: CGFloat = 10

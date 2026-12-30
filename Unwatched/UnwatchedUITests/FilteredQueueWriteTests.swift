@@ -56,6 +56,48 @@ final class FilteredQueueWriteTests: XCTestCase {
         video.queueEntry = entry
     }
 
+    func testMoveByNeighbour() {
+        func move(_ youtubeId: String, _ position: QueuePosition) {
+            QueueInsertionService.moveQueueEntry(youtubeId, to: position, modelContext: context)
+        }
+
+        move("sideloaded", .before(youtubeId: "tech-1"))
+        XCTAssertEqual(ids(.all), ["sideloaded", "tech-1", "music-1", "tech-2"])
+
+        move("sideloaded", .after(youtubeId: "music-1"))
+        XCTAssertEqual(ids(.all), ["tech-1", "music-1", "sideloaded", "tech-2"])
+
+        move("tech-1", .after(youtubeId: "tech-2"))
+        XCTAssertEqual(ids(.all), ["music-1", "sideloaded", "tech-2", "tech-1"])
+
+        move("tech-1", .before(youtubeId: "gone"))
+        move("gone", .after(youtubeId: "music-1"))
+        XCTAssertEqual(ids(.all), ["music-1", "sideloaded", "tech-2", "tech-1"])
+    }
+
+    func testMoveByNeighbourKeepsStacksTogether() throws {
+        let stack = QueueStack()
+        context.insert(stack)
+        for id in ["music-1", "tech-2"] {
+            video(id).queueEntry?.stack = stack
+        }
+        try context.save()
+
+        QueueInsertionService.moveQueueEntry("tech-1", to: .after(youtubeId: "music-1"), modelContext: context)
+        XCTAssertEqual(ids(.all), ["music-1", "tech-2", "tech-1", "sideloaded"])
+
+        QueueInsertionService.moveQueueEntry("music-1", to: .after(youtubeId: "sideloaded"), modelContext: context)
+        XCTAssertEqual(ids(.all), ["tech-1", "sideloaded", "music-1", "tech-2"])
+    }
+
+    func testMoveByNeighbourWithoutAGap() {
+        for (index, id) in ["tech-1", "music-1", "tech-2", "sideloaded"].enumerated() {
+            video(id).queueEntry?.order = index
+        }
+        QueueInsertionService.moveQueueEntry("sideloaded", to: .after(youtubeId: "tech-1"), modelContext: context)
+        XCTAssertEqual(ids(.all), ["tech-1", "sideloaded", "music-1", "tech-2"])
+    }
+
     private func filter(_ tag: Tag?, in tags: [Tag] = []) -> QueueFilter {
         QueueFilter(tag: tag, in: tags)
     }
@@ -433,5 +475,17 @@ final class TagPlaybackSpeedTests: XCTestCase {
         )
         XCTAssertNil(decoded.speedLockTagName)
         XCTAssertEqual(decoded.applying(.setTagSpeed(true))?.hasTagSpeed, true)
+    }
+
+    func testWatchQueueCommandsSurviveTheTrip() throws {
+        for command in [
+            WatchRemoteCommand.markWatched(youtubeId: "a"),
+            .clear(youtubeId: "a"),
+            .move(youtubeId: "a", to: .before(youtubeId: "b")),
+            .move(youtubeId: "a", to: .after(youtubeId: "b"))
+        ] {
+            let decoded = try XCTUnwrap(WatchRemoteCommand.decoded(from: command.message()))
+            XCTAssertEqual(String(describing: decoded), String(describing: command))
+        }
     }
 }

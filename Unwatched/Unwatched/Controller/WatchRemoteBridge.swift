@@ -27,6 +27,7 @@ enum WatchRemoteBridge {
         let chapterImage = currentChapterImage()
         return WatchRemoteState(
             isPlaying: player.isPlaying,
+            youtubeId: video?.youtubeId,
             title: video?.title,
             channelTitle: video?.subscription?.title,
             thumbnailUrl: video?.displayThumbnailUrl,
@@ -98,6 +99,8 @@ enum WatchRemoteBridge {
                 return
             }
             player.setChapter(chapter)
+        case .markWatched, .clear, .move:
+            editQueue(command)
         case .setProgress(let youtubeId, let seconds):
             // The phone's own player owns the position of what it is playing itself.
             guard player.video?.youtubeId != youtubeId,
@@ -111,6 +114,39 @@ enum WatchRemoteBridge {
             return
         }
         WatchQueueProvider.pushRemoteState()
+    }
+
+    private static func editQueue(_ command: WatchRemoteCommand) {
+        switch command {
+        case .markWatched(let youtubeId):
+            markWatched(youtubeId)
+        case .clear(let youtubeId):
+            clear(youtubeId)
+        case .move(let youtubeId, let position):
+            QueueInsertionService.moveQueueEntry(youtubeId, to: position, modelContext: DataProvider.mainContext)
+        default:
+            break
+        }
+    }
+
+    private static func markWatched(_ youtubeId: String) {
+        let player = PlayerManager.shared
+        let context = DataProvider.mainContext
+        if player.video?.youtubeId == youtubeId {
+            player.markVideoWatched(showMenu: false, source: .nextUp)
+        } else if let video = VideoService.getVideo(for: youtubeId, modelContext: context) {
+            VideoService.setVideoWatched(video, modelContext: context)
+        }
+    }
+
+    private static func clear(_ youtubeId: String) {
+        let player = PlayerManager.shared
+        let context = DataProvider.mainContext
+        if player.video?.youtubeId == youtubeId {
+            player.clearVideo(context)
+        } else if let video = VideoService.getVideo(for: youtubeId, modelContext: context) {
+            VideoService.clearEntries(from: video, modelContext: context)
+        }
     }
 
     private static func setChapterActive(startTime: Double, isActive: Bool) {

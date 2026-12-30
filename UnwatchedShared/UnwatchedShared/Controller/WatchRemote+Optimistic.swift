@@ -35,7 +35,8 @@ public extension WatchRemoteState {
             state.chapters?[index].isActive = isActive
         case .setChapter(let startTime):
             state.position = startTime
-        case .play, .previousChapter, .nextChapter, .next, .setProgress, .reportSyncMode:
+        case .play, .previousChapter, .nextChapter, .next, .markWatched, .clear, .move,
+             .setProgress, .reportSyncMode:
             return nil
         }
         return state
@@ -45,6 +46,7 @@ public extension WatchRemoteState {
     static func starting(_ video: Video, from current: WatchRemoteState?) -> WatchRemoteState {
         WatchRemoteState(
             isPlaying: true,
+            youtubeId: video.youtubeId,
             title: video.title,
             channelTitle: video.subscription?.title,
             thumbnailUrl: video.displayThumbnailUrl,

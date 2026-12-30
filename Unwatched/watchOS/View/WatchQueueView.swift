@@ -86,6 +86,9 @@ private struct QueueList: View {
     @Environment(SyncManager.self) private var syncer
     @Environment(SyncProgress.self) private var progress
     @State private var client = WatchQueueClient.shared
+    @Environment(\.modelContext) private var modelContext
+    @State private var acted = false
+    @State private var moreActions: MoreActions?
     @Query private var entries: [QueueEntry]
 
     /// Shown as the section's title: the bar has no room for it once the queue is a tab.
@@ -122,6 +125,15 @@ private struct QueueList: View {
                 syncRow
             }
         }
+        .sensoryFeedback(.impact, trigger: acted)
+        .confirmationDialog(
+            Text(verbatim: moreActions?.title ?? ""),
+            isPresented: Binding(get: { moreActions != nil }, set: { if !$0 { moreActions = nil } }),
+            titleVisibility: .visible,
+            presenting: moreActions
+        ) { target in
+            removeButtons(target.youtubeId)
+        }
     }
 
     /// Pinned above the queue, so getting back to what's playing never depends on scrolling.
@@ -134,6 +146,11 @@ private struct QueueList: View {
                 } label: {
                     WatchQueueRow(remote: remote)
                 }
+                .swipeActions(edge: .leading) {
+                    if let youtubeId = remote.youtubeId {
+                        removeButtons(youtubeId)
+                    }
+                }
             }
         } else if !navigator.controlsPhone, let video = player.video {
             Section("watchNowPlaying") {
@@ -142,22 +159,26 @@ private struct QueueList: View {
                 } label: {
                     WatchQueueRow(video: video, isCurrent: true)
                 }
+                .swipeActions(edge: .leading) {
+                    removeButtons(video.youtubeId)
+                }
             }
         }
     }
 
     // filtered first, so the next video tops the stack
     private var runs: [QueueStackRun] {
-        let playingId = navigator.controlsPhone ? nil : player.video?.persistentModelID
+        let playingId = navigator.controlsPhone ? client.remote?.youtubeId : player.video?.youtubeId
         let shown = entries.filter { entry in
             guard let video = entry.video else { return false }
-            return video.persistentModelID != playingId
+            return video.youtubeId != playingId
         }
         return QueueStackRun.collapse(shown)
     }
 
     private var queueRows: some View {
-        ForEach(runs) { run in
+        let runs = runs
+        return ForEach(runs) { run in
             if let video = run.top.video {
                 Button {
                     navigator.open(.player)
@@ -174,8 +195,77 @@ private struct QueueList: View {
                         upcoming: run.upcoming
                     )
                 }
+                .swipeActions(edge: .leading) {
+                    rowButtons(video)
+                }
             }
         }
+        .onMove { source, destination in
+            move(runs, from: source, to: destination)
+        }
+    }
+
+    private var editor: WatchQueueEditor {
+        WatchQueueEditor(player: player, navigator: navigator, modelContext: modelContext)
+    }
+
+    /// The row "…" was tapped on. By id: a sync can replace the rows while the dialog is open.
+    private struct MoreActions {
+        let youtubeId: String
+        let title: String
+    }
+
+    /// On the leading edge: a swipe the other way always turns to the player page.
+    @ViewBuilder
+    private func rowButtons(_ video: Video) -> some View {
+        Button {
+            acted.toggle()
+            editor.queueNext(video.youtubeId)
+        } label: {
+            Label("watchQueueNext", systemImage: Const.queueNextSF)
+        }
+        .tint(.blue)
+        Button {
+            moreActions = MoreActions(youtubeId: video.youtubeId, title: video.title)
+        } label: {
+            Label("watchMoreActions", systemImage: "ellipsis")
+        }
+        .tint(.gray)
+    }
+
+    @ViewBuilder
+    private func removeButtons(_ youtubeId: String) -> some View {
+        removeButton("watchMarkWatched", Const.checkmarkSF, youtubeId, .watched)
+            .tint(.green)
+        removeButton("watchClear", Const.clearNoFillSF, youtubeId, .cleared)
+            .tint(.gray)
+    }
+
+    private func removeButton(
+        _ title: LocalizedStringKey,
+        _ symbol: String,
+        _ youtubeId: String,
+        _ removal: WatchQueueEditor.Removal
+    ) -> some View {
+        Button {
+            acted.toggle()
+            editor.remove(youtubeId, removal)
+        } label: {
+            Label(title, systemImage: symbol)
+        }
+    }
+
+    private func move(_ runs: [QueueStackRun], from source: IndexSet, to destination: Int) {
+        guard let index = source.first, destination != index, destination != index + 1,
+              let youtubeId = runs[index].top.video?.youtubeId else { return }
+        let above = destination > 0 ? runs[destination - 1] : nil
+        let position: QueuePosition? = if let above {
+            above.top.video.map { .after(youtubeId: $0.youtubeId) }
+        } else {
+            runs.first?.top.video.map { .before(youtubeId: $0.youtubeId) }
+        }
+        guard let position else { return }
+        editor.move(youtubeId, to: position)
     }
 
     /// A partly-imported queue looks like a complete one; this says more is still coming.
