@@ -24,9 +24,9 @@ struct FaqView: View {
 
     let faqContent: [FaqInfo] = [
         FaqInfo(
-            "likeViewCommentsFaqT",
-            "likeViewCommentsFaqQ",
-            "likeViewCommentsFaqA"
+            "playbackIssuesFaqT",
+            "playbackIssuesFaqQ",
+            "playbackIssuesFaqA"
         ),
         FaqInfo(
             "pictureInPictureFaqT",
@@ -54,16 +54,6 @@ struct FaqView: View {
             "duplicatesFaqA"
         ),
         FaqInfo(
-            "tvOsFaqT",
-            "tvOsFaqQ",
-            "tvOsFaqA"
-        ),
-        FaqInfo(
-            "performanceIssuesFaqT",
-            "performanceIssuesFaqQ",
-            "performanceIssuesFaqA"
-        ),
-        FaqInfo(
             "watchHistoryNotShowingFaqT",
             "watchHistoryNotShowingFaqQ",
             "watchHistoryNotShowingFaqA"
@@ -82,11 +72,6 @@ struct FaqView: View {
             "playerShowsWebsiteFaqT",
             "playerShowsWebsiteFaqQ",
             "playerShowsWebsiteFaqA"
-        ),
-        FaqInfo(
-            "morePlaylistsFaqT",
-            "morePlaylistsFaqQ",
-            "morePlaylistsFaqA"
         )
     ]
 

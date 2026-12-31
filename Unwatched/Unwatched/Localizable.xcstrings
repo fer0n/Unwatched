@@ -15066,108 +15066,6 @@
         }
       }
     },
-    "likeViewCommentsFaqA" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Öffne die Beschreibung und tippe auf „Kommentare“. Dort kannst du sie lesen, bewerten und eigene schreiben, und das Video liken. Letzteres geht auch mit „…“ → „Mag ich“ im Player. Zum Liken und Schreiben musst du bei YouTube angemeldet sein."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Open the description and select “Comments”. There you can read, rate and write comments, and like the video. You can also like it with “…” → “Like” inside the player. Liking and writing need you to be signed in to YouTube."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abre la descripción y selecciona “Comentarios”. Allí puedes leer, valorar y escribir comentarios, y dar me gusta al vídeo. También puedes hacerlo con “…” → “Me gusta” en el reproductor. Para valorar y escribir debes iniciar sesión en YouTube."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ouvrez la description et sélectionnez « Commentaires ». Vous pouvez y lire, évaluer et écrire des commentaires, et liker la vidéo. C’est aussi possible avec « … » → « J’aime » dans le lecteur. Pour liker et écrire, vous devez être connecté à YouTube."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Otwórz opis i wybierz „Komentarze”. Możesz tam czytać, oceniać i pisać komentarze oraz polubić film. Film polubisz też przez „…” → „Polub” w odtwarzaczu. Do oceniania i pisania musisz być zalogowany w YouTube."
-          }
-        }
-      }
-    },
-    "likeViewCommentsFaqQ" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wie kann ich ein Video liken oder Kommentare ansehen?"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "How can I like a video or view comments?"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Cómo puedo dar me gusta a un video o ver los comentarios?"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Comment puis-je liker une vidéo ou voir les commentaires ?"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jak mogę polubić wideo lub zobaczyć komentarze?"
-          }
-        }
-      }
-    },
-    "likeViewCommentsFaqT" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Video liken, Kommentare ansehen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Like Video, View Comments"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dar me gusta, ver comentarios"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Liker la vidéo, voir les commentaires"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Polub wideo, zobacz komentarze"
-          }
-        }
-      }
-    },
     "linkKindOther" : {
       "localizations" : {
         "de" : {
@@ -17033,108 +16931,6 @@
         }
       }
     },
-    "morePlaylistsFaqA" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ja, mit Tags. Du kannst sie unter Bibliothek → Tags erstellen; jeder Tag öffnet eine eigene Liste mit Videos. Was du als Nächstes schaust, kommt weiterhin aus einer einzigen Queue."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yes, with tags. Create them under Library → Tags; each tag opens as its own list of videos. What you watch next still comes from a single Queue."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sí, con etiquetas. Créalas en Biblioteca → Etiquetas; cada etiqueta se abre como su propia lista de videos. Lo que ves a continuación sigue viniendo de una única Cola."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Oui, avec les tags. Créez-les dans Bibliothèque → Tags ; chaque tag s’ouvre comme sa propre liste de vidéos. Ce que vous regardez ensuite vient toujours d’une seule File d’attente."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tak, za pomocą tagów. Utwórz je w Biblioteka → Tagi; każdy tag otwiera się jako osobna lista filmów. To, co oglądasz jako następne, nadal pochodzi z jednej Kolejki."
-          }
-        }
-      }
-    },
-    "morePlaylistsFaqQ" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kann ich Videos in eigene Listen sortieren?"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Can I sort videos into separate lists?"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Puedo organizar los videos en listas separadas?"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Puis-je classer les vidéos dans des listes séparées ?"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Czy mogę układać filmy w osobne listy?"
-          }
-        }
-      }
-    },
-    "morePlaylistsFaqT" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tags"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tags"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Etiquetas"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tags"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tagi"
-          }
-        }
-      }
-    },
     "moreReplies" : {
       "localizations" : {
         "de" : {
@@ -18943,31 +18739,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "YouTube stellt nur die 15 neuesten Videos bereit, die nach dem Laden in der App bleiben. Du kannst alle Videos über den In-App-Browser ansehen und sie manuell von der Videoseite oder durch langes Drücken auf ein Video hinzufügen.\n\nBei Playlists gilt: Wenn neue Videos nicht erscheinen, kannst du die komplette Playlist hinzufügen, indem du die URL in der Bibliothek einfügst, den Kanal abonnieren und Videos filtern, oder den Ersteller bitten, neue Videos oben statt unten hinzuzufügen."
+            "value" : "YouTube stellt nur die 15 neuesten Videos bereit, die nach dem Laden in der App bleiben. Um ältere zu sehen, öffne das Abo und tippe am Ende der Liste auf „Mehr anzeigen“.\n\nBei Playlists gilt: Wenn neue Videos nicht erscheinen, kannst du die komplette Playlist hinzufügen, indem du ihre URL in der Suche einfügst, den Kanal abonnieren und Videos filtern, oder den Ersteller bitten, neue Videos oben statt unten hinzuzufügen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "YouTube only provides the 15 most recent videos, which stay in the app once loaded. You can view all videos via the in-App browser and add them manually from the video page or by long-pressing a video.\n\nFor playlists, if new videos don’t appear, you can: add the full playlist by pasting the URL in Library, subscribe to the channel and filter videos, or ask the creator to add new videos at the top instead of the bottom."
+            "value" : "YouTube only provides the 15 most recent videos, which stay in the app once loaded. To see older ones, open the subscription and tap “Show More” at the end of the list.\n\nFor playlists, if new videos don’t appear, you can: add the full playlist by pasting its URL in Search, subscribe to the channel and filter videos, or ask the creator to add new videos at the top instead of the bottom."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "YouTube solo ofrece los 15 vídeos más recientes, que permanecen en la app una vez cargados. Puedes ver todos los vídeos desde el navegador integrado y añadirlos manualmente desde la página del vídeo o manteniendo presionado un vídeo.\n\nEn el caso de listas de reproducción, si no aparecen los vídeos nuevos, puedes: añadir la lista completa pegando la URL en la biblioteca, suscribirte al canal y filtrar los vídeos, o pedir al creador que ponga los vídeos nuevos arriba en lugar de abajo."
+            "value" : "YouTube solo ofrece los 15 vídeos más recientes, que permanecen en la app una vez cargados. Para ver los anteriores, abre la suscripción y toca “Mostrar más” al final de la lista.\n\nEn el caso de listas de reproducción, si no aparecen los vídeos nuevos, puedes: añadir la lista completa pegando su URL en la búsqueda, suscribirte al canal y filtrar los vídeos, o pedir al creador que ponga los vídeos nuevos arriba en lugar de abajo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "YouTube ne fournit que les 15 vidéos les plus récentes, qui restent dans l’app une fois chargées. Tu peux consulter toutes les vidéos via le navigateur intégré et les ajouter manuellement depuis la page de la vidéo ou en maintenant une vidéo appuyée.\n\nPour les playlists, si de nouvelles vidéos n’apparaissent pas, tu peux : ajouter la playlist complète en collant son URL dans la bibliothèque, t’abonner à la chaîne et filtrer les vidéos, ou demander au créateur d’ajouter les nouvelles vidéos en haut plutôt qu’en bas."
+            "value" : "YouTube ne fournit que les 15 vidéos les plus récentes, qui restent dans l’app une fois chargées. Pour voir les plus anciennes, ouvrez l’abonnement et touchez « Afficher plus » à la fin de la liste.\n\nPour les playlists, si de nouvelles vidéos n’apparaissent pas, vous pouvez : ajouter la playlist complète en collant son URL dans la recherche, vous abonner à la chaîne et filtrer les vidéos, ou demander au créateur d’ajouter les nouvelles vidéos en haut plutôt qu’en bas."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "YouTube udostępnia tylko 15 najnowszych filmów, które pozostają w aplikacji po załadowaniu. Możesz obejrzeć wszystkie filmy w przeglądarce w aplikacji i dodać je ręcznie z poziomu strony filmu lub poprzez dłuższe przytrzymanie filmu.\n\nW przypadku playlist, jeśli nowe filmy się nie pojawiają, możesz: dodać całą playlistę, wklejając jej adres URL w Bibliotece, zasubskrybować kanał i filtrować filmy albo poprosić twórcę, aby dodawał nowe filmy na górze zamiast na dole."
+            "value" : "YouTube udostępnia tylko 15 najnowszych filmów, które pozostają w aplikacji po załadowaniu. Aby zobaczyć starsze, otwórz subskrypcję i dotknij „Pokaż więcej” na końcu listy.\n\nW przypadku playlist, jeśli nowe filmy się nie pojawiają, możesz: dodać całą playlistę, wklejając jej adres URL w wyszukiwaniu, zasubskrybować kanał i filtrować filmy albo poprosić twórcę, aby dodawał nowe filmy na górze zamiast na dole."
           }
         }
       }
@@ -19698,31 +19494,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nicht bei YouTube-Videos: Das verstößt gegen die Nutzungsbedingungen von YouTube und würde wahrscheinlich dazu führen, dass Unwatched aus dem App Store entfernt wird.\n\nPodcast-Folgen lassen sich herunterladen. Das kannst du unter Einstellungen → Podcast-Downloads einrichten."
+            "value" : "Nicht bei YouTube-Videos: Das verstößt gegen die Nutzungsbedingungen von YouTube und würde wahrscheinlich dazu führen, dass Unwatched aus dem App Store entfernt wird.\n\nPodcast-Folgen lassen sich herunterladen. Das kannst du unter Einstellungen → Podcasts einrichten."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Not for YouTube videos: downloading them is against YouTube’s Terms of Service and would likely result in Unwatched being removed from the App Store.\n\nPodcast episodes can be downloaded. Set this up in Settings → Podcast Downloads."
+            "value" : "Not for YouTube videos: downloading them is against YouTube’s Terms of Service and would likely result in Unwatched being removed from the App Store.\n\nPodcast episodes can be downloaded. Set this up in Settings → Podcasts."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No para los videos de YouTube: descargarlos va en contra de los Términos de servicio de YouTube y probablemente haría que Unwatched fuera eliminado de la App Store.\n\nLos episodios de podcasts sí se pueden descargar. Configúralo en Configuración → Descargas de podcasts."
+            "value" : "No para los videos de YouTube: descargarlos va en contra de los Términos de servicio de YouTube y probablemente haría que Unwatched fuera eliminado de la App Store.\n\nLos episodios de podcasts sí se pueden descargar. Configúralo en Configuración → Podcasts."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pas pour les vidéos YouTube : les télécharger va à l’encontre des conditions d’utilisation de YouTube et entraînerait probablement la suppression d’Unwatched de l’App Store.\n\nLes épisodes de podcasts peuvent être téléchargés. Configurez cela dans Paramètres → Téléchargements de podcasts."
+            "value" : "Pas pour les vidéos YouTube : les télécharger va à l’encontre des conditions d’utilisation de YouTube et entraînerait probablement la suppression d’Unwatched de l’App Store.\n\nLes épisodes de podcasts peuvent être téléchargés. Configurez cela dans Paramètres → Podcasts."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie w przypadku filmów z YouTube: ich pobieranie jest sprzeczne z warunkami korzystania z YouTube i prawdopodobnie spowodowałoby usunięcie Unwatched z App Store.\n\nOdcinki podcastów można pobierać. Skonfigurujesz to w Ustawienia → Pobrane podcasty."
+            "value" : "Nie w przypadku filmów z YouTube: ich pobieranie jest sprzeczne z warunkami korzystania z YouTube i prawdopodobnie spowodowałoby usunięcie Unwatched z App Store.\n\nOdcinki podcastów można pobierać. Skonfigurujesz to w Ustawienia → Podcasty."
           }
         }
       }
@@ -20883,138 +20679,36 @@
         }
       }
     },
-    "performanceIssuesFaqA" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Das kann passieren, wenn sehr viele Videos in der Inbox oder in der Queue sind. Das Entfernen von Einträgen dort behebt das Problem – keine Sorge, alle Videos bleiben unter Bibliothek → Alle Medien zugänglich. Der einfachste Weg ist, auf einem Video nach links zu wischen, den „...“-Button zu tippen und „Alles darüber entfernen“ oder „Alles darunter entfernen“ zu wählen."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This can happen when there are a lot of videos in the Inbox or Queue. Removing entries from there fixes it – don't worry, all videos remain accessible under Library → All Media. The easiest way to clear videos is to swipe left on one, tap the \"...\" button, and select \"Clear Above\" or \"Clear Below\"."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esto puede ocurrir cuando hay muchos videos en la Bandeja de entrada o en la Cola. Eliminar entradas de ahí lo soluciona – no te preocupes, todos los videos siguen accesibles en Biblioteca → Toda la multimedia. La forma más fácil de limpiar videos es deslizar hacia la izquierda en uno, tocar el botón \"...\" y seleccionar \"Borrar anteriores\" o \"Borrar posteriores\"."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cela peut arriver lorsqu’il y a beaucoup de vidéos dans l’Inbox ou la File d’attente. Supprimer des entrées corrige le problème – ne vous inquiétez pas, toutes les vidéos restent accessibles sous Bibliothèque → Tous les médias. Le moyen le plus simple est de glisser vers la gauche sur une vidéo, d’appuyer sur le bouton « ... » et de sélectionner « Effacer au-dessus » ou « Effacer en dessous »."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Może się to zdarzyć, gdy w Skrzynce lub Kolejce jest bardzo dużo filmów. Usunięcie wpisów rozwiązuje problem – nie martw się, wszystkie filmy pozostaną dostępne w Biblioteka → Wszystkie multimedia. Najłatwiej jest przesunąć palcem w lewo na filmie, dotknąć przycisku „...” i wybrać „Wyczyść powyżej” lub „Wyczyść poniżej”."
-          }
-        }
-      }
-    },
-    "performanceIssuesFaqQ" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Warum ist die App plötzlich so langsam?"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Why is the app suddenly so slow?"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Por qué la aplicación está de repente muy lenta?"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pourquoi l'application est-elle soudainement très lente ?"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dlaczego aplikacja nagle działa bardzo wolno?"
-          }
-        }
-      }
-    },
-    "performanceIssuesFaqT" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Performance Probleme"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Performance Issues"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Problemas de rendimiento"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Problèmes de performance"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Problemy z wydajnością"
-          }
-        }
-      }
-    },
     "pictureInPictureFaqA" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Unwatched versucht automatisch, Audio im Hintergrund weiterzuspielen. Falls das nicht funktioniert, kannst du Bild-in-Bild manuell starten:\n- Tippe den PiP-Button unterhalb des Videos\n- Wische auf einem laufenden Video nach unten\n- Starte den Vollbildmodus über den Button unten rechts im Video und tippe dort auf den PiP-Button oder verlasse die App\n\nMit dem nativen Player (Einstellungen → Wiedergabe → Player-Typ) kannst du den PiP-Button lange drücken und „Automatisch starten“ einschalten, damit Bild-in-Bild beim Verlassen der App startet; sonst läuft nur das Audio weiter.\n\nAuf macOS ist Bild-in-Bild nur mit dem nativen Player verfügbar."
+            "value" : "Unwatched versucht automatisch, Audio im Hintergrund weiterzuspielen. Falls das nicht funktioniert, kannst du Bild-in-Bild manuell starten:\n- Tippe den PiP-Button unterhalb des Videos\n- Wische auf einem laufenden Video nach unten\n\nMit dem nativen Player (Einstellungen → Wiedergabe → Player-Typ) startet Bild-in-Bild, sobald du die App verlässt. Unter Einstellungen → Wiedergabe → Video-Hintergrundwiedergabe kannst du das ausschalten. Sollen Videos beim Verlassen der App stoppen, schalte dort auch „Audio fortsetzen“ aus.\n\nAuf macOS ist Bild-in-Bild nur mit dem nativen Player verfügbar."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Unwatched tries to keep playing audio in the background automatically. If that doesn’t work, you can start Picture in Picture manually:\n- Tap the PiP button underneath the video\n- Swipe down on a playing video\n- Enter fullscreen with the button at the bottom right inside the video, then tap the PiP button or leave the app\n\nWith the Native player (Settings → Playback → Player Type), long-press the PiP button and turn on “Start Automatically” to start Picture in Picture whenever you leave the app; otherwise only the audio keeps playing.\n\nOn macOS, Picture in Picture is only available with the Native player."
+            "value" : "Unwatched tries to keep playing audio in the background automatically. If that doesn’t work, you can start Picture in Picture manually:\n- Tap the PiP button underneath the video\n- Swipe down on a playing video\n\nWith the Native player (Settings → Playback → Player Type), Picture in Picture starts when you leave the app. You can turn this off under Settings → Playback → Video Background Playback. If you’d rather have videos stop when you leave the app, turn off “Continue Audio” there as well.\n\nOn macOS, Picture in Picture is only available with the Native player."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Unwatched intenta seguir reproduciendo el audio en segundo plano automáticamente. Si eso no funciona, puedes iniciar Picture-in-Picture manualmente:\n- Toca el botón PiP debajo del video\n- Desliza hacia abajo sobre un video en reproducción\n- Entra en pantalla completa con el botón de la esquina inferior derecha del video y luego toca el botón PiP o sal de la aplicación\n\nCon el reproductor Nativo (Configuración → Reproducción → Tipo de reproductor), mantén pulsado el botón PiP y activa “Iniciar automáticamente” para iniciar Picture-in-Picture al salir de la aplicación; de lo contrario, solo sigue sonando el audio.\n\nEn macOS, Picture-in-Picture solo está disponible con el reproductor Nativo."
+            "value" : "Unwatched intenta seguir reproduciendo el audio en segundo plano automáticamente. Si eso no funciona, puedes iniciar Picture-in-Picture manualmente:\n- Toca el botón PiP debajo del video\n- Desliza hacia abajo sobre un video en reproducción\n\nCon el reproductor Nativo (Configuración → Reproducción → Tipo de reproductor), Picture-in-Picture se inicia al salir de la aplicación. Puedes desactivarlo en Configuración → Reproducción → Reproducción de vídeo en segundo plano. Si prefieres que los videos se detengan al salir, desactiva ahí también “Continuar el audio”.\n\nEn macOS, Picture-in-Picture solo está disponible con el reproductor Nativo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Unwatched tente automatiquement de continuer à lire l’audio en arrière-plan. Si cela ne fonctionne pas, vous pouvez lancer Picture-in-Picture manuellement :\n- Appuyez sur le bouton PiP sous la vidéo\n- Glissez vers le bas sur une vidéo en cours de lecture\n- Passez en plein écran avec le bouton en bas à droite de la vidéo, puis appuyez sur le bouton PiP ou quittez l’application\n\nAvec le lecteur Natif (Paramètres → Lecture → Type de lecteur), maintenez le bouton PiP enfoncé et activez « Lancer automatiquement » pour lancer Picture-in-Picture en quittant l’application ; sinon, seul l’audio continue.\n\nSur macOS, Picture-in-Picture n’est disponible qu’avec le lecteur Natif."
+            "value" : "Unwatched tente automatiquement de continuer à lire l’audio en arrière-plan. Si cela ne fonctionne pas, vous pouvez lancer Picture-in-Picture manuellement :\n- Appuyez sur le bouton PiP sous la vidéo\n- Glissez vers le bas sur une vidéo en cours de lecture\n\nAvec le lecteur Natif (Paramètres → Lecture → Type de lecteur), Picture-in-Picture se lance lorsque vous quittez l’application. Vous pouvez le désactiver dans Paramètres → Lecture → Lecture vidéo en arrière-plan. Si vous préférez que les vidéos s’arrêtent quand vous la quittez, désactivez-y aussi « Continuer l’audio ».\n\nSur macOS, Picture-in-Picture n’est disponible qu’avec le lecteur Natif."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Unwatched automatycznie próbuje kontynuować odtwarzanie dźwięku w tle. Jeśli to nie działa, możesz ręcznie włączyć Picture-in-Picture:\n- Kliknij przycisk PiP pod filmem\n- Przesuń palcem w dół na odtwarzanym filmie\n- Włącz tryb pełnoekranowy przyciskiem w prawym dolnym rogu filmu, a następnie kliknij przycisk PiP lub opuść aplikację\n\nW odtwarzaczu Natywnym (Ustawienia → Odtwarzanie → Typ odtwarzacza) przytrzymaj przycisk PiP i włącz „Uruchamiaj automatycznie”, aby Picture-in-Picture uruchamiało się po opuszczeniu aplikacji; w przeciwnym razie odtwarzany jest tylko dźwięk.\n\nNa macOS Picture-in-Picture jest dostępne tylko w odtwarzaczu Natywnym."
+            "value" : "Unwatched automatycznie próbuje kontynuować odtwarzanie dźwięku w tle. Jeśli to nie działa, możesz ręcznie włączyć Picture-in-Picture:\n- Kliknij przycisk PiP pod filmem\n- Przesuń palcem w dół na odtwarzanym filmie\n\nW odtwarzaczu Natywnym (Ustawienia → Odtwarzanie → Typ odtwarzacza) Picture-in-Picture włącza się po opuszczeniu aplikacji. Możesz to wyłączyć w Ustawienia → Odtwarzanie → Odtwarzanie wideo w tle. Jeśli wolisz, aby filmy zatrzymywały się po opuszczeniu aplikacji, wyłącz tam również „Kontynuuj dźwięk”.\n\nNa macOS Picture-in-Picture jest dostępne tylko w odtwarzaczu Natywnym."
           }
         }
       }
@@ -21559,6 +21253,108 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Odtwarzanie"
+          }
+        }
+      }
+    },
+    "playbackIssuesFaqA" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Probiere einen anderen Player-Typ aus: Tippe im Player auf „…“ → Player-Typ.\n- Nativ: funktioniert im Hintergrund und mit Kopfhörern am zuverlässigsten. Die Qualität stellst du unter Einstellungen → Wiedergabe → Videoqualität ein.\n- YouTube: Die Qualität wählst du direkt im Video, und gesehene Videos erscheinen in deinem YouTube-Verlauf.\n\nWenn ein Video mit dem einen nicht läuft, klappt es oft mit dem anderen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try a different player type: tap “…” in the player → Player Type.\n- Native: the most reliable in the background and with headphones. Set the quality in Settings → Playback → Video Quality.\n- YouTube: choose the quality inside the video, and watched videos appear in your YouTube history.\n\nIf a video doesn’t play with one, it often works with the other."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prueba otro tipo de reproductor: toca “…” en el reproductor → Tipo de reproductor.\n- Nativo: el más fiable en segundo plano y con auriculares. Ajusta la calidad en Configuración → Reproducción → Calidad de video.\n- YouTube: eliges la calidad dentro del video, y los videos vistos aparecen en tu historial de YouTube.\n\nSi un video no se reproduce con uno, a menudo funciona con el otro."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Essayez un autre type de lecteur : appuyez sur « … » dans le lecteur → Type de lecteur.\n- Natif : le plus fiable en arrière-plan et avec des écouteurs. Réglez la qualité dans Paramètres → Lecture → Qualité vidéo.\n- YouTube : la qualité se choisit dans la vidéo, et les vidéos regardées apparaissent dans votre historique YouTube.\n\nSi une vidéo ne se lance pas avec l’un, elle fonctionne souvent avec l’autre."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wypróbuj inny typ odtwarzacza: stuknij „…” w odtwarzaczu → Typ odtwarzacza.\n- Natywny: najbardziej niezawodny w tle i ze słuchawkami. Jakość ustawisz w Ustawienia → Odtwarzanie → Jakość wideo.\n- YouTube: jakość wybierasz w samym filmie, a obejrzane filmy pojawiają się w historii YouTube.\n\nJeśli film nie działa z jednym, często działa z drugim."
+          }
+        }
+      }
+    },
+    "playbackIssuesFaqQ" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Video startet nicht, ist unscharf oder reagiert nicht auf meine Kopfhörer. Was kann ich tun?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A video doesn’t play, looks blurry or doesn’t respond to my headphones. What can I do?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un video no se reproduce, se ve borroso o no responde a mis auriculares. ¿Qué puedo hacer?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une vidéo ne se lance pas, est floue ou ne réagit pas à mes écouteurs. Que faire ?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Film się nie odtwarza, jest nieostry lub nie reaguje na słuchawki. Co mogę zrobić?"
+          }
+        }
+      }
+    },
+    "playbackIssuesFaqT" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wiedergabe & Steuerung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Playback & Controls"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reproducción y controles"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lecture et commandes"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odtwarzanie i sterowanie"
           }
         }
       }
@@ -36451,108 +36247,6 @@
         }
       }
     },
-    "tvOsFaqA" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ja. Auf dem Apple TV werden Videos standardmäßig in der YouTube App geöffnet. Um sie stattdessen direkt in Unwatched abzuspielen, wähle in den Einstellungen von Unwatched auf dem Apple TV „In-App-Player“.\n\nAlternativ kannst du per AirPlay von Unwatched auf ein Apple TV streamen: Starte den Vollbildmodus über den Button unten rechts im Player (nicht auf macOS) und wähle dann AirPlay."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yes. On Apple TV, videos open in the YouTube app by default. To play them inside Unwatched instead, choose “In-App player” in the settings of Unwatched on Apple TV.\n\nYou can also use AirPlay to cast from Unwatched to an Apple TV: enter fullscreen with the button at the bottom right of the video player (not on macOS), then choose AirPlay."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sí. En Apple TV, los videos se abren en la aplicación de YouTube de forma predeterminada. Para reproducirlos dentro de Unwatched, elige “Reproductor integrado” en los ajustes de Unwatched en Apple TV.\n\nTambién puedes usar AirPlay para transmitir desde Unwatched a un Apple TV: entra en pantalla completa con el botón de la esquina inferior derecha del reproductor (no en macOS) y luego elige AirPlay."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Oui. Sur Apple TV, les vidéos s’ouvrent par défaut dans l’application YouTube. Pour les lire directement dans Unwatched, choisissez « Lecteur intégré » dans les réglages d’Unwatched sur Apple TV.\n\nVous pouvez aussi utiliser AirPlay pour diffuser depuis Unwatched vers une Apple TV : passez en plein écran avec le bouton en bas à droite du lecteur (pas sur macOS), puis choisissez AirPlay."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tak. Na Apple TV filmy domyślnie otwierają się w aplikacji YouTube. Aby odtwarzać je bezpośrednio w Unwatched, wybierz „Wbudowany odtwarzacz” w ustawieniach Unwatched na Apple TV.\n\nMożesz też użyć AirPlay, aby przesyłać z Unwatched na Apple TV: uruchom tryb pełnoekranowy przyciskiem w prawym dolnym rogu odtwarzacza (nie na macOS), a następnie wybierz AirPlay."
-          }
-        }
-      }
-    },
-    "tvOsFaqQ" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gibt es eine tvOS Version von Unwatched?"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Is Unwatched available on tvOS?"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Está Unwatched disponible en tvOS?"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Est-ce qu'Unwatched est disponible sur tvOS ?"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Czy Unwatched jest dostępny na tvOS?"
-          }
-        }
-      }
-    },
-    "tvOsFaqT" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "tvOS Support"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "tvOS Support"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Compatibilidad con tvOS"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Support tvOS"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wsparcie dla tvOS"
-          }
-        }
-      }
-    },
     "undo" : {
       "localizations" : {
         "de" : {
@@ -38161,31 +37855,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deaktiviere „Einstellungen → Datenschutz → Keine Cookies Modus“, damit gesehene Videos auf YouTube erscheinen, und melde dich im In-App-Browser (Suche → YouTube Browser) mit deinem YouTube-Account an."
+            "value" : "Melde dich unter Einstellungen → YouTube-Login (auf macOS: Einstellungen → Nutzer Daten) bei YouTube an und deaktiviere „Einstellungen → Datenschutz → Keine Cookies Modus“.\n\nVideos, die mit dem Player-Typ „Nativ“ oder „Audio“ laufen, erscheinen nicht im YouTube-Wiedergabeverlauf."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Turn off “Settings → Privacy → No Cookies Mode” so watched videos appear on YouTube, and sign in to YouTube in the in-app browser (Search → Search YouTube)."
+            "value" : "Sign in to YouTube with Settings → YouTube Login (on macOS: Settings → User Data) and turn off “Settings → Privacy → No Cookies Mode”.\n\nVideos played with the Native or Audio player type don’t appear in your YouTube watch history."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Desactiva “Configuración → Privacidad → Modo sin cookies” para que los videos vistos aparezcan en YouTube, e inicia sesión en YouTube en el navegador de la aplicación (Buscar → Buscar en YouTube)."
+            "value" : "Inicia sesión en YouTube en Configuración → Inicio de sesión de YouTube (en macOS: Configuración → Datos del usuario) y desactiva “Configuración → Privacidad → Modo sin cookies”.\n\nLos videos reproducidos con el tipo de reproductor Nativo o Audio no aparecen en tu historial de YouTube."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Désactivez « Paramètres → Confidentialité → Mode sans cookies » pour que les vidéos regardées apparaissent sur YouTube, et connectez-vous à YouTube dans le navigateur intégré (Recherche → Rechercher sur YouTube)."
+            "value" : "Connectez-vous à YouTube dans Paramètres → Connexion YouTube (sur macOS : Paramètres → Données utilisateur) et désactivez « Paramètres → Confidentialité → Mode sans cookies ».\n\nLes vidéos lues avec le type de lecteur Natif ou Audio n’apparaissent pas dans votre historique YouTube."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wyłącz „Ustawienia → Prywatność → Tryb bez ciasteczek”, aby obejrzane filmy pojawiały się na YouTube, i zaloguj się do YouTube w przeglądarce w aplikacji (Szukaj → Szukaj na YouTube)."
+            "value" : "Zaloguj się do YouTube w Ustawienia → Logowanie do YouTube (na macOS: Ustawienia → Dane użytkownika) i wyłącz „Ustawienia → Prywatność → Tryb bez ciasteczek”.\n\nFilmy odtwarzane w odtwarzaczu typu Natywny lub Audio nie pojawiają się w historii oglądania YouTube."
           }
         }
       }
