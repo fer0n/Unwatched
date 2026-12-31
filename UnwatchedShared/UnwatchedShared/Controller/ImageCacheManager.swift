@@ -37,6 +37,7 @@ import OSLog
 
     @MainActor
     public func persistCache() async {
+        guard !cache.isEmpty else { return }
         let snapshot = cache
         let snapshotCounts = writeCounts
         await ImageService.persistImages(cache: snapshot)

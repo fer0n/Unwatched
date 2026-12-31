@@ -67,6 +67,7 @@ extension WatchAudioPlayer {
             currentTime = 0
         }
         engine.play(rate: playbackSpeed)
+        isAdvancing = true
         engineTickTask?.cancel()
         engineTickTask = Task { [weak self] in
             var ticks = 0
@@ -88,6 +89,7 @@ extension WatchAudioPlayer {
         engineTickTask = nil
         guard let engine else { return }
         engine.pause()
+        isAdvancing = false
         currentTime = engine.currentTime
     }
 

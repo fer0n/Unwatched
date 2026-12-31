@@ -106,6 +106,7 @@ struct UnwatchedWatchApp: App {
     @State private var navigator = WatchNavigator.shared
     @State private var progress = SyncProgress()
     @State private var client = WatchQueueClient.shared
+    @State private var reportedFullSync: Bool?
 
     /// The snapshot while the phone is handing the queue over, the CloudKit mirror once it is not.
     ///
@@ -130,7 +131,7 @@ struct UnwatchedWatchApp: App {
     }
 
     private var progressTrackingKey: String {
-        "\(fullSync)-\(scenePhase)"
+        "\(fullSync)-\(queueFromPhone)-\(scenePhase)"
     }
 
     /// The phone's playback state, and its queue when the snapshot is what the list is reading.
@@ -152,6 +153,8 @@ struct UnwatchedWatchApp: App {
         guard isPlaying else { return }
         navigator.showPlayer()
     }
+
+    private static let idleSyncPollInterval: TimeInterval = 60
 
     var body: some Scene {
         WindowGroup {
@@ -229,8 +232,12 @@ struct UnwatchedWatchApp: App {
                 navigator.didLeave()
                 // Downloads otherwise live only as long as the process.
                 Task { await imageCacheManager.persistCache() }
-                // The last chance to tell the phone where we are before the app is suspended.
-                player.reportProgress()
+                // Each report wakes the phone's app, so a lowered wrist only saves.
+                if phase == .background {
+                    player.reportProgress()
+                } else {
+                    player.saveProgress()
+                }
             }
             .task(id: scenePhase) {
                 guard scenePhase == .active else { return }
@@ -239,7 +246,10 @@ struct UnwatchedWatchApp: App {
                 client.activate()
                 // The phone has no other way to see this — it lives only in this device's
                 // own UserDefaults, not anything synced across.
-                client.report(.reportSyncMode(fullSync: fullSync))
+                if reportedFullSync != fullSync {
+                    reportedFullSync = fullSync
+                    client.report(.reportSyncMode(fullSync: fullSync))
+                }
                 // The hand-over is a percentage of the totals, and cached ones can be months old.
                 if fullSync && queueFromPhone {
                     await client.requestTotals()
@@ -251,7 +261,11 @@ struct UnwatchedWatchApp: App {
             // One poller for the syncing row, the sync screen and the hand-over above.
             .task(id: progressTrackingKey) {
                 guard fullSync, scenePhase == .active else { return }
-                await progress.track(in: DataProvider.shared.container)
+                // Counting reads every table, and after the hand-over the numbers are only for show.
+                await progress.track(
+                    in: DataProvider.shared.container,
+                    idleInterval: queueFromPhone ? nil : Self.idleSyncPollInterval
+                )
             }
             #if DEBUG
             .task {

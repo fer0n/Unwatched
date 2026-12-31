@@ -21,18 +21,31 @@ import UnwatchedShared
 @Observable
 final class WatchAudioPlayer {
     private(set) var video: Video?
-    private(set) var isPlaying = false
+    private(set) var isPlaying = false {
+        didSet { updateReadingRate() }
+    }
     private(set) var isLoading = false
     var errorMessage: String?
 
-    /// Seconds, mirrored from the player so views can observe them.
-    var currentTime: Double = 0
+    /// Seconds, mirrored from the player. Moves every second: views read `timeline` instead.
+    var currentTime: Double = 0 {
+        didSet {
+            updateChapterPosition()
+            updateReading()
+        }
+    }
     var duration: Double?
 
     /// Read once per item: `sortedChapterData` re-derives and re-sorts on every access.
     private(set) var chapters: [SendableChapter] = [] {
-        didSet { remoteChapters = chapters.map(WatchRemoteChapter.init) }
+        didSet {
+            remoteChapters = chapters.map(WatchRemoteChapter.init)
+            updateChapterPosition()
+        }
     }
+    var chapterPosition = ChapterPosition()
+    /// The position as last read, replaced only where carrying it forward would be off.
+    var reading = WatchTimeline()
     private(set) var remoteChapters: [WatchRemoteChapter] = []
 
     /// How far the seek controls move in the current item. Resolved per item rather than per read:
@@ -49,17 +62,24 @@ final class WatchAudioPlayer {
     /// The synced setting, mirrored because the key-value store doesn't publish to Observation.
     var trimSilence = CloudKeyValueStore.trimSilence
     /// Bumped on every speed change: neither the key-value store nor SwiftData publishes to Observation.
-    var speedRevision = 0
+    var speedRevision = 0 {
+        didSet { updateReadingRate() }
+    }
     @ObservationIgnored private var timeObserver: Any?
     @ObservationIgnored private var endObserver: NSObjectProtocol?
     @ObservationIgnored private var interruptionSync: AnyCancellable?
     @ObservationIgnored var loadTask: Task<Void, Never>?
     @ObservationIgnored private var statusObservation: NSKeyValueObservation?
+    @ObservationIgnored private var stallObservation: NSKeyValueObservation?
+    /// Whether sound is coming out, rather than waiting for the stream or an output.
+    @ObservationIgnored var isAdvancing = false {
+        didSet { updateReadingRate() }
+    }
     /// Remaining stream URLs for the current video, in preference order.
     @ObservationIgnored private var candidates: [URL] = []
     @ObservationIgnored private var startSeconds: Double = 0
     /// The tag continuous play was last set from, see `applyTagContinuousPlay`.
-    @ObservationIgnored private var continuousPlayTagId: PersistentIdentifier?
+    @ObservationIgnored var continuousPlayTagId: PersistentIdentifier?
 
     init() {
         setupRemoteCommands()
@@ -256,6 +276,19 @@ final class WatchAudioPlayer {
             }
         }
 
+        stallObservation = player.observe(\.timeControlStatus, options: [.initial, .new]) { [weak self] player, _ in
+            Task { @MainActor [weak self] in
+                guard let self, self.player === player else { return }
+                let isAdvancing = player.timeControlStatus == .playing
+                guard self.isAdvancing != isAdvancing else { return }
+                self.isAdvancing = isAdvancing
+                // Paused by the system, such as when the headphones disconnect.
+                if self.isPlaying, player.timeControlStatus == .paused {
+                    self.persistProgress(force: true)
+                }
+            }
+        }
+
         timeObserver = player.addPeriodicTimeObserver(
             forInterval: CMTime(seconds: 1, preferredTimescale: 600),
             queue: .main
@@ -263,7 +296,7 @@ final class WatchAudioPlayer {
             MainActor.assumeIsolated {
                 guard let self else { return }
                 if let itemDuration = self.player?.currentItem?.duration.seconds,
-                   itemDuration.isFinite, itemDuration > 0 {
+                   itemDuration.isFinite, itemDuration > 0, itemDuration != self.duration {
                     self.duration = itemDuration
                 }
                 self.tick(time.seconds)
@@ -359,53 +392,15 @@ final class WatchAudioPlayer {
         MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
     }
 
-    /// Call before removing it from the queue.
-    func leaveCurrent(playNext: Bool, in context: ModelContext) {
-        if playNext, let next = nextInQueue(in: context), next.youtubeId != video?.youtubeId {
-            play(next)
-        } else {
-            stop()
-        }
-    }
-
     func refreshSeekIntervals() {
         seekIntervals = WatchSeek(seconds: tagSeekSeconds)
         applySeekIntervals()
     }
 
-    /// The next entry of the tag the wearer is looking at, so continuous play stays in the filter.
-    @MainActor
-    func nextInQueue(in context: ModelContext? = nil) -> Video? {
-        guard let context = context ?? video?.modelContext else { return nil }
-        let tags = (try? context.fetch(FetchDescriptor<Tag>(sortBy: [SortDescriptor(\.order)]))) ?? []
-        let name = UserDefaults.standard.string(forKey: Const.watchSelectedTagName) ?? ""
-        let filter = QueueFilter(tag: tags.first { $0.name == name }, in: tags)
-        let videos = ((try? context.fetch(filter.descriptor())) ?? []).compactMap(\.video)
-
-        guard let current = video?.youtubeId else { return videos.first }
-        guard let index = videos.firstIndex(where: { $0.youtubeId == current }) else {
-            return videos.first
-        }
-        return index + 1 < videos.count ? videos[index + 1] : nil
-    }
-
-    /// Continuous play follows the tag, on the terms `PlayerManager` sets it on the phone: only
-    /// where playback moves into a different tag than the one that last set it, so a manual flip
-    /// stands for the rest of that tag.
-    private func applyTagContinuousPlay(for video: Video) {
-        guard let tag = Tag.continuousPlayTag(for: video),
-              let continuousPlay = tag.continuousPlay else {
-            continuousPlayTagId = nil
-            return
-        }
-        guard tag.persistentModelID != continuousPlayTagId else { return }
-        continuousPlayTagId = tag.persistentModelID
-        UserDefaults.standard.set(continuousPlay, forKey: Const.continuousPlay)
-    }
-
     /// Reaching the end doesn't mark anything watched — that stays the phone's call.
     func finish() {
         isPlaying = false
+        persistProgress(force: true)
         guard UserDefaults.standard.bool(forKey: Const.continuousPlay),
               let next = nextInQueue() else { return }
         play(next)
@@ -419,6 +414,9 @@ final class WatchAudioPlayer {
         timeObserver = nil
         statusObservation?.invalidate()
         statusObservation = nil
+        stallObservation?.invalidate()
+        stallObservation = nil
+        isAdvancing = false
         if let endObserver {
             NotificationCenter.default.removeObserver(endObserver)
         }
@@ -428,26 +426,6 @@ final class WatchAudioPlayer {
         unloadEngine()
     }
 
-    // MARK: - Progress
-
-    /// The position, for the phone to pick the item up where the wrist left it.
-    func reportProgress() {
-        persistProgress(force: true)
-    }
-
-    /// Every few seconds rather than every tick: each write dirties the context and may export.
-    private func persistProgress(force: Bool = false) {
-        guard let video, currentTime > 0 else { return }
-        guard force || abs(currentTime - lastPersisted) >= Self.persistInterval else { return }
-        lastPersisted = currentTime
-        video.elapsedSeconds = currentTime
-
-        guard force, currentTime != lastReported else { return }
-        lastReported = currentTime
-        WatchQueueClient.shared.report(.setProgress(youtubeId: video.youtubeId, seconds: currentTime))
-    }
-
-    @ObservationIgnored private var lastPersisted: Double = 0
-    @ObservationIgnored private var lastReported: Double = 0
-    private static let persistInterval: Double = 5
+    @ObservationIgnored var lastPersisted: Double = 0
+    @ObservationIgnored var lastReported: Double = 0
 }

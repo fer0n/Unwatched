@@ -219,7 +219,20 @@ public final class WatchQueueClient: NSObject, WCSessionDelegate {
         Task { @MainActor in
             await waitForActivation()
             guard WCSession.default.activationState == .activated else { return }
+            if case .setProgress(let youtubeId, _) = command {
+                cancelQueuedProgress(of: youtubeId)
+            }
             WCSession.default.transferUserInfo(message)
+        }
+    }
+
+    /// Only the latest position matters, and each one waiting is delivered on its own.
+    private func cancelQueuedProgress(of youtubeId: String) {
+        for transfer in WCSession.default.outstandingUserInfoTransfers {
+            guard case .setProgress(youtubeId, _)? = WatchRemoteCommand.decoded(from: transfer.userInfo) else {
+                continue
+            }
+            transfer.cancel()
         }
     }
 

@@ -106,12 +106,6 @@ public struct WatchRemoteState: WatchPayload {
         theme.flatMap(ThemeColor.init(rawValue:)) ?? .defaultTheme
     }
 
-    /// What is left of the chapter, or of the item when it has none.
-    public func remaining(at date: Date = .now) -> Double? {
-        guard let end = chapterEndTime ?? duration else { return nil }
-        return max(0, end - position(at: date))
-    }
-
     public var hasChapters: Bool {
         hasPreviousChapter || hasNextChapter
     }

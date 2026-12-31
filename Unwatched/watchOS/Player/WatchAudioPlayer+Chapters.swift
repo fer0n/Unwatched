@@ -7,17 +7,32 @@ import Foundation
 import UnwatchedShared
 
 extension WatchAudioPlayer {
+    /// What the position means for the chapters, stored so that views follow its changes and not
+    /// `currentTime`.
+    struct ChapterPosition: Equatable {
+        var index: Int?
+        var nextStart: Double?
+        var hasNext = false
+
+        init(at seconds: Double = 0, in chapters: [SendableChapter] = []) {
+            index = chapters.lastIndex { $0.startTime <= seconds }
+            nextStart = chapters.first { $0.startTime > seconds }?.startTime
+            hasNext = chapters.contains { $0.startTime > seconds + WatchAudioPlayer.chapterSkipBack }
+        }
+    }
+
     var currentChapter: SendableChapter? {
-        chapters.last { $0.startTime <= currentTime }
+        guard let index = chapterPosition.index, chapters.indices.contains(index) else { return nil }
+        return chapters[index]
     }
 
     /// Where the current chapter ends, or the item.
     var currentEndTime: Double? {
-        chapters.first { $0.startTime > currentTime }?.startTime ?? duration
+        chapterPosition.nextStart ?? duration
     }
 
     var hasNextChapter: Bool {
-        chapters.contains { $0.startTime > currentTime + Self.chapterSkipBack }
+        chapterPosition.hasNext
     }
 
     func goToNextChapter() {
@@ -40,7 +55,7 @@ extension WatchAudioPlayer {
         }
     }
 
-    static let chapterSkipBack: Double = 3
+    nonisolated static let chapterSkipBack: Double = 3
 
     /// Turns a chapter on or off, the way the phone's chapter list does.
     func toggleChapter(_ chapter: SendableChapter) {

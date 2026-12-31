@@ -22,14 +22,20 @@ struct WatchChapterList: View {
     var body: some View {
         NavigationStack {
             ScrollViewReader { proxy in
-                // the phone's position moves between the states it sends, so it is carried forward here
-                TimelineView(.periodic(from: .now, by: 1)) { context in
-                    let current = current(at: context.date)
-                    List(chapters, id: \.startTime) { chapter in
-                        row(chapter, isCurrent: chapter.startTime == current)
-                            .id(chapter.startTime)
+                let timeline = timeline
+                let chapters = chapters
+                let starts = chapters.map(\.startTime)
+                CarriedTime(
+                    timeline: timeline,
+                    step: { timeline.secondsUntilNext(of: starts, at: $0) },
+                    content: { date in
+                        let current = current(at: date)
+                        List(chapters, id: \.startTime) { chapter in
+                            row(chapter, isCurrent: chapter.startTime == current)
+                                .id(chapter.startTime)
+                        }
                     }
-                }
+                )
                 .onAppear {
                     // once, on open: following the playhead would move the rows under the thumb
                     if let current = current(at: .now) {
@@ -41,8 +47,14 @@ struct WatchChapterList: View {
         .sensoryFeedback(.impact, trigger: tapped)
     }
 
+    private var timeline: WatchTimeline {
+        navigator.controlsPhone
+            ? client.remote.map(WatchTimeline.init(phone:)) ?? WatchTimeline()
+            : player.timeline
+    }
+
     private func current(at date: Date) -> Double? {
-        let position = navigator.controlsPhone ? client.remote?.position(at: date) ?? 0 : player.currentTime
+        let position = timeline.elapsed(at: date)
         return chapters.last { $0.startTime <= position }?.startTime
     }
 

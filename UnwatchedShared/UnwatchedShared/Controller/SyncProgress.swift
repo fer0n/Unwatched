@@ -21,7 +21,9 @@ public final class SyncProgress {
         return lastPolled.timeIntervalSince(lastChanged) < Self.staleAfter
     }
 
-    public func track(in container: ModelContainer) async {
+    /// `idleInterval` applies once nothing has changed for a while.
+    public func track(in container: ModelContainer, idleInterval: TimeInterval? = nil) async {
+        let started = Date.now
         while !Task.isCancelled {
             if let latest = try? await SyncTotals.counted(in: container), latest != counts {
                 withAnimation {
@@ -32,7 +34,8 @@ public final class SyncProgress {
                 }
             }
             lastPolled = .now
-            try? await Task.sleep(for: .seconds(Self.pollInterval))
+            let isIdle = Date.now.timeIntervalSince(max(started, lastChanged ?? started)) >= Self.staleAfter
+            try? await Task.sleep(for: .seconds(isIdle ? idleInterval ?? Self.pollInterval : Self.pollInterval))
         }
     }
 

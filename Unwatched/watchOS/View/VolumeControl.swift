@@ -43,8 +43,8 @@ struct VolumeControl: View {
         }
 
         func updateWKInterfaceObject(_ control: WKInterfaceVolumeControl, context: Context) {
-            // Only on a change, rather than on every update: the player screen redraws every second
-            // while the remaining time ticks, and re-taking a focus we already hold is wasted work.
+            // Only on a change, rather than on every update: re-taking a focus we already hold is
+            // wasted work.
             guard context.coordinator.isFocused != isActive else { return }
             context.coordinator.isFocused = isActive
             if isActive {
