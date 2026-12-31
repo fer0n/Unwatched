@@ -52,8 +52,6 @@ enum WatchRemoteBridge {
             theme: UserDefaults.standard.object(forKey: Const.themeColor) as? Int ?? ThemeColor.defaultTheme.rawValue,
             seekSeconds: video.flatMap(Tag.seekSecondsTag(for:))?.seekSeconds,
             defaultSeekSeconds: PlayerManager.defaultSeekSeconds,
-            seekButtonsShowNumber: UserDefaults.standard.object(forKey: Const.seekButtonsShowNumber) as? Bool
-                ?? Const.seekButtonsShowNumberDefault,
             chapters: video?.sortedChapterData.map(WatchRemoteChapter.init)
         )
     }

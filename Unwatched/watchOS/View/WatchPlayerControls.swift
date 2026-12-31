@@ -10,8 +10,6 @@ struct WatchPlayerControls: View {
     let display: WatchPlayerDisplay
     let perform: (WatchPlayerAction) -> Void
 
-    @AppStorage(Const.seekButtonsShowNumber) private var showNumber = Const.seekButtonsShowNumberDefault
-
     @State private var tapped = false
     @State private var backTapped = false
     @State private var forwardTapped = false
@@ -62,19 +60,13 @@ struct WatchPlayerControls: View {
         .disabled(display.isUpNext)
     }
 
-    @ViewBuilder
     private func seekLabel(forward: Bool, seconds: Double) -> some View {
-        if !showNumber {
-            Image(systemName: SeekSymbol.name(forward: forward, seconds: seconds))
-                .font(.system(size: 25, weight: .semibold))
-        } else {
-            SeekNumberLabel(
-                seconds: seconds,
-                forward: forward,
-                size: 16,
-                tapTrigger: forward ? forwardTapped : backTapped
-            )
-        }
+        SeekNumberLabel(
+            seconds: seconds,
+            forward: forward,
+            size: 16,
+            tapTrigger: forward ? forwardTapped : backTapped
+        )
     }
 
     private static let height: CGFloat = 40

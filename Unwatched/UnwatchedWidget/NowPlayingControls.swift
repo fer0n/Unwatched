@@ -102,12 +102,8 @@ struct NowPlayingControls: View {
         if action == .nextChapter || action == .previousChapter {
             Image(systemName: forward ? Const.nextChapterSF : Const.previousChapterSF)
                 .font(.system(size: 19, weight: .semibold))
-        } else if state.seekButtonsShowNumber {
-            SeekNumberLabel(seconds: state.seekSeconds, forward: forward, size: 14)
         } else {
-            Image(systemName: SeekSymbol.name(forward: forward, seconds: state.seekSeconds))
-                .font(.system(size: 22, weight: .semibold))
-                .offset(y: -0.7)
+            SeekNumberLabel(seconds: state.seekSeconds, forward: forward, size: 14)
         }
     }
 

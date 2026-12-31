@@ -58,7 +58,6 @@ public struct NowPlayingWidgetState: Codable, Sendable, Equatable {
     public var duration: Double?
     public var chapters: [Chapter]
     public var seekSeconds: Double
-    public var seekButtonsShowNumber: Bool
     public var hasSquareArtwork: Bool
     /// Needs the web player, which can't start without a screen.
     public var playOpensApp: Bool
@@ -78,7 +77,6 @@ public struct NowPlayingWidgetState: Codable, Sendable, Equatable {
         duration: Double? = nil,
         chapters: [Chapter] = [],
         seekSeconds: Double = Const.seekSeconds,
-        seekButtonsShowNumber: Bool = Const.seekButtonsShowNumberDefault,
         hasSquareArtwork: Bool = false,
         playOpensApp: Bool = false,
         artworkUrl: URL? = nil,
@@ -95,7 +93,6 @@ public struct NowPlayingWidgetState: Codable, Sendable, Equatable {
         self.duration = duration
         self.chapters = chapters
         self.seekSeconds = seekSeconds
-        self.seekButtonsShowNumber = seekButtonsShowNumber
         self.hasSquareArtwork = hasSquareArtwork
         self.playOpensApp = playOpensApp
         self.artworkUrl = artworkUrl

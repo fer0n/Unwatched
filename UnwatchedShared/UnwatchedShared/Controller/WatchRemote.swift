@@ -41,8 +41,6 @@ public struct WatchRemoteState: WatchPayload {
     public var seekSeconds: Double?
     /// The phone's global seek duration.
     public var defaultSeekSeconds: Double?
-    /// Optional so an older context still decodes.
-    public var seekButtonsShowNumber: Bool?
     /// For the watch's chapter list. Optional so an older context still decodes.
     public var chapters: [WatchRemoteChapter]?
 
@@ -73,7 +71,6 @@ public struct WatchRemoteState: WatchPayload {
         theme: Int? = nil,
         seekSeconds: Double? = nil,
         defaultSeekSeconds: Double? = nil,
-        seekButtonsShowNumber: Bool? = nil,
         chapters: [WatchRemoteChapter]? = nil
     ) {
         self.isPlaying = isPlaying
@@ -102,7 +99,6 @@ public struct WatchRemoteState: WatchPayload {
         self.theme = theme
         self.seekSeconds = seekSeconds
         self.defaultSeekSeconds = defaultSeekSeconds
-        self.seekButtonsShowNumber = seekButtonsShowNumber
         self.chapters = chapters
     }
 

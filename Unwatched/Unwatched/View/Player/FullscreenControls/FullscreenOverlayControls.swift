@@ -75,13 +75,7 @@ struct FullscreenOverlayControls: View {
     var enabled: Bool
     var show: Bool
 
-    @AppStorage(Const.seekButtonsShowNumber) private var seekShowsNumber = Const.seekButtonsShowNumberDefault
-
     private static let size: CGFloat = 80
-
-    private var showsSeekNumber: Bool {
-        seekShowsNumber && overlayVM.icon.isSeek
-    }
 
     private var seekNumber: some View {
         SeekNumberLabel(
@@ -100,14 +94,16 @@ struct FullscreenOverlayControls: View {
         ZStack {
             ZStack {
                 seekNumber
-                    .opacity(showsSeekNumber ? 1 : 0)
-                Image(systemName: overlayVM.icon.systemName)
-                    .resizable()
-                    .frame(width: Self.size, height: Self.size)
-                    .fontWeight(overlayVM.icon.fontWeight)
-                    .symbolRenderingMode(.palette)
-                    .foregroundStyle(Color.white.opacity(0.7), .clear)
-                    .opacity(showsSeekNumber ? 0 : 1)
+                    .opacity(overlayVM.icon.isSeek ? 1 : 0)
+                if let systemName = overlayVM.icon.systemName {
+                    Image(systemName: systemName)
+                        .resizable()
+                        .frame(width: Self.size, height: Self.size)
+                        .fontWeight(overlayVM.icon.fontWeight)
+                        .symbolRenderingMode(.palette)
+                        .foregroundStyle(Color.white.opacity(0.7), .clear)
+                        .transition(.identity)
+                }
             }
             .animation(nil, value: overlayVM.show)
             .scaleEffect(overlayVM.show ? 1 : 0.75)
@@ -172,7 +168,7 @@ enum OverlayIcon: Equatable {
     case liked
     case unliked
 
-    var systemName: String {
+    var systemName: String? {
         switch self {
         case .play: return "play.circle.fill"
         case .pause: return "pause.circle.fill"
@@ -181,8 +177,7 @@ enum OverlayIcon: Equatable {
         case .watched: return "checkmark.circle.fill"
         case .cleared: return Const.clearSF
         case .nextVideo: return "\(Const.nextVideoSF).circle.fill"
-        case .seekBackward: return "arrow.counterclockwise.circle.fill"
-        case .seekForward: return "arrow.clockwise.circle.fill"
+        case .seekForward, .seekBackward: return nil
         case .queued: return "arrow.uturn.right.circle.fill"
         case .speedUp: return "waveform.circle.fill"
         case .slowDown: return "waveform.circle.fill"

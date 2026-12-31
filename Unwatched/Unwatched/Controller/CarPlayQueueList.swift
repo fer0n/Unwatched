@@ -214,7 +214,7 @@ extension CarPlayQueueList {
             playPause.isEnabled = first.map(BackgroundPlaybackManager.shared.canStart) == true
             return [playPause]
         }
-        let symbol = SeekSymbol.name(forward: true, seconds: player.userSeekSeconds)
+        let symbol = Self.seekForwardSymbol(seconds: player.userSeekSeconds)
         let seekImage = UIImage(systemName: symbol) ?? UIImage()
         let seek = CPBarButton(image: seekImage) { _ in
             MainActor.assumeIsolated {
@@ -223,6 +223,12 @@ extension CarPlayQueueList {
             }
         }
         return [playPause, seek]
+    }
+
+    private static let numberedSeekSymbols: Set<Double> = [5, 10, 15, 30, 45, 60, 75, 90]
+
+    private static func seekForwardSymbol(seconds: Double) -> String {
+        numberedSeekSymbols.contains(seconds) ? "goforward.\(Int(seconds))" : "goforward"
     }
 }
 #endif

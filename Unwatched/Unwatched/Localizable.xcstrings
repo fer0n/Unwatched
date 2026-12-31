@@ -19625,9 +19625,6 @@
         }
       }
     },
-    "Off shows arrows on the seek buttons, the double-tap overlay and the watch." : {
-
-    },
     "offlineDownloadsFaqA" : {
       "localizations" : {
         "de" : {
@@ -26986,9 +26983,6 @@
           }
         }
       }
-    },
-    "Seek buttons show duration" : {
-
     },
     "seekBackward" : {
       "extractionState" : "manual",

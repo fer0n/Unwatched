@@ -150,8 +150,6 @@ enum NowPlayingWidgetPublisher {
                 .init(title: $0.titleText, startTime: $0.startTime, isActive: $0.isActive)
             },
             seekSeconds: player.userSeekSeconds,
-            seekButtonsShowNumber: UserDefaults.standard.object(forKey: Const.seekButtonsShowNumber) as? Bool
-                ?? Const.seekButtonsShowNumberDefault,
             hasSquareArtwork: video.isPodcast,
             playOpensApp: !BackgroundPlaybackManager.shared.canStart(video),
             artworkUrl: player.displayArtworkUrls.first,
