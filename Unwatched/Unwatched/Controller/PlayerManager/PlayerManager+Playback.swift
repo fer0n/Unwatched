@@ -147,7 +147,7 @@ extension PlayerManager {
 
     @MainActor
     var currentRemainingText: String? {
-        currentRemaining?.formatTimeMinimal
+        currentRemaining.map { "-\($0.formatTimeMinimal)" }
     }
 
     @MainActor

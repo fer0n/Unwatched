@@ -99,7 +99,7 @@ struct ChapterMiniControlView: View {
                         .disabled(player.nextChapter == nil)
 
                         if inlineTime {
-                            ChapterMiniControlRemainingText()
+                            ChapterMiniControlRemainingText(alignment: .leading)
                                 .matchedGeometryEffect(id: "remainingText", in: namespace)
                                 .allowsHitTesting(false)
                         }
@@ -171,9 +171,11 @@ struct ChapterMiniControlView: View {
 }
 
 struct ChapterMiniControlRemainingText: View {
+    var alignment: Alignment = .center
+
     var body: some View {
-        ZStack(alignment: .leading) {
-            Text(verbatim: "00m").hidden()
+        ZStack(alignment: alignment) {
+            Text(verbatim: "-00m").hidden()
             ChapterTimeRemaining()
         }
         .font(.system(size: 12).monospacedDigit())
