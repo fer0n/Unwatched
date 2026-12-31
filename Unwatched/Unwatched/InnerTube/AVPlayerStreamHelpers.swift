@@ -146,6 +146,14 @@ enum NetworkCost {
         return path.isExpensive || path.isConstrained
     }
 
+    /// `nil` until the monitor's first update, and offline.
+    static var networkId: String? {
+        let path = monitor.currentPath
+        guard let interface = path.availableInterfaces.first else { return nil }
+        let gateways = path.gateways.map { "\($0)" }.sorted()
+        return ([interface.name] + gateways).joined(separator: " ")
+    }
+
     static var isOffline: Bool {
         monitor.currentPath.status == .unsatisfied
     }

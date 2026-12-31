@@ -53,6 +53,10 @@ struct DebugView: View {
                     DeadMediaHosts.shared.update()
                 }
 
+                MySection(footer: "youtubeBlockHelper") {
+                    YoutubeBlockView()
+                }
+
                 YoutubeApiKeyView()
 
                 DebugLoggerView()

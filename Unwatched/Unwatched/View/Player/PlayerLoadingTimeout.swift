@@ -52,12 +52,12 @@ struct PlayerLoadingTimeout: View {
                         .font(.footnote)
                         .foregroundStyle(Color.automaticBlack)
                         .multilineTextAlignment(.center)
-                        .lineLimit(3)
+                        .lineLimit(6)
                         .padding(.horizontal, 14)
                         .padding(.vertical, 8)
-                        .background(Color.backgroundColor, in: Capsule())
+                        .background(Color.backgroundColor, in: Self.messageShape)
                         #if !os(visionOS)
-                        .glassEffect(.regular, in: Capsule())
+                        .glassEffect(.regular, in: Self.messageShape)
                         #endif
                         .frame(maxWidth: 280)
                         .padding(.horizontal)
@@ -96,6 +96,8 @@ struct PlayerLoadingTimeout: View {
             }
         }
     }
+
+    private static let messageShape = RoundedRectangle(cornerRadius: 16, style: .continuous)
 
     private var isScheduled: Bool {
         APIError.isScheduled(error)

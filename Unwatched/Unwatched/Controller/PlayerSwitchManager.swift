@@ -120,6 +120,11 @@ final class PlayerSwitchManager {
         }
         // a stand-in for a failed embed or for background playback holds until it reverts
         guard tag.persistentModelID != playerTypeTagId, !PlayerManager.shared.nativeFallbackActive else { return }
+        if type.playsNatively, !PlayerTypeSetting.stored.playsNatively, YoutubeBlockStore.shared.isActive {
+            playerTypeTagId = nil
+            Log.player.info("playerSwitch: YouTube is blocking the native player, ignoring the tag's \(type.rawValue)")
+            return
+        }
         playerTypeTagId = tag.persistentModelID
         guard type != PlayerTypeSetting.stored else { return }
         Log.player.info("playerSwitch: tag picks \(type.rawValue)")

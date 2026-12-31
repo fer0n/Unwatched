@@ -29,7 +29,6 @@ final class AVPlayerPrefetchManager {
     private var prefetchTask: Task<Void, Never>?
     private var retryTask: Task<Void, Never>?
     private var retryVideoId: String?
-    private var pausedUntil: Date?
     private var prefetchingVideoId: String?
     private(set) var result: PrefetchResult?
 
@@ -60,23 +59,9 @@ final class AVPlayerPrefetchManager {
         startWarming(asset, videoId: videoId, at: time)
     }
 
-    private static let botCheckPause: TimeInterval = 300
-
-    @MainActor
-    func pauseForBotCheck() {
-        Log.player.info("[AVPlayerView] prefetch paused for \(Int(Self.botCheckPause))s after a bot check")
-        pausedUntil = .now + Self.botCheckPause
-        cancelAll()
-    }
-
-    @MainActor
-    func resumeAfterBotCheck() {
-        pausedUntil = nil
-    }
-
     @MainActor
     private func startPrefetch(videoId: String, at time: Double?, retryIfEmpty: Bool, attempt: Int) {
-        if retryIfEmpty, let pausedUntil, pausedUntil > .now { return }
+        if retryIfEmpty, YoutubeBlockStore.shared.isActive { return }
         if result?.videoId == videoId { return }
         if prefetchingVideoId == videoId { return }
         cancelRetry()
@@ -277,7 +262,15 @@ extension AVPlayerPrefetchManager {
     private func buildResult(videoId: String) async -> PrefetchResult? {
         Log.player.info("[AVPlayerView] prefetch starting: \(videoId)")
 
-        let results = await fetchAllClients(videoId: videoId)
+        let results: [ClientResult]
+        do {
+            results = try await fetchClients(videoId: videoId)
+        } catch {
+            guard !Task.isCancelled else { return nil }
+            Log.player.info("[AVPlayerView] prefetch blocked: \(videoId)")
+            await YoutubeBlockStore.shared.record()
+            return nil
+        }
         guard !Task.isCancelled else { return nil }
 
         // 1. HLS, in the same client-priority order the playback loop prefers.
@@ -310,28 +303,55 @@ extension AVPlayerPrefetchManager {
         return nil
     }
 
-    /// One parallel pass over `retryClients`, successes ordered by priority. Plays nothing.
-    private func fetchAllClients(videoId: String) async -> [ClientResult] {
+    /// Every request counts towards YouTube's block, so the others are only asked if the first has no HLS.
+    private func fetchClients(videoId: String) async throws -> [ClientResult] {
         let api = self.api
+        let clients = AVPlayerViewModel.retryClients
+        guard let first = clients.first else { return [] }
         var results: [ClientResult] = []
+        do {
+            let info = try await Self.fetch(first, from: api, videoId: videoId)
+            results.append(ClientResult(priority: first.priority, client: first.name, info: info))
+            if info.hlsURL != nil { return results }
+        } catch where APIError.isBlock(error) {
+            throw error
+        } catch {
+            Log.player.info("[AVPlayerView] prefetch: \(first.name) failed — \(error.localizedDescription)")
+        }
+        guard !Task.isCancelled else { return results }
 
-        await withTaskGroup(of: Optional<ClientResult>.self) { group in
-            for client in AVPlayerViewModel.retryClients {
+        var blockError: Error?
+        await withTaskGroup(of: Result<ClientResult, Error>.self) { group in
+            for client in clients.dropFirst() {
                 group.addTask {
-                    (try? await retryWithBackoff(label: "prefetch/\(client.name)") {
-                        try await client.fetch(api, videoId)
-                    }).map { ClientResult(priority: client.priority, client: client.name, info: $0) }
+                    do {
+                        let info = try await Self.fetch(client, from: api, videoId: videoId)
+                        return .success(ClientResult(priority: client.priority, client: client.name, info: info))
+                    } catch {
+                        return .failure(error)
+                    }
                 }
             }
 
-            for await maybe in group {
+            for await result in group {
                 if Task.isCancelled { group.cancelAll(); return }
-                if let hit = maybe { results.append(hit) }
+                switch result {
+                case .success(let hit): results.append(hit)
+                case .failure(let error) where APIError.isBlock(error): blockError = error
+                case .failure: break
+                }
             }
         }
+        if results.isEmpty, let blockError { throw blockError }
 
         results.sort { $0.priority < $1.priority }
         return results
+    }
+
+    private static func fetch(_ client: RetryClient, from api: InnerTubeAPI, videoId: String) async throws -> PlayerInfo {
+        try await retryWithBackoff(label: "prefetch/\(client.name)") {
+            try await client.fetch(api, videoId)
+        }
     }
 
 }

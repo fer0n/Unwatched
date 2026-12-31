@@ -139,7 +139,7 @@ extension WebPlayerBackend {
     @discardableResult
     private func handOffAirPlay(from webView: WKWebView) -> Bool {
         #if os(iOS)
-        PlayerWebView.isPreparedForAirPlay(webView) && player.standInWithNativePlayer()
+        PlayerWebView.isPreparedForAirPlay(webView) && player.standInWithNativePlayer(evenIfBlocked: true)
         #else
         false
         #endif

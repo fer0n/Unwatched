@@ -245,6 +245,7 @@ struct SetupView: View {
     static func onLaunch() {
         Log.info("setupVideo")
         DiagnosticReports.start()
+        NetworkCost.warmUp()
         #if os(iOS)
         PlayerManager.revertNativeFallbackOnLaunch()
         #endif

@@ -6095,6 +6095,40 @@
         }
       }
     },
+    "clearYoutubeBlock" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blockierung vergessen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forget Block"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Olvidar bloqueo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oublier le blocage"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapomnij blokadę"
+          }
+        }
+      }
+    },
     "close" : {
       "localizations" : {
         "de" : {
@@ -19483,6 +19517,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Widżet odtwarzania"
+          }
+        }
+      }
+    },
+    "noYoutubeBlock" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht von YouTube blockiert"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not blocked by YouTube"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YouTube no bloquea la app"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas de blocage par YouTube"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brak blokady YouTube"
           }
         }
       }
@@ -40433,6 +40501,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Klucz YouTube Data API"
+          }
+        }
+      }
+    },
+    "youtubeBlockActive" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Von YouTube blockiert"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blocked by YouTube"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloqueado por YouTube"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloqué par YouTube"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zablokowane przez YouTube"
+          }
+        }
+      }
+    },
+    "youtubeBlockHelper" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn YouTube den nativen Player blockiert, wird er in diesem Netzwerk eine Stunde lang nicht automatisch gewählt. Du kannst ihn weiterhin selbst wählen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When YouTube blocks the native player, it isn't picked automatically on this network for an hour. You can still pick it yourself."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si YouTube bloquea el reproductor nativo, no se elige automáticamente en esta red durante una hora. Puedes seguir eligiéndolo tú."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quand YouTube bloque le lecteur natif, il n'est pas choisi automatiquement sur ce réseau pendant une heure. Vous pouvez toujours le choisir vous-même."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gdy YouTube zablokuje natywny odtwarzacz, przez godzinę nie jest on wybierany automatycznie w tej sieci. Nadal możesz wybrać go samodzielnie."
           }
         }
       }

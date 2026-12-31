@@ -111,7 +111,8 @@ the item (`reloadForAirPlay`). Code needing the real URL uses `HLSMasterLoader.s
    VisionOS, TVEmbedded, iOS, Android, AndroidVR). HLS results play immediately as they arrive
    (first `.readyToPlay` wins via `attemptItem`); adaptive-only results queue by priority; muxed is
    the last resort, after which `backgroundQualityUpgrade` tries to swap up to HLS while playing.
-   The prefetch fires the same list once. MWEB and WebSafari were dropped in 2026-12: neither had
+   A bot check on visionOS ends it after one round: more requests only prolong the block.
+   The prefetch asks visionOS alone, and the others once only if it has no HLS. MWEB and WebSafari were dropped in 2026-12: neither had
    a playable stream for any video probed.
 
 Supporting pieces, all in `+Loading.swift`:
@@ -126,6 +127,9 @@ Supporting pieces, all in `+Loading.swift`:
   for every terminal failure (age gate, IP block, exhausted retries, unrecoverable item error),
   which hands off to the YouTube page instead of showing the error when the native player is
   only standing in for a failed embed (foreground only).
+- **`YoutubeBlock.swift`** remembers a bot check or IP block for an hour on that network. Until then
+  the prefetch pauses and nothing picks the native player automatically (`standInWithNativePlayer`,
+  `applyTagPlayerType`); background playback still does, having no other player. A stream that plays clears it.
 - **`handleItemFailure`** routes mid-playback `.failed` through
   **`qualityRecoveryAction`** (403/quality-cap/H.264 decode → re-`exhaustiveRetry`;
   else surface the error).

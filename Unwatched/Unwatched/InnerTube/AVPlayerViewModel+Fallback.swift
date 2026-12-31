@@ -13,6 +13,13 @@ extension APIError {
         if case .removed = error as? APIError { true } else { false }
     }
 
+    static func isBlock(_ error: Error?) -> Bool {
+        switch error as? APIError {
+        case .ipBlocked, .botCheck: true
+        default: false
+        }
+    }
+
     static func isScheduled(_ error: Error?) -> Bool {
         if case .scheduled = error as? APIError { true } else { false }
     }
@@ -56,6 +63,7 @@ extension AVPlayerViewModel {
     @MainActor
     @discardableResult
     func failPlayback(_ error: Error?) -> Bool {
+        if APIError.isBlock(error) { YoutubeBlockStore.shared.record() }
         clearPendingReposition()
         // the YouTube page can't play a removed video either
         if !APIError.isRemoved(error), handOffToWebsitePlayer() { return true }

@@ -48,7 +48,7 @@ gh api repos/yt-dlp/yt-dlp/contents/yt_dlp/extractor/youtube/_video.py --jq .con
   SABR-only, 403s).
 - `_DEFAULT_JSLESS_CLIENTS` (`_video.py`) is the closest match to what Unwatched can use: it runs no
   JS challenges. A client yt-dlp promotes or drops belongs in, or out of, `primaryFetch` /
-  `retryClients` (`AVPlayerViewModel+Loading.swift`) and `fetchAllClients` (`AVPlayerPrefetchManager.swift`),
+  `retryClients` (`AVPlayerViewModel+Loading.swift`) and `fetchClients` (`AVPlayerPrefetchManager.swift`),
   and the client lists in `TvStreamResolver.swift` and `WatchStreamResolver.swift`.
 - Probe before shipping a client change: the native-player probe recipe is in memory (a throwaway
   `XCTestCase` running a client or `exhaustiveRetry` against recent video ids). That is how
