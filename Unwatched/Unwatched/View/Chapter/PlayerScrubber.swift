@@ -279,10 +279,7 @@ struct PlayerScrubber: View {
 
     var formattedRemainingTime: String {
         guard let duration = player.video?.duration else { return "" }
-        // rounded separately so both labels tick together
-        let elapsed = (currentTime ?? 0).rounded(.toNearestOrEven)
-        let remaining = max(duration.rounded(.toNearestOrEven) - elapsed, 0)
-        return "-\(formatTime(remaining))"
+        return "-\(formatTime(duration.remaining(after: currentTime ?? 0)))"
     }
 
     var formattedCurrentTime: String {

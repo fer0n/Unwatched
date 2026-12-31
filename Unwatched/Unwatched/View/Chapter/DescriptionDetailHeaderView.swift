@@ -84,13 +84,14 @@ struct DescriptionDetailHeaderView: View {
     }
 }
 
-/// Elapsed time, bar and total length in one row, like a scrubber
+/// Elapsed time, bar and remaining time in one row, like a scrubber
 private struct VideoDetailProgress: View {
     let elapsed: Double
     let duration: Double
 
     var body: some View {
         let elapsed = min(max(elapsed, 0), duration)
+        let remaining = duration.remaining(after: elapsed)
         HStack(spacing: 10) {
             Text(verbatim: elapsed.formattedSecondsColon)
             GeometryReader { geo in
@@ -105,13 +106,15 @@ private struct VideoDetailProgress: View {
                     }
             }
             .frame(height: 5)
-            Text(verbatim: duration.formattedSecondsColon)
+            Text(verbatim: elapsed > 0
+                    ? "-\(remaining.formattedSecondsColon)"
+                    : duration.formattedSecondsColon)
         }
         .font(.caption.monospacedDigit())
         .foregroundStyle(.secondary)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(Duration.seconds(duration).formatted(.units(allowed: [.hours, .minutes]))) long")
-        .accessibilityValue(elapsed > 0 ? "\((duration - elapsed).formattedSeconds) remaining" : "")
+        .accessibilityValue(elapsed > 0 ? "\(remaining.formattedSeconds) remaining" : "")
     }
 }
 

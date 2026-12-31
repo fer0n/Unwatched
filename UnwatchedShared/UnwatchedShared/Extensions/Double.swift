@@ -1,6 +1,11 @@
 import Foundation
 
 public extension Double {
+    /// Rounded separately so elapsed and remaining labels tick together
+    func remaining(after elapsed: Double) -> Double {
+        max(rounded(.toNearestOrEven) - elapsed.rounded(.toNearestOrEven), 0)
+    }
+
     var formattedSecondsColon: String {
         // e.g. 4:20 or 1:02:03
         if self >= 3600 {

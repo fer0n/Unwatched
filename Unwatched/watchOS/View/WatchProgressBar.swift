@@ -51,15 +51,16 @@ struct WatchProgressBar: View {
     }
 
     private var times: some View {
-        HStack {
-            CarriedTime(timeline: timeline, step: { _ in 1 }, content: { date in
-                Text(timeline.elapsed(at: date).formattedSecondsColon)
-            })
-            Spacer()
-            if let duration = timeline.duration {
-                Text(duration.formattedSecondsColon)
+        CarriedTime(timeline: timeline, step: { _ in 1 }, content: { date in
+            let elapsed = timeline.elapsed(at: date)
+            HStack {
+                Text(elapsed.formattedSecondsColon)
+                Spacer()
+                if let duration = timeline.duration, duration > 0 {
+                    Text(verbatim: "-\(duration.remaining(after: elapsed).formattedSecondsColon)")
+                }
             }
-        }
+        })
         .font(.system(size: 11).monospacedDigit())
         .foregroundStyle(.secondary)
     }
