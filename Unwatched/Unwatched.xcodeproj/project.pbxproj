@@ -807,8 +807,10 @@
 		88AA1F0130000003000000A3 /* RefreshManager+Lifecycle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88AA1F0130000001000000A1 /* RefreshManager+Lifecycle.swift */; };
 		88AA1F022F0000000000B002 /* LatchedTagTopVideoTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88AA1F012F0000000000B001 /* LatchedTagTopVideoTests.swift */; };
 		88AA20112F0000000000B011 /* MediaTagMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88AA20102F0000000000B010 /* MediaTagMenu.swift */; };
+		88AA30112F0000000000C011 /* RowMenuData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88AA30102F0000000000C010 /* RowMenuData.swift */; };
 		88AA20112F1000000000B011 /* MediaSuggestionService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88AA20012F1000000000B001 /* MediaSuggestionService.swift */; };
 		88AA20122F0000000000B012 /* MediaTagMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88AA20102F0000000000B010 /* MediaTagMenu.swift */; };
+		88AA30122F0000000000C012 /* RowMenuData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88AA30102F0000000000C010 /* RowMenuData.swift */; };
 		88AA20122F1000000000B012 /* PlayMediaIntentHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88AA20022F1000000000B002 /* PlayMediaIntentHandler.swift */; };
 		88AA20132F1000000000B013 /* PlayMedia.intentdefinition in Sources */ = {isa = PBXBuildFile; fileRef = 88AA20032F1000000000B003 /* PlayMedia.intentdefinition */; };
 		88AA20212F0000000000B021 /* TagModeLabels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88AA20202F0000000000B020 /* TagModeLabels.swift */; };
@@ -1914,6 +1916,7 @@
 		88AA20082F1000000000B008 /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = es; path = es.lproj/PlayMedia.strings; sourceTree = "<group>"; };
 		88AA20092F1000000000B009 /* pl */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = pl; path = pl.lproj/PlayMedia.strings; sourceTree = "<group>"; };
 		88AA20102F0000000000B010 /* MediaTagMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaTagMenu.swift; sourceTree = "<group>"; };
+		88AA30102F0000000000C010 /* RowMenuData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RowMenuData.swift; sourceTree = "<group>"; };
 		88AA20202F0000000000B020 /* TagModeLabels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TagModeLabels.swift; sourceTree = "<group>"; };
 		88AA41102F2000000000E011 /* ChangePlaybackSpeed.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChangePlaybackSpeed.swift; sourceTree = "<group>"; };
 		88AA41202F2000000000E021 /* SkipVideoChapter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkipVideoChapter.swift; sourceTree = "<group>"; };
@@ -2386,6 +2389,7 @@
 				C1A0D0012F00000000000001 /* MediaListItemMouseHandling.swift */,
 				8899246E2C48150A001185A6 /* MediaListItemMoreMenu.swift */,
 				88AA20102F0000000000B010 /* MediaTagMenu.swift */,
+				88AA30102F0000000000C010 /* RowMenuData.swift */,
 			);
 			path = MediaListItem;
 			sourceTree = "<group>";
@@ -3975,6 +3979,7 @@
 				88CD38A42E20E66300E7B21C /* TranscriptViewModel.swift in Sources */,
 				889AF9512C50ED05001CEDE6 /* MediaListItemMoreMenu.swift in Sources */,
 				88AA20112F0000000000B011 /* MediaTagMenu.swift in Sources */,
+				88AA30112F0000000000C011 /* RowMenuData.swift in Sources */,
 				889AF9522C50ED05001CEDE6 /* SetupView.swift in Sources */,
 				889AF9532C50ED05001CEDE6 /* MediaListItemStatus.swift in Sources */,
 				88E58AAD2D0768CE008C4F31 /* ExtendedPlayerActions.swift in Sources */,
@@ -5107,6 +5112,7 @@
 				8808A9172B93CDBA004D7CE2 /* NotificationManager.swift in Sources */,
 				8899246F2C48150A001185A6 /* MediaListItemMoreMenu.swift in Sources */,
 				88AA20122F0000000000B012 /* MediaTagMenu.swift in Sources */,
+				88AA30122F0000000000C012 /* RowMenuData.swift in Sources */,
 				889924752C484752001185A6 /* FullscreenSpeedControl.swift in Sources */,
 				88D446AE2D05D54E001F9F55 /* PlayerScrubber.swift in Sources */,
 				DC8DD61DDEC9E16A7EC9EE8A /* ScrubberHoverPreview.swift in Sources */,

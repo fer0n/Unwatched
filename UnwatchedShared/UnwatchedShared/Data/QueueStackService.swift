@@ -12,8 +12,16 @@ public enum QueueStackService {
     /// Top first. Checks the to-one side, as the inverse array can lag.
     public static func members(of stack: QueueStack) -> [QueueEntry] {
         (stack.entries ?? [])
-            .filter { !$0.isDeleted && $0.stack === stack }
+            .filter { isMember($0, of: stack) }
             .sorted { $0.order < $1.order }
+    }
+
+    public static func hasMembers(_ stack: QueueStack) -> Bool {
+        stack.entries?.contains { isMember($0, of: stack) } == true
+    }
+
+    private static func isMember(_ entry: QueueEntry, of stack: QueueStack) -> Bool {
+        !entry.isDeleted && entry.stack === stack
     }
 
     // MARK: - Grouping

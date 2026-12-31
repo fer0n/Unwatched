@@ -30,14 +30,17 @@ struct QueueStackMenu: View {
     @Environment(\.videoListContext) private var listContext
     @Environment(\.autoFillSourceOverride) private var autoFillSourceOverride
     @Environment(NavigationManager.self) private var navManager
+    @Environment(\.rowMenuStacks) private var providedStacks
+    @Environment(\.rowQueueEntry) private var providedEntry
 
     let videoData: VideoData
     let addToStack: (QueueStackTarget) -> Void
 
     var body: some View {
         let entry = entry
-        if let entry, entry.stack != nil {
+        if let entry, entry.isStacked {
             Button("removeFromStack", systemImage: "square.stack.3d.up.slash") {
+                guard let entry = queueEntry(entry) else { return }
                 withAnimation {
                     QueueStackService.remove(entry, modelContext: modelContext)
                     try? modelContext.save()
@@ -113,19 +116,28 @@ struct QueueStackMenu: View {
             ?? VideoService.getVideo(for: videoData.youtubeId, modelContext: modelContext)
     }
 
-    private var entry: QueueEntry? {
+    private var entry: RowQueueEntry? {
+        if let providedEntry { return providedEntry }
         guard let video else { return nil }
         return (try? modelContext.fetch(QueueEntry.descriptor(for: video.persistentModelID)))?.first
+            .map(RowQueueEntry.init)
+    }
+
+    private func queueEntry(_ entry: RowQueueEntry) -> QueueEntry? {
+        modelContext.resolvedModel(withID: entry.id)
     }
 
     private var stacks: [QueueStack] {
-        let stacks = (try? modelContext.fetch(FetchDescriptor<QueueStack>())) ?? []
+        let stacks = providedStacks ?? (try? modelContext.fetch(FetchDescriptor<QueueStack>())) ?? []
         return stacks
-            .filter { !QueueStackService.members(of: $0).isEmpty }
+            .filter { stack in
+                !stack.isGone && QueueStackService.hasMembers(stack)
+            }
             .sorted { ($0.createdDate ?? .distantPast) < ($1.createdDate ?? .distantPast) }
     }
 
-    private func stackWithAbove(_ entry: QueueEntry) {
+    private func stackWithAbove(_ rowEntry: RowQueueEntry) {
+        guard let entry = queueEntry(rowEntry) else { return }
         let visible = queueFilter.entries(modelContext)
         guard let index = visible.firstIndex(where: { $0 === entry }), index > 0 else { return }
         withAnimation {

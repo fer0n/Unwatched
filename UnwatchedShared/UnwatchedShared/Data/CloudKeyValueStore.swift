@@ -20,7 +20,7 @@ public final class CloudKeyValueStore: KeyValueStoring, SettingsStore, @unchecke
     /// Seeded on first use: values written before this mirror existed are only in iCloud, and
     /// without a seed they'd be lost the moment the user turns iCloud off.
     public static let shared: CloudKeyValueStore = {
-        let store = CloudKeyValueStore()
+        let store = CloudKeyValueStore(cachesReads: true)
         store.seedMirror()
         return store
     }()
@@ -32,18 +32,70 @@ public final class CloudKeyValueStore: KeyValueStoring, SettingsStore, @unchecke
     private let cloud: KeyValueStoring
     private let mirror: UserDefaults
 
+    private let cachesReads: Bool
+    private let cacheLock = NSLock()
+    private var cache: [String: Any?] = [:]
+    private var cacheGeneration = 0
+    private var changeObserver: NSObjectProtocol?
+
     public init(
         cloud: KeyValueStoring = NSUbiquitousKeyValueStore.default,
-        mirror: UserDefaults = .appGroup
+        mirror: UserDefaults = .appGroup,
+        cachesReads: Bool = false
     ) {
         self.cloud = cloud
         self.mirror = mirror
+        self.cachesReads = cachesReads
+        guard cachesReads else { return }
+        changeObserver = NotificationCenter.default.addObserver(
+            forName: NSUbiquitousKeyValueStore.didChangeExternallyNotification,
+            object: nil,
+            queue: nil
+        ) { [weak self] _ in
+            self?.clearCache()
+        }
+    }
+
+    deinit {
+        if let changeObserver {
+            NotificationCenter.default.removeObserver(changeObserver)
+        }
     }
 
     // MARK: - Reading
 
     public func object(forKey key: String) -> Any? {
+        guard cachesReads else { return uncachedObject(forKey: key) }
+        cacheLock.lock()
+        let cached = cache[key]
+        let generation = cacheGeneration
+        cacheLock.unlock()
+        if let cached {
+            return cached
+        }
+        let value = uncachedObject(forKey: key)
+        cacheLock.lock()
+        if generation == cacheGeneration {
+            cache[key] = .some(value)
+        }
+        cacheLock.unlock()
+        return value
+    }
+
+    private func uncachedObject(forKey key: String) -> Any? {
         cloud.object(forKey: key) ?? mirror.object(forKey: Self.mirrorKey(key))
+    }
+
+    private func clearCache(_ keys: [String]? = nil) {
+        guard cachesReads else { return }
+        cacheLock.lock()
+        cacheGeneration += 1
+        if let keys {
+            keys.forEach { cache.removeValue(forKey: $0) }
+        } else {
+            cache.removeAll()
+        }
+        cacheLock.unlock()
     }
 
     public func bool(forKey key: String) -> Bool {
@@ -83,11 +135,13 @@ public final class CloudKeyValueStore: KeyValueStoring, SettingsStore, @unchecke
     public func set(_ value: Any?, forKey key: String) {
         cloud.set(value, forKey: key)
         mirror.set(value, forKey: Self.mirrorKey(key))
+        clearCache([key])
     }
 
     public func removeObject(forKey key: String) {
         cloud.removeObject(forKey: key)
         mirror.removeObject(forKey: Self.mirrorKey(key))
+        clearCache([key])
     }
 
     // MARK: - Mirror upkeep
@@ -99,6 +153,7 @@ public final class CloudKeyValueStore: KeyValueStoring, SettingsStore, @unchecke
         for (key, value) in cloud.dictionaryRepresentation {
             mirror.set(value, forKey: Self.mirrorKey(key))
         }
+        clearCache()
     }
 
     /// Pulls the given keys back from iCloud, dropping the ones it no longer has. Only safe for
@@ -112,6 +167,7 @@ public final class CloudKeyValueStore: KeyValueStoring, SettingsStore, @unchecke
                 mirror.removeObject(forKey: Self.mirrorKey(key))
             }
         }
+        clearCache(keys)
     }
 
     private static func mirrorKey(_ key: String) -> String {

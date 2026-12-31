@@ -68,8 +68,14 @@ extension Date {
         formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).hour().minute())
     }
 
+    /// "2y ago"
     var formattedRelative: String {
-        self.formatted(.relative(presentation: .numeric, unitsStyle: .narrow))
+        RelativeDateCache.narrow.text(for: self)
+    }
+
+    /// "two years ago"
+    var formattedRelativeSpelledOut: String {
+        RelativeDateCache.spelledOut.text(for: self)
     }
 
     static func parseYtOfflineDate(_ dateString: String) -> Date? {
@@ -139,5 +145,40 @@ extension Calendar {
 extension VideoData {
     var formattedScheduledStart: String? {
         upcomingStartDate?.formattedStart ?? overdueStartDate?.formattedOverdueStart
+    }
+}
+
+/// Kept for a minute: formatting a relative date is slow enough to show while a list scrolls.
+private final class RelativeDateCache: @unchecked Sendable {
+    static let narrow = RelativeDateCache(.narrow)
+    static let spelledOut = RelativeDateCache(.spellOut)
+
+    private final class Entry {
+        let text: String
+        let created: Date
+
+        init(text: String, created: Date) {
+            self.text = text
+            self.created = created
+        }
+    }
+
+    private let style: Date.RelativeFormatStyle.UnitsStyle
+    private let cache = NSCache<NSNumber, Entry>()
+
+    private init(_ style: Date.RelativeFormatStyle.UnitsStyle) {
+        self.style = style
+        cache.countLimit = 2000
+    }
+
+    func text(for date: Date) -> String {
+        let key = NSNumber(value: date.timeIntervalSinceReferenceDate)
+        let now = Date.now
+        if let cached = cache.object(forKey: key), now.timeIntervalSince(cached.created) < 60 {
+            return cached.text
+        }
+        let text = date.formatted(.relative(presentation: .numeric, unitsStyle: style))
+        cache.setObject(Entry(text: text, created: now), forKey: key)
+        return text
     }
 }

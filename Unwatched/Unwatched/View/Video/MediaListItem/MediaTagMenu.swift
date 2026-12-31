@@ -11,11 +11,19 @@ import UnwatchedShared
 struct MediaTagMenu: View {
     @Environment(\.modelContext) private var modelContext
 
-    @Query(filter: Tag.includeMode, sort: \Tag.order) private var tags: [Tag]
+    @Environment(\.rowMenuTags) private var providedTags
+
+    private var tags: [Tag] {
+        providedTags ?? (try? modelContext.fetch(FetchDescriptor<Tag>(
+            predicate: Tag.includeMode,
+            sortBy: [SortDescriptor(\.order)]
+        ))) ?? []
+    }
 
     let videoData: VideoData
 
     var body: some View {
+        let tags = tags
         if !tags.isEmpty {
             let video = storedVideo
             Menu {

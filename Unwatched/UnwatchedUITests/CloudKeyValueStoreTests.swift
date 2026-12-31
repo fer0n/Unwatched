@@ -63,6 +63,27 @@ final class CloudKeyValueStoreTests: XCTestCase {
         CloudKeyValueStore(cloud: cloud, mirror: mirror)
     }
 
+    func testCachedReadsFollowWritesAndICloudChanges() {
+        let key = "cachedKey"
+        let cloud = FakeCloud([key: "old"])
+        let store = CloudKeyValueStore(cloud: cloud, mirror: mirror, cachesReads: true)
+        XCTAssertEqual(store.string(forKey: key), "old")
+
+        store.set("written", forKey: key)
+        XCTAssertEqual(store.string(forKey: key), "written")
+
+        store.removeObject(forKey: key)
+        XCTAssertNil(store.string(forKey: key))
+
+        cloud.values[key] = "external"
+        XCTAssertNil(store.string(forKey: key), "a missing value is cached too")
+        NotificationCenter.default.post(
+            name: NSUbiquitousKeyValueStore.didChangeExternallyNotification,
+            object: nil
+        )
+        XCTAssertEqual(store.string(forKey: key), "external")
+    }
+
     /// The reported bug: premium was set long before the mirror existed, so only a seed can save
     /// it from the next time iCloud goes away.
     func testSeededValueSurvivesICloudTurningOff() {

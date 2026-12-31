@@ -42,9 +42,10 @@ public struct MediaListItemDurationOverlay: View {
                     .padding(.horizontal, padding)
                     .padding(.vertical, 1)
             } else if let totalDuration {
-                Text(totalDuration.formattedSecondsColon)
+                let text = Self.durationText(totalDuration)
+                Text(text.colon)
                     .accessibilityElement(children: .ignore)
-                    .accessibilityValue(String(localized: "\(accessibilityDuration(totalDuration)) long"))
+                    .accessibilityValue(text.label)
                     .padding(.horizontal, padding)
                     .padding(.vertical, 1)
             } else if video.noDuration == true {
@@ -79,7 +80,7 @@ public struct MediaListItemDurationOverlay: View {
         }
         .padding(.trailing, -2)
         .accessibilityElement(children: .ignore)
-        .accessibilityValue(String(localized: "At least \(accessibilityDuration(duration)) long"))
+        .accessibilityValue(String(localized: "At least \(Self.accessibilityDuration(duration)) long"))
     }
     
     /// "in 1d"
@@ -89,7 +90,34 @@ public struct MediaListItemDurationOverlay: View {
             .accessibilityValue(String(localized: "Starts \(start.formatted(date: .abbreviated, time: .shortened))"))
     }
 
-    func accessibilityDuration(_ duration: Double) -> String {
+    private final class DurationText {
+        let colon: String
+        let label: String
+
+        init(_ duration: Double) {
+            colon = duration.formattedSecondsColon
+            label = String(localized: "\(MediaListItemDurationOverlay.accessibilityDuration(duration)) long")
+        }
+    }
+
+    /// "4:20" and "4 minutes long", formatted once per duration rather than per row.
+    private static func durationText(_ duration: Double) -> DurationText {
+        let key = NSNumber(value: duration)
+        if let cached = durationTexts.object(forKey: key) {
+            return cached
+        }
+        let text = DurationText(duration)
+        durationTexts.setObject(text, forKey: key)
+        return text
+    }
+
+    private nonisolated(unsafe) static let durationTexts: NSCache<NSNumber, DurationText> = {
+        let cache = NSCache<NSNumber, DurationText>()
+        cache.countLimit = 2000
+        return cache
+    }()
+
+    static func accessibilityDuration(_ duration: Double) -> String {
         Duration.seconds(duration).formatted(.units(allowed: [.hours, .minutes]))
     }
 }

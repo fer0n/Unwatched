@@ -46,6 +46,7 @@ struct SetupView: View {
             .environment(imageCacheManager)
             .environment(undoManager)
             .environment(browserManager)
+            .provideRowMenuData()
             .modifier(CustomAlerter())
             .handleDeepLinks()
             #if os(macOS)

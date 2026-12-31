@@ -46,10 +46,9 @@ struct QueueListView: View {
         self.title = title
         self.tag = tag
         _showAll = showAll
-        _queue = Query(
-            filter.descriptor(limit: showAll.wrappedValue ? nil : Const.queueFetchLimit),
-            animation: .default
-        )
+        var descriptor = filter.descriptor(limit: showAll.wrappedValue ? nil : Const.queueFetchLimit)
+        descriptor.relationshipKeyPathsForPrefetching.append(\.video)
+        _queue = Query(descriptor, animation: .default)
     }
 
     var body: some View {
@@ -226,6 +225,7 @@ struct QueueListView: View {
                 )
                 .equatable()
                 .id(NavigationManager.getScrollId(entry.video?.youtubeId, ClearList.queue.rawValue))
+                .environment(\.rowQueueEntry, RowQueueEntry(entry))
             } else {
                 EmptyEntry(entry)
             }
