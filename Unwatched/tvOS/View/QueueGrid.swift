@@ -17,6 +17,7 @@ struct QueueGrid: View {
     let playInApp: (Video) -> Void
 
     let width: Double = 380
+    private let headerMinHeight: Double = 40
 
     init(
         filter: QueueFilter,
@@ -49,40 +50,48 @@ struct QueueGrid: View {
         }
     }
 
+    private var header: some View {
+        HStack {
+            tagMenu?.equatable()
+            Spacer()
+            SyncStatusLabel()
+                .font(.caption)
+        }
+        .frame(minHeight: headerMinHeight)
+        .padding(.horizontal, 30)
+    }
+
     private var grid: some View {
         ScrollView {
-            HStack {
-                tagMenu?.equatable()
-                Spacer()
-                SyncStatusLabel()
-                    .font(.caption)
-            }
-            .padding(.horizontal, 30)
-            LazyVGrid(
-                columns: [GridItem(
-                    .adaptive(
-                        minimum: width + 10
-                    )
-                )],
-                alignment: .center,
-                spacing: 10
-            ) {
-                ForEach(runs) { run in
-                    let entry = run.top
-                    QueueEntryListItem(
-                        entry,
-                        width: width,
-                        hiddenCount: run.hiddenCount,
-                        upcoming: run.upcoming,
-                        openYouTube: openYouTube,
-                        playInApp: playInApp,
-                        beforeRemove: beforeRemove
-                    )
-                    .focused($focusedVideo, equals: entry)
-                    .padding()
+            // Fixed so the sync label can't move the grid
+            VStack(spacing: 24) {
+                header
+                LazyVGrid(
+                    columns: [GridItem(
+                        .adaptive(
+                            minimum: width + 10
+                        )
+                    )],
+                    alignment: .center,
+                    spacing: 10
+                ) {
+                    ForEach(runs) { run in
+                        let entry = run.top
+                        QueueEntryListItem(
+                            entry,
+                            width: width,
+                            hiddenCount: run.hiddenCount,
+                            upcoming: run.upcoming,
+                            openYouTube: openYouTube,
+                            playInApp: playInApp,
+                            beforeRemove: beforeRemove
+                        )
+                        .focused($focusedVideo, equals: entry)
+                        .padding()
+                    }
                 }
+                .padding()
             }
-            .padding()
         }
         .onAppear {
             if focusedVideo == nil,
