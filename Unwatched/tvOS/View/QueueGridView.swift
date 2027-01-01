@@ -20,10 +20,12 @@ struct QueueGridView: View {
         tags.first { $0.name == selectedTagName }
     }
 
-    private var selection: Binding<Tag?> {
-        Binding(
-            get: { selectedTag },
-            set: { selectedTagName = $0?.name ?? "" }
+    private var tagMenu: QueueTagMenu? {
+        guard !tags.isEmpty else { return nil }
+        return QueueTagMenu(
+            choices: tags.map(QueueTagMenu.Choice.init),
+            selection: selectedTag.map(QueueTagMenu.Choice.init),
+            onSelect: { selectedTagName = $0?.name ?? "" }
         )
     }
 
@@ -34,7 +36,7 @@ struct QueueGridView: View {
     var body: some View {
         QueueGrid(
             filter: filter,
-            tagMenu: tags.isEmpty ? nil : QueueTagMenu(tags: tags, selection: selection),
+            tagMenu: tagMenu,
             openYouTube: openYouTube,
             playInApp: { playingVideo = $0 }
         )

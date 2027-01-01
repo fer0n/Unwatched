@@ -4,20 +4,39 @@
 //
 
 import SwiftUI
+import SwiftData
 import UnwatchedShared
 
-struct QueueTagMenu: View {
-    let tags: [Tag]
-    @Binding var selection: Tag?
+/// Equatable so sync imports don't rebuild (and flicker) an open menu.
+struct QueueTagMenu: View, Equatable {
+    struct Choice: Identifiable, Hashable {
+        let id: PersistentIdentifier
+        let name: String
+        let symbol: String
+
+        init(_ tag: Tag) {
+            id = tag.persistentModelID
+            name = tag.name
+            symbol = tag.displaySymbol
+        }
+    }
+
+    let choices: [Choice]
+    let selection: Choice?
+    let onSelect: (Choice?) -> Void
+
+    nonisolated static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.choices == rhs.choices && lhs.selection == rhs.selection
+    }
 
     var body: some View {
         Menu {
-            Picker(selection: $selection) {
+            Picker(selection: Binding(get: { selection }, set: onSelect)) {
                 Label("allMedia", systemImage: "list.bullet")
-                    .tag(Tag?.none)
-                ForEach(tags) { tag in
-                    Label(tag.name, systemImage: tag.displaySymbol)
-                        .tag(Optional(tag))
+                    .tag(Choice?.none)
+                ForEach(choices) { choice in
+                    Label(choice.name, systemImage: choice.symbol)
+                        .tag(Optional(choice))
                 }
             } label: {
                 EmptyView()
@@ -25,7 +44,7 @@ struct QueueTagMenu: View {
             .pickerStyle(.inline)
         } label: {
             if let selection {
-                Label(selection.name, systemImage: selection.displaySymbol)
+                Label(selection.name, systemImage: selection.symbol)
             } else {
                 Label("tags", systemImage: Const.tagSF)
             }

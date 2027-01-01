@@ -35,7 +35,7 @@ struct QueueGrid: View {
     var body: some View {
         if queue.isEmpty && isFiltered {
             VStack(spacing: 40) {
-                tagMenu
+                tagMenu?.equatable()
                 ContentUnavailableView {
                     Label("noQueueItemsInTag", systemImage: "tag")
                 } description: {
@@ -52,7 +52,7 @@ struct QueueGrid: View {
     private var grid: some View {
         ScrollView {
             HStack {
-                tagMenu
+                tagMenu?.equatable()
                 Spacer()
                 SyncStatusLabel()
                     .font(.caption)
